@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { fetchMachines, fetchMachineSummary, fetchModels } from "@/lib/adminMachineApi";
 import type { MachineListFilters } from "@shared/admin/machines";
 import type { OwnerState } from "@shared/admin/ownership";
-import type { MachineModel, MachineRow, MachineSummary } from "@shared/admin/machinesSchema";
+import type { AppVersionCount, MachineModel, MachineRow, MachineSummary, UpdateState } from "@shared/admin/machinesSchema";
 import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
@@ -18,6 +18,7 @@ import { FactoryPinBulkDialog } from "./machines/FactoryPinBulkDialog";
 import { Pill } from "./AdminUi";
 import { OwnerCellText } from "./machines/ownerBits";
 import { OWNER_STATE_LABEL } from "./machines/ownerRules";
+import { appVersionLabel, UPDATE_FILTER_OPTIONS } from "./machines/appRules";
 import {
   Cell,
   Col,
@@ -58,6 +59,8 @@ const SEARCH_FIELDS: ReadonlyArray<{ value: SearchField; label: string; needs?: 
 
 type PayFilter = "" | "yes" | "no";
 
+export type AppFilters = { appVersion?: number | ""; notLatest?: boolean; updateState?: UpdateState | ""; gsEnabled?: boolean };
+
 export function machineFilters(
   health: Health,
   field: SearchField,
@@ -66,6 +69,7 @@ export function machineFilters(
   freeVend: PayFilter = "",
   noFactoryPin = false,
   ownerState: OwnerState | "" = "",
+  app: AppFilters = {},
 ): MachineListFilters {
   return {
     ...HEALTH_FILTER[health],
@@ -74,6 +78,10 @@ export function machineFilters(
     freeVend: freeVend || undefined,
     factoryPin: noFactoryPin ? "none" : undefined,
     ownerState: ownerState || undefined,
+    appVersion: app.appVersion || undefined,
+    notLatest: app.notLatest ? "yes" : undefined,
+    updateState: app.updateState || undefined,
+    gsEnabled: app.gsEnabled ? "yes" : undefined,
   };
 }
 
@@ -96,6 +104,12 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   const [freeVend, setFreeVend] = useState<PayFilter>("");
   const [noFactoryPin, setNoFactoryPin] = useState(false);
   const [ownerState, setOwnerState] = useState<OwnerState | "">("");
+  const [appVersion, setAppVersion] = useState<number | "">("");
+  const [notLatest, setNotLatest] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateState | "">("");
+  const [gsEnabled, setGsEnabled] = useState(false);
+  const [appVersions, setAppVersions] = useState<AppVersionCount[] | undefined>(undefined);
+  const [appFlags, setAppFlags] = useState<{ gs: number; failed: number }>({ gs: 0, failed: 0 });
   const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -120,7 +134,11 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const result = await fetchMachines(machineFilters(health, field, query, modelId, freeVend, noFactoryPin, ownerState), page, pageSize);
+    const result = await fetchMachines(
+      machineFilters(health, field, query, modelId, freeVend, noFactoryPin, ownerState, { appVersion, notLatest, updateState, gsEnabled }),
+      page,
+      pageSize,
+    );
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
@@ -129,13 +147,25 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
     setProblem(null);
     setRows(result.data.items);
     setTotal(result.data.total);
-  }, [health, field, query, modelId, freeVend, noFactoryPin, ownerState, page, pageSize]);
+    setAppVersions(result.data.appVersions);
+  }, [health, field, query, modelId, freeVend, noFactoryPin, ownerState, appVersion, notLatest, updateState, gsEnabled, page, pageSize]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const filtered = health !== "all" || query.trim() !== "" || modelId !== "" || freeVend !== "" || noFactoryPin || ownerState !== "";
+  const showApp = appVersions !== undefined;
+
+  useEffect(() => {
+    if (!showApp) return;
+    Promise.all([fetchMachines({ gsEnabled: "yes" }, 1, 1), fetchMachines({ updateState: "failed" }, 1, 1)]).then(([gs, failed]) => {
+      setAppFlags({ gs: gs.ok ? gs.data.total : 0, failed: failed.ok ? failed.data.total : 0 });
+    });
+  }, [showApp]);
+
+  const appFiltered = appVersion !== "" || notLatest || updateState !== "" || gsEnabled;
+  const filtered =
+    health !== "all" || query.trim() !== "" || modelId !== "" || freeVend !== "" || noFactoryPin || ownerState !== "" || appFiltered;
   const fleetEmpty = summary?.machines === 0 && !filtered;
 
   function pickHealth(next: Health) {
@@ -151,6 +181,10 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
     setFreeVend("");
     setNoFactoryPin(false);
     setOwnerState("");
+    setAppVersion("");
+    setNotLatest(false);
+    setUpdateState("");
+    setGsEnabled(false);
     setPage(1);
   }
 
@@ -235,6 +269,28 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               </ConsoleLink>
             )}
           </section>
+
+          {showApp && (
+            <AppStrip
+              versions={appVersions ?? []}
+              active={appVersion}
+              flags={appFlags}
+              gsOn={gsEnabled}
+              failedOn={updateState === "failed"}
+              onVersion={(code) => {
+                setAppVersion((current) => (current === code ? "" : code));
+                setPage(1);
+              }}
+              onGs={() => {
+                setGsEnabled((on) => !on);
+                setPage(1);
+              }}
+              onFailed={() => {
+                setUpdateState((current) => (current === "failed" ? "" : "failed"));
+                setPage(1);
+              }}
+            />
+          )}
 
           <div className="mb-3 flex flex-wrap items-center gap-2" data-testid="machine-filters">
             <div className="flex min-w-0 flex-1 basis-72 items-center rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-ring">
@@ -331,6 +387,70 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                 No factory PIN
               </label>
             )}
+            {showApp && (
+              <>
+                <select
+                  value={appVersion}
+                  onChange={(event) => {
+                    setAppVersion(event.target.value === "" ? "" : Number(event.target.value));
+                    setPage(1);
+                  }}
+                  aria-label="App version"
+                  className={selectClass}
+                  data-testid="filter-app-version"
+                >
+                  <option value="">All app versions</option>
+                  {(appVersions ?? []).map((v) => (
+                    <option key={v.versionCode} value={v.versionCode}>
+                      {appVersionLabel(v.versionName, v.versionCode)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={updateState}
+                  onChange={(event) => {
+                    setUpdateState(event.target.value as UpdateState | "");
+                    setPage(1);
+                  }}
+                  aria-label="Update state"
+                  className={selectClass}
+                  data-testid="filter-update-state"
+                >
+                  <option value="">Update: Any</option>
+                  {UPDATE_FILTER_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      Update: {o.label}
+                    </option>
+                  ))}
+                </select>
+                <label className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={notLatest}
+                    onChange={(event) => {
+                      setNotLatest(event.target.checked);
+                      setPage(1);
+                    }}
+                    className="h-4 w-4 accent-primary"
+                    data-testid="filter-not-latest"
+                  />
+                  Not on the latest
+                </label>
+                <label className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={gsEnabled}
+                    onChange={(event) => {
+                      setGsEnabled(event.target.checked);
+                      setPage(1);
+                    }}
+                    className="h-4 w-4 accent-primary"
+                    data-testid="filter-gs-enabled"
+                  />
+                  GS enabled
+                </label>
+              </>
+            )}
             {filtered && (
               <Button
                 type="button"
@@ -353,6 +473,8 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               {can("owner.view") && <Col className="hidden sm:table-cell">Owner</Col>}
               <Col className="hidden md:table-cell">Last seen</Col>
               <Col className="hidden lg:table-cell">Model</Col>
+              {showApp && <Col className="hidden md:table-cell">App</Col>}
+              {showApp && <Col className="hidden md:table-cell">GS</Col>}
               <Col>
                 <span className="sr-only">Open</span>
               </Col>
@@ -360,10 +482,10 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
             <tbody className="divide-y divide-border/70">
               {rows.length === 0 ? (
                 loading || !filtered ? (
-                  <NoData colSpan={7} loading={loading} />
+                  <NoData colSpan={7 + (showApp ? 2 : 0)} loading={loading} />
                 ) : (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground" data-testid="no-data">
+                    <td colSpan={7 + (showApp ? 2 : 0)} className="px-4 py-10 text-center text-sm text-muted-foreground" data-testid="no-data">
                       No machines match these filters.{" "}
                       <button type="button" onClick={clearFilters} className="text-primary hover:underline cursor-pointer">
                         Clear filters
@@ -372,7 +494,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                   </tr>
                 )
               ) : (
-                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} />)
+                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} showApp={showApp} />)
               )}
             </tbody>
           </DataTable>
@@ -392,6 +514,68 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
         </>
       )}
     </MachinesShell>
+  );
+}
+
+function AppStrip({
+  versions,
+  active,
+  flags,
+  gsOn,
+  failedOn,
+  onVersion,
+  onGs,
+  onFailed,
+}: {
+  versions: AppVersionCount[];
+  active: number | "";
+  flags: { gs: number; failed: number };
+  gsOn: boolean;
+  failedOn: boolean;
+  onVersion: (code: number) => void;
+  onGs: () => void;
+  onFailed: () => void;
+}) {
+  if (versions.length === 0 && flags.gs === 0 && flags.failed === 0) return null;
+  const chip = "rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <section className="mb-4 flex flex-wrap items-center gap-2" aria-label="App versions" data-testid="app-strip">
+      <span className="text-xs text-muted-foreground">App</span>
+      {versions.map((v) => (
+        <button
+          key={v.versionCode}
+          type="button"
+          onClick={() => onVersion(v.versionCode)}
+          aria-pressed={active === v.versionCode}
+          className={`${chip} ${active === v.versionCode ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:border-muted-foreground/40"}`}
+          data-testid={`app-version-${v.versionCode}`}
+        >
+          {v.versionName ?? v.versionCode} · {v.machines} {v.machines === 1 ? "machine" : "machines"}
+        </button>
+      ))}
+      {flags.gs > 0 && (
+        <button
+          type="button"
+          onClick={onGs}
+          aria-pressed={gsOn}
+          className={`${chip} border-rose-400/40 text-rose-200 ${gsOn ? "bg-rose-400/20" : "bg-rose-400/10 hover:bg-rose-400/15"}`}
+          data-testid="flag-gs"
+        >
+          GS enabled on {flags.gs}
+        </button>
+      )}
+      {flags.failed > 0 && (
+        <button
+          type="button"
+          onClick={onFailed}
+          aria-pressed={failedOn}
+          className={`${chip} border-rose-400/40 text-rose-200 ${failedOn ? "bg-rose-400/20" : "bg-rose-400/10 hover:bg-rose-400/15"}`}
+          data-testid="flag-update-failed"
+        >
+          Update failed on {flags.failed}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -459,7 +643,7 @@ function HealthTile({
   );
 }
 
-function MachineTableRow({ row, showOwner }: { row: MachineRow; showOwner: boolean }) {
+function MachineTableRow({ row, showOwner, showApp }: { row: MachineRow; showOwner: boolean; showApp: boolean }) {
   const router = useRouter();
   const toConsole = useConsoleHref();
   const href = `/${encodeURIComponent(row.sn)}`;
@@ -512,6 +696,29 @@ function MachineTableRow({ row, showOwner }: { row: MachineRow; showOwner: boole
         <span title={formatIstStamp(row.lastSeenAt)}>{timeAgo(row.lastSeenAt)}</span>
       </Cell>
       <Cell className="hidden text-xs text-muted-foreground lg:table-cell">{row.modelName}</Cell>
+      {showApp && (
+        <Cell className="hidden whitespace-nowrap text-xs md:table-cell">
+          {row.appVersionCode == null ? (
+            <span className="text-muted-foreground" data-testid={`app-${row.sn}`}>
+              —
+            </span>
+          ) : (
+            <span title={row.appBuild ?? undefined} data-testid={`app-${row.sn}`}>
+              <span className="text-foreground">{row.appVersionName ?? row.appVersionCode}</span>
+              <span className="ml-1 text-muted-foreground">({row.appVersionCode})</span>
+            </span>
+          )}
+        </Cell>
+      )}
+      {showApp && (
+        <Cell className="hidden md:table-cell">
+          {row.gsEnabled && (
+            <Pill className="bg-rose-400/15 text-rose-200" testId={`gs-${row.sn}`}>
+              Enabled
+            </Pill>
+          )}
+        </Cell>
+      )}
       <Cell className="w-8 text-muted-foreground">
         <ChevronRight className="h-4 w-4" aria-hidden />
       </Cell>

@@ -37,6 +37,10 @@ export type MachineListFilters = {
   freeVend?: "yes" | "no";
   factoryPin?: "none";
   ownerState?: OwnerState;
+  appVersion?: number;
+  updateState?: "idle" | "downloading" | "waiting" | "installing" | "failed";
+  gsEnabled?: "yes";
+  notLatest?: "yes";
 } & OwnerFilters;
 
 export type OwnerFilters = { gymId?: string; franchiseId?: string };

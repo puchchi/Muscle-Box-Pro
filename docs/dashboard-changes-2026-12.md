@@ -9,7 +9,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | --- | --- |
 | 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |
 | 2. One login | Done (2026-12-05). Frontend only; D2 taken as franchise first, then gym |
-| 1A. App versions, list and detail | Not started |
+| 1A. App versions, list and detail | Done (2026-12-05), against the contract on backend branch `app-ota-reporting` |
 | 3. Real grams for powder | Not started |
 | 4. Different powder per machine | Not started |
 | 1B. App versions page | Not started |
@@ -44,13 +44,14 @@ Source: `mbp-machine/docs/HANDOFF-DASHBOARD-APP-VERSIONS.md`. Admins only; franc
 
 ### Part A tasks
 
-- [ ] Schema: add the ten optional fields to `machineRowSchema` and `machineSchema`; add `appVersions` to `machineListSchema`. Absent key means "not yours to see".
-- [ ] Filters: `appVersion`, `updateState`, `gsEnabled`, `notLatest` in `MachineListFilters`, `AdminMachines.tsx` and the query string.
-- [ ] Machines list: **App** column (name, small code, build in tooltip, `—` when null) and **GS** column (red Enabled badge). Shown only when the response carries the fields, so other roles get no empty column.
-- [ ] Per-version count strip above the table, each count applies the App version filter.
-- [ ] Machine detail: **App** panel next to Machine facts (version, build, reported time, update-state chip with the handoff colours, `updateError`, offered version, `gsApps` table with friendly names). Grey the chip with "as of" when `appReportedAt` is stale on an offline machine.
-- [ ] Fleet warnings: "GS enabled on N" and "Update failed on N", linking to the filtered list. Counts can come from `GET machines?gsEnabled=yes&pageSize=1` and `?updateState=failed&pageSize=1` (`total`), so no backend change.
-- [ ] Tests for admin and for franchise (nothing new rendered).
+- [x] Schema: the ten optional fields on `machineRowSchema` and `machineSchema`, `appVersions` on `machineListSchema`. An absent key means "not yours to see"; null means the machine has not reported (`seesApp` in `machines/appRules.ts`).
+- [x] Filters: `appVersion`, `updateState`, `gsEnabled`, `notLatest` in `MachineListFilters`, `machineFilters()` and the query string.
+- [x] Machines list: **App** column (name, code in brackets, build in the tooltip, dash when null) and **GS** column (red Enabled badge). Both appear only when the response carries `appVersions`, so franchise, gym and operator see no new or empty column.
+- [x] Count strip above the table: one chip per version from `appVersions`, each applies the App version filter.
+- [x] Filters: App version dropdown, Update state, Not on the latest, GS enabled.
+- [x] Machine page: **App** card under Machine facts on the Settings tab (`machines/AppPanel.tsx`): version and code, build, reported time, update chip in the handoff colours, `updateError` when failed, offered version, vendor apps by friendly name with GS in red. The chip greys and says "as of" when an offline machine's report is stale.
+- [x] Flags where the admin already looks: "GS enabled on N" and "Update failed on N" in the strip, shown only when above zero, each applying its filter. Counts come from `GET machines?...&pageSize=1` (`total`), so no backend change.
+- [x] Tests: `adminMachineApp.test.tsx` (schema, rules, panel, list columns, filters, flags, and that a non-admin response shows nothing).
 
 ### Part B tasks (mock first)
 

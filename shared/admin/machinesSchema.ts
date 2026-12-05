@@ -27,6 +27,23 @@ const machineOwnerFields = {
   ownerVersion: count.optional(),
 };
 
+export const UPDATE_STATES = ["idle", "downloading", "waiting", "installing", "failed"] as const;
+export const GS_STATES = ["absent", "disabled", "enabled"] as const;
+
+// Admin-only. A key that is absent means "not yours to see"; null means the machine has not reported.
+const appFields = {
+  appVersionCode: z.number().int().nullable().optional(),
+  appVersionName: z.string().nullable().optional(),
+  appBuild: z.string().nullable().optional(),
+  appReportedAt: z.string().nullable().optional(),
+  updateState: z.enum(UPDATE_STATES).nullable().optional().catch(null),
+  updateTarget: z.number().int().nullable().optional(),
+  updateError: z.string().nullable().optional(),
+  gsApps: z.record(z.string(), z.enum(GS_STATES).catch("absent")).nullable().optional(),
+  gsEnabled: z.boolean().optional(),
+  offeredVersionCode: z.number().int().nullable().optional(),
+};
+
 export const summarySchema = z.object({
   machines: count,
   online: count,
@@ -57,9 +74,20 @@ export const machineRowSchema = z.object({
   freeVend: flag,
   hasFactoryPin: flag,
   ...machineOwnerFields,
+  ...appFields,
 });
 
-export const machineListSchema = z.object({ items: z.array(machineRowSchema), total: count });
+export const appVersionCountSchema = z.object({
+  versionCode: z.number().int(),
+  versionName: z.string().nullable(),
+  machines: count,
+});
+
+export const machineListSchema = z.object({
+  items: z.array(machineRowSchema),
+  total: count,
+  appVersions: z.array(appVersionCountSchema).optional(),
+});
 
 export const machineSchema = z.object({
   sn: z.string().min(1),
@@ -93,6 +121,7 @@ export const machineSchema = z.object({
   factoryPinChangedAt: optionalInstant,
   factoryPinChangedBy: actor,
   ...machineOwnerFields,
+  ...appFields,
   version: z.number().int().min(0),
   createdAt: instant,
   createdBy: actor,
@@ -597,6 +626,9 @@ export const backupSchema = z.object({ backup: backupWithConfig, previous: backu
 
 export type MachineSummary = z.infer<typeof summarySchema>;
 export type MachineRow = z.infer<typeof machineRowSchema>;
+export type AppVersionCount = z.infer<typeof appVersionCountSchema>;
+export type UpdateState = (typeof UPDATE_STATES)[number];
+export type GsState = (typeof GS_STATES)[number];
 export type MachineOwnerCopy = MachineRow["owner"];
 export type MachineList = z.infer<typeof machineListSchema>;
 export type Machine = z.infer<typeof machineSchema>;

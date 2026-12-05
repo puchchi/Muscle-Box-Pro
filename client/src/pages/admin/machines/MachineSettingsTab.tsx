@@ -10,6 +10,7 @@ import { MachineForm, settingAccess } from "./MachineForm";
 import { useCan } from "./viewer";
 import { formatIstStamp, REFRESH_NOTE } from "./MachinesUi";
 import { skipPaymentOn } from "./backupRules";
+import { AppPanel } from "./AppPanel";
 
 async function skipPaymentBackupAt(sn: string): Promise<string | null> {
   const list = await fetchBackups(sn, 1, 1);
@@ -22,11 +23,13 @@ async function skipPaymentBackupAt(sn: string): Promise<string | null> {
 export function MachineSettingsTab({
   machine,
   models,
+  online,
   onReload,
   onSaved,
 }: {
   machine: Machine;
   models: MachineModel[];
+  online: boolean;
   onReload: () => Promise<Machine | null>;
   onSaved: (machine: Machine) => void;
 }) {
@@ -108,6 +111,8 @@ export function MachineSettingsTab({
           <Field label="Last edited" value={`${formatIstStamp(machine.updatedAt)}${machine.updatedBy ? ` by ${machine.updatedBy}` : ""}`} />
         </Fields>
       </Card>
+
+      <AppPanel machine={machine} online={online} />
     </div>
   );
 }

@@ -188,7 +188,7 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
             })}
           </div>
 
-          {tab === "settings" && <MachineSettingsTab machine={machine} models={models} onReload={reload} onSaved={keepMqtt} />}
+          {tab === "settings" && <MachineSettingsTab machine={machine} models={models} online={online} onReload={reload} onSaved={keepMqtt} />}
           {tab === "owner" && <MachineOwnerTab machine={machine} onChanged={() => void reload()} />}
           {tab === "goods" && <MachineGoodsTab sn={machine.sn} />}
           {tab === "stock" && <MachineStockTab sn={machine.sn} />}
