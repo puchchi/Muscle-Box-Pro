@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ConsoleLink } from "./ConsoleLink";
+import { ShellTopBar } from "../ShellTopBar";
 import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
@@ -15,7 +16,6 @@ import {
   FileText,
   IndianRupee,
   LayoutDashboard,
-  LogOut,
   MessageSquare,
   MonitorPlay,
   Package,
@@ -187,15 +187,6 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
               {session.role === "admin" ? "Vending fleet console" : `${ROLE_LABEL[session.role]} console`}
             </span>
           </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer lg:hidden"
-            data-testid="button-signout-mobile"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            Sign out
-          </button>
         </div>
 
         <nav
@@ -263,19 +254,11 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
             </p>
             {session.role !== "admin" && <p className="text-xs text-muted-foreground">{ROLE_LABEL[session.role]}</p>}
           </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            data-testid="button-signout"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            Sign out
-          </button>
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
+        <ShellTopBar onSignOut={handleSignOut} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>
         <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
           {back && (

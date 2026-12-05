@@ -48,6 +48,7 @@
  */
 
 import { apiRequest, forgetBearerSession, rememberBearerSession } from "./apiClient";
+import { forgetPartner } from "./partnerHint";
 import type { OnboardingResult } from "@shared/onboarding/types";
 
 /**
@@ -168,6 +169,7 @@ const SIGN_IN_FAILED = {
  */
 export async function signOutOfPortal(): Promise<void> {
   await apiRequest("POST", "/gym/logout");
+  forgetPartner();
   // The sandbox half of the same act. The route above expires the cookie; this drops the
   // bearer copy, which is the only credential a `localhost` tab actually had.
   forgetBearerSession();

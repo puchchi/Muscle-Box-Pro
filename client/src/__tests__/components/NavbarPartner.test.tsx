@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const { fetchGym, fetchFranchise, signOut } = vi.hoisted(() => ({
+  fetchGym: vi.fn(),
+  fetchFranchise: vi.fn(),
+  signOut: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ usePathname: vi.fn(() => "/") }));
+vi.mock("next/link", () => ({
+  default: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
+}));
+vi.mock("@/lib/gymSession", () => ({ fetchGymSession: fetchGym }));
+vi.mock("@/lib/franchiseSession", () => ({ fetchFranchiseSession: fetchFranchise }));
+vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: signOut }));
+
+import Navbar from "@/components/layout/Navbar";
+import { forgetPartner, partnerHint, PARTNER_HINT_DAYS, rememberPartner } from "@/lib/partnerHint";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  forgetPartner();
+  fetchGym.mockResolvedValue({ email: "g@x.in" });
+  fetchFranchise.mockResolvedValue({ email: "f@x.in" });
+});
+
+describe("partner hint", () => {
+  const now = Date.parse("2026-12-06T10:00:00Z");
+  const days = (n: number) => now + n * 86_400_000;
+
+  it("remembers a partner for 30 days", () => {
+    rememberPartner("gym", null, now);
+    expect(partnerHint(days(PARTNER_HINT_DAYS - 1))).toBe("gym");
+    expect(partnerHint(days(PARTNER_HINT_DAYS + 1))).toBeNull();
+  });
+
+  it("never outlasts a session that ends sooner", () => {
+    rememberPartner("franchise", new Date(days(0.5)).toISOString(), now);
+    expect(partnerHint(days(0.25))).toBe("franchise");
+    expect(partnerHint(days(1))).toBeNull();
+  });
+
+  it("is capped at 30 days when the session lasts longer", () => {
+    rememberPartner("franchise", new Date(days(90)).toISOString(), now);
+    expect(partnerHint(days(31))).toBeNull();
+  });
+
+  it("forgets a hint it cannot read", () => {
+    localStorage.setItem("mbp:partner", "not json");
+    expect(partnerHint()).toBeNull();
+    expect(localStorage.getItem("mbp:partner")).toBeNull();
+  });
+});
+
+describe("Navbar for a remembered partner", () => {
+  it("says Login, and asks the server nothing, when nobody was remembered", () => {
+    render(<Navbar />);
+    expect(screen.getByTestId("button-login")).toHaveAttribute("href", "/login");
+    expect(fetchGym).not.toHaveBeenCalled();
+    expect(fetchFranchise).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["gym", "/gym/dashboard"],
+    ["franchise", "/franchise/dashboard"],
+  ] as const)("says Dashboard for a %s and links to their dashboard", async (role, href) => {
+    rememberPartner(role);
+    render(<Navbar />);
+    expect(await screen.findByTestId("button-dashboard")).toHaveAttribute("href", href);
+    expect(screen.queryByTestId("button-login")).not.toBeInTheDocument();
+  });
+
+  it("checks the session once, and goes back to Login when the server no longer knows it", async () => {
+    rememberPartner("gym");
+    fetchGym.mockResolvedValue(null);
+    render(<Navbar />);
+    await waitFor(() => expect(screen.getByTestId("button-login")).toBeInTheDocument());
+    expect(fetchGym).toHaveBeenCalledTimes(1);
+    expect(partnerHint()).toBeNull();
+  });
+
+  it("signs out from the dropdown and goes back to Login", async () => {
+    rememberPartner("franchise");
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(await screen.findByTestId("button-account-menu"));
+    await user.click(await screen.findByTestId("button-signout"));
+    expect(signOut).toHaveBeenCalledWith("franchise");
+    await waitFor(() => expect(screen.getByTestId("button-login")).toBeInTheDocument());
+    expect(partnerHint()).toBeNull();
+  });
+});

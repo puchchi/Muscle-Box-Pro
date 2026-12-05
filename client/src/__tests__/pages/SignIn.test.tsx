@@ -20,10 +20,12 @@ vi.mock("@/lib/queryClient", () => ({ queryClient: cache }));
 vi.mock("@/pages/admin/machines/viewer", () => viewer);
 
 import { ForgotPassword, SignIn } from "@/pages/auth/SignIn";
+import { forgetPartner, partnerHint } from "@/lib/partnerHint";
 
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  forgetPartner();
   consoleSignIn.findSignedInRole.mockResolvedValue(null);
 });
 
@@ -53,6 +55,20 @@ describe("One sign in", () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/gym/dashboard"));
     expect(cache.setQueryData).toHaveBeenCalledWith(["gym-session"], { email: "p@x.in" });
     expect(consoleSignIn.signOutOfMachineConsole).not.toHaveBeenCalled();
+  });
+
+  it("remembers a gym or franchise owner for the nav, but not an admin or an operator", async () => {
+    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("franchise"));
+    const { unmount } = render(<SignIn />);
+    await signIn("p@x.in", "secret-phrase");
+    await waitFor(() => expect(partnerHint()).toBe("franchise"));
+    unmount();
+    forgetPartner();
+    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("admin"));
+    render(<SignIn />);
+    await signIn("a@x.in", "secret-phrase");
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/admin"));
+    expect(partnerHint()).toBeNull();
   });
 
   it("opens an admin on the admin home", async () => {

@@ -3,23 +3,89 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, LogOut, Menu } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { fetchFranchiseSession } from "@/lib/franchiseSession";
+import { fetchGymSession } from "@/lib/gymSession";
+import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
+import { forgetPartner, partnerHint, type PartnerRole } from "@/lib/partnerHint";
+import { signedInHome } from "@/pages/admin/machines/consolePaths";
 
 /**
  * The marketing site's nav bar.
  *
- * It does not know whether anyone is signed in and must not try to find out: the session is an
- * `HttpOnly` cookie that script cannot read, and a probe here would cost a request on every
- * marketing page view. So the button always reads "LOGIN", and `/login` forwards an existing
- * session straight to its dashboard, which is what makes that correct. `nofollow` because
- * robots.txt disallows `/login` and this bar is on every indexable page.
+ * The session is an `HttpOnly` cookie that script cannot read, and a probe on every marketing
+ * page view would cost a request per visitor. So the bar reads a local hint left at sign-in
+ * (`partnerHint`): with none it says "LOGIN"; with one it says "DASHBOARD" and checks the
+ * session once in the background, dropping the hint if the server no longer knows it. `/login`
+ * still forwards a live session to its dashboard. `nofollow` because robots.txt disallows `/login`
+ * and this bar is on every indexable page.
  */
+function usePartner(): [PartnerRole | null, () => void] {
+  const [role, setRole] = useState<PartnerRole | null>(null);
+
+  useEffect(() => {
+    const hint = partnerHint();
+    setRole(hint);
+    if (!hint) return;
+    let cancelled = false;
+    (hint === "gym" ? fetchGymSession : fetchFranchiseSession)().then((session) => {
+      if (cancelled || session) return;
+      forgetPartner();
+      setRole(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function signOut() {
+    if (!role) return;
+    await signOutOfMachineConsole(role);
+    forgetPartner();
+    setRole(null);
+  }
+
+  return [role, signOut];
+}
+
+function PartnerButton({ role, onSignOut }: { role: PartnerRole; onSignOut: () => void }) {
+  return (
+    <div className="inline-flex items-stretch rounded-md bg-primary-fill text-primary-foreground" data-testid="partner-menu">
+      <Button asChild variant="default" className="rounded-r-none bg-primary-fill font-bold text-primary-foreground hover:bg-primary-fill/90 cursor-pointer" data-testid="button-dashboard">
+        <Link href={signedInHome(role)} rel="nofollow">
+          DASHBOARD
+        </Link>
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="default"
+            aria-label="Account menu"
+            className="rounded-l-none border-l border-primary-foreground/25 bg-primary-fill px-2 text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
+            data-testid="button-account-menu"
+          >
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40 p-1.5">
+          <DropdownMenuItem onSelect={onSignOut} className="min-h-10 gap-2 cursor-pointer" data-testid="button-signout">
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const location = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [partner, signOut] = usePartner();
 
   /**
    * Six labels plus the login button overflow a 768px bar, which is why the desktop strip
@@ -65,16 +131,20 @@ export default function Navbar() {
                 </span>
               </Link>
             ))}
-            <Button
-              asChild
-              variant="default"
-              className="bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 font-bold cursor-pointer"
-              data-testid="button-login"
-            >
-              <Link href="/login" rel="nofollow">
-                LOGIN
-              </Link>
-            </Button>
+            {partner ? (
+              <PartnerButton role={partner} onSignOut={() => void signOut()} />
+            ) : (
+              <Button
+                asChild
+                variant="default"
+                className="bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 font-bold cursor-pointer"
+                data-testid="button-login"
+              >
+                <Link href="/login" rel="nofollow">
+                  LOGIN
+                </Link>
+              </Button>
+            )}
           </div>
 
           {/* Mobile Nav */}
@@ -99,15 +169,28 @@ export default function Navbar() {
                       </span>
                     </Link>
                   ))}
-                  <div className="border-t border-gray-200 pt-6">
-                    <Link href="/login" rel="nofollow">
+                  <div className="flex flex-col gap-4 border-t border-gray-200 pt-6">
+                    <Link href={partner ? signedInHome(partner) : "/login"} rel="nofollow">
                       <span
                         className="text-lg font-display tracking-wider text-primary transition-colors hover:text-primary/80 cursor-pointer block"
                         onClick={() => setIsOpen(false)}
                       >
-                        LOGIN
+                        {partner ? "DASHBOARD" : "LOGIN"}
                       </span>
                     </Link>
+                    {partner && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsOpen(false);
+                          void signOut();
+                        }}
+                        className="text-left text-lg font-display tracking-wider text-muted-foreground transition-colors hover:text-primary cursor-pointer"
+                        data-testid="button-signout-mobile"
+                      >
+                        SIGN OUT
+                      </button>
+                    )}
                   </div>
                 </div>
               </SheetContent>

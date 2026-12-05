@@ -27,6 +27,7 @@
  */
 
 import { forgetBearerSession, franchiseApiRequest, rememberBearerSession } from "./apiClient";
+import { forgetPartner } from "./partnerHint";
 import type { FranchiseOnboardingResult } from "@shared/franchise/onboarding/types";
 
 /**
@@ -165,6 +166,7 @@ const SIGN_IN_FAILED = {
  */
 export async function signOutOfFranchisePortal(): Promise<void> {
   await franchiseApiRequest("POST", "/franchise/logout");
+  forgetPartner();
   // The sandbox half of the same act. The route above expires the cookie; this drops the
   // bearer copy, which is the only credential a `localhost` tab actually had.
   forgetBearerSession();

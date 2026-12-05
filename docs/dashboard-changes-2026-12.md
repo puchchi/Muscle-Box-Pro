@@ -12,6 +12,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | 1A. App versions, list and detail | Done (2026-12-05), against the contract on backend branch `app-ota-reporting` |
 | 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md) |
 | 4. Different powder per machine | Frontend done for phase 1 (2026-12-05). Backend open: [docs/machine-powder-backend-requirements.md](machine-powder-backend-requirements.md) |
+| 6. Sign out top right, partners stay signed in | Frontend done (2026-12-06). Backend open: [docs/partner-session-backend-requirements.md](partner-session-backend-requirements.md) |
 | 1B. App versions page | Not started |
 
 ## Suggested order
@@ -212,3 +213,13 @@ Specified in [machine-powder-backend-requirements.md](machine-powder-backend-req
 | 3 | `gramsPerUnit`, grams in recipes, dispense and COGS in grams, migration | Needed |
 | 4 | Per-machine powder override, rebuild, COGS and item link | Needed |
 | 5 | New link paths in emails; optional middleware | Minor |
+| 6 | 30-day gym and franchise sessions, `expiresAt` on gym session | Needed |
+
+## 6. Sign out top right, and partners stay signed in
+
+- [x] Admin shell and admin machine console: Sign out moved from the sidebar to a top bar, top right (`ShellTopBar`)
+- [x] A gym or franchise sign-in is remembered in the browser for 30 days (`partnerHint`, never exceeding the session's `expiresAt`)
+- [x] Navbar shows **Dashboard** with a Sign out menu for a remembered partner, **Login** otherwise; desktop and mobile
+- [x] The nav checks the session once and drops the hint if the server no longer knows it
+- [x] Tests: hint expiry and corruption, navbar states, sign-in remembering only gym and franchise
+- [ ] Backend: sessions of 30 days, `expiresAt` on gym session ([requirements](partner-session-backend-requirements.md))

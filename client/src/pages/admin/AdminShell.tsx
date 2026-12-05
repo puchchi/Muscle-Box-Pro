@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CupSoda, Dumbbell, FileText, Inbox, LayoutDashboard, LogOut, MessageSquare, Store, type LucideIcon } from "lucide-react";
+import { CupSoda, Dumbbell, FileText, Inbox, LayoutDashboard, MessageSquare, Store, type LucideIcon } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { ADMIN_SESSION_QUERY_KEY, signOutAsAdmin, type AdminSession } from "@/lib/adminSession";
 import { forgetVerifiedSession } from "./useAdminGuard";
 import { BEARER_SESSION_ALLOWED, MBP_API_BASE_URL } from "@/lib/apiClient";
 import { formatIstDateTime } from "./adminFormat";
 import { CONSOLE_BASE } from "./machines/consolePaths";
+import { ShellTopBar } from "./ShellTopBar";
 
 /**
  * The chrome every signed-in admin page sits in: who you are, where you can go, how to leave.
@@ -41,15 +42,6 @@ export function AdminShell({
             <span className="block font-display text-sm font-black uppercase tracking-tight text-foreground">MBP admin</span>
             <span className="hidden text-xs text-muted-foreground lg:block">Gyms and franchises</span>
           </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer lg:hidden"
-            data-testid="button-signout-mobile"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            Sign out
-          </button>
         </div>
 
         <nav
@@ -83,19 +75,11 @@ export function AdminShell({
               {session.expiresAt ? formatIstDateTime(session.expiresAt) : "Unknown"}
             </span>
           </p>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="-ml-2 mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-            data-testid="button-signout"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden />
-            Sign out
-          </button>
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
+        <ShellTopBar onSignOut={handleSignOut} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
         <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
           {/*

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findSignedInRole, requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
+import { rememberPartner } from "@/lib/partnerHint";
 import { ADMIN_SESSION_QUERY_KEY } from "@/lib/adminSession";
 import { FRANCHISE_SESSION_QUERY_KEY } from "@/lib/franchiseSession";
 import { GYM_SESSION_QUERY_KEY } from "@/lib/gymSession";
@@ -78,6 +79,7 @@ const SESSION_KEYS: Partial<Record<ViewerRole, readonly string[]>> = {
 function handOnSession(role: ViewerRole, session: unknown) {
   const key = SESSION_KEYS[role];
   if (key && session != null) queryClient.setQueryData(key, session);
+  if (role === "gym" || role === "franchise") rememberPartner(role, (session as { expiresAt?: string | null } | null)?.expiresAt);
 }
 
 export function SignIn() {
@@ -91,7 +93,8 @@ export function SignIn() {
   useEffect(() => {
     let cancelled = false;
     findSignedInRole().then((found) => {
-      if (!found || cancelled) return;
+      if (cancelled) return;
+      if (!found) return;
       handOnSession(found.role, found.session);
       router.replace(signedInHome(found.role));
     });
