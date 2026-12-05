@@ -79,7 +79,7 @@ describe("Franchise dashboard in the console", () => {
       },
     });
     renderDashboard();
-    expect(await screen.findByTestId("machines-tab-machines")).toHaveAttribute("href", "/machines");
+    expect(await screen.findByTestId("machines-tab-machines")).toHaveAttribute("href", "/franchise/dashboard/console");
   });
 
   it("signs out of the franchise portal and returns to its sign-in", async () => {

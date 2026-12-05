@@ -51,6 +51,7 @@ import { Card, Row, RowGroup, type CardProps } from "../gym/portalCards";
 import { AdminChecking } from "../admin/AdminShell";
 import { MachinesShell, type PortalSection } from "../admin/machines/MachinesShell";
 import { MachinesHeader } from "../admin/machines/MachinesUi";
+import { consoleHref } from "../admin/machines/consolePaths";
 import { forgetVerifiedViewer } from "../admin/machines/viewer";
 import { formatIstDate, formatIstDateTime } from "../gym/istDates";
 
@@ -311,7 +312,7 @@ export function SalesPanel({ sales, machines }: { sales: SalesStats; machines?: 
           icon={IndianRupee}
           label="Sales this month"
           testId="metric-sales-month"
-          href="/machines/statistics"
+          href={consoleHref("franchise", "/statistics")}
           accent
         >
           <Figure
@@ -351,7 +352,7 @@ export function MachinesMetric({ allocation, fleet }: { allocation: number; flee
     );
   }
   return (
-    <MetricCard icon={Cpu} label="Your machines" testId="metric-machines" href="/machines">
+    <MetricCard icon={Cpu} label="Your machines" testId="metric-machines" href={consoleHref("franchise")}>
       <Figure
         value={count(fleet.machines)}
         caption={`${count(fleet.online)} online now. Your agreement has ${count(allocation)}.`}

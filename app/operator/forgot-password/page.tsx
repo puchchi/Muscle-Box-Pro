@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Page() {
-  redirect("/machines/forgot-password");
+  redirect("/admin-machines-dashboard/forgot-password");
 }

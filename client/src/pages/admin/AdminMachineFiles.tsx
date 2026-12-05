@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +69,7 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
       <MachinesHeader
         title={machine ? `Files · ${machine.deviceExtNo || machine.sn}` : "Files"}
         subtitle="Files the machine sent: log files, crash reports and settings backups. Times are IST."
-        back={{ href: `/machines/${encodeURIComponent(sn)}`, label: machine ? `${machine.deviceExtNo || sn} · ${machine.name}` : sn }}
+        back={{ href: `/${encodeURIComponent(sn)}`, label: machine ? `${machine.deviceExtNo || sn} · ${machine.name}` : sn }}
       />
       <ProblemPanel problem={problem} testId="files-error" />
 

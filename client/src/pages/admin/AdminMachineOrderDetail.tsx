@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { fetchMachine, fetchMaterials, fetchOrder } from "@/lib/adminMachineApi";
 import type { OrderDetail } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -64,9 +64,9 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
         title="Order"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/orders" className="text-primary hover:underline">
+            <ConsoleLink href="/orders" className="text-primary hover:underline">
               Orders
-            </Link>
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{orderId}</span>
           </span>

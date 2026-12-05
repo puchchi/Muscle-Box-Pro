@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { fetchFranchiseNetwork } from "@/lib/adminOwnershipApi";
 import type { FranchiseNetwork } from "@shared/admin/ownership";
 import type { OffboardingState } from "@shared/admin/gyms";
@@ -38,12 +38,12 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
       testId="card-franchise-network"
       action={
         <span className="flex gap-3 text-sm">
-          <Link href={`/machines/orders?${query}`} className="text-primary hover:underline" data-testid="franchise-orders-link">
+          <ConsoleLink href={`/orders?${query}`} className="text-primary hover:underline" data-testid="franchise-orders-link">
             Orders
-          </Link>
-          <Link href={`/machines/statistics?${query}`} className="text-primary hover:underline" data-testid="franchise-stats-link">
+          </ConsoleLink>
+          <ConsoleLink href={`/statistics?${query}`} className="text-primary hover:underline" data-testid="franchise-stats-link">
             Statistics
-          </Link>
+          </ConsoleLink>
         </span>
       }
     >
@@ -125,9 +125,9 @@ function countNote(network: FranchiseNetwork): string {
 
 function MachineLink({ sn }: { sn: string }) {
   return (
-    <Link href={`/machines/${encodeURIComponent(sn)}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
+    <ConsoleLink href={`/${encodeURIComponent(sn)}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
       {sn}
-    </Link>
+    </ConsoleLink>
   );
 }
 

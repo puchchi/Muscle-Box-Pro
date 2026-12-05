@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Page() {
-  redirect("/machines/sign-in");
+  redirect("/admin-machines-dashboard/sign-in");
 }

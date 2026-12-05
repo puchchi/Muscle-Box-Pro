@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useSearchParams } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -278,14 +278,14 @@ function OrderRef({ item }: { item: Feedback }) {
   if (!item.orderId) return <span className="text-muted-foreground">—</span>;
   if (item.orderLinked) {
     return (
-      <Link
-        href={`/machines/orders/${encodeURIComponent(item.orderId)}`}
+      <ConsoleLink
+        href={`/orders/${encodeURIComponent(item.orderId)}`}
         onClick={(event) => event.stopPropagation()}
         className="text-primary hover:underline"
         data-testid={`order-${item.id}`}
       >
         {item.orderId}
-      </Link>
+      </ConsoleLink>
     );
   }
   return (
@@ -407,13 +407,13 @@ function FeedbackDialog({
           <Detail label="Order">
             {current.orderId ? (
               current.orderLinked ? (
-                <Link
-                  href={`/machines/orders/${encodeURIComponent(current.orderId)}`}
+                <ConsoleLink
+                  href={`/orders/${encodeURIComponent(current.orderId)}`}
                   className="font-mono text-xs text-primary hover:underline"
                   data-testid="feedback-order"
                 >
                   {current.orderId}
-                </Link>
+                </ConsoleLink>
               ) : (
                 <span data-testid="feedback-order">
                   <span className="font-mono text-xs">{current.orderId}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Button } from "@/components/ui/button";
 import { formatInr, type ShopDrink } from "@shared/shop/shopSchema";
 import type { ShopAdminOrder } from "@shared/admin/shopAdminSchema";
@@ -67,9 +67,9 @@ function ShopOrderPage({ session, orderId }: { session: MachineViewer; orderId: 
         title="Shop order"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/shop-orders" className="text-primary hover:underline">
+            <ConsoleLink href="/shop-orders" className="text-primary hover:underline">
               Shop orders
-            </Link>
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{orderId}</span>
           </span>
@@ -168,9 +168,9 @@ function OrderCard({ order }: { order: ShopAdminOrder }) {
           <ShopStatusPill status={order.status} testId="shop-order-status" />
         </Row>
         <Row label="Machine">
-          <Link href={`/machines/${encodeURIComponent(order.sn)}`} className="text-primary hover:underline">
+          <ConsoleLink href={`/${encodeURIComponent(order.sn)}`} className="text-primary hover:underline">
             {order.machineName || order.sn}
-          </Link>
+          </ConsoleLink>
           {order.machineName && <span className="block font-mono text-xs text-muted-foreground">{order.sn}</span>}
         </Row>
         <Field label="Drink" value={order.drinkName || order.goodsId} />
@@ -178,9 +178,9 @@ function OrderCard({ order }: { order: ShopAdminOrder }) {
         {seesCustomers && (
           <Row label="Code" testId="shop-order-code">
             {order.code ? (
-              <Link href={`/machines/redeem-codes/${encodeURIComponent(order.code)}`} className="font-mono text-primary hover:underline">
+              <ConsoleLink href={`/redeem-codes/${encodeURIComponent(order.code)}`} className="font-mono text-primary hover:underline">
                 {order.code}
-              </Link>
+              </ConsoleLink>
             ) : (
               <span className="text-muted-foreground">None yet</span>
             )}

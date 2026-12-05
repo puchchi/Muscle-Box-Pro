@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
 import { Button } from "@/components/ui/button";
 import { fetchMachineVoices, setMachineVoices } from "@/lib/adminMachineApi";
 import type { MachineVoices } from "@shared/admin/machinesSchema";
@@ -84,9 +84,9 @@ export function MachineVoicesTab({ sn, onSaved }: { sn: string; onSaved: () => v
             <VoiceSlots files={files} onChange={setFiles} inherited={data.defaults.positions} errors={errors} onUploading={setUploading} />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
               {canEditDefaults ? (
-                <Link href="/machines/voices" className="text-xs font-semibold text-primary hover:underline">
+                <ConsoleLink href="/voices" className="text-xs font-semibold text-primary hover:underline">
                   Edit the default prompts
-                </Link>
+                </ConsoleLink>
               ) : (
                 <span />
               )}

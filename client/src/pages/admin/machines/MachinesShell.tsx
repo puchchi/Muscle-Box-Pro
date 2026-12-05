@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
+import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
   BarChart3,
@@ -47,51 +49,51 @@ const PORTAL_GROUPS: Partial<Record<ViewerRole, { label: string; items: Readonly
   },
 };
 
-export const homeFor = (role: ViewerRole) => PORTAL_GROUPS[role]?.items[0].href ?? "/machines";
+export const homeFor = (role: ViewerRole) => PORTAL_GROUPS[role]?.items[0].href ?? consoleHref(role);
 
 const GROUPS = [
   {
     label: "Fleet",
     items: [
-      { href: "/machines", label: "Machines", id: "machines", icon: CupSoda, needs: "machines.list.view" },
-      { href: "/machines/statistics", label: "Statistics", id: "statistics", icon: BarChart3, needs: "stats.view" },
-      { href: "/machines/logs", label: "Logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
-      { href: "/machines/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
+      { href: "/", label: "Machines", id: "machines", icon: CupSoda, needs: "machines.list.view" },
+      { href: "/statistics", label: "Statistics", id: "statistics", icon: BarChart3, needs: "stats.view" },
+      { href: "/logs", label: "Logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
+      { href: "/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
     ],
   },
   {
     label: "Sales",
     items: [
-      { href: "/machines/orders", label: "Orders", id: "orders", icon: ClipboardList, needs: "orders.view" },
-      { href: "/machines/shop-orders", label: "Shop orders", id: "shopOrders", icon: ShoppingBag, needs: "shopOrders.view", shop: true },
-      { href: "/machines/customers", label: "Customers", id: "customers", icon: Users, needs: "customers.view", shop: true },
-      { href: "/machines/redeem-codes", label: "Redeem codes", id: "redeemCodes", icon: Ticket, needs: "redeemCodes.view" },
-      { href: "/machines/feedback", label: "Feedback", id: "feedback", icon: MessageSquare, needs: "feedback.view" },
+      { href: "/orders", label: "Orders", id: "orders", icon: ClipboardList, needs: "orders.view" },
+      { href: "/shop-orders", label: "Shop orders", id: "shopOrders", icon: ShoppingBag, needs: "shopOrders.view", shop: true },
+      { href: "/customers", label: "Customers", id: "customers", icon: Users, needs: "customers.view", shop: true },
+      { href: "/redeem-codes", label: "Redeem codes", id: "redeemCodes", icon: Ticket, needs: "redeemCodes.view" },
+      { href: "/feedback", label: "Feedback", id: "feedback", icon: MessageSquare, needs: "feedback.view" },
     ],
   },
   {
     label: "Inventory",
     items: [
-      { href: "/machines/inventory", label: "Stock", id: "inventory", icon: Warehouse, needs: "inventory.view" },
-      { href: "/machines/inventory/costs", label: "Cost of drinks", id: "costs", icon: IndianRupee, needs: "inventory.view" },
-      { href: "/machines/assets", label: "Machine assets", id: "assets", icon: Container, needs: "assets.view" },
+      { href: "/inventory", label: "Stock", id: "inventory", icon: Warehouse, needs: "inventory.view" },
+      { href: "/inventory/costs", label: "Cost of drinks", id: "costs", icon: IndianRupee, needs: "inventory.view" },
+      { href: "/assets", label: "Machine assets", id: "assets", icon: Container, needs: "assets.view" },
     ],
   },
   {
     label: "Menu",
     items: [
-      { href: "/machines/goods", label: "Goods library", id: "goods", icon: Package, needs: "goodsLibrary.view" },
-      { href: "/machines/materials", label: "Materials", id: "materials", icon: Boxes, needs: "materials.view" },
-      { href: "/machines/discounts", label: "Discounts", id: "discounts", icon: Percent, needs: "discounts.view" },
-      { href: "/machines/new-products", label: "New products", id: "newProducts", icon: Sparkles, needs: "newProducts.view" },
+      { href: "/goods", label: "Goods library", id: "goods", icon: Package, needs: "goodsLibrary.view" },
+      { href: "/materials", label: "Materials", id: "materials", icon: Boxes, needs: "materials.view" },
+      { href: "/discounts", label: "Discounts", id: "discounts", icon: Percent, needs: "discounts.view" },
+      { href: "/new-products", label: "New products", id: "newProducts", icon: Sparkles, needs: "newProducts.view" },
     ],
   },
   {
     label: "On screen",
     items: [
-      { href: "/machines/ads", label: "Ads", id: "ads", icon: MonitorPlay, needs: "ads.view" },
-      { href: "/machines/voices", label: "Voice prompts", id: "voices", icon: Volume2, needs: "voiceDefaults.view" },
-      { href: "/machines/qr", label: "QR and logo", id: "qr", icon: QrCode, needs: "qr.view" },
+      { href: "/ads", label: "Ads", id: "ads", icon: MonitorPlay, needs: "ads.view" },
+      { href: "/voices", label: "Voice prompts", id: "voices", icon: Volume2, needs: "voiceDefaults.view" },
+      { href: "/qr", label: "QR and logo", id: "qr", icon: QrCode, needs: "qr.view" },
     ],
   },
 ] as const satisfies ReadonlyArray<{ label: string; items: ReadonlyArray<NavItem> }>;
@@ -105,7 +107,9 @@ const visibleGroups = (viewer: MachineViewer) => [
   ...(PORTAL_GROUPS[viewer.role] ? [PORTAL_GROUPS[viewer.role]!] : []),
   ...GROUPS.map((g) => ({
     label: g.label,
-    items: (g.items as ReadonlyArray<NavItem>).filter((s) => (!s.shop || shopConfigured) && allows(viewer, s.needs)),
+    items: (g.items as ReadonlyArray<NavItem>)
+      .filter((s) => (!s.shop || shopConfigured) && allows(viewer, s.needs))
+      .map((s) => ({ ...s, href: consoleHref(viewer.role, s.href) })),
   })).filter((g) => g.items.length > 0),
 ];
 
@@ -125,9 +129,9 @@ export function NoAccess() {
     <div className="rounded-xl border border-border bg-card px-5 py-8 text-center" data-testid="machines-no-access">
       <p className="font-semibold text-foreground">You don&apos;t have access to this page.</p>
       <p className="mt-1 text-sm text-muted-foreground">
-        <Link href="/machines" className="text-primary hover:underline">
+        <ConsoleLink href="/" className="text-primary hover:underline">
           Go to your machines
-        </Link>
+        </ConsoleLink>
       </p>
     </div>
   );

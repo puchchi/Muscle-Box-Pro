@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -151,10 +151,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         action={
           canEdit && (
             <Button asChild className="rounded-xl" data-testid="button-new-good">
-              <Link href="/machines/goods/new">
+              <ConsoleLink href="/goods/new">
                 <Plus className="h-4 w-4" aria-hidden />
                 New goods
-              </Link>
+              </ConsoleLink>
             </Button>
           )
         }
@@ -239,7 +239,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
             <NoData colSpan={11} loading={loading} />
           ) : (
             rows.map((good) => {
-              const editHref = `/machines/goods/${encodeURIComponent(good.goodsId)}`;
+              const editHref = `/goods/${encodeURIComponent(good.goodsId)}`;
               const subtitle = [good.nameEn, good.spec].filter(Boolean).join(" · ");
               return (
                 <tr key={good.goodsId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-good-${good.goodsId}`}>
@@ -262,9 +262,9 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           {canEdit ? (
-                            <Link href={editHref} className="font-semibold text-foreground hover:underline">
+                            <ConsoleLink href={editHref} className="font-semibold text-foreground hover:underline">
                               {good.name}
-                            </Link>
+                            </ConsoleLink>
                           ) : (
                             <span className="font-semibold text-foreground">{good.name}</span>
                           )}
@@ -297,13 +297,13 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                   <Cell align="right" className="whitespace-nowrap">
                     {canEdit && (
                       <span className="inline-flex items-center gap-1">
-                        <Link
+                        <ConsoleLink
                           href={editHref}
                           className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary hover:bg-secondary"
                           data-testid={`edit-${good.goodsId}`}
                         >
                           Edit
-                        </Link>
+                        </ConsoleLink>
                         <RowMenu
                           good={good}
                           disabled={busy}

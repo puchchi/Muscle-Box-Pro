@@ -104,7 +104,7 @@ describe("goods library Rating column", () => {
     render(<AdminMachineGoods />);
     const rated = await screen.findByTestId("rating-a");
     expect(rated).toHaveTextContent("★ 4.6 (23)");
-    expect(rated).toHaveAttribute("href", "/machines/feedback?type=review");
+    expect(rated).toHaveAttribute("href", "/admin-machines-dashboard/feedback?type=review");
     expect(rated).toHaveAccessibleName("Rated 4.6 out of 5 from 23 reviews. Open reviews.");
     expect(screen.getByTestId("rating-b")).toHaveTextContent("—");
     expect(screen.getByTestId("rating-b").tagName).not.toBe("A");
@@ -120,7 +120,7 @@ describe("machine goods Rating column", () => {
     render(<MachineGoodsTab sn="SN 1" />);
     const rated = await screen.findByTestId("rating-g1");
     expect(rated).toHaveTextContent("★ 5.0 (1)");
-    expect(rated).toHaveAttribute("href", "/machines/feedback?type=review&sn=SN+1");
+    expect(rated).toHaveAttribute("href", "/admin-machines-dashboard/feedback?type=review&sn=SN+1");
     expect(rated).toHaveAccessibleName("Rated 5.0 out of 5 from 1 review. Open reviews.");
   });
 });

@@ -293,7 +293,7 @@ describe("GymDashboard", () => {
     expect(screen.queryByTestId("card-machine")).toBeNull();
     expect(screen.queryByTestId("card-statements")).toBeNull();
     expect(screen.queryByTestId("card-deposit")).toBeNull();
-    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/machines");
+    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/gym/dashboard/console");
   });
 
   it("shows the account record when its tab is chosen", async () => {

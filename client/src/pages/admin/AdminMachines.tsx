@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink, useConsoleHref } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { ChevronRight, CupSoda, KeyRound, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -156,10 +156,10 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
 
   const addButton = can("machines.add.edit") ? (
     <Button asChild className="rounded-xl" data-testid="button-add-machine">
-      <Link href="/machines/new">
+      <ConsoleLink href="/new">
         <Plus className="h-4 w-4" aria-hidden />
         Add machine
-      </Link>
+      </ConsoleLink>
     </Button>
   ) : null;
   const showSales = can("machines.salesToday.view");
@@ -214,8 +214,8 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               />
             </div>
             {showSales && (
-              <Link
-                href="/machines/orders"
+              <ConsoleLink
+                href="/orders"
                 className="flex items-center gap-6 rounded-2xl border border-border bg-card px-4 py-3 transition-colors hover:border-muted-foreground/40"
                 data-testid="tile-today"
               >
@@ -232,7 +232,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                   </span>
                 </span>
                 <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" aria-hidden />
-              </Link>
+              </ConsoleLink>
             )}
           </section>
 
@@ -461,21 +461,22 @@ function HealthTile({
 
 function MachineTableRow({ row, showOwner }: { row: MachineRow; showOwner: boolean }) {
   const router = useRouter();
-  const href = `/machines/${encodeURIComponent(row.sn)}`;
+  const toConsole = useConsoleHref();
+  const href = `/${encodeURIComponent(row.sn)}`;
   return (
     <tr
-      onClick={() => router.push(href)}
+      onClick={() => router.push(toConsole(href))}
       className="cursor-pointer transition-colors hover:bg-secondary/40"
       data-testid={`row-machine-${row.sn}`}
     >
       <Cell className="min-w-[11rem]">
-        <Link
+        <ConsoleLink
           href={href}
           onClick={(event) => event.stopPropagation()}
           className="font-semibold text-foreground hover:underline"
         >
           {row.deviceExtNo || row.name || row.sn}
-        </Link>
+        </ConsoleLink>
         {row.deviceExtNo && row.name && <span className="block text-sm text-foreground/80">{row.name}</span>}
         <span className="block font-mono text-[11px] text-muted-foreground">{row.sn}</span>
       </Cell>

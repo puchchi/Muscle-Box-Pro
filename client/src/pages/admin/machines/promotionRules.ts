@@ -8,8 +8,8 @@ export const PROMOTION_NAME_MAX = 40;
 export const MAX_PROMOTION_ITEMS = 100;
 
 export const KIND_COPY: Record<PromotionKind, { title: string; one: string; href: string; section: "discounts" | "newProducts" }> = {
-  discount: { title: "Discounts", one: "discount", href: "/machines/discounts", section: "discounts" },
-  new: { title: "New products", one: "new-product promotion", href: "/machines/new-products", section: "newProducts" },
+  discount: { title: "Discounts", one: "discount", href: "/discounts", section: "discounts" },
+  new: { title: "New products", one: "new-product promotion", href: "/new-products", section: "newProducts" },
 };
 
 export const PROMOTION_STATUS_LABEL: Record<PromotionStatus, { text: string; className: string }> = {

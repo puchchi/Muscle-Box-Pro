@@ -8,6 +8,7 @@ import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
 import { adminViewer, type MachineViewer, type Permission } from "@shared/admin/viewerSchema";
 import { forgetVerifiedSession } from "../useAdminGuard";
+import { SIGN_IN_PAGE } from "./consolePaths";
 
 // Components rendered outside a shell (tests, mostly) behave as an admin, which is what they were written for.
 const ViewerContext = createContext<MachineViewer>(adminViewer("MBP admin", ""));
@@ -21,7 +22,7 @@ export function useCan(): (permission: Permission) => boolean {
   return (permission) => viewer.can.has(permission);
 }
 
-export const SIGN_IN_PAGE = "/machines/sign-in";
+export { SIGN_IN_PAGE };
 
 export type MachineGuard = { state: "checking"; session: null } | { state: "ready"; session: MachineViewer };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { deleteRedeemCode, fetchRedeemCode, fetchRedeemUses, setRedeemCodeDisabled, updateRedeemCode } from "@/lib/adminMachineApi";
@@ -29,6 +29,7 @@ import {
   ProblemPanel,
   type Problem,
 } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachineRedeemCodeDetail({ code }: { code: string }) {
   const guard = useMachineGuard();
@@ -99,7 +100,7 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
       return;
     }
     setFlash({ notice: `${code.code} deleted.` });
-    router.push("/machines/redeem-codes");
+    router.push(consoleHref(session.role, "/redeem-codes"));
   }
 
   const status = code ? CODE_STATUS_LABEL[code.status] : null;
@@ -111,9 +112,9 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
         title={code ? code.code : "Redeem code"}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/redeem-codes" className="text-primary hover:underline">
+            <ConsoleLink href="/redeem-codes" className="text-primary hover:underline">
               Redeem codes
-            </Link>
+            </ConsoleLink>
             {code && (
               <>
                 <span aria-hidden>·</span>
@@ -263,9 +264,9 @@ function UsageCard({ uses }: { uses: RedeemUse[] | null }) {
                   </Cell>
                   <Cell>{u.goodsName}</Cell>
                   <Cell>
-                    <Link href={`/machines/orders/${encodeURIComponent(u.orderId)}`} className="font-mono text-xs text-primary hover:underline">
+                    <ConsoleLink href={`/orders/${encodeURIComponent(u.orderId)}`} className="font-mono text-xs text-primary hover:underline">
                       {u.orderId}
-                    </Link>
+                    </ConsoleLink>
                   </Cell>
                   <Cell className="text-xs">
                     {u.returned ? (

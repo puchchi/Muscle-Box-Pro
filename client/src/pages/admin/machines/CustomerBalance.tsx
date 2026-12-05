@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
 import { Button } from "@/components/ui/button";
 import { formatInr } from "@shared/shop/shopSchema";
 import type { ShopLedgerEntry, ShopPayout, ShopTopUp } from "@shared/admin/shopAdminSchema";
@@ -102,9 +102,9 @@ export function CustomerBalance({
                     <Cell>{LEDGER_LABEL[e.kind]}</Cell>
                     <Cell className="whitespace-nowrap font-mono text-xs">
                       {e.shopOrderId ? (
-                        <Link href={shopOrderHref(e.shopOrderId)} className="text-primary hover:underline">
+                        <ConsoleLink href={shopOrderHref(e.shopOrderId)} className="text-primary hover:underline">
                           {e.shopOrderId}
-                        </Link>
+                        </ConsoleLink>
                       ) : (
                         (e.payoutId ?? e.topUpId ?? "")
                       )}

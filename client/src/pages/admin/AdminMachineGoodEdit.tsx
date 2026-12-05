@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { fetchGood, fetchModels, updateGood } from "@/lib/adminMachineApi";
 import type { Good, MachineModel } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -45,9 +45,9 @@ function EditGood({ session, goodsId }: { session: MachineViewer; goodsId: strin
         title={good ? good.name : "Goods"}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/goods" className="text-primary hover:underline">
+            <ConsoleLink href="/goods" className="text-primary hover:underline">
               Goods library
-            </Link>
+            </ConsoleLink>
             {good && (
               <span className="text-xs">
                 Listed on {good.machinesListed} machine{good.machinesListed === 1 ? "" : "s"}. Last edited{" "}

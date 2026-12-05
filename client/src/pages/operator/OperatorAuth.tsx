@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { OPERATOR_ID_PATTERN } from "@shared/admin/operatorsSchema";
 import { forgetVerifiedViewer, resolveViewer } from "../admin/machines/viewer";
+import { FORGOT_PASSWORD_PAGE, SIGN_IN_PAGE } from "../admin/machines/consolePaths";
 import { homeFor } from "../admin/machines/MachinesShell";
 import { FormNotice } from "@/components/auth/FormNotice";
 
@@ -136,7 +137,7 @@ export function MachinesSignIn() {
             <label htmlFor="console-password" className="text-gray-700 text-sm font-semibold">
               Password
             </label>
-            <Link href="/machines/forgot-password" className="text-xs text-primary hover:text-primary/80 font-medium">
+            <Link href={FORGOT_PASSWORD_PAGE} className="text-xs text-primary hover:text-primary/80 font-medium">
               Forgot password?
             </Link>
           </div>
@@ -230,7 +231,7 @@ export function MachinesForgotPassword() {
         Sign in with an operator ID? Ask the person who added you to set a new password.
       </p>
       <p className="text-muted-foreground text-sm text-center mt-6">
-        <Link href="/machines/sign-in" className="text-primary hover:text-primary/80 font-semibold">
+        <Link href={SIGN_IN_PAGE} className="text-primary hover:text-primary/80 font-semibold">
           Back to sign in
         </Link>
       </p>

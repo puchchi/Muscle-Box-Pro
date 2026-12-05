@@ -8,6 +8,7 @@ import { ADMIN_SESSION_QUERY_KEY, signOutAsAdmin, type AdminSession } from "@/li
 import { forgetVerifiedSession } from "./useAdminGuard";
 import { BEARER_SESSION_ALLOWED, MBP_API_BASE_URL } from "@/lib/apiClient";
 import { formatIstDateTime } from "./adminFormat";
+import { CONSOLE_BASE } from "./machines/consolePaths";
 
 /**
  * The chrome every signed-in admin page sits in: who you are, where you can go, how to leave.
@@ -61,7 +62,7 @@ export function AdminShell({
             </NavLink>
           ))}
           <div className="hidden lg:my-2 lg:block lg:border-t lg:border-border" aria-hidden />
-          <NavLink href="/machines" pathname={pathname} testId="link-machines" icon={CupSoda}>
+          <NavLink href={CONSOLE_BASE.admin} pathname={pathname} testId="link-machines" icon={CupSoda}>
             Machine console
           </NavLink>
         </nav>

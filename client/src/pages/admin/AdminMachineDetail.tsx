@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fetchMachine, fetchModels } from "@/lib/adminMachineApi";
 import type { Machine, MachineModel } from "@shared/admin/machinesSchema";
@@ -103,9 +103,9 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
         title={machine ? `${machine.deviceExtNo || machine.sn} · ${machine.name}` : "Machine"}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines" className="text-primary hover:underline">
+            <ConsoleLink href="/" className="text-primary hover:underline">
               Machines
-            </Link>
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{sn}</span>
             {machine && (
@@ -139,22 +139,22 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
           (showLogs || showFiles) && (
             <span className="flex gap-4">
               {showLogs && (
-                <Link
-                  href={`/machines/logs?sn=${encodeURIComponent(sn)}`}
+                <ConsoleLink
+                  href={`/logs?sn=${encodeURIComponent(sn)}`}
                   className="text-sm font-semibold text-primary hover:underline"
                   data-testid="link-machine-logs"
                 >
                   Logs
-                </Link>
+                </ConsoleLink>
               )}
               {showFiles && (
-                <Link
-                  href={`/machines/${encodeURIComponent(sn)}/files`}
+                <ConsoleLink
+                  href={`/${encodeURIComponent(sn)}/files`}
                   className="text-sm font-semibold text-primary hover:underline"
                   data-testid="link-machine-files"
                 >
                   Files
-                </Link>
+                </ConsoleLink>
               )}
             </span>
           )

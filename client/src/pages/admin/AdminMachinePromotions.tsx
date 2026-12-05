@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { deletePromotion, fetchPromotions, setPromotionPaused } from "@/lib/adminMachineApi";
@@ -130,10 +130,10 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         action={
           canEdit && (
             <Button asChild className="rounded-xl cursor-pointer">
-              <Link href={`${copy.href}/new`} data-testid="button-add-promotion">
+              <ConsoleLink href={`${copy.href}/new`} data-testid="button-add-promotion">
                 <Plus className="h-4 w-4" aria-hidden />
                 Add {copy.one}
-              </Link>
+              </ConsoleLink>
             </Button>
           )
         }
@@ -194,9 +194,9 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
                 <tr key={p.promoId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-promotion-${p.promoId}`}>
                   <Cell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{p.no}</Cell>
                   <Cell className="min-w-[9rem]">
-                    <Link href={href} className="font-semibold text-foreground hover:text-primary">
+                    <ConsoleLink href={href} className="font-semibold text-foreground hover:text-primary">
                       {p.name}
-                    </Link>
+                    </ConsoleLink>
                   </Cell>
                   <Cell className="min-w-[10rem] text-xs text-muted-foreground">
                     <GoodsSummary promotion={p} />
@@ -217,9 +217,9 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
                   </Cell>
                   <Cell>
                     <span className="flex gap-3 whitespace-nowrap">
-                      <Link href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-promotion-${p.promoId}`}>
+                      <ConsoleLink href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-promotion-${p.promoId}`}>
                         {canEdit ? "Edit" : "View"}
-                      </Link>
+                      </ConsoleLink>
                       {canEdit && p.status !== "ended" && (
                         <button
                           type="button"

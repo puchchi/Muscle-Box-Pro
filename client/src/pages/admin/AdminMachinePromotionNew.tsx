@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { createPromotion } from "@/lib/adminMachineApi";
 import type { PromotionKind } from "@shared/admin/machinesSchema";
@@ -14,6 +14,7 @@ import { setFlash } from "./machines/flash";
 import { useGoodsAndMachines } from "./machines/usePromotionRefs";
 import { KIND_COPY, overlapWarning, savedNotice } from "./machines/promotionRules";
 import { MachinesHeader, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachinePromotionNew({ kind }: { kind: PromotionKind }) {
   const guard = useMachineGuard();
@@ -32,9 +33,9 @@ function NewPromotion({ session, kind }: { session: MachineViewer; kind: Promoti
       <MachinesHeader
         title={`Add ${copy.one}`}
         subtitle={
-          <Link href={copy.href} className="text-primary hover:underline">
+          <ConsoleLink href={copy.href} className="text-primary hover:underline">
             {copy.title}
-          </Link>
+          </ConsoleLink>
         }
       />
       <ProblemPanel problem={problem} testId="promotion-refs-error" />
@@ -48,7 +49,7 @@ function NewPromotion({ session, kind }: { session: MachineViewer; kind: Promoti
           onSubmit={(input) => createPromotion(kind, input)}
           onSaved={(saved) => {
             setFlash({ notice: savedNotice(saved.promotion, `${saved.promotion.name} added.`), warning: overlapWarning(saved.overlaps) });
-            router.push(`${copy.href}/${encodeURIComponent(saved.promotion.promoId)}`);
+            router.push(consoleHref(session.role, `${copy.href}/${encodeURIComponent(saved.promotion.promoId)}`));
           }}
         />
       ) : (

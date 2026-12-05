@@ -11,7 +11,7 @@ describe("franchise dashboard machines figure", () => {
     expect(card).toHaveTextContent("Your machines");
     expect(card).toHaveTextContent("1");
     expect(card).toHaveTextContent("0 online now. Your agreement has 5.");
-    expect(card).toHaveAttribute("href", "/machines");
+    expect(card).toHaveAttribute("href", "/franchise/dashboard/console");
   });
 
   it("falls back to the agreement when the console can't be read", () => {

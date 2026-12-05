@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { deletePromotion, fetchPromotion, setPromotionPaused, updatePromotion } from "@/lib/adminMachineApi";
@@ -17,6 +17,7 @@ import { setFlash, takeFlash } from "./machines/flash";
 import { useGoodsAndMachines } from "./machines/usePromotionRefs";
 import { KIND_COPY, overlapWarning, PROMOTION_STATUS_LABEL, savedNotice } from "./machines/promotionRules";
 import { ConfirmDialog, formatIstStamp, formatRupees, MachinesHeader, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachinePromotionDetail({ kind, promoId }: { kind: PromotionKind; promoId: string }) {
   const guard = useMachineGuard();
@@ -86,7 +87,7 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
       return;
     }
     setFlash({ notice: promotion.status === "active" ? `${promotion.name} deleted. ${REFRESH_NOTE}` : `${promotion.name} deleted.` });
-    router.push(copy.href);
+    router.push(consoleHref(session.role, copy.href));
   }
 
   const status = promotion ? PROMOTION_STATUS_LABEL[promotion.status] : null;
@@ -97,9 +98,9 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
         title={promotion ? promotion.name : copy.title}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href={copy.href} className="text-primary hover:underline">
+            <ConsoleLink href={copy.href} className="text-primary hover:underline">
               {copy.title}
-            </Link>
+            </ConsoleLink>
             {promotion && (
               <>
                 <span aria-hidden>·</span>

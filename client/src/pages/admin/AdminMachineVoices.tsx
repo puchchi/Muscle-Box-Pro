@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Button } from "@/components/ui/button";
 import { fetchVoices, setVoiceDefaults } from "@/lib/adminMachineApi";
 import type { Voices } from "@shared/admin/machinesSchema";
@@ -153,13 +153,13 @@ function VoicesPage({ session }: { session: MachineViewer }) {
                           {o.positions.length === 1 ? "Position" : "Positions"} {o.positions.join(", ")}
                         </Cell>
                         <Cell>
-                          <Link
-                            href={`/machines/${encodeURIComponent(o.sn)}?tab=voices`}
+                          <ConsoleLink
+                            href={`/${encodeURIComponent(o.sn)}?tab=voices`}
                             className="text-xs font-semibold text-primary hover:underline"
                             data-testid={`edit-override-${o.sn}`}
                           >
                             Edit
-                          </Link>
+                          </ConsoleLink>
                         </Cell>
                       </tr>
                     ))

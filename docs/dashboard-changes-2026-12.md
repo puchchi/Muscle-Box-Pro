@@ -1,0 +1,203 @@
+# Dashboard changes: todo, current state and backend needs
+
+Written 2026-12-04. Repos: frontend `Muscle-Box-Pro`, backend `mbp-backend` (`services/machine`), machine app `mbp-machine`.
+Everything under "Current state" was checked in code or in the repos' docs, not assumed.
+
+## Status
+
+| Item | State |
+| --- | --- |
+| 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |
+| 2. One login | Not started |
+| 1A. App versions, list and detail | Not started |
+| 3. Real grams for powder | Not started |
+| 4. Different powder per machine | Not started |
+| 1B. App versions page | Not started |
+
+## Suggested order
+
+1. **5. Rename `/machines` and make it admin-only.** Do it first: every new page below would otherwise be built twice.
+2. **2. One login screen.** Frontend only.
+3. **1A. App versions on the machines list and detail.** Backend is ready on branch `app-ota-reporting`.
+4. **3. Real grams for powder.** Needs backend.
+5. **4. Different powder per machine in the same jar.** Builds on 3 and needs backend.
+6. **1B. App versions page (releases, offers, approval).** Backend not started; build against a mock.
+
+## Decisions needed before building
+
+| # | Question | Why it matters | Recommendation |
+| --- | --- | --- | --- |
+| D1 | When `/machines` becomes admin-only, what do franchise, gym and operator get? | Franchise today uses the machine console for everything in the franchise guide (machines, statistics, orders, stock, remote control). Gym links to it. Operators sign in on it | Keep the console components, mount them under each role's own prefix (see item 5). Nobody loses a feature |
+| D2 | A person with the same email as a gym owner and a franchise owner: which dashboard? | A single login tries franchise first, then gym | Backend returns all roles for the account; UI shows a chooser. Until then: franchise wins, documented |
+| D3 | Item 3: replace "Consume rate" with what? | See item 3 | `gramsPerUnit` (grams of powder per board unit), set per material |
+| D4 | Item 4: do two machines differ in the same jar by **brand of the same flavour**, or by **flavour**? | Brand swap only needs a different calibration and cost per machine. A flavour swap also changes which drinks the machine can sell | Phase 1 covers brand swap (jar stays the recipe's reference). Flavour swap is phase 2 |
+
+## 1. App versions (handoff from the machine agent)
+
+Source: `mbp-machine/docs/HANDOFF-DASHBOARD-APP-VERSIONS.md`. Admins only; franchise, gym and operator must see nothing new and no empty column.
+
+### Current state
+
+- Backend Part A (version, update state and GS fields on `GET machines` and `GET machines/{sn}`, new filters, `appVersions` counts) is committed on `mbp-backend` branch `app-ota-reporting` (commit `0957ddb`), not yet on `main` or sandbox.
+- Backend Part B (`apps/releases`, `apps/offers`, `apps/audit`, `apk` upload kind, `apps.*` permissions) does not exist yet.
+- Frontend: `machineRowSchema` and `machineSchema` in `shared/admin/machinesSchema.ts` ignore unknown keys, so nothing breaks today. `MachineListFilters` in `shared/admin/machines.ts` has no app filters. `PERMISSIONS` in `shared/admin/viewerSchema.ts` mirrors the backend list and has no `apps.*`. `UploadKind` has no `apk`.
+
+### Part A tasks
+
+- [ ] Schema: add the ten optional fields to `machineRowSchema` and `machineSchema`; add `appVersions` to `machineListSchema`. Absent key means "not yours to see".
+- [ ] Filters: `appVersion`, `updateState`, `gsEnabled`, `notLatest` in `MachineListFilters`, `AdminMachines.tsx` and the query string.
+- [ ] Machines list: **App** column (name, small code, build in tooltip, `—` when null) and **GS** column (red Enabled badge). Shown only when the response carries the fields, so other roles get no empty column.
+- [ ] Per-version count strip above the table, each count applies the App version filter.
+- [ ] Machine detail: **App** panel next to Machine facts (version, build, reported time, update-state chip with the handoff colours, `updateError`, offered version, `gsApps` table with friendly names). Grey the chip with "as of" when `appReportedAt` is stale on an offline machine.
+- [ ] Fleet warnings: "GS enabled on N" and "Update failed on N", linking to the filtered list. Counts can come from `GET machines?gsEnabled=yes&pageSize=1` and `?updateState=failed&pageSize=1` (`total`), so no backend change.
+- [ ] Tests for admin and for franchise (nothing new rendered).
+
+### Part B tasks (mock first)
+
+- [ ] `PERMISSIONS`: `apps.view`, `apps.edit`, `apps.approve.edit` (the backend list in `services/machine/src/admin/lib/permissions.ts` must gain them in the same order).
+- [ ] `UploadKind` gains `apk`; reuse `uploadMachineFile` with a progress callback (it uses `fetch`, so progress needs `XMLHttpRequest` for the PUT).
+- [ ] API client and Zod schemas for `Release`, `Offer`, audit rows (contract in handoff section 5).
+- [ ] App versions page: releases table with live counts, fleet table, New release dialog (shows what the backend found, or its refusal sentence), Offer to machines (picker, no "all", cap 50, canary message shown as given), pending offers with Approve (disabled for the requester, "needs a second admin") and Reject, active offers with Stop and its explanation, audit list.
+- [ ] Nav item in the console shell, shown only with `apps.view`.
+
+### Backend needs
+
+- Merge and deploy `app-ota-reporting` to sandbox, then prod.
+- Build Part B routes and permissions per the handoff contract.
+
+## 2. One login screen for gym and franchise
+
+### Current state
+
+- Four sign-in screens exist: `/gym/login` (`GymLogin.tsx`), `/franchise/login` (`FranchiseLogin.tsx`), `/admin/login`, and `/machines/sign-in` (`OperatorAuth.tsx`).
+- **`/machines/sign-in` already is a merged login.** `client/src/lib/machineConsoleSignIn.ts` tries admin, franchise and gym by email (operator by ID) one after another and reports only wrong, throttled or network, so it does not reveal which kind of account an email is.
+- Each role has its own cookie (`mbp_admin`, `mbp_franchise`, `mbp_gym`, `mbp_operator`) and its own session endpoint. Dashboards guard themselves and redirect to their own login when signed out.
+- `homeFor(role)` in `MachinesShell.tsx` sends franchise to `/franchise/dashboard`, but **gym and operator fall through to `/machines`**, not `/gym/dashboard`. A gym owner who signs in on the console screen lands in the machine console.
+- Password reset: `requestMachineConsolePasswordReset` already asks both the franchise and gym endpoints. Set-password invite pages stay per role because they are keyed by the emailed handle.
+
+### Tasks
+
+- [ ] New `/login` page built on `signInToMachineConsole`, with email (and operator ID, if operators stay on it) and password.
+- [ ] After sign-in: franchise to `/franchise/dashboard`, gym to `/gym/dashboard`, admin to `/admin`, operator to the operator console. Fix `homeFor` so gym goes to `/gym/dashboard`.
+- [ ] `/gym/login`, `/franchise/login` and `/machines/sign-in` become redirects to `/login` (and `/gym/forgot-password`, `/franchise/forgot-password` to one forgot page).
+- [ ] Point every hard-coded link at `/login`: Navbar (`components/layout/Navbar.tsx:51-52`), footer (`components/footer/index.tsx:90,100`), `Franchise.tsx:2077`, `GymPartnership.tsx:1080`, onboarding done screens (`onboarding/OnboardingFlow.tsx:622`, `franchise/onboarding/FranchiseOnboardingFlow.tsx:615`, both `StepDone.tsx`), set-password pages, `AuthCallback.tsx:20`, dashboard signed-out redirects (`GymDashboard.tsx`, `FranchiseDashboard.tsx`), `next.config.mjs:274-276`.
+- [ ] Decide where `/admin/login` stands (keep it separate; admin is already reachable from the combined form).
+- [ ] Tests: sign-in routing per role, redirect of old URLs, throttled and network messages.
+
+### Backend needs
+
+- **None required.** The sequential approach works today.
+- Recommended, to remove three round trips and to settle D2: `POST /auth/login` returning `{ roles: [...] }` and setting the cookie for the chosen role, throttled per email across roles. Not blocking.
+- Check throttling: a wrong password is counted by each role store that has the email. Fine for one or two stores, but confirm lock-out thresholds.
+
+## 3. Powder in real grams, with a calibration constant
+
+### Current state (verified)
+
+- A recipe line's `qty` is **not grams**. `mbp-machine/docs/API-REQUIREMENTS.md` (lines 264-272) defines it as "the canister motor time the board is sent, before local tuning". The backend stores whatever the recipe author types and sends it unchanged (`domain/goodsView.ts#buildProductView`). Unit calibration is per machine, on the machine (operator screens Ops2/Ops3). The editor already says "Amounts are board units" (`GoodEditor.tsx:362`), but labels the column "Powder amount".
+- That is why 75 in the recipe gives about 40 g: 75 board units, not 75 g.
+- `expendRate` ("Consume rate", "Per second. For reference.") is stored by the backend (`admin/repo/materials.ts`) and echoed in the machine's material and stock lists, but **the machine app does not read it** (API-REQUIREMENTS lines 304 and 750). Removing it from the dashboard is safe, as long as the backend keeps sending the field the vendor wire format expects.
+- Stock is wrong by the same ratio. A drink's stock deduction is `expendTime` (board units, after local tuning) taken straight off a level that is restocked in grams (`domain/dispense.ts`). The same number drives cost of drinks (`inventory-backend-requirements.md`), so COGS is overstated too.
+- Capacity is a free number in the material's unit, up to 100000 (`AdminMachineMaterials.tsx:56-57`), copied into every machine's stock row. The 5000 g seeds (`seed.prod-model.json`) are not what a 4 L jar holds.
+
+### Proposal
+
+Material gets **`gramsPerUnit`**: grams of this powder per board unit (for example 40 / 75 = 0.533). It replaces "Consume rate" in the dashboard.
+
+- Recipe lines are entered in **grams** for powder. The backend sends the machine `qty = round(grams / gramsPerUnit)`.
+- Stock and cost: deduction = `expendTime x gramsPerUnit`, so levels, restocks and COGS are all in real grams.
+- Capacity: entered in grams, with a hint showing the jar volume ("A full jar. A 4 L jar holds about N g of this powder"). Optionally store `jarLitres` and `bulkDensityGPerL` and derive capacity. Decide with item 4.
+- Per-machine tuning on the machine still exists, so the constant is a nominal value; keep calibrating on the machine.
+- Water and ice are not covered (pump time and ice count); same idea can follow for `waterQty` (ml per unit).
+
+### Frontend tasks
+
+- [ ] `materialSchema`, `MaterialInput`, `AdminMachineMaterials.tsx` (list column, form field, validation): replace `expendRate` with `gramsPerUnit`; capacity hint and range.
+- [ ] `GoodEditor.tsx`: powder rows labelled grams; show the board-unit result beside it ("= 141 units") from the material's constant; keep water as board units.
+- [ ] Recipe schema and `RecipeLineInput`: carry grams for powder lines (field name agreed with backend).
+- [ ] Stock tab, restock dialogs, `Fill` buttons: no change in logic, values are grams once capacity is real.
+- [ ] Tests for the form, the recipe editor and the conversion display.
+
+### Backend needs
+
+- Material: add `gramsPerUnit` (required for powder and sugar), keep `expendRate` stored but unused; return and accept `gramsPerUnit` on `/models/{id}/materials`.
+- Recipe: store grams for powder lines; build `formulaList.qty` as board units in `buildProductView`; rebuild every machine's products when a material's constant changes (it already rebuilds on material save).
+- `soldOutRecipe`: sold-out check in grams.
+- `domain/dispense.ts`: deduct `expendTime x gramsPerUnit`; same for the COGS ledger.
+- **Migration:** existing recipes hold board units. Convert once with `grams = qty x gramsPerUnit` after the constants are measured, and re-baseline `remaining` and capacity per machine.
+- Measure the constant per powder: dispense a known number of units into a scale on a reference machine.
+
+## 4. Different powder in the same jar on different machines
+
+### Current state (verified)
+
+- Not possible today. Materials belong to a **machine model** (`DEVICETYPE#<id>` / `MATERIAL#<id>`), and a material is both the jar (`position`) and the powder (name, capacity, rate). Every machine of the model gets one `STOCK#<materialId>` row for every material, with the same name, capacity and warning level.
+- Recipes and inventory items reference `materialId`; an inventory item fills a material, and a material belongs to at most one active item. So the powder cannot differ per machine without breaking cost tracking.
+- Workarounds are poor: a second material at the same position would be sent to every machine's canister table, and one model per powder layout would split the fleet.
+
+### Proposal (phase 1, brand swap)
+
+Split the two meanings:
+
+- **Jar** (stays the material, per model): position, `rawType`, jar litres.
+- **Powder in this jar on this machine** (new, per machine): powder name, linked inventory item, `gramsPerUnit`, capacity in grams. Defaults to the model's material values, so nothing changes until someone overrides it.
+
+The recipe keeps referencing the jar. When a machine's product list is built, the conversion uses that machine's powder constant, and stock and COGS use that machine's powder item. The machine's stock screen shows the powder name for that jar.
+
+Phase 2 (flavour swap): recipes reference a *powder* and each machine maps jars to powders, with a guard that a drink can only be listed on machines holding its powders.
+
+### Frontend tasks
+
+- [ ] Stock tab: **Powder in this jar** per row (admin only): choose a powder, see its constant and capacity, save.
+- [ ] Machines list or machine detail: show when a machine overrides the model default.
+- [ ] Powders list (name, item, constant, capacity) if phase 1 uses a shared powder list instead of per-machine free values.
+- [ ] Recipe editor warning when a drink's machines hold different powders in a jar it uses.
+
+### Backend needs
+
+- New per-machine slot override (`STOCK#` row gains `powderId`, `gramsPerUnit`, `capacity`, item link), an admin route to set it, and a rebuild of that machine's products when it changes.
+- Dispense, sold-out and COGS read the machine's override first, then the model's material.
+- The machine's `replenishList` view returns the override's name and capacity.
+- Inventory: allow an item to fill a jar on one machine without owning the whole material.
+
+## 5. Rename `/machines` to `/admin-machines-dashboard` and make it admin only
+
+### Current state
+
+- `app/machines/**` has about 32 pages plus `sign-in` and `forgot-password`. There is no `middleware.ts`; access is decided in the browser by `useMachineGuard` and per-page `can` permissions from `GET /me` (`machines/viewer.tsx`, `MachinesShell.tsx`). The backend also refuses by role, so API access is already safe.
+- **All four roles use these pages today.** Franchise renders its Overview and Your record inside `MachinesShell` and uses Machines, Statistics, Orders, Stock, Remote control and the rest. Gym's dashboard links to the console (`gym/portalCards.tsx:68`). Operators sign in at `/machines/sign-in` and work there. Backend permissions already match `docs/machine-access-matrix.md` for each role.
+- References to change: `MachinesShell.tsx` nav and `homeFor`, `viewer.tsx` (`SIGN_IN_PAGE`), `AdminShell.tsx:64`, `FranchiseDashboard.tsx:314`, `portalCards.tsx:68`, about 13 admin pages that `router.push` or link into `/machines/...`, `shopBits.tsx`, `next.config.mjs:286-287` (`/admin/machines` redirects), `public/robots.txt:27`, `README.md`, docs, five test files, and the franchise guide's capture script.
+
+### Proposal
+
+- Move `app/machines/**` to `app/admin-machines-dashboard/**`. Add a `consoleHref(path)` helper (role-aware base path) and replace the hard-coded `/machines` strings with it.
+- Admin-only: the shell on that prefix redirects or shows no access unless `role === "admin"`; add a server-side check as well if we add `middleware.ts`.
+- Per D1, mount the same page components for the other roles under their own prefix with one catch-all route each (for example `app/franchise/dashboard/[[...console]]` and the gym equivalent), instead of copying 32 page files. Operators get `/operator/...`.
+- Keep `/machines/*` as a redirect for a release: admin goes to the new path, others to their own dashboard.
+- Update `robots.txt`, `next.config.mjs`, docs, tests and the franchise guide.
+
+### Tasks
+
+- [x] Rename the folder to `app/admin-machines-dashboard` and replace its 32 page files with one catch-all (`consoleRoutes.ts` holds the route table, `ConsolePage.tsx` renders it).
+- [x] Role-aware base path: `consoleHref(role, path)`, `ConsoleLink`, and hrefs in the shell, tables, cards and `router.push` calls all go through it.
+- [x] Catch-all route per role: `/franchise/dashboard/console`, `/gym/dashboard/console`, `/operator/console`. Same pages, same permission checks.
+- [x] Admin-only: opening another role's prefix, or an old `/machines` path, sends the signed-in user to the same page under their own prefix (`ConsolePage`).
+- [x] Redirects from `/machines/*` and `/admin/machines/*`; `robots.txt`; docs; the screenshot script.
+- [x] Tests: `consoleRoutes.test.tsx` (paths, route matching, redirect) and updated href expectations.
+- [ ] Sign-in redirect for gym and operator users (item 2). Until then sign-in still lives at `/admin-machines-dashboard/sign-in`.
+
+### Backend needs
+
+- None for the rename. Emails that link to `/machines/feedback` (`docs/stock-soon-feedback-asks.md:32`) need the new path, and the backend builds those links.
+- If we later want a true server-side gate (not only the browser guard), add `middleware.ts` that reads the admin cookie.
+
+## Backend summary
+
+| Item | Backend work | Status |
+| --- | --- | --- |
+| 1A | Merge and deploy `app-ota-reporting` | Done on branch |
+| 1B | `apps/releases`, `apps/offers`, `apps/audit`, `apk` upload, `apps.*` permissions | Not started |
+| 2 | Optional `POST /auth/login` returning roles | Optional |
+| 3 | `gramsPerUnit`, grams in recipes, dispense and COGS in grams, migration | Needed |
+| 4 | Per-machine powder override, rebuild, COGS and item link | Needed |
+| 5 | New link paths in emails; optional middleware | Minor |

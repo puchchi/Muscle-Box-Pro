@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,9 +71,9 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
         title={ad ? ad.name : "Ad"}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/ads" className="text-primary hover:underline">
+            <ConsoleLink href="/ads" className="text-primary hover:underline">
               Ads
-            </Link>
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{adId}</span>
             {ad && (

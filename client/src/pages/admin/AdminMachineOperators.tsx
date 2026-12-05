@@ -29,6 +29,7 @@ import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { Pill, SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
+import { SIGN_IN_PAGE } from "./machines/consolePaths";
 import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
 import { FieldError, MachinePicker } from "./machines/scopeBits";
@@ -303,7 +304,7 @@ function ActionLink({
   );
 }
 
-const SIGN_IN_PATH = "/machines/sign-in";
+const SIGN_IN_PATH = SIGN_IN_PAGE;
 
 function CredentialsPanel({ credentials, onDone }: { credentials: Credentials; onDone: () => void }) {
   const [copied, setCopied] = useState(false);

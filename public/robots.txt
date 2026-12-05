@@ -25,6 +25,7 @@ Disallow: /onboarding/
 Disallow: /auth/
 Disallow: /admin/
 Disallow: /machines
+Disallow: /admin-machines-dashboard
 Disallow: /operator/
 Disallow: /franchise/onboarding/
 Disallow: /franchise/esign-return

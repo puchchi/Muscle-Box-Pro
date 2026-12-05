@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -206,9 +206,9 @@ function Orders({ session }: { session: MachineViewer }) {
               <tr key={order.orderId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-order-${order.orderId}`}>
                 <Cell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatIstStamp(order.createdAt)}</Cell>
                 <Cell className="whitespace-nowrap font-mono text-xs">
-                  <Link href={`/machines/orders/${encodeURIComponent(order.orderId)}`} className="text-primary hover:underline">
+                  <ConsoleLink href={`/orders/${encodeURIComponent(order.orderId)}`} className="text-primary hover:underline">
                     {order.orderId}
-                  </Link>
+                  </ConsoleLink>
                 </Cell>
                 <Cell className="whitespace-nowrap">
                   <span className="block font-semibold text-foreground">{order.machineName || order.deviceExtNo || order.sn}</span>

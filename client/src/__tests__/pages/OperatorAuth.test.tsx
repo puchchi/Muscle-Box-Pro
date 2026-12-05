@@ -73,7 +73,7 @@ describe("Machine console sign in", () => {
     viewer.resolveViewer.mockResolvedValue(someViewer);
     await signIn("OP_MBP_01", "secret-phrase");
     expect(consoleSignIn.signInToMachineConsole).toHaveBeenCalledWith("OP_MBP_01", "secret-phrase");
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/machines"));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/operator/console"));
   });
 
   it("asks again for something that is neither an email nor an operator ID", async () => {
@@ -86,7 +86,7 @@ describe("Machine console sign in", () => {
   it("goes straight to the console when already signed in", async () => {
     viewer.resolveViewer.mockResolvedValue(someViewer);
     render(<MachinesSignIn />);
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/machines"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/operator/console"));
   });
 });
 

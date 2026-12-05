@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { HOSTS, handle, goodsPicture, sampleFacts } from "./mock.mjs";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3100";
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "images");
+const OUT = process.env.OUT_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "images");
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 mkdirSync(OUT, { recursive: true });
@@ -66,24 +66,24 @@ const SHOTS = [
   { file: "01-sign-in", url: "/franchise/login", signedOut: true },
   { file: "02-overview", url: "/franchise/dashboard", full: true },
   { file: "03-your-record", url: "/franchise/dashboard/record", full: true },
-  { file: "04-machines", url: "/machines", full: true },
-  { file: "05-machine-settings", url: `/machines/${first.sn}?tab=settings`, full: true },
-  { file: "06-machine-goods", url: `/machines/${first.sn}?tab=goods`, full: true },
-  { file: "07-machine-stock", url: `/machines/${second.sn}?tab=stock`, full: true },
-  { file: "08-machine-voices", url: `/machines/${first.sn}?tab=voices`, full: true },
-  { file: "09-machine-pins", url: `/machines/${first.sn}?tab=pin`, full: true },
-  { file: "10-machine-remote", url: `/machines/${third.sn}?tab=remote`, full: true },
-  { file: "11-machine-owner", url: `/machines/${first.sn}?tab=owner` },
-  { file: "12-statistics-orders", url: "/machines/statistics" },
-  { file: "13-statistics-sales", url: "/machines/statistics", after: (page) => openTab(page, "Sales") },
-  { file: "14-orders", url: "/machines/orders" },
-  { file: "15-shop-orders", url: "/machines/shop-orders", full: true },
-  { file: "16-feedback", url: "/machines/feedback", full: true },
-  { file: "17-redeem-codes", url: "/machines/redeem-codes", full: true },
-  { file: "18-logs-equipment", url: "/machines/logs", full: true },
-  { file: "19-operators", url: "/machines/operators", full: true },
-  { file: "20-goods-library", url: "/machines/goods", full: true },
-  { file: "21-discounts", url: "/machines/discounts", full: true },
+  { file: "04-machines", url: "/franchise/dashboard/console", full: true },
+  { file: "05-machine-settings", url: `/franchise/dashboard/console/${first.sn}?tab=settings`, full: true },
+  { file: "06-machine-goods", url: `/franchise/dashboard/console/${first.sn}?tab=goods`, full: true },
+  { file: "07-machine-stock", url: `/franchise/dashboard/console/${second.sn}?tab=stock`, full: true },
+  { file: "08-machine-voices", url: `/franchise/dashboard/console/${first.sn}?tab=voices`, full: true },
+  { file: "09-machine-pins", url: `/franchise/dashboard/console/${first.sn}?tab=pin`, full: true },
+  { file: "10-machine-remote", url: `/franchise/dashboard/console/${third.sn}?tab=remote`, full: true },
+  { file: "11-machine-owner", url: `/franchise/dashboard/console/${first.sn}?tab=owner` },
+  { file: "12-statistics-orders", url: "/franchise/dashboard/console/statistics" },
+  { file: "13-statistics-sales", url: "/franchise/dashboard/console/statistics", after: (page) => openTab(page, "Sales") },
+  { file: "14-orders", url: "/franchise/dashboard/console/orders" },
+  { file: "15-shop-orders", url: "/franchise/dashboard/console/shop-orders", full: true },
+  { file: "16-feedback", url: "/franchise/dashboard/console/feedback", full: true },
+  { file: "17-redeem-codes", url: "/franchise/dashboard/console/redeem-codes", full: true },
+  { file: "18-logs-equipment", url: "/franchise/dashboard/console/logs", full: true },
+  { file: "19-operators", url: "/franchise/dashboard/console/operators", full: true },
+  { file: "20-goods-library", url: "/franchise/dashboard/console/goods", full: true },
+  { file: "21-discounts", url: "/franchise/dashboard/console/discounts", full: true },
   { file: "22-overview-mobile", url: "/franchise/dashboard", mobile: true },
 ];
 

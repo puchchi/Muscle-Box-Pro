@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useSearchParams } from "next/navigation";
 import { formatInr, SHOP_ORDER_STATUSES } from "@shared/shop/shopSchema";
 import type { ShopAdminOrder, ShopOrderFilters } from "@shared/admin/shopAdminSchema";
@@ -165,9 +165,9 @@ function ShopOrders({ session }: { session: MachineViewer }) {
                   <tr key={order.shopOrderId} className="group hover:bg-secondary/40 transition-colors" data-testid={`row-shop-order-${order.shopOrderId}`}>
                     <StampCell iso={order.createdAt} />
                     <Cell className="whitespace-nowrap font-mono text-xs">
-                      <Link href={shopOrderHref(order.shopOrderId)} className="text-primary hover:underline">
+                      <ConsoleLink href={shopOrderHref(order.shopOrderId)} className="text-primary hover:underline">
                         {order.shopOrderId}
-                      </Link>
+                      </ConsoleLink>
                     </Cell>
                     <Cell className="whitespace-nowrap">
                       <span className="block font-semibold text-foreground">{order.machineName || order.sn}</span>
@@ -219,9 +219,9 @@ function FreeRow({ free, lookup, onOnly }: { free: FreeCode; lookup: CustomerLoo
       <Cell align="right" className="whitespace-nowrap">Free</Cell>
       <Cell className="whitespace-nowrap font-mono text-xs">
         {free.code ? (
-          <Link href={`/machines/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
+          <ConsoleLink href={`/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
             {free.code}
-          </Link>
+          </ConsoleLink>
         ) : (
           <span className="font-sans text-muted-foreground">Being made</span>
         )}

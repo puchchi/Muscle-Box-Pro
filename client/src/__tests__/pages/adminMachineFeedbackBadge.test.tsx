@@ -31,7 +31,7 @@ describe("Feedback in the machine menu", () => {
         x
       </MachinesShell>,
     );
-    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/machines/feedback");
+    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/admin-machines-dashboard/feedback");
     expect(await screen.findByTestId("badge-new-feedback")).toHaveTextContent("3 new");
     expect(mockList).toHaveBeenCalledWith({ state: "new" }, null, 1);
 

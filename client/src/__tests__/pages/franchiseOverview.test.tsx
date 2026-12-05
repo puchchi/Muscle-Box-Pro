@@ -109,7 +109,7 @@ describe("Franchise overview", () => {
   it("leads a trading franchise with its sales and machines", async () => {
     portal.fetchFranchisePortalSnapshot.mockResolvedValue(snapshot("active"));
     renderDashboard();
-    expect(await screen.findByTestId("metric-sales-month")).toHaveAttribute("href", "/machines/statistics");
+    expect(await screen.findByTestId("metric-sales-month")).toHaveAttribute("href", "/franchise/dashboard/console/statistics");
     expect(screen.getByTestId("metric-machines")).toHaveTextContent("1 online now");
     expect(screen.getByText(/1 online now/)).toHaveClass("text-amber-200");
     expect(screen.getByTestId("coming-soon")).toBeInTheDocument();

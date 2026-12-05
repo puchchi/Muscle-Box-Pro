@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { createRedeemCode } from "@/lib/adminMachineApi";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -13,6 +13,7 @@ import { setFlash } from "./machines/flash";
 import { codeSavedNotice } from "./machines/codeRules";
 import { useGoodsAndMachines } from "./machines/usePromotionRefs";
 import { MachinesHeader, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachineRedeemCodeNew() {
   const guard = useMachineGuard();
@@ -30,9 +31,9 @@ function NewCode({ session }: { session: MachineViewer }) {
       <MachinesHeader
         title="Add redeem code"
         subtitle={
-          <Link href="/machines/redeem-codes" className="text-primary hover:underline">
+          <ConsoleLink href="/redeem-codes" className="text-primary hover:underline">
             Redeem codes
-          </Link>
+          </ConsoleLink>
         }
       />
       <ProblemPanel problem={problem} testId="code-refs-error" />
@@ -45,7 +46,7 @@ function NewCode({ session }: { session: MachineViewer }) {
           onSubmit={createRedeemCode}
           onSaved={(saved) => {
             setFlash({ notice: codeSavedNotice(saved, `${saved.code} added.`) });
-            router.push(`/machines/redeem-codes/${encodeURIComponent(saved.code)}`);
+            router.push(consoleHref(session.role, `/redeem-codes/${encodeURIComponent(saved.code)}`));
           }}
         />
       ) : (
