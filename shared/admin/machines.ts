@@ -75,6 +75,7 @@ export type RestockLine = { slotId: string; add: number; seenResidueQty: number 
 export type RecipeLineInput = {
   materialId: string;
   qty: number;
+  grams?: number;
   waterQty: number;
   waterType: 1 | 2;
   kqty: number;
@@ -107,6 +108,7 @@ export type MaterialInput = {
   capacity: number;
   warnCapacity: number;
   expendRate: number;
+  gramsPerUnit?: number | null;
   enabled: boolean;
 };
 

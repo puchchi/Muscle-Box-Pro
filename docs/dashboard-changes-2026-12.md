@@ -10,7 +10,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |
 | 2. One login | Done (2026-12-05). Frontend only; D2 taken as franchise first, then gym |
 | 1A. App versions, list and detail | Done (2026-12-05), against the contract on backend branch `app-ota-reporting` |
-| 3. Real grams for powder | Not started |
+| 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md) |
 | 4. Different powder per machine | Not started |
 | 1B. App versions page | Not started |
 
@@ -115,13 +115,17 @@ Material gets **`gramsPerUnit`**: grams of this powder per board unit (for examp
 
 ### Frontend tasks
 
-- [ ] `materialSchema`, `MaterialInput`, `AdminMachineMaterials.tsx` (list column, form field, validation): replace `expendRate` with `gramsPerUnit`; capacity hint and range.
-- [ ] `GoodEditor.tsx`: powder rows labelled grams; show the board-unit result beside it ("= 141 units") from the material's constant; keep water as board units.
-- [ ] Recipe schema and `RecipeLineInput`: carry grams for powder lines (field name agreed with backend).
-- [ ] Stock tab, restock dialogs, `Fill` buttons: no change in logic, values are grams once capacity is real.
-- [ ] Tests for the form, the recipe editor and the conversion display.
+- [x] `materialSchema`, `recipeLineSchema`, `MaterialInput`, `RecipeLineInput`: `gramsPerUnit` on materials (absent = older backend, null = not measured), `grams` on recipe lines.
+- [x] Materials page: "Grams per unit" replaces "Consume rate" in the list and the form once the backend returns the key; a "work it out from a test" helper; capacity labelled in grams with the 4 L jar hint. The form still sends `expendRate`, which the backend requires.
+- [x] Recipe editor: powder in grams with "= N units on the machine" beside it; a saved line shows its stored grams, or units times the constant when none are stored; materials without a constant stay in board units with a note.
+- [x] Save sends `grams` and the `qty` they come to, so a backend that only knows `qty` still gets the right units.
+- [x] Stock tab and restock dialogs need no change: values are grams once capacity is real.
+- [x] Tests: `adminMachineGrams.test.tsx` (conversion, material and recipe validation, the editor, and that an older backend looks unchanged).
+- [ ] Remove the consume-rate path and the `expendRate` field from the payload once the backend no longer requires it.
 
 ### Backend needs
+
+Specified in [powder-grams-backend-requirements.md](powder-grams-backend-requirements.md). In short:
 
 - Material: add `gramsPerUnit` (required for powder and sugar), keep `expendRate` stored but unused; return and accept `gramsPerUnit` on `/models/{id}/materials`.
 - Recipe: store grams for powder lines; build `formulaList.qty` as board units in `buildProductView`; rebuild every machine's products when a material's constant changes (it already rebuilds on material save).

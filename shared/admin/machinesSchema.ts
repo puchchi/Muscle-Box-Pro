@@ -235,6 +235,8 @@ export const materialSchema = z.object({
   capacity: z.number(),
   warnCapacity: z.number(),
   expendRate: z.number(),
+  // Grams of this material per board unit. Absent: the backend predates it. Null: not measured yet.
+  gramsPerUnit: z.number().positive().nullable().optional(),
   enabled: z.boolean(),
   version: z.number().int().min(0),
   updatedAt: instant,
@@ -248,6 +250,7 @@ export const materialSaveSchema = z.object({ material: materialSchema, machinesU
 const recipeLineSchema = z.object({
   materialId: z.string(),
   qty: z.number(),
+  grams: z.number().nullable().optional(),
   waterQty: z.number(),
   waterType: z.number(),
   kqty: z.number(),

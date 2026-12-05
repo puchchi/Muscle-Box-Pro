@@ -13,12 +13,14 @@ import { checkDetails, detailsDraftOf, draftErrorsOf, PayScreenDetails, type Det
 import { ComingSoonField } from "./ComingSoonField";
 import { GoodsGallery, MAX_GALLERY } from "./GoodsGallery";
 import { ServeTempField } from "./ServeTempField";
+import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, unitsFromGrams } from "./calibration";
 
 const MAX_LINES = 20;
 const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
 const MIN_PICTURE_PX = 420;
 
-type Line = { key: number; materialId: string; amount: string; waterType: "1" | "2" };
+// `saved` is what the library holds for a line. Its amount is shown in grams once the material's constant is known.
+type Line = { key: number; materialId: string; amount: string; waterType: "1" | "2"; saved?: { qty: number; grams: number | null } };
 
 type Values = {
   no: string;
@@ -52,6 +54,7 @@ function linesOf(good: Good | null): Line[] {
     materialId: line.materialId,
     amount: String(line.waterQty || line.kqty || line.qty || ""),
     waterType: line.waterType === 2 ? "2" : "1",
+    saved: line.qty > 0 && !line.waterQty && !line.kqty ? { qty: line.qty, grams: line.grams ?? null } : undefined,
   }));
 }
 
@@ -131,6 +134,11 @@ export function validateGood(
       kqty: 0,
     };
     out[field] = amount ?? 0;
+    const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
+    if (perUnit !== null && amount !== null && !Number.isNaN(amount) && amount > 0) {
+      out.qty = unitsFromGrams(amount, perUnit);
+      out.grams = amount;
+    }
     return out;
   });
 
@@ -202,6 +210,16 @@ export function GoodEditor({
     });
   }, [values.modelId]);
 
+  useEffect(() => {
+    setLines((ls) =>
+      ls.map((line) => {
+        const perUnit = gramsPerUnitOf(materials.find((m) => m.materialId === line.materialId));
+        if (!line.saved || perUnit === null) return line;
+        return { ...line, saved: undefined, amount: String(line.saved.grams ?? gramsFromUnits(line.saved.qty, perUnit)) };
+      }),
+    );
+  }, [materials]);
+
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
@@ -267,6 +285,8 @@ export function GoodEditor({
   const usable = materials.filter((m) => !isCup(m));
   const materialOf = (id: string) => materials.find((m) => m.materialId === id);
   const firstWater = lines[0]?.waterType === "2" ? "Cold" : "Hot";
+  const inGrams = materials.some((m) => gramsPerUnitOf(m) !== null);
+  const gramsKnown = backendKnowsGrams(materials);
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5" data-testid="good-form">
@@ -359,14 +379,22 @@ export function GoodEditor({
 
       <PayScreenDetails draft={details} onChange={setDetails} errors={errors} />
 
-      <Card title="Recipe" note="Amounts are board units: motor and pump time on the machine. Machine calibration scales them." testId="card-recipe">
+      <Card
+        title="Recipe"
+        note={
+          inGrams
+            ? "Powder is in grams and is converted to machine units with each material's grams per unit. Water and ice are board units: pump time and a count."
+            : "Amounts are board units: motor and pump time on the machine. Machine calibration scales them."
+        }
+        testId="card-recipe"
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-secondary/30">
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-3 py-2">#</th>
                 <th className="px-3 py-2">Material</th>
-                <th className="px-3 py-2">Amount (board units)</th>
+                <th className="px-3 py-2">{inGrams ? "Amount" : "Amount (board units)"}</th>
                 <th className="px-3 py-2">Water</th>
                 <th className="px-3 py-2" />
               </tr>
@@ -382,6 +410,9 @@ export function GoodEditor({
                     .map((m) => ({ value: m.materialId, label: `Slot ${m.position}: ${m.name}${m.enabled ? "" : " (disabled)"}` })),
                 ];
                 const amountError = errors[`recipe.${i}.${field}`];
+                const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
+                const typed = parseNumber(line.amount);
+                const label = perUnit !== null ? "Powder (g)" : field === "qty" && gramsKnown && material ? "Powder (board units)" : AMOUNT_LABEL[field];
                 return (
                   <tr key={line.key} data-testid={`recipe-line-${i}`}>
                     <td className="px-3 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
@@ -389,7 +420,7 @@ export function GoodEditor({
                       <NativeSelect
                         id={`recipe-${i}-material`}
                         value={line.materialId}
-                        onChange={(materialId) => setLine(line.key, { materialId })}
+                        onChange={(materialId) => setLine(line.key, { materialId, saved: undefined })}
                         options={options}
                       />
                       {errors[`recipe.${i}.materialId`] && (
@@ -397,14 +428,24 @@ export function GoodEditor({
                       )}
                     </td>
                     <td className="px-3 py-2 min-w-[10rem]">
-                      <span className="mb-1 block text-[11px] text-muted-foreground">{AMOUNT_LABEL[field]}</span>
+                      <span className="mb-1 block text-[11px] text-muted-foreground">{label}</span>
                       <TextInput
                         id={`recipe-${i}-amount`}
                         value={line.amount}
-                        onChange={(amount) => setLine(line.key, { amount })}
+                        onChange={(amount) => setLine(line.key, { amount, saved: undefined })}
                         inputMode="decimal"
                       />
                       {amountError && <span className="mt-0.5 block text-[11px] text-rose-300">{amountError}</span>}
+                      {perUnit !== null && typed !== null && !Number.isNaN(typed) && typed > 0 && (
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground" data-testid={`recipe-${i}-units`}>
+                          = {unitsFromGrams(typed, perUnit)} units on the machine
+                        </span>
+                      )}
+                      {field === "qty" && gramsKnown && material && perUnit === null && (
+                        <span className="mt-0.5 block text-[11px] text-amber-300" data-testid={`recipe-${i}-uncalibrated`}>
+                          Set grams per unit on Materials to enter grams.
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-2 min-w-[7rem]">
                       <span className="mb-1 block text-[11px] text-muted-foreground">&nbsp;</span>
