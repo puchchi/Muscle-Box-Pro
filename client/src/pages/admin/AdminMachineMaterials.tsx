@@ -13,7 +13,8 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./machines/formBits";
-import { backendKnowsGrams, constantFromTest, formatConstant, MAX_GRAMS_PER_UNIT, MIN_GRAMS_PER_UNIT, needsConstant } from "./machines/calibration";
+import { backendKnowsGrams, formatConstant, MAX_GRAMS_PER_UNIT, MIN_GRAMS_PER_UNIT, needsConstant } from "./machines/calibration";
+import { CalibrationTest } from "./machines/CalibrationTest";
 import {
   Cell,
   Col,
@@ -301,7 +302,6 @@ function MaterialDialog({
     gramsPerUnit: material?.gramsPerUnit != null ? formatConstant(material.gramsPerUnit) : "",
     enabled: material?.enabled ?? true,
   }));
-  const [test, setTest] = useState({ units: "", grams: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [confirmMove, setConfirmMove] = useState(false);
@@ -406,35 +406,7 @@ function MaterialDialog({
           </FormRow>
         )}
       </div>
-      {calibrated && needsConstant(values.rawType) && (
-        <div className="rounded-xl border border-border bg-secondary/30 p-4" data-testid="calibration-test">
-          <p className="mb-3 text-sm font-semibold text-foreground">Work it out from a test</p>
-          <p className="mb-3 text-xs text-muted-foreground">
-            Make a drink with a known amount in the recipe (in units), weigh the powder the machine gave, and enter both.
-          </p>
-          <div className="flex flex-wrap items-end gap-3">
-            <FormRow label="Units sent" htmlFor="test-units">
-              <TextInput id="test-units" value={test.units} onChange={(units) => setTest((t) => ({ ...t, units }))} inputMode="decimal" />
-            </FormRow>
-            <FormRow label="Grams weighed" htmlFor="test-grams">
-              <TextInput id="test-grams" value={test.grams} onChange={(grams) => setTest((t) => ({ ...t, grams }))} inputMode="decimal" />
-            </FormRow>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={constantFromTest(Number(test.units), Number(test.grams)) === null}
-              onClick={() => {
-                const constant = constantFromTest(Number(test.units), Number(test.grams));
-                if (constant !== null) set("gramsPerUnit")(formatConstant(constant));
-              }}
-              className="rounded-xl cursor-pointer"
-              data-testid="button-use-test"
-            >
-              Use this
-            </Button>
-          </div>
-        </div>
-      )}
+      {calibrated && needsConstant(values.rawType) && <CalibrationTest onUse={(constant) => set("gramsPerUnit")(constant)} />}
       <label className="flex items-center gap-3 text-sm text-foreground">
         <Switch
           checked={values.enabled}

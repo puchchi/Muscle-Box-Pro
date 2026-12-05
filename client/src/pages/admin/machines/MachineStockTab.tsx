@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { fetchRestockHistory, fetchStock, restock } from "@/lib/adminMachineApi";
+import { fetchPowders, fetchRestockHistory, fetchStock, restock, setSlotPowder } from "@/lib/adminMachineApi";
 import { useCan } from "./viewer";
 import type { RestockLine } from "@shared/admin/machines";
-import type { RestockEvent, StockSlot } from "@shared/admin/machinesSchema";
+import type { Powder, RestockEvent, StockSlot } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
+import { NativeSelect } from "./formBits";
 import {
   Cell,
   Col,
   DataTable,
   formatIstStamp,
+  ConfirmDialog,
   Head,
   LoadMore,
   MachineDialog,
@@ -57,6 +59,10 @@ export function MachineStockTab({ sn }: { sn: string }) {
   const can = useCan();
   const canRestock = can("stock.restock.edit");
   const canHistory = can("stock.history.view");
+  const canPowder = can("stock.powder.edit");
+  const [powders, setPowders] = useState<Powder[]>([]);
+  const [swap, setSwap] = useState<{ slot: StockSlot; powderId: string | null } | null>(null);
+  const [swapping, setSwapping] = useState(false);
   const [slots, setSlots] = useState<StockSlot[]>([]);
   const [adds, setAdds] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -81,6 +87,31 @@ export function MachineStockTab({ sn }: { sn: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const supportsPowders = slots.some((slot) => slot.powder !== undefined);
+  const choosePowder = canPowder && supportsPowders;
+
+  useEffect(() => {
+    if (!choosePowder) return;
+    fetchPowders().then((result) => {
+      if (result.ok) setPowders(result.data.items.filter((p) => p.active));
+    });
+  }, [choosePowder]);
+
+  async function confirmSwap() {
+    if (!swap) return;
+    setSwapping(true);
+    const result = await setSlotPowder(sn, swap.slot.slotId, swap.powderId);
+    setSwapping(false);
+    setSwap(null);
+    if (!result.ok) {
+      setProblem(problemOf(result));
+      return;
+    }
+    setProblem(null);
+    setSlots(result.data.items);
+    setNotice(`Powder changed on ${swap.slot.name}. ${REFRESH_NOTE}`);
+  }
 
   function fill(share: number) {
     setErrors({});
@@ -186,7 +217,28 @@ export function MachineStockTab({ sn }: { sn: string }) {
               return (
                 <tr key={slot.slotId} data-testid={`row-slot-${slot.slotId}`}>
                   <Cell className="hidden tabular-nums sm:table-cell">{slot.position}</Cell>
-                  <Cell className="font-semibold">{slot.name}</Cell>
+                  <Cell className="font-semibold">
+                    {slot.name}
+                    {slot.powder && (
+                      <span className="mt-0.5 block text-[11px] font-normal text-sky-200" data-testid={`powder-${slot.slotId}`}>
+                        Own powder for this machine
+                      </span>
+                    )}
+                    {choosePowder && (
+                      <span className="mt-1 block font-normal">
+                        <NativeSelect
+                          id={`powder-${slot.slotId}`}
+                          value={slot.powder?.powderId ?? ""}
+                          onChange={(powderId) => setSwap({ slot, powderId: powderId || null })}
+                          options={[
+                            { value: "", label: "Model default" },
+                            ...powders.filter((p) => !slot.rawType || p.rawType === slot.rawType).map((p) => ({ value: p.powderId, label: p.name })),
+                          ]}
+                          className="h-8 text-xs"
+                        />
+                      </span>
+                    )}
+                  </Cell>
                   <Cell align="right" className="hidden tabular-nums whitespace-nowrap sm:table-cell">
                     {trim(slot.capacity)} {slot.unit}
                   </Cell>
@@ -266,6 +318,16 @@ export function MachineStockTab({ sn }: { sn: string }) {
       )}
 
       {canHistory && <RestockHistory open={history} sn={sn} onClose={() => setHistory(false)} />}
+      <ConfirmDialog
+        open={swap !== null}
+        title={`Change the powder in ${swap?.slot.name ?? "this jar"}?`}
+        message="This machine will measure its recipes with the new powder's grams per unit, and the jar's capacity becomes that powder's. Check the level after refilling."
+        confirmLabel="Change powder"
+        busy={swapping}
+        onConfirm={() => void confirmSwap()}
+        onClose={() => setSwap(null)}
+        testId="powder-confirm"
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import type {
   MachineEditInput,
   MachineGoodsPatch,
   MachineListFilters,
+  PowderInput,
   MaterialInput,
   OperationsLogFilters,
   OrderFilters,
@@ -51,6 +52,8 @@ import {
   materialSaveSchema,
   materialsSchema,
   modelsSchema,
+  powderEnvelopeSchema,
+  powdersSchema,
   operationsLogSchema,
   orderDetailSchema,
   ordersSchema,
@@ -169,6 +172,16 @@ export const restock = (sn: string, items: RestockLine[]) =>
 
 export const fetchRestockHistory = (sn: string, cursor: string | null) =>
   call(restockHistorySchema, "GET", `/machines/${seg(sn)}/stock/history${queryString({ cursor })}`);
+
+export const fetchPowders = () => call(powdersSchema, "GET", "/powders");
+
+export const createPowder = (input: PowderInput) => call(powderEnvelopeSchema, "POST", "/powders", input);
+
+export const updatePowder = (powderId: string, input: PowderInput, expectedVersion: number) =>
+  call(powderEnvelopeSchema, "PATCH", `/powders/${seg(powderId)}`, { ...input, expectedVersion });
+
+export const setSlotPowder = (sn: string, slotId: string, powderId: string | null) =>
+  call(stockSchema, "PUT", `/machines/${seg(sn)}/stock/${seg(slotId)}/powder`, { powderId });
 
 export const fetchModels = () => call(modelsSchema, "GET", "/models");
 

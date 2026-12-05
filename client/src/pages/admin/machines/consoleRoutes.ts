@@ -29,6 +29,7 @@ export const CONSOLE_ROUTES: readonly ConsoleRoute[] = [
   { id: "operators", path: "operators", title: "Operators" },
   { id: "orders", path: "orders", title: "Machine orders" },
   { id: "order", path: "orders/:orderId", title: "Machine order" },
+  { id: "powders", path: "powders", title: "Powders" },
   { id: "qr", path: "qr", title: "QR and logo" },
   { id: "redeem-codes", path: "redeem-codes", title: "Redeem codes" },
   { id: "redeem-code-new", path: "redeem-codes/new", title: "Add redeem code" },

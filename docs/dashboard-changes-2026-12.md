@@ -11,7 +11,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | 2. One login | Done (2026-12-05). Frontend only; D2 taken as franchise first, then gym |
 | 1A. App versions, list and detail | Done (2026-12-05), against the contract on backend branch `app-ota-reporting` |
 | 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md) |
-| 4. Different powder per machine | Not started |
+| 4. Different powder per machine | Frontend done for phase 1 (2026-12-05). Backend open: [docs/machine-powder-backend-requirements.md](machine-powder-backend-requirements.md) |
 | 1B. App versions page | Not started |
 
 ## Suggested order
@@ -155,12 +155,16 @@ Phase 2 (flavour swap): recipes reference a *powder* and each machine maps jars 
 
 ### Frontend tasks
 
-- [ ] Stock tab: **Powder in this jar** per row (admin only): choose a powder, see its constant and capacity, save.
-- [ ] Machines list or machine detail: show when a machine overrides the model default.
-- [ ] Powders list (name, item, constant, capacity) if phase 1 uses a shared powder list instead of per-machine free values.
-- [ ] Recipe editor warning when a drink's machines hold different powders in a jar it uses.
+- [x] Stock tab: **powder in this jar** selector per row (admin with `stock.powder.edit`), a confirmation before changing, and "Own powder for this machine" under the name. Shown only when the stock rows carry `powder`, so an older backend looks unchanged.
+- [x] **Powders** page under Menu: list, add and edit powders (name, type, grams per unit with the weigh-a-test helper, full-jar weight, optional stock-item link, active).
+- [x] Schema, API calls and permissions (`stock.powder.edit`, `powders.view`, `powders.edit`).
+- [x] Tests: `adminMachinePowders.test.tsx`.
+- [ ] Machines list or detail: show when a machine overrides the model default (needs a machine-level flag from the backend, not in the contract yet).
+- [ ] Phase 2, recipe editor warning when a drink's machines hold different powders in a jar it uses (needs recipes to point at a powder, and a per-drink machine list).
 
 ### Backend needs
+
+Specified in [machine-powder-backend-requirements.md](machine-powder-backend-requirements.md). In short:
 
 - New per-machine slot override (`STOCK#` row gains `powderId`, `gramsPerUnit`, `capacity`, item link), an admin route to set it, and a rebuild of that machine's products when it changes.
 - Dispense, sold-out and COGS read the machine's override first, then the model's material.

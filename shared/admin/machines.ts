@@ -112,6 +112,15 @@ export type MaterialInput = {
   enabled: boolean;
 };
 
+export type PowderInput = {
+  name: string;
+  rawType: string;
+  gramsPerUnit: number;
+  capacity: number;
+  itemId: string | null;
+  active: boolean;
+};
+
 export type OrderFilters = {
   orderId?: string;
   machine?: string;
