@@ -269,9 +269,21 @@ const nextConfig = {
       // Consumer auth was removed in favour of the gym partner portal.
       // See docs/gym-onboarding.md §9. There is no gym signup: portal accounts
       // are created by the onboarding flow, so /signup goes to lead capture.
-      { source: "/login", destination: "/gym/login", permanent: true },
       { source: "/account", destination: "/gym/dashboard", permanent: true },
-      { source: "/forgot-password", destination: "/gym/forgot-password", permanent: true },
+      {
+        source: "/:portal(gym|franchise|operator)/login",
+        destination: "/login",
+        permanent: true,
+      },
+      {
+        source: "/:portal(gym|franchise|operator)/forgot-password",
+        destination: "/forgot-password",
+        permanent: true,
+      },
+      { source: "/machines/sign-in", destination: "/login", permanent: true },
+      { source: "/machines/forgot-password", destination: "/forgot-password", permanent: true },
+      { source: "/admin-machines-dashboard/sign-in", destination: "/login", permanent: true },
+      { source: "/admin-machines-dashboard/forgot-password", destination: "/forgot-password", permanent: true },
       { source: "/signup", destination: "/gym-demo", permanent: true },
       // The onboarding link moved under `/gym/` and gained a name segment, so that the URL
       // a gym owner receives reads as theirs and so that robots.txt's existing `/gym/`

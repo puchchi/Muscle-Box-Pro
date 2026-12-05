@@ -157,7 +157,7 @@ describe("GymPartnership page", () => {
     render(<GymPartnership />);
     const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
     expect(hrefs).toContain("/gym-demo");
-    expect(hrefs).toContain("/gym/login");
+    expect(hrefs).toContain("/login");
     expect(hrefs).not.toContain("/signup");
     expect(hrefs).not.toContain("/gym/signup");
   });

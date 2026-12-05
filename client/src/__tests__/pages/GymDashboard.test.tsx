@@ -231,7 +231,7 @@ describe("GymDashboard", () => {
     renderPortal();
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+      expect(mockReplace).toHaveBeenCalledWith("/login");
     });
   });
 
@@ -854,7 +854,7 @@ describe("GymDashboard", () => {
 
       await waitFor(() => {
         expect(mockSignOut).toHaveBeenCalled();
-        expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+        expect(mockReplace).toHaveBeenCalledWith("/login");
       });
     });
 
@@ -896,7 +896,7 @@ describe("GymDashboard", () => {
       renderPortal();
 
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+        expect(mockReplace).toHaveBeenCalledWith("/login");
       });
       expect(screen.queryByTestId("portal-error")).toBeNull();
     });

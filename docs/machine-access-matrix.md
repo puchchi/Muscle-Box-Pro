@@ -239,17 +239,17 @@ Decided:
   `/me` yet and `/me` refuses a franchise that isn't active. When `/me` doesn't answer, the
   sidebar shows only those two pages. Gym owners still open the console from their dashboard, and see the link once their
   machine is installed.
-- Everyone signs in to the console at `/admin-machines-dashboard/sign-in` with one form: an email or an operator ID, and a
-  password. Anything with an `@` goes to the admin, franchise and gym sign-ins in that order, and the first
+- Everyone signs in at `/login` with one form: an email or an operator ID, and a
+  password. Each role lands on its own home: `/admin`, `/franchise/dashboard`, `/gym/dashboard` or `/operator/console`. Someone already signed in is forwarded there. `/gym/login`, `/franchise/login`, `/operator/login` and the old console sign-in paths redirect to it. Anything with an `@` goes to the admin, franchise and gym sign-ins in that order, and the first
   that accepts the password wins. Anything else goes only to the operator sign-in (§12 of the backend
-  requirements). The console then shows what `/me` says that role may see. Each type has its own attempt
+  requirements). The console then shows what `/me` says that role may see. A person whose email is both a franchise owner and a gym owner signs in as the franchise owner, because it is tried first. Each type has its own attempt
   counter on the backend, so this doesn't lock anyone out sooner. Operator IDs are refused without a call
   where the backend has no operator routes, which is prod today; `OPERATOR_ACCOUNTS_LIVE` in
   `client/src/lib/machineConsoleSignIn.ts` is the switch to flip when it does. If the password is right but
-  the console can't open for that role (prod has no `/me` yet), the form signs back out and says so.
-- `/admin-machines-dashboard/forgot-password` asks the franchise and gym reset routes at once. Admins have no reset, and
-  operators ask whoever added them for a new password. `/operator/login` and `/operator/forgot-password`
-  redirect to the new pages.
+  the console can't open for that role (prod has no `/me` yet), the form signs an operator back out and says so. Admin, franchise and gym go to their own dashboards without needing `/me`.
+- `/forgot-password` asks the franchise and gym reset routes at once. Admins have no reset, and
+  operators ask whoever added them for a new password. The old per-role forgot-password pages
+  redirect to it.
 - Admins and franchise owners manage operators at `/operators` in their console. Adding one fills in the
   suggested operator ID, which can be edited, and refuses an ID already on the list before asking the
   server. The password is typed or made with "Make one". Email and mobile are optional contact details.

@@ -90,7 +90,7 @@ describe("GymSetPassword", () => {
 
       const user = userEvent.setup();
       await user.click(await screen.findByTestId("button-go-to-login"));
-      expect(mockPush).toHaveBeenCalledWith("/gym/login");
+      expect(mockPush).toHaveBeenCalledWith("/login");
     });
   });
 

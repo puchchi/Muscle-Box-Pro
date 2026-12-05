@@ -619,7 +619,7 @@ function TokenProblem({ error }: { error: OnboardingError }) {
           <p className="text-xs text-muted-foreground mt-4">
             Already a partner?{" "}
             <Link
-              href="/gym/login"
+              href="/login"
               className="text-primary-ink font-semibold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Sign in to your dashboard

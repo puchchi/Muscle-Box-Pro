@@ -36,8 +36,8 @@ transfer.
 
 ## Signing in
 
-Go to the franchise sign-in page and use the email and password you set when your account was
-created.
+Go to the sign-in page and use the email and password you set when your account was
+created. Gym partners, franchise owners and operators all sign in on the same page, and you are taken to your own dashboard.
 
 ![Franchise sign-in](images/01-sign-in.png)
 

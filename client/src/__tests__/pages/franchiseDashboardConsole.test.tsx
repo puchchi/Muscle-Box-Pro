@@ -87,13 +87,13 @@ describe("Franchise dashboard in the console", () => {
     renderDashboard();
     await userEvent.setup().click(await screen.findByTestId("button-signout"));
     expect(franchise.signOutOfFranchisePortal).toHaveBeenCalled();
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/franchise/login"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/login"));
   });
 
   it("sends a visitor with no franchise session to the franchise sign-in", async () => {
     franchise.fetchFranchiseSession.mockResolvedValue(null);
     renderDashboard();
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/franchise/login"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/login"));
     expect(api.fetchViewer).not.toHaveBeenCalled();
   });
 });

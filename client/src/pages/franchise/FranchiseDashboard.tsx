@@ -243,14 +243,14 @@ export default function FranchiseDashboard({ view = "overview" }: { view?: Porta
 
   const sessionGone = isError && isSessionGone(error);
   useEffect(() => {
-    if (signedOut || sessionGone) router.replace("/franchise/login");
+    if (signedOut || sessionGone) router.replace("/login");
   }, [signedOut, sessionGone, router]);
 
   async function handleSignOut() {
     await signOutOfFranchisePortal();
     forgetVerifiedViewer();
     queryClient.removeQueries();
-    router.replace("/franchise/login");
+    router.replace("/login");
   }
 
   if (!session || sessionGone || consoleViewer === undefined) return <AdminChecking />;

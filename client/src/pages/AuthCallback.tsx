@@ -17,7 +17,7 @@ export default function AuthCallback() {
           title: "Authentication failed",
           description: "No session returned from provider.",
         });
-        router.push("/gym/login");
+        router.push("/login");
         return;
       }
 

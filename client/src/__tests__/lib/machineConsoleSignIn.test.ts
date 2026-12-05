@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { api, admin, franchise, gym, operator } = vi.hoisted(() => ({
   api: { IS_PRODUCTION_API: false, forgetBearerSession: () => {} },
-  admin: { signInAsAdmin: vi.fn(), signOutAsAdmin: vi.fn() },
-  franchise: { signInToFranchisePortal: vi.fn(), signOutOfFranchisePortal: vi.fn(), requestFranchisePasswordReset: vi.fn() },
-  gym: { signInToPortal: vi.fn(), signOutOfPortal: vi.fn(), requestPortalPasswordReset: vi.fn() },
-  operator: { signInAsOperator: vi.fn(), signOutAsOperator: vi.fn() },
+  admin: { signInAsAdmin: vi.fn(), signOutAsAdmin: vi.fn(), fetchAdminSession: vi.fn() },
+  franchise: { signInToFranchisePortal: vi.fn(), signOutOfFranchisePortal: vi.fn(), requestFranchisePasswordReset: vi.fn(), fetchFranchiseSession: vi.fn() },
+  gym: { signInToPortal: vi.fn(), signOutOfPortal: vi.fn(), requestPortalPasswordReset: vi.fn(), fetchGymSession: vi.fn() },
+  operator: { signInAsOperator: vi.fn(), signOutAsOperator: vi.fn(), fetchOperatorSession: vi.fn() },
 }));
 vi.mock("@/lib/apiClient", () => api);
 vi.mock("@/lib/adminSession", () => admin);
@@ -13,7 +13,7 @@ vi.mock("@/lib/franchiseSession", () => franchise);
 vi.mock("@/lib/gymSession", () => gym);
 vi.mock("@/lib/operatorSession", () => operator);
 
-import { signInToMachineConsole } from "@/lib/machineConsoleSignIn";
+import { findSignedInRole, signInToMachineConsole } from "@/lib/machineConsoleSignIn";
 
 const wrong = { ok: false, error: { code: "invalid_token", message: "Incorrect email or password. Please try again." } };
 
@@ -25,7 +25,7 @@ beforeEach(() => {
 describe("one sign-in for the machine console", () => {
   it("stops at the first kind of account that takes the password", async () => {
     gym.signInToPortal.mockResolvedValue({ ok: true, data: {} });
-    expect(await signInToMachineConsole("g@x.in", "pw")).toEqual({ ok: true, role: "gym" });
+    expect(await signInToMachineConsole("g@x.in", "pw")).toEqual({ ok: true, role: "gym", session: {} });
     expect(admin.signInAsAdmin).toHaveBeenCalledWith("g@x.in", "pw");
     expect(franchise.signInToFranchisePortal).toHaveBeenCalled();
     expect(operator.signInAsOperator).not.toHaveBeenCalled();
@@ -33,7 +33,7 @@ describe("one sign-in for the machine console", () => {
 
   it("sends an operator ID only to the operator route", async () => {
     operator.signInAsOperator.mockResolvedValue({ ok: true, data: {} });
-    expect(await signInToMachineConsole(" op_mbp_01 ", "pw")).toEqual({ ok: true, role: "operator" });
+    expect(await signInToMachineConsole(" op_mbp_01 ", "pw")).toEqual({ ok: true, role: "operator", session: {} });
     expect(operator.signInAsOperator).toHaveBeenCalledWith("op_mbp_01", "pw");
     expect(admin.signInAsAdmin).not.toHaveBeenCalled();
     expect(gym.signInToPortal).not.toHaveBeenCalled();
@@ -59,5 +59,27 @@ describe("one sign-in for the machine console", () => {
     expect(await inProduction("op_mbp_01", "pw")).toMatchObject({ ok: false, error: { code: "wrong" } });
     expect(operator.signInAsOperator).not.toHaveBeenCalled();
     api.IS_PRODUCTION_API = false;
+  });
+});
+
+describe("who is already signed in", () => {
+  beforeEach(() => {
+    for (const f of [admin.fetchAdminSession, franchise.fetchFranchiseSession, gym.fetchGymSession, operator.fetchOperatorSession]) f.mockResolvedValue(null);
+  });
+
+  it("finds nobody when no session is live", async () => {
+    expect(await findSignedInRole()).toBeNull();
+  });
+
+  it("finds the first kind of account with a live session", async () => {
+    gym.fetchGymSession.mockResolvedValue({ email: "g@x.in" });
+    franchise.fetchFranchiseSession.mockResolvedValue({ email: "f@x.in" });
+    expect(await findSignedInRole()).toEqual({ role: "franchise", session: { email: "f@x.in" } });
+  });
+
+  it("treats a probe that fails as no session", async () => {
+    admin.fetchAdminSession.mockRejectedValue(new Error("offline"));
+    gym.fetchGymSession.mockResolvedValue({ email: "g@x.in" });
+    expect(await findSignedInRole()).toEqual({ role: "gym", session: { email: "g@x.in" } });
   });
 });

@@ -1077,7 +1077,7 @@ export default function GymPartnership() {
                 page and has the same problem.
               */}
               <Link
-                href="/gym/login"
+                href="/login"
                 rel="nofollow"
                 className="text-white font-semibold underline underline-offset-2 hover:text-white/80 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >

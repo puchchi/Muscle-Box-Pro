@@ -173,7 +173,7 @@ export default function FranchiseSetPassword({ handle }: { handle: string }) {
             </div>
             <Button
               type="button"
-              onClick={() => router.push("/franchise/login")}
+              onClick={() => router.push("/login")}
               className="w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20 mt-6"
               data-testid="button-go-to-login"
             >
@@ -211,7 +211,7 @@ export default function FranchiseSetPassword({ handle }: { handle: string }) {
                     another would void the one they are holding. */}
                 {problem.askForNew && (
                   <Link
-                    href="/franchise/forgot-password"
+                    href="/forgot-password"
                     className="mt-3 ml-11 inline-flex text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
                     data-testid="link-ask-for-new"
                   >
@@ -278,7 +278,7 @@ export default function FranchiseSetPassword({ handle }: { handle: string }) {
           </>
         )}
 
-        <Link href="/franchise/login">
+        <Link href="/login">
           <span className="mt-6 text-muted-foreground text-sm hover:text-foreground transition-colors cursor-pointer flex items-center justify-center gap-2">
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </span>

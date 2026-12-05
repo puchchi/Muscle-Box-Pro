@@ -265,7 +265,7 @@ describe("Franchise page", () => {
   it("offers an existing franchisee the portal instead of the enquiry form", () => {
     render(<Franchise />);
     const login = screen.getByTestId("link-franchise-login");
-    expect(login).toHaveAttribute("href", "/franchise/login");
+    expect(login).toHaveAttribute("href", "/login");
     expect(login).toHaveAttribute("rel", "nofollow");
   });
 

@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
+import { findSignedInRole, requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
+import { queryClient } from "@/lib/queryClient";
+import { ADMIN_SESSION_QUERY_KEY } from "@/lib/adminSession";
+import { FRANCHISE_SESSION_QUERY_KEY } from "@/lib/franchiseSession";
+import { GYM_SESSION_QUERY_KEY } from "@/lib/gymSession";
 import { OPERATOR_ID_PATTERN } from "@shared/admin/operatorsSchema";
+import type { ViewerRole } from "@shared/admin/viewerSchema";
 import { forgetVerifiedViewer, resolveViewer } from "../admin/machines/viewer";
-import { FORGOT_PASSWORD_PAGE, SIGN_IN_PAGE } from "../admin/machines/consolePaths";
-import { homeFor } from "../admin/machines/MachinesShell";
+import { FORGOT_PASSWORD_PAGE, SIGN_IN_PAGE, signedInHome } from "../admin/machines/consolePaths";
 import { FormNotice } from "@/components/auth/FormNotice";
 
 const looksLikeEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -64,7 +68,19 @@ function Alert({ title, body, testId }: { title: string; body: string; testId: s
   );
 }
 
-export function MachinesSignIn() {
+const SESSION_KEYS: Partial<Record<ViewerRole, readonly string[]>> = {
+  admin: ADMIN_SESSION_QUERY_KEY,
+  franchise: FRANCHISE_SESSION_QUERY_KEY,
+  gym: GYM_SESSION_QUERY_KEY,
+};
+
+// The dashboard reads this key instead of asking again, so whoever leaves here owes it the session.
+function handOnSession(role: ViewerRole, session: unknown) {
+  const key = SESSION_KEYS[role];
+  if (key && session != null) queryClient.setQueryData(key, session);
+}
+
+export function SignIn() {
   const router = useRouter();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -74,8 +90,10 @@ export function MachinesSignIn() {
 
   useEffect(() => {
     let cancelled = false;
-    resolveViewer().then((viewer) => {
-      if (viewer && !cancelled) router.replace(homeFor(viewer.role));
+    findSignedInRole().then((found) => {
+      if (!found || cancelled) return;
+      handOnSession(found.role, found.session);
+      router.replace(signedInHome(found.role));
     });
     return () => {
       cancelled = true;
@@ -98,22 +116,24 @@ export function MachinesSignIn() {
       setNotice({ title: "Sign in failed", body: result.error.message });
       return;
     }
-    forgetVerifiedViewer();
-    const viewer = await resolveViewer();
-    if (viewer || result.role === "franchise") {
-      router.push(homeFor(viewer?.role ?? result.role));
-      return;
+    handOnSession(result.role, result.session);
+    if (result.role === "operator") {
+      forgetVerifiedViewer();
+      if (!(await resolveViewer())) {
+        await signOutOfMachineConsole(result.role);
+        setBusy(false);
+        setNotice({
+          title: "Machine access isn't on for this account yet",
+          body: "Your sign-in details are right. Ask the person who added you to switch it on.",
+        });
+        return;
+      }
     }
-    await signOutOfMachineConsole(result.role);
-    setBusy(false);
-    setNotice({
-      title: "Machine access isn't on for this account yet",
-      body: "Your sign-in details are right. Sign in to your own dashboard for now.",
-    });
+    router.push(signedInHome(result.role));
   }
 
   return (
-    <Frame title="Sign in" subtitle="You'll see the machines your account looks after.">
+    <Frame title="Sign in" subtitle="Gym partners, franchise owners and operators sign in here.">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div>
           <Label htmlFor="console-login">Email or operator ID</Label>
@@ -163,7 +183,7 @@ export function MachinesSignIn() {
   );
 }
 
-export function MachinesForgotPassword() {
+export function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

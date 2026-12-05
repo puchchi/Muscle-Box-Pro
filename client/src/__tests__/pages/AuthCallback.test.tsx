@@ -62,12 +62,12 @@ describe("AuthCallback page", () => {
     });
   });
 
-  it("redirects to /gym/login when session is null", async () => {
+  it("redirects to /login when session is null", async () => {
     mockGetSession.mockResolvedValue({ data: { session: null } });
     render(<AuthCallback />);
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/gym/login");
+      expect(mockPush).toHaveBeenCalledWith("/login");
     });
   });
 

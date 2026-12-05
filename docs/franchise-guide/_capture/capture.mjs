@@ -63,7 +63,7 @@ async function openTab(page, name) {
 }
 
 const SHOTS = [
-  { file: "01-sign-in", url: "/franchise/login", signedOut: true },
+  { file: "01-sign-in", url: "/login", signedOut: true },
   { file: "02-overview", url: "/franchise/dashboard", full: true },
   { file: "03-your-record", url: "/franchise/dashboard/record", full: true },
   { file: "04-machines", url: "/franchise/dashboard/console", full: true },

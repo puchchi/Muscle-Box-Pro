@@ -612,7 +612,7 @@ function HandleProblem({ error }: { error: FranchiseOnboardingError }) {
           <p className="text-xs text-muted-foreground mt-4">
             Already a franchisee?{" "}
             <Link
-              href="/franchise/login"
+              href="/login"
               className="text-primary-ink font-semibold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Sign in to your dashboard

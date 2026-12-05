@@ -7,11 +7,18 @@ export const CONSOLE_BASE: Record<ViewerRole, string> = {
   operator: "/operator/console",
 };
 
-export const SIGN_IN_PAGE = "/admin-machines-dashboard/sign-in";
-export const FORGOT_PASSWORD_PAGE = "/admin-machines-dashboard/forgot-password";
+export const SIGN_IN_PAGE = "/login";
+export const FORGOT_PASSWORD_PAGE = "/forgot-password";
 
 export function consoleHref(role: ViewerRole, path = "/"): string {
   const base = CONSOLE_BASE[role];
   if (path === "/" || path === "") return base;
   return path.startsWith("/?") ? `${base}${path.slice(1)}` : `${base}${path}`;
+}
+
+export function signedInHome(role: ViewerRole): string {
+  if (role === "admin") return "/admin";
+  if (role === "franchise") return "/franchise/dashboard";
+  if (role === "gym") return "/gym/dashboard";
+  return consoleHref(role);
 }

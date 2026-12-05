@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { MachinesForgotPassword } from "@/pages/operator/OperatorAuth";
+import { SignIn } from "@/pages/auth/SignIn";
 
 export const metadata: Metadata = {
-  title: "Forgot password | MBP machines",
+  title: "Sign in | MuscleBoxPro",
   robots: { index: false, follow: false },
 };
 
 export default function Page() {
-  return <MachinesForgotPassword />;
+  return <SignIn />;
 }

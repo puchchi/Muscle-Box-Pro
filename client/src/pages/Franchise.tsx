@@ -2069,12 +2069,12 @@ function ApplicationSection({
       {/*
             A signed franchisee reaching this section otherwise files a second enquiry,
             which is the same reason the paragraph above names the two other destinations.
-            `nofollow` because robots.txt disallows /franchise/login.
+            `nofollow` because robots.txt disallows /login.
           */}
       <p className="text-gray-400 text-[14px] leading-relaxed mt-3">
         Already a franchise partner?{" "}
         <Link
-          href="/franchise/login"
+          href="/login"
           rel="nofollow"
           className="text-white font-semibold underline underline-offset-2 hover:text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           data-testid="link-franchise-login"

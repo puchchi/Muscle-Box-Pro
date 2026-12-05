@@ -215,7 +215,7 @@ export default function GymDashboard() {
   const signedOut = !isCheckingSession && !session;
 
   useEffect(() => {
-    if (signedOut) router.replace("/gym/login");
+    if (signedOut) router.replace("/login");
   }, [signedOut, router]);
 
   async function handleSignOut() {
@@ -229,7 +229,7 @@ export default function GymDashboard() {
     // For the same reason, and this one names a bank account rather than a figure.
     queryClient.removeQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY });
     queryClient.removeQueries({ queryKey: GYM_SESSION_QUERY_KEY });
-    router.replace("/gym/login");
+    router.replace("/login");
   }
 
   const {
@@ -257,7 +257,7 @@ export default function GymDashboard() {
   // which is both wrong and unactionable.
   const sessionGone = isError && isSessionGone(error);
   useEffect(() => {
-    if (sessionGone) router.replace("/gym/login");
+    if (sessionGone) router.replace("/login");
   }, [sessionGone, router]);
 
   // No chrome here on purpose: there is no session yet, so there is no email to show

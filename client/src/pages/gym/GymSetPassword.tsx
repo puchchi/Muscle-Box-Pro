@@ -141,7 +141,7 @@ export default function GymSetPassword({ handle }: { handle: string }) {
             </div>
             <Button
               type="button"
-              onClick={() => router.push("/gym/login")}
+              onClick={() => router.push("/login")}
               className="w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20 mt-6"
               data-testid="button-go-to-login"
             >
@@ -232,7 +232,7 @@ export default function GymSetPassword({ handle }: { handle: string }) {
           </>
         )}
 
-        <Link href="/gym/login">
+        <Link href="/login">
           <span className="mt-6 text-muted-foreground text-sm hover:text-foreground transition-colors cursor-pointer flex items-center justify-center gap-2">
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </span>

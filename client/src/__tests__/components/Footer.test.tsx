@@ -82,19 +82,10 @@ describe("Footer component", () => {
     expect(termsLink).toHaveAttribute("href", "/terms");
   });
 
-  /**
-   * This footer is the only public entry to either portal. The franchise one especially:
-   * every other link to it sits inside a flow the partner has already finished.
-   */
-  it("shows a sign-in link for both portals, and keeps crawlers off them", () => {
+  it("shows one sign-in link, and keeps crawlers off it", () => {
     render(<Footer />);
-    for (const [name, href] of [
-      [/gym portal/i, "/gym/login"],
-      [/franchise portal/i, "/franchise/login"],
-    ] as const) {
-      const link = screen.getByRole("link", { name });
-      expect(link).toHaveAttribute("href", href);
-      expect(link).toHaveAttribute("rel", "nofollow");
-    }
+    const link = screen.getByRole("link", { name: /partner sign in/i });
+    expect(link).toHaveAttribute("href", "/login");
+    expect(link).toHaveAttribute("rel", "nofollow");
   });
 });

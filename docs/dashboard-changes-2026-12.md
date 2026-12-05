@@ -8,7 +8,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | Item | State |
 | --- | --- |
 | 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |
-| 2. One login | Not started |
+| 2. One login | Done (2026-12-05). Frontend only; D2 taken as franchise first, then gym |
 | 1A. App versions, list and detail | Not started |
 | 3. Real grams for powder | Not started |
 | 4. Different powder per machine | Not started |
@@ -77,12 +77,14 @@ Source: `mbp-machine/docs/HANDOFF-DASHBOARD-APP-VERSIONS.md`. Admins only; franc
 
 ### Tasks
 
-- [ ] New `/login` page built on `signInToMachineConsole`, with email (and operator ID, if operators stay on it) and password.
-- [ ] After sign-in: franchise to `/franchise/dashboard`, gym to `/gym/dashboard`, admin to `/admin`, operator to the operator console. Fix `homeFor` so gym goes to `/gym/dashboard`.
-- [ ] `/gym/login`, `/franchise/login` and `/machines/sign-in` become redirects to `/login` (and `/gym/forgot-password`, `/franchise/forgot-password` to one forgot page).
-- [ ] Point every hard-coded link at `/login`: Navbar (`components/layout/Navbar.tsx:51-52`), footer (`components/footer/index.tsx:90,100`), `Franchise.tsx:2077`, `GymPartnership.tsx:1080`, onboarding done screens (`onboarding/OnboardingFlow.tsx:622`, `franchise/onboarding/FranchiseOnboardingFlow.tsx:615`, both `StepDone.tsx`), set-password pages, `AuthCallback.tsx:20`, dashboard signed-out redirects (`GymDashboard.tsx`, `FranchiseDashboard.tsx`), `next.config.mjs:274-276`.
-- [ ] Decide where `/admin/login` stands (keep it separate; admin is already reachable from the combined form).
-- [ ] Tests: sign-in routing per role, redirect of old URLs, throttled and network messages.
+- [x] New `/login` and `/forgot-password` (`pages/auth/SignIn.tsx`) built on `signInToMachineConsole`; email or operator ID, one error message, throttled and network messages kept.
+- [x] After sign-in: franchise to `/franchise/dashboard`, gym to `/gym/dashboard`, admin to `/admin`, operator to `/operator/console`. The session from the login response is handed to the dashboard through the query cache, as the old pages did.
+- [x] Someone already signed in is forwarded on arrival (`findSignedInRole` probes all four sessions in one go).
+- [x] `/gym/login`, `/franchise/login`, `/operator/login`, the console sign-in paths and the per-role forgot-password pages redirect (308) to `/login` and `/forgot-password`. The old `/login` to `/gym/login` redirect is gone.
+- [x] Every link points at `/login`: navbar (one LOGIN button instead of the two-portal menu), footer, franchise and partnership pages, both onboarding done screens, set-password pages, auth callback, and the dashboards' signed-out redirects. `robots.txt` updated.
+- [x] Removed `GymLogin`, `FranchiseLogin`, `GymForgotPassword`, `FranchiseForgotPassword` and their tests.
+- [x] Tests: sign-in routing per role, already-signed-in forwarding, `findSignedInRole`, navbar and footer.
+- [x] `/admin/login` stays as a separate admin entry (admin can also sign in on `/login`).
 
 ### Backend needs
 
@@ -184,7 +186,7 @@ Phase 2 (flavour swap): recipes reference a *powder* and each machine maps jars 
 - [x] Admin-only: opening another role's prefix, or an old `/machines` path, sends the signed-in user to the same page under their own prefix (`ConsolePage`).
 - [x] Redirects from `/machines/*` and `/admin/machines/*`; `robots.txt`; docs; the screenshot script.
 - [x] Tests: `consoleRoutes.test.tsx` (paths, route matching, redirect) and updated href expectations.
-- [ ] Sign-in redirect for gym and operator users (item 2). Until then sign-in still lives at `/admin-machines-dashboard/sign-in`.
+- [x] Sign-in moved to `/login` (item 2).
 
 ### Backend needs
 
