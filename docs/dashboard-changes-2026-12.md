@@ -207,6 +207,8 @@ Specified in [machine-powder-backend-requirements.md](machine-powder-backend-req
 
 ## Backend summary
 
+Everything the backend owes is collected for its agent in [backend-requests.md](backend-requests.md).
+
 | Item | Backend work | Status |
 | --- | --- | --- |
 | 1A | Merge and deploy `app-ota-reporting` | Done on branch |
