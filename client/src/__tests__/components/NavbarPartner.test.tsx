@@ -64,10 +64,12 @@ describe("Navbar for a remembered partner", () => {
   it.each([
     ["gym", "/gym/dashboard"],
     ["franchise", "/franchise/dashboard"],
-  ] as const)("says Dashboard for a %s and links to their dashboard", async (role, href) => {
+  ] as const)("says what the %s owns, not Dashboard, and links to their dashboard", async (role, href) => {
     rememberPartner(role);
     render(<Navbar />);
-    expect(await screen.findByTestId("button-dashboard")).toHaveAttribute("href", href);
+    const button = await screen.findByTestId("button-dashboard");
+    expect(button).toHaveAttribute("href", href);
+    expect(button).toHaveTextContent(role === "gym" ? "MY GYM" : "MY FRANCHISE");
     expect(screen.queryByTestId("button-login")).not.toBeInTheDocument();
   });
 

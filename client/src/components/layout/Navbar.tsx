@@ -26,12 +26,14 @@ import { consoleHref, signedInHome } from "@/pages/admin/machines/consolePaths";
  *
  * The session is an `HttpOnly` cookie that script cannot read, and a probe on every marketing
  * page view would cost a request per visitor. So the bar reads a local hint left at sign-in
- * (`partnerHint`): with none it says "LOGIN"; with one it says "DASHBOARD" and checks the
+ * (`partnerHint`): with none it says "LOGIN"; with one it says "MY GYM" or "MY FRANCHISE" and checks the
  * session once in the background, dropping the hint if the server no longer knows it. `/login`
  * still forwards a live session to its dashboard. `nofollow` because robots.txt disallows `/login`
  * and this bar is on every indexable page.
  */
 const ROLE_NAME: Record<PartnerRole, string> = { gym: "Gym partner", franchise: "Franchise" };
+
+const NAV_LABEL: Record<PartnerRole, string> = { gym: "MY GYM", franchise: "MY FRANCHISE" };
 
 type Account = { email: string | null; name: string | null };
 
@@ -91,7 +93,7 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
         data-testid="button-dashboard"
       >
         <Link href={signedInHome(role)} rel="nofollow">
-          DASHBOARD
+          {NAV_LABEL[role]}
         </Link>
       </Button>
       <DropdownMenu>
@@ -247,7 +249,7 @@ export default function Navbar() {
                         className="text-lg font-display tracking-wider text-primary transition-colors hover:text-primary/80 cursor-pointer block py-2.5"
                         onClick={() => setIsOpen(false)}
                       >
-                        {partner ? "DASHBOARD" : "LOGIN"}
+                        {partner ? NAV_LABEL[partner] : "LOGIN"}
                       </span>
                     </Link>
                     {partner && (
