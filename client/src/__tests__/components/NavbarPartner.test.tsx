@@ -109,6 +109,28 @@ describe("Navbar for a remembered partner", () => {
     expect(account).toHaveTextContent("Franchise");
   });
 
+  it("shows a franchise its business name, and links to its machines and record", async () => {
+    rememberPartner("franchise");
+    fetchFranchise.mockResolvedValue({ email: "f@x.in", franchiseDisplayName: "Peak Nutrition Ventures" });
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(await screen.findByTestId("button-account-menu"));
+    await waitFor(() => expect(screen.getByTestId("account-identity")).toHaveTextContent("Peak Nutrition Ventures"));
+    expect(screen.getByTestId("menu-dashboard")).toHaveAttribute("href", "/franchise/dashboard");
+    expect(screen.getByTestId("menu-machines")).toHaveAttribute("href", "/franchise/dashboard/console");
+    expect(screen.getByTestId("menu-record")).toHaveAttribute("href", "/franchise/dashboard/record");
+  });
+
+  it("gives a gym its dashboard and nothing it cannot open", async () => {
+    rememberPartner("gym");
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(await screen.findByTestId("button-account-menu"));
+    expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", "/gym/dashboard");
+    expect(screen.queryByTestId("menu-machines")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("menu-record")).not.toBeInTheDocument();
+  });
+
   it("signs out from the dropdown and goes back to Login", async () => {
     rememberPartner("franchise");
     const user = userEvent.setup();

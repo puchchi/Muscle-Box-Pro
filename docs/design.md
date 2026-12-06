@@ -302,7 +302,7 @@ two console pages, so a sidebar would be an empty frame. It links to the console
 - **Overview figures say what needs attention** ("1 offline · 1 low on stock"), not what is fine, and use
   the amber caption only when something does. A figure with a daily series gets a bar chart with a text
   table for screen readers (`DailySalesChart`).
-- **The marketing nav's account menu** (Dashboard split button) opens a card that names the account (role, then email) above Sign out, with a `bg-secondary` hover. Do not use the default `bg-accent` item hover on a light page: it fills the row magenta. Rows are 40px, 44px on touch.
+- **The marketing nav's account menu** (Dashboard split button) opens a card with an avatar and the account (role, business name where there is one, email), the pages that account can open, then Sign out after a divider. The hover is `bg-secondary`. Do not use the default `bg-accent` item hover on a light page: it fills the row magenta. Rows are 40px, 44px on touch.
 - **Closed by default** for panels that tell people what is missing (`ComingSoon` is a `<details>`).
 
 ### Theme
