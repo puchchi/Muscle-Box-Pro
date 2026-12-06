@@ -61,16 +61,15 @@ describe("Navbar for a remembered partner", () => {
     expect(fetchFranchise).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["gym", "/gym/dashboard"],
-    ["franchise", "/franchise/dashboard"],
-  ] as const)("says what the %s owns, not Dashboard, and links to their dashboard", async (role, href) => {
+  it.each(["gym", "franchise"] as const)("says what the %s owns, not Dashboard, and opens the menu", async (role) => {
     rememberPartner(role);
+    const user = userEvent.setup();
     render(<Navbar />);
-    const button = await screen.findByTestId("button-dashboard");
-    expect(button).toHaveAttribute("href", href);
+    const button = await screen.findByTestId("button-account-menu");
     expect(button).toHaveTextContent(role === "gym" ? "MY GYM" : "MY FRANCHISE");
     expect(screen.queryByTestId("button-login")).not.toBeInTheDocument();
+    await user.click(button);
+    expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", `/${role}/dashboard`);
   });
 
   it("checks the session once, and goes back to Login when the server no longer knows it", async () => {
@@ -104,7 +103,7 @@ describe("Navbar for a remembered partner", () => {
     rememberPartner("franchise");
     const user = userEvent.setup();
     render(<Navbar />);
-    await screen.findByTestId("button-dashboard");
+    await screen.findByTestId("button-account-menu");
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const account = await screen.findByTestId("mobile-account");
     await waitFor(() => expect(account).toHaveTextContent("f@x.in"));

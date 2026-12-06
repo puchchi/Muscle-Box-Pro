@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CupSoda, FileText, LayoutDashboard, LogOut, Menu, type LucideIcon } from "lucide-react";
+import { CupSoda, FileText, LayoutDashboard, LogOut, Menu, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -85,28 +85,16 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
   const itemClass =
     "min-h-10 cursor-pointer gap-2.5 rounded-lg px-3 text-sm font-medium text-foreground focus:bg-secondary focus:text-foreground pointer-coarse:min-h-11";
   return (
-    <div className="inline-flex items-stretch rounded-md bg-primary-fill text-primary-foreground shadow-sm" data-testid="partner-menu">
-      <Button
-        asChild
-        variant="default"
-        className="h-10 rounded-r-none bg-primary-fill font-bold text-primary-foreground hover:bg-primary-fill/90 cursor-pointer pointer-coarse:h-11"
-        data-testid="button-dashboard"
-      >
-        <Link href={signedInHome(role)} rel="nofollow">
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="default"
+          className="h-10 bg-primary-fill font-bold text-primary-foreground shadow-sm hover:bg-primary-fill/90 data-[state=open]:bg-primary-fill/90 cursor-pointer pointer-coarse:h-11"
+          data-testid="button-account-menu"
+        >
           {NAV_LABEL[role]}
-        </Link>
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="default"
-            aria-label="Account menu"
-            className="group h-10 w-9 rounded-l-none border-l border-primary-foreground/25 bg-primary-fill px-0 text-primary-foreground hover:bg-primary-fill/90 data-[state=open]:bg-primary-fill/90 cursor-pointer pointer-coarse:h-11 pointer-coarse:w-11"
-            data-testid="button-account-menu"
-          >
-            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
+        </Button>
+      </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={8} className="w-72 rounded-xl border-border bg-card p-1.5 shadow-lg">
           <DropdownMenuLabel className="flex items-center gap-3 px-3 py-2.5 font-normal" data-testid="account-identity">
             <span
@@ -144,8 +132,7 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
             Sign out
           </DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    </DropdownMenu>
   );
 }
 
