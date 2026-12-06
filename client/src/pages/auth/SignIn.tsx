@@ -248,8 +248,8 @@ export function ForgotPassword() {
           </Button>
         </form>
       )}
-      <p className="text-muted-foreground text-sm leading-relaxed mt-6" data-testid="operator-reset-note">
-        Sign in with an operator ID? Ask the person who added you to set a new password.
+      <p className="text-muted-foreground text-sm leading-relaxed mt-6" data-testid="reset-help-note">
+        Don't have an email on your account? Ask the person who set it up to reset your password.
       </p>
       <p className="text-muted-foreground text-sm text-center mt-6">
         <Link href={SIGN_IN_PAGE} className="text-primary hover:text-primary/80 font-semibold">
