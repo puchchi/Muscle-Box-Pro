@@ -26,7 +26,7 @@ type MediaRule = {
   maxSeconds?: number;
 };
 
-type MediaKind = Exclude<UploadKind, "goods">;
+type MediaKind = Exclude<UploadKind, "goods" | "apk">;
 
 const MEDIA_RULES: Record<MediaKind, MediaRule> = {
   goodsMedia: {

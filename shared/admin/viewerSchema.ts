@@ -93,6 +93,9 @@ export const PERMISSIONS = [
   "inventory.edit",
   "assets.view",
   "assets.edit",
+  "apps.view",
+  "apps.edit",
+  "apps.approve.edit",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

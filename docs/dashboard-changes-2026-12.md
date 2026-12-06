@@ -13,7 +13,7 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md) |
 | 4. Different powder per machine | Frontend done for phase 1 (2026-12-05). Backend open: [docs/machine-powder-backend-requirements.md](machine-powder-backend-requirements.md) |
 | 6. Sign out top right, partners stay signed in | Frontend done (2026-12-06). Backend open: [docs/partner-session-backend-requirements.md](partner-session-backend-requirements.md) |
-| 1B. App versions page | Not started |
+| 1B. App versions page | Frontend done (2026-12-06), tested against the handoff contract. Backend open: `apps/*` routes, `apk` upload kind, `apps.*` permissions |
 
 ## Suggested order
 
@@ -54,13 +54,15 @@ Source: `mbp-machine/docs/HANDOFF-DASHBOARD-APP-VERSIONS.md`. Admins only; franc
 - [x] Flags where the admin already looks: "GS enabled on N" and "Update failed on N" in the strip, shown only when above zero, each applying its filter. Counts come from `GET machines?...&pageSize=1` (`total`), so no backend change.
 - [x] Tests: `adminMachineApp.test.tsx` (schema, rules, panel, list columns, filters, flags, and that a non-admin response shows nothing).
 
-### Part B tasks (mock first)
+### Part B tasks (built against the contract, tested with mocks)
 
-- [ ] `PERMISSIONS`: `apps.view`, `apps.edit`, `apps.approve.edit` (the backend list in `services/machine/src/admin/lib/permissions.ts` must gain them in the same order).
-- [ ] `UploadKind` gains `apk`; reuse `uploadMachineFile` with a progress callback (it uses `fetch`, so progress needs `XMLHttpRequest` for the PUT).
-- [ ] API client and Zod schemas for `Release`, `Offer`, audit rows (contract in handoff section 5).
-- [ ] App versions page: releases table with live counts, fleet table, New release dialog (shows what the backend found, or its refusal sentence), Offer to machines (picker, no "all", cap 50, canary message shown as given), pending offers with Approve (disabled for the requester, "needs a second admin") and Reject, active offers with Stop and its explanation, audit list.
-- [ ] Nav item in the console shell, shown only with `apps.view`.
+- [x] `PERMISSIONS`: `apps.view`, `apps.edit`, `apps.approve.edit` (the backend list in `services/machine/src/admin/lib/permissions.ts` must gain them in the same order).
+- [x] `UploadKind` gains `apk`; reuse `uploadMachineFile` with a progress callback (it uses `fetch`, so progress needs `XMLHttpRequest` for the PUT).
+- [x] API client and Zod schemas for `Release`, `Offer`, audit rows (contract in handoff section 5).
+- [x] App versions page: releases table with live counts, fleet table, New release dialog (shows what the backend found, or its refusal sentence), Offer to machines (picker, no "all", cap 50, canary message shown as given), pending offers with Approve (disabled for the requester, "needs a second admin") and Reject, active offers with Stop and its explanation, audit list.
+- [x] Nav item in the console shell, shown only with `apps.view`.
+
+The page is `AdminMachineApps.tsx` at `/admin-machines-dashboard/apps`, with `ReleaseDialog`, `OfferDialog`, `appsRules.ts`, `lib/appsApi.ts` and `shared/admin/appsSchema.ts`. Until the backend ships, the lists show the server's "not found" in the usual error panel.
 
 ### Backend needs
 
@@ -208,7 +210,7 @@ Specified in [machine-powder-backend-requirements.md](machine-powder-backend-req
 | Item | Backend work | Status |
 | --- | --- | --- |
 | 1A | Merge and deploy `app-ota-reporting` | Done on branch |
-| 1B | `apps/releases`, `apps/offers`, `apps/audit`, `apk` upload, `apps.*` permissions | Not started |
+| 1B | `apps/releases`, `apps/offers`, `apps/audit`, `apk` upload, `apps.*` permissions (appended after `assets.edit`; keep the same order in the backend list) | Needed, contract in the handoff |
 | 2 | Optional `POST /auth/login` returning roles | Optional |
 | 3 | `gramsPerUnit`, grams in recipes, dispense and COGS in grams, migration | Needed |
 | 4 | Per-machine powder override, rebuild, COGS and item link | Needed |

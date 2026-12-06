@@ -23,6 +23,7 @@ import {
   QrCode,
   ScrollText,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   Ticket,
   UserCog,
@@ -60,6 +61,7 @@ const GROUPS = [
       { href: "/statistics", label: "Statistics", id: "statistics", icon: BarChart3, needs: "stats.view" },
       { href: "/logs", label: "Logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
       { href: "/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
+      { href: "/apps", label: "App versions", id: "apps", icon: Smartphone, needs: "apps.view" },
     ],
   },
   {

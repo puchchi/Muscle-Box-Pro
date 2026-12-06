@@ -149,7 +149,7 @@ export type OperationsLogFilters = {
   to?: string;
 };
 
-export type UploadKind = "goods" | "goodsMedia" | "ad" | "voice" | "logo" | "qr";
+export type UploadKind = "goods" | "goodsMedia" | "ad" | "voice" | "logo" | "qr" | "apk";
 
 export type FileRef = { url: string } | null;
 
