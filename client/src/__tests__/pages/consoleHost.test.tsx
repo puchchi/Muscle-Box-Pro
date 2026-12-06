@@ -132,7 +132,7 @@ describe("The console layout", () => {
 });
 
 describe("The admin layout", () => {
-  const session = { email: "ops@x.in", displayName: "Ops", role: "admin", expiresAt: null } as AdminSession;
+  const session = { email: "ops@x.in", displayName: "Ops", role: "admin", expiresAt: "2999-01-01T00:00:00.000Z" } as AdminSession;
 
   it("keeps the sidebar while the page beside it changes, and says where you are", () => {
     pathname.value = "/admin/gyms";
