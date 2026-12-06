@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { findSignedInRole, requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
 import { rememberPartner } from "@/lib/partnerHint";
-import { ADMIN_SESSION_QUERY_KEY } from "@/lib/adminSession";
 import { FRANCHISE_SESSION_QUERY_KEY } from "@/lib/franchiseSession";
 import { GYM_SESSION_QUERY_KEY } from "@/lib/gymSession";
 import { OPERATOR_ID_PATTERN } from "@shared/admin/operatorsSchema";
@@ -70,7 +69,6 @@ function Alert({ title, body, testId }: { title: string; body: string; testId: s
 }
 
 const SESSION_KEYS: Partial<Record<ViewerRole, readonly string[]>> = {
-  admin: ADMIN_SESSION_QUERY_KEY,
   franchise: FRANCHISE_SESSION_QUERY_KEY,
   gym: GYM_SESSION_QUERY_KEY,
 };

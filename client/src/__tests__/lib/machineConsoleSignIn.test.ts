@@ -19,15 +19,14 @@ const wrong = { ok: false, error: { code: "invalid_token", message: "Incorrect e
 
 beforeEach(() => {
   vi.clearAllMocks();
-  for (const f of [admin.signInAsAdmin, franchise.signInToFranchisePortal, gym.signInToPortal, operator.signInAsOperator]) f.mockResolvedValue(wrong);
+  for (const f of [franchise.signInToFranchisePortal, gym.signInToPortal, operator.signInAsOperator]) f.mockResolvedValue(wrong);
 });
 
 describe("one sign-in for the machine console", () => {
   it("stops at the first kind of account that takes the password", async () => {
     gym.signInToPortal.mockResolvedValue({ ok: true, data: {} });
     expect(await signInToMachineConsole("g@x.in", "pw")).toEqual({ ok: true, role: "gym", session: {} });
-    expect(admin.signInAsAdmin).toHaveBeenCalledWith("g@x.in", "pw");
-    expect(franchise.signInToFranchisePortal).toHaveBeenCalled();
+    expect(franchise.signInToFranchisePortal).toHaveBeenCalledWith("g@x.in", "pw");
     expect(operator.signInAsOperator).not.toHaveBeenCalled();
   });
 
@@ -39,6 +38,11 @@ describe("one sign-in for the machine console", () => {
     expect(gym.signInToPortal).not.toHaveBeenCalled();
   });
 
+  it("never offers an email to the admin route, which has its own page", async () => {
+    await signInToMachineConsole("a@x.in", "pw");
+    expect(admin.signInAsAdmin).not.toHaveBeenCalled();
+  });
+
   it("never sends an email to the operator route", async () => {
     expect(await signInToMachineConsole("r@x.in", "pw")).toMatchObject({ ok: false, error: { code: "wrong" } });
     expect(operator.signInAsOperator).not.toHaveBeenCalled();
@@ -48,7 +52,7 @@ describe("one sign-in for the machine console", () => {
     expect(await signInToMachineConsole("x@x.in", "pw")).toMatchObject({ ok: false, error: { code: "wrong" } });
     franchise.signInToFranchisePortal.mockResolvedValue({ ok: false, error: { code: "network", message: "offline" } });
     expect(await signInToMachineConsole("x@x.in", "pw")).toMatchObject({ ok: false, error: { code: "network" } });
-    admin.signInAsAdmin.mockResolvedValue({ ok: false, error: { code: "validation", message: "Too many attempts. Try again shortly." } });
+    gym.signInToPortal.mockResolvedValue({ ok: false, error: { code: "validation", message: "Too many attempts. Try again shortly." } });
     expect(await signInToMachineConsole("x@x.in", "pw")).toMatchObject({ ok: false, error: { code: "throttled" } });
   });
 
@@ -64,11 +68,16 @@ describe("one sign-in for the machine console", () => {
 
 describe("who is already signed in", () => {
   beforeEach(() => {
-    for (const f of [admin.fetchAdminSession, franchise.fetchFranchiseSession, gym.fetchGymSession, operator.fetchOperatorSession]) f.mockResolvedValue(null);
+    for (const f of [franchise.fetchFranchiseSession, gym.fetchGymSession, operator.fetchOperatorSession]) f.mockResolvedValue(null);
   });
 
   it("finds nobody when no session is live", async () => {
     expect(await findSignedInRole()).toBeNull();
+  });
+
+  it("does not look for an admin session, so /login never forwards an admin", async () => {
+    await findSignedInRole();
+    expect(admin.fetchAdminSession).not.toHaveBeenCalled();
   });
 
   it("finds the first kind of account with a live session", async () => {
@@ -78,7 +87,7 @@ describe("who is already signed in", () => {
   });
 
   it("treats a probe that fails as no session", async () => {
-    admin.fetchAdminSession.mockRejectedValue(new Error("offline"));
+    franchise.fetchFranchiseSession.mockRejectedValue(new Error("offline"));
     gym.fetchGymSession.mockResolvedValue({ email: "g@x.in" });
     expect(await findSignedInRole()).toEqual({ role: "gym", session: { email: "g@x.in" } });
   });

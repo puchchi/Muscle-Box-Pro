@@ -114,7 +114,7 @@ ask `POST /gym/password-reset` and `POST /franchise/password-reset`.
 
 ## 7. Optional: one login call that returns every role
 
-Today the browser tries admin, then franchise, then gym, one request each, and stops at the first success.
+Today the browser tries franchise, then gym, one request each, and stops at the first success.
 That is up to three round trips and, when one email is both a franchise and a gym owner, franchise wins and
 the gym is unreachable from that email.
 

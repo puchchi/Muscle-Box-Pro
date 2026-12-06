@@ -8,7 +8,7 @@ import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
 import { adminViewer, type MachineViewer, type Permission } from "@shared/admin/viewerSchema";
 import { forgetVerifiedSession } from "../useAdminGuard";
-import { SIGN_IN_PAGE } from "./consolePaths";
+import { ADMIN_SIGN_IN_PAGE, CONSOLE_BASE, SIGN_IN_PAGE, signInPageFor } from "./consolePaths";
 
 // Components rendered outside a shell (tests, mostly) behave as an admin, which is what they were written for.
 const ViewerContext = createContext<MachineViewer>(adminViewer("MBP admin", ""));
@@ -50,7 +50,7 @@ export function useMachineGuard(): MachineGuard {
       if (cancelled) return;
       verified = viewer;
       setSession(viewer);
-      if (!viewer) router.replace(SIGN_IN_PAGE);
+      if (!viewer) router.replace(window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE);
     });
     return () => {
       cancelled = true;
@@ -68,6 +68,6 @@ export function useMachineSignOut() {
     forgetVerifiedViewer();
     forgetVerifiedSession();
     queryClient.removeQueries();
-    router.replace(SIGN_IN_PAGE);
+    router.replace(signInPageFor(viewer.role));
   };
 }

@@ -240,7 +240,7 @@ Decided:
   sidebar shows only those two pages. Gym owners still open the console from their dashboard, and see the link once their
   machine is installed.
 - Everyone signs in at `/login` with one form: an email or an operator ID, and a
-  password. Each role lands on its own home: `/admin`, `/franchise/dashboard`, `/gym/dashboard` or `/operator/console`. Someone already signed in is forwarded there. `/gym/login`, `/franchise/login`, `/operator/login` and the old console sign-in paths redirect to it. Anything with an `@` goes to the admin, franchise and gym sign-ins in that order, and the first
+  password. Each role lands on its own home: `/franchise/dashboard`, `/gym/dashboard` or `/operator/console`. Admins do not use this form: they sign in at `/admin/login` and land on `/admin`. Someone already signed in is forwarded there. `/gym/login`, `/franchise/login`, `/operator/login` and the old console sign-in paths redirect to it. Anything with an `@` goes to the franchise and then the gym sign-in, and the first
   that accepts the password wins. Anything else goes only to the operator sign-in (§12 of the backend
   requirements). The console then shows what `/me` says that role may see. A person whose email is both a franchise owner and a gym owner signs in as the franchise owner, because it is tried first. Each type has its own attempt
   counter on the backend, so this doesn't lock anyone out sooner. Operator IDs are refused without a call

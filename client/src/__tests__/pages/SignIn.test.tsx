@@ -57,25 +57,19 @@ describe("One sign in", () => {
     expect(consoleSignIn.signOutOfMachineConsole).not.toHaveBeenCalled();
   });
 
-  it("remembers a gym or franchise owner for the nav, but not an admin or an operator", async () => {
+  it("remembers a gym or franchise owner for the nav, but not an operator", async () => {
     consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("franchise"));
     const { unmount } = render(<SignIn />);
     await signIn("p@x.in", "secret-phrase");
     await waitFor(() => expect(partnerHint()).toBe("franchise"));
     unmount();
     forgetPartner();
-    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("admin"));
+    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("operator"));
+    viewer.resolveViewer.mockResolvedValue({ role: "operator" });
     render(<SignIn />);
-    await signIn("a@x.in", "secret-phrase");
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/admin"));
+    await signIn("op_mbp_01", "secret-phrase");
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/operator/console"));
     expect(partnerHint()).toBeNull();
-  });
-
-  it("opens an admin on the admin home", async () => {
-    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("admin"));
-    render(<SignIn />);
-    await signIn("a@x.in", "secret-phrase");
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/admin"));
   });
 
   it("takes an operator ID in the same box and opens the operator console", async () => {

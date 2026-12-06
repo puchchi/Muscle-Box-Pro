@@ -8,6 +8,9 @@ export const CONSOLE_BASE: Record<ViewerRole, string> = {
 };
 
 export const SIGN_IN_PAGE = "/login";
+export const ADMIN_SIGN_IN_PAGE = "/admin/login";
+
+export const signInPageFor = (role: ViewerRole): string => (role === "admin" ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE);
 export const FORGOT_PASSWORD_PAGE = "/forgot-password";
 
 export function consoleHref(role: ViewerRole, path = "/"): string {

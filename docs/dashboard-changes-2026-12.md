@@ -88,7 +88,7 @@ The page is `AdminMachineApps.tsx` at `/admin-machines-dashboard/apps`, with `Re
 - [x] Every link points at `/login`: navbar (one LOGIN button instead of the two-portal menu), footer, franchise and partnership pages, both onboarding done screens, set-password pages, auth callback, and the dashboards' signed-out redirects. `robots.txt` updated.
 - [x] Removed `GymLogin`, `FranchiseLogin`, `GymForgotPassword`, `FranchiseForgotPassword` and their tests.
 - [x] Tests: sign-in routing per role, already-signed-in forwarding, `findSignedInRole`, navbar and footer.
-- [x] `/admin/login` stays as a separate admin entry (admin can also sign in on `/login`).
+- [x] `/admin/login` stays as the only admin entry. `/login` is for gym, franchise and operator; it no longer tries admin, and the old `/admin-machines-dashboard/sign-in` and `/forgot-password` redirect to `/admin/login`.
 
 ### Backend needs
 

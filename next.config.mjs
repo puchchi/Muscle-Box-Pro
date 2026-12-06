@@ -282,8 +282,8 @@ const nextConfig = {
       },
       { source: "/machines/sign-in", destination: "/login", permanent: true },
       { source: "/machines/forgot-password", destination: "/forgot-password", permanent: true },
-      { source: "/admin-machines-dashboard/sign-in", destination: "/login", permanent: true },
-      { source: "/admin-machines-dashboard/forgot-password", destination: "/forgot-password", permanent: true },
+      { source: "/admin-machines-dashboard/sign-in", destination: "/admin/login", permanent: true },
+      { source: "/admin-machines-dashboard/forgot-password", destination: "/admin/login", permanent: true },
       { source: "/signup", destination: "/gym-demo", permanent: true },
       // The onboarding link moved under `/gym/` and gained a name segment, so that the URL
       // a gym owner receives reads as theirs and so that robots.txt's existing `/gym/`

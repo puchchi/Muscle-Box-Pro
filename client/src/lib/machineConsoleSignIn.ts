@@ -1,9 +1,11 @@
 import { IS_PRODUCTION_API, forgetBearerSession } from "./apiClient";
-import { fetchAdminSession, signInAsAdmin, signOutAsAdmin } from "./adminSession";
+import { signOutAsAdmin } from "./adminSession";
 import { fetchFranchiseSession, requestFranchisePasswordReset, signInToFranchisePortal, signOutOfFranchisePortal } from "./franchiseSession";
 import { fetchGymSession, requestPortalPasswordReset, signInToPortal, signOutOfPortal } from "./gymSession";
 import { fetchOperatorSession, signInAsOperator, signOutAsOperator } from "./operatorSession";
 import type { ViewerRole } from "@shared/admin/viewerSchema";
+
+// Admins sign in at /admin/login, never here.
 
 // Production has no operator routes yet, and its 403 carries no CORS header, so the browser reports a network error.
 export const OPERATOR_ACCOUNTS_LIVE = !IS_PRODUCTION_API;
@@ -13,7 +15,6 @@ type Outcome = { ok: true; data?: unknown } | { ok: false; error: { code: string
 type SignIn = { role: ViewerRole; run: (login: string, password: string) => Promise<Outcome> };
 
 const EMAIL_SIGN_INS: SignIn[] = [
-  { role: "admin", run: signInAsAdmin },
   { role: "franchise", run: signInToFranchisePortal },
   { role: "gym", run: signInToPortal },
 ];
@@ -47,7 +48,6 @@ export async function signInToMachineConsole(
 }
 
 const SESSION_PROBES: { role: ViewerRole; fetch: () => Promise<unknown> }[] = [
-  { role: "admin", fetch: fetchAdminSession },
   { role: "franchise", fetch: fetchFranchiseSession },
   { role: "gym", fetch: fetchGymSession },
   ...(OPERATOR_ACCOUNTS_LIVE ? [{ role: "operator" as const, fetch: fetchOperatorSession }] : []),
