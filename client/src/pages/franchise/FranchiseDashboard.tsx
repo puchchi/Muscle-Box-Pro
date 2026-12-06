@@ -31,9 +31,9 @@ import { fetchMachineSummary, fetchSalesStats, fetchViewer } from "@/lib/adminMa
 import {
   FRANCHISE_SESSION_QUERY_KEY,
   fetchFranchiseSession,
-  signOutOfFranchisePortal,
   type FranchiseSession,
 } from "@/lib/franchiseSession";
+import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { istToday } from "../admin/machines/statsRules";
@@ -253,7 +253,7 @@ export default function FranchiseDashboard({ view = "overview" }: { view?: Porta
   }, [signedOut, sessionGone, router]);
 
   async function handleSignOut() {
-    await signOutOfFranchisePortal();
+    await signOutOfMachineConsole("franchise");
     forgetVerifiedViewer();
     queryClient.removeQueries();
     router.replace("/login");

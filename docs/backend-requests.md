@@ -39,9 +39,9 @@ Details: [partner-session-backend-requirements.md](partner-session-backend-requi
 
 - `mbp_gym` and `mbp_franchise` cookie `Max-Age` and token expiry: 30 days (today about 12 hours).
   Admin and operator stay as they are.
-- `GET /gym/session` and `POST /gym/login` return `expiresAt` (ISO), as the franchise routes already do.
+- `GET /gym/session` and `POST /login` (gym portal entry) return `expiresAt` (ISO), as the franchise routes already do.
 - Optional: sliding expiry, so an unused session lapses after 30 days.
-- `POST /gym/logout` and `POST /franchise/logout` must end the session on the server, not just clear the
+- `POST /logout` must end gym and franchise sessions on the server, not just clear the
   cookie, because the credential now lives 30 days.
 - Password reset and set-password revoke that user's existing sessions.
 
@@ -96,7 +96,8 @@ Permissions 3 and 5 both extend the same list; keep them in one change so the or
 ## 6. Email and link clean-up
 
 Gyms and franchises now sign in at one page (`/login`) and reset at one page (`/forgot-password`). Both
-ask `POST /gym/password-reset` and `POST /franchise/password-reset`.
+ask `POST /password-reset`. The frontend follows `mbp-backend/docs/frontend-auth-contract.md`:
+`POST /login`, `POST /logout` and `POST /password-reset`, with the old per-role routes gone.
 
 - **Gym dashboard email** (`domain/emailTemplates.ts`, around lines 734 and 768) says "Forgotten it? Reply
   to this email and we will issue a reset link." Gyms reset themselves now. Use the franchise wording:

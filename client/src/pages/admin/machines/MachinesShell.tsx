@@ -324,6 +324,7 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
           role={roleLabel}
           nameTestId="shell-admin"
           leading={menuButton}
+          current={session.role === "gym" || session.role === "franchise" ? session.role : undefined}
           crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
         />
         <main id="main-content" tabIndex={-1} className="focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>

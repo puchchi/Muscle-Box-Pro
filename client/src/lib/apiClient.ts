@@ -415,10 +415,10 @@ export type ApiRequestOptions = {
  * did not complete, or it did and here is the status and body — and the two exported functions below
  * are each one mapping of that onto one contract.
  */
-type RawOutcome =
+export type RawOutcome =
   | { kind: "ok"; data: unknown }
   | { kind: "network" }
-  | { kind: "status"; status: number; body: unknown };
+  | { kind: "status"; status: number; body: unknown; retryAfter?: number };
 
 async function rawRequest(
   method: ApiMethod,
@@ -500,8 +500,12 @@ async function rawRequest(
   // authenticated by the token, so a 401 about an onboarding handle leaves it alone.
   if (response.status === 401 && usesBearerSession) forgetBearerSession();
 
-  return { kind: "status", status: response.status, body };
+  const retryAfter = response.status === 429 ? Number(response.headers.get("Retry-After")) : NaN;
+  return { kind: "status", status: response.status, body, ...(retryAfter > 0 ? { retryAfter } : {}) };
 }
+
+/** The status and body untouched, for a route that branches on the HTTP status rather than on `error.code`. */
+export const rawApiRequest = rawRequest;
 
 /**
  * One request against the onboarding API.

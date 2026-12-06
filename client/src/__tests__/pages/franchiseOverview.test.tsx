@@ -8,7 +8,6 @@ const { api, franchise, portal } = vi.hoisted(() => ({
   franchise: {
     FRANCHISE_SESSION_QUERY_KEY: ["franchise-session"],
     fetchFranchiseSession: vi.fn(),
-    signOutOfFranchisePortal: vi.fn(),
   },
   portal: { fetchFranchisePortalSnapshot: vi.fn() },
 }));

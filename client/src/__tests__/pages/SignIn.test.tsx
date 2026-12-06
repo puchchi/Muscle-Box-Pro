@@ -10,6 +10,7 @@ const { mockPush, mockReplace, consoleSignIn, viewer, cache } = vi.hoisted(() =>
     signOutOfMachineConsole: vi.fn(),
     requestMachineConsolePasswordReset: vi.fn(),
     findSignedInRole: vi.fn(),
+    selectPortal: vi.fn(),
   },
   viewer: { resolveViewer: vi.fn(), forgetVerifiedViewer: vi.fn() },
   cache: { setQueryData: vi.fn() },
@@ -20,7 +21,7 @@ vi.mock("@/lib/queryClient", () => ({ queryClient: cache }));
 vi.mock("@/pages/admin/machines/viewer", () => viewer);
 
 import { ForgotPassword, SignIn } from "@/pages/auth/SignIn";
-import { forgetPartner, partnerHint } from "@/lib/partnerHint";
+import { forgetPartner, partnerHint, partnerPortals } from "@/lib/partnerHint";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -36,7 +37,8 @@ async function signIn(login: string, password: string) {
   await user.click(screen.getByTestId("button-login"));
 }
 
-const ok = (role: string, session: unknown = { email: "p@x.in" }) => ({ ok: true, role, session });
+const portal = (role: string, label = "", session: unknown = { email: "p@x.in" }) => ({ role, label, session, expiresAt: null });
+const ok = (role: string, session: unknown = { email: "p@x.in" }) => ({ ok: true, portals: [portal(role, "", session)] });
 
 describe("One sign in", () => {
   it("opens a franchise on its dashboard and hands the session on", async () => {
@@ -99,6 +101,49 @@ describe("One sign in", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it("lets a person who holds a gym and a franchise choose, and remembers both", async () => {
+    consoleSignIn.signInToMachineConsole.mockResolvedValue({
+      ok: true,
+      portals: [portal("gym", "Iron Temple", { email: "g@x.in" }), portal("franchise", "Vardhan Ventures", { email: "f@x.in" })],
+    });
+    render(<SignIn />);
+    await signIn("p@x.in", "secret-phrase");
+    expect(await screen.findByTestId("choose-gym")).toHaveTextContent("Iron Temple");
+    expect(screen.getByTestId("choose-franchise")).toHaveTextContent("Vardhan Ventures");
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(cache.setQueryData).toHaveBeenCalledWith(["gym-session"], { email: "g@x.in" });
+    expect(cache.setQueryData).toHaveBeenCalledWith(["franchise-session"], { email: "f@x.in" });
+
+    await userEvent.setup().click(screen.getByTestId("choose-franchise"));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/franchise/dashboard"));
+    expect(consoleSignIn.selectPortal).toHaveBeenCalledWith("franchise");
+    expect(partnerHint()).toBe("franchise");
+    expect(partnerPortals()).toEqual(["gym", "franchise"]);
+  });
+
+  it("disables the form and counts down when sign-in is throttled", async () => {
+    consoleSignIn.signInToMachineConsole.mockResolvedValue({
+      ok: false,
+      error: { code: "throttled", message: "Too many attempts. Wait a few minutes and try again.", retryAfter: 75 },
+    });
+    render(<SignIn />);
+    await signIn("r@x.in", "nope");
+    expect(await screen.findByTestId("login-notice")).toHaveTextContent("Too many attempts");
+    const button = screen.getByTestId("button-login");
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent("Try again in 1:15");
+  });
+
+  it("shows the server's words when the only account is a terminated gym", async () => {
+    consoleSignIn.signInToMachineConsole.mockResolvedValue({
+      ok: false,
+      error: { code: "refused", message: "This gym's agreement has been terminated." },
+    });
+    render(<SignIn />);
+    await signIn("g@x.in", "secret-phrase");
+    expect(await screen.findByTestId("login-notice")).toHaveTextContent("This gym's agreement has been terminated.");
+  });
+
   it("asks again for something that is neither an email nor an operator ID", async () => {
     render(<SignIn />);
     await signIn("ab", "secret-phrase");
@@ -133,6 +178,7 @@ describe("Forgot password", () => {
     expect(consoleSignIn.requestMachineConsolePasswordReset).toHaveBeenCalledWith("r@x.in");
     expect(await screen.findByTestId("reset-requested")).toHaveTextContent("If that address has an account");
     expect(screen.getByTestId("reset-requested")).toHaveTextContent("expires in an hour");
+    expect(screen.getByTestId("reset-requested")).toHaveTextContent("both a gym and a franchise account gets one email for each");
     expect(screen.getByTestId("reset-help-note")).toHaveTextContent("Reach out to contact@muscleboxpro.com");
   });
 
@@ -153,6 +199,15 @@ describe("Forgot password", () => {
     await user.click(screen.getByTestId("button-send-reset"));
     expect(await screen.findByTestId("reset-notice")).toHaveTextContent("couldn't reach the server");
     expect(screen.queryByTestId("reset-requested")).not.toBeInTheDocument();
+  });
+
+  it("shows the server's complaint about a malformed address", async () => {
+    consoleSignIn.requestMachineConsolePasswordReset.mockResolvedValue({ ok: false, message: "A valid email is required" });
+    const user = userEvent.setup();
+    render(<ForgotPassword />);
+    await user.type(screen.getByTestId("input-email"), "r@x.in");
+    await user.click(screen.getByTestId("button-send-reset"));
+    expect(await screen.findByTestId("reset-notice")).toHaveTextContent("A valid email is required");
   });
 
   it("lets someone try a different address after sending", async () => {

@@ -4,6 +4,7 @@ import {
   MBP_API_BASE_URL,
   apiRequest,
   forgetBearerSession,
+  rawApiRequest,
   hasBearerSession,
   rememberBearerSession,
 } from "@/lib/apiClient";
@@ -565,5 +566,39 @@ describe("base URLs", () => {
     vi.resetModules();
     const sandbox = await import("@/lib/apiClient");
     expect(targets.map((t) => sandbox.apiBaseUrl(t))).toEqual(targets.map(() => null));
+  });
+});
+
+describe("rawApiRequest", () => {
+  const throttled = (retryAfter: string | null) =>
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: new Headers(retryAfter === null ? {} : { "Retry-After": retryAfter }),
+      text: async () => JSON.stringify({ code: "validation", message: "Too many attempts." }),
+    });
+
+  it("hands back the status, the body and how long to wait on a 429", async () => {
+    throttled("90");
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({
+      kind: "status",
+      status: 429,
+      body: { code: "validation", message: "Too many attempts." },
+      retryAfter: 90,
+    });
+  });
+
+  it("leaves retryAfter out when the header is absent or not a number of seconds", async () => {
+    throttled(null);
+    expect(await rawApiRequest("POST", "/login", { body: {} })).not.toHaveProperty("retryAfter");
+    throttled("Wed, 21 Oct 2026 07:28:00 GMT");
+    expect(await rawApiRequest("POST", "/login", { body: {} })).not.toHaveProperty("retryAfter");
+  });
+
+  it("reports a dropped connection as network, and a 200 as ok", async () => {
+    fetchMock.mockRejectedValue(new TypeError("offline"));
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({ kind: "network" });
+    respond(200, { portals: [] });
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({ kind: "ok", data: { portals: [] } });
   });
 });

@@ -1,7 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeftRight, LogOut } from "lucide-react";
+import { switchPartnerPortal } from "@/lib/machineConsoleSignIn";
+import { partnerPortals, type PartnerRole } from "@/lib/partnerHint";
+import { signedInHome } from "./machines/consolePaths";
+import { forgetVerifiedViewer } from "./machines/viewer";
+
+const PORTAL_NAME: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
 
 export function AccountAvatar({ name }: { name: string }) {
   return (
@@ -42,6 +49,37 @@ export function SignOutButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+// Only for an email that opened both a gym and a franchise account; every other visitor sees nothing.
+export function SwitchPortalButton({ current }: { current: PartnerRole }) {
+  const [other, setOther] = useState<PartnerRole | null>(null);
+
+  useEffect(() => {
+    setOther(partnerPortals().find((role) => role !== current) ?? null);
+  }, [current]);
+
+  return other && <SwitchTo role={other} />;
+}
+
+function SwitchTo({ role }: { role: PartnerRole }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        switchPartnerPortal(role);
+        forgetVerifiedViewer();
+        router.push(signedInHome(role));
+      }}
+      aria-label={`Switch to ${PORTAL_NAME[role]}`}
+      className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+      data-testid="button-switch-portal"
+    >
+      <ArrowLeftRight className="h-4 w-4" aria-hidden />
+      <span className="hidden sm:inline">Switch to {PORTAL_NAME[role]}</span>
+    </button>
+  );
+}
+
 export function ShellTopBar({
   onSignOut,
   name,
@@ -49,6 +87,7 @@ export function ShellTopBar({
   nameTestId,
   leading,
   crumb,
+  current,
   className = "",
 }: {
   onSignOut: () => void;
@@ -57,6 +96,7 @@ export function ShellTopBar({
   nameTestId?: string;
   leading?: ReactNode;
   crumb?: ReactNode;
+  current?: PartnerRole;
   className?: string;
 }) {
   return (
@@ -65,6 +105,7 @@ export function ShellTopBar({
         <div className="flex min-w-0 items-center gap-2 lg:hidden">{leading}</div>
         {crumb && <div className="hidden min-w-0 lg:block">{crumb}</div>}
         <div className="ml-auto flex min-w-0 items-center gap-3">
+          {current && <SwitchPortalButton current={current} />}
           {name && <AccountChip name={name} role={role} testId={nameTestId} />}
           <SignOutButton onClick={onSignOut} />
         </div>

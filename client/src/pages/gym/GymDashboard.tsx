@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AccountChip, SignOutButton } from "../admin/ShellTopBar";
+import { AccountChip, SignOutButton, SwitchPortalButton } from "../admin/ShellTopBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queryClient } from "@/lib/queryClient";
 import {
@@ -32,8 +32,8 @@ import {
 import {
   GYM_SESSION_QUERY_KEY,
   fetchGymSession,
-  signOutOfPortal,
 } from "@/lib/gymSession";
+import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { formatInr } from "@shared/partnership/summary";
 import { formatAgreementDate } from "@shared/onboarding/agreementFields";
 import type {
@@ -225,11 +225,10 @@ export default function GymDashboard() {
     // must leave the screen either way. `removeQueries`, not `invalidateQueries` — the
     // snapshot in the cache is this gym's revenue, and invalidating would leave it sitting
     // there for whoever signs in next while the refetch is in flight.
-    await signOutOfPortal();
-    queryClient.removeQueries({ queryKey: GYM_PORTAL_QUERY_KEY });
-    // For the same reason, and this one names a bank account rather than a figure.
-    queryClient.removeQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY });
-    queryClient.removeQueries({ queryKey: GYM_SESSION_QUERY_KEY });
+    await signOutOfMachineConsole("gym");
+    // Everything, not just the gym's keys: signing out ends every partner role at once, and the
+    // payout account names a bank account rather than a figure.
+    queryClient.removeQueries();
     router.replace("/login");
   }
 
@@ -657,6 +656,7 @@ function PortalChrome({
           </div>
 
           <div className="flex items-center gap-3">
+            {onSignOut && <SwitchPortalButton current="gym" />}
             {email && <AccountChip name={email} />}
             {onSignOut && <SignOutButton onClick={onSignOut} />}
           </div>

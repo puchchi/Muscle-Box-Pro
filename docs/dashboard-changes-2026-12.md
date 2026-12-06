@@ -90,11 +90,17 @@ The page is `AdminMachineApps.tsx` at `/admin-machines-dashboard/apps`, with `Re
 - [x] Tests: sign-in routing per role, already-signed-in forwarding, `findSignedInRole`, navbar and footer.
 - [x] `/admin/login` stays as the only admin entry. `/login` is for gym, franchise and operator; it no longer tries admin, and the old `/admin-machines-dashboard/sign-in` and `/forgot-password` redirect to `/admin/login`.
 
-### Backend needs
+### Backend
 
-- **None required.** The sequential approach works today.
-- Recommended, to remove three round trips and to settle D2: `POST /auth/login` returning `{ roles: [...] }` and setting the cookie for the chosen role, throttled per email across roles. Not blocking.
-- Check throttling: a wrong password is counted by each role store that has the email. Fine for one or two stores, but confirm lock-out thresholds.
+Done: the frontend calls the shared `POST /login`, `POST /logout` and `POST /password-reset` from
+`mbp-backend/docs/frontend-auth-contract.md`. One request signs in; an email that holds both a gym and a
+franchise gets a chooser, and a switcher in the console top bar and the gym header changes portal without a
+request. Throttled sign-in disables the form and counts down from `Retry-After`.
+
+- Ask for the backend: expose `Retry-After` to the browser (`Access-Control-Expose-Headers: Retry-After`).
+  Without it the countdown is skipped and the form shows the plain "wait a few minutes" message.
+- Deploy order matters: the old per-role routes answer 404 once the backend is live, and the new ones fail
+  against a backend that has not deployed. Flip each environment's frontend after its backend.
 
 ## 3. Powder in real grams, with a calibration constant
 

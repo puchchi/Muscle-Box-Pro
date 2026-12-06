@@ -6,13 +6,20 @@ import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { findSignedInRole, requestMachineConsolePasswordReset, signInToMachineConsole, signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
+import {
+  findSignedInRole,
+  requestMachineConsolePasswordReset,
+  selectPortal,
+  signInToMachineConsole,
+  signOutOfMachineConsole,
+  type PortalRole,
+  type SignedInPortal,
+} from "@/lib/machineConsoleSignIn";
 import { queryClient } from "@/lib/queryClient";
-import { rememberPartner } from "@/lib/partnerHint";
+import { partnerPortals, rememberPartner, type PartnerRole } from "@/lib/partnerHint";
 import { FRANCHISE_SESSION_QUERY_KEY } from "@/lib/franchiseSession";
 import { GYM_SESSION_QUERY_KEY } from "@/lib/gymSession";
 import { OPERATOR_ID_PATTERN } from "@shared/admin/operatorsSchema";
-import type { ViewerRole } from "@shared/admin/viewerSchema";
 import { forgetVerifiedViewer, resolveViewer } from "../admin/machines/viewer";
 import { FORGOT_PASSWORD_PAGE, SIGN_IN_PAGE, signedInHome } from "../admin/machines/consolePaths";
 import { FormNotice } from "@/components/auth/FormNotice";
@@ -68,16 +75,21 @@ function Alert({ title, body, testId }: { title: string; body: string; testId: s
   );
 }
 
-const SESSION_KEYS: Partial<Record<ViewerRole, readonly string[]>> = {
+const SESSION_KEYS: Partial<Record<PortalRole, readonly string[]>> = {
   franchise: FRANCHISE_SESSION_QUERY_KEY,
   gym: GYM_SESSION_QUERY_KEY,
 };
 
+const isPartner = (role: PortalRole): role is PartnerRole => role === "gym" || role === "franchise";
+
+const ROLE_TITLE: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
+
+const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
 // The dashboard reads this key instead of asking again, so whoever leaves here owes it the session.
-function handOnSession(role: ViewerRole, session: unknown) {
+function cacheSession(role: PortalRole, session: unknown) {
   const key = SESSION_KEYS[role];
   if (key && session != null) queryClient.setQueryData(key, session);
-  if (role === "gym" || role === "franchise") rememberPartner(role, (session as { expiresAt?: string | null } | null)?.expiresAt);
 }
 
 export function SignIn() {
@@ -87,13 +99,27 @@ export function SignIn() {
   const [errors, setErrors] = useState<{ login?: string; password?: string }>({});
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [retryIn, setRetryIn] = useState(0);
+  const [choices, setChoices] = useState<SignedInPortal[] | null>(null);
+
+  useEffect(() => {
+    if (retryIn <= 0) return;
+    const timer = setTimeout(() => {
+      setRetryIn(retryIn - 1);
+      if (retryIn === 1) setNotice(null);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [retryIn]);
 
   useEffect(() => {
     let cancelled = false;
     findSignedInRole().then((found) => {
       if (cancelled) return;
       if (!found) return;
-      handOnSession(found.role, found.session);
+      cacheSession(found.role, found.session);
+      if (isPartner(found.role)) {
+        rememberPartner(found.role, (found.session as { expiresAt?: string | null } | null)?.expiresAt, Date.now(), partnerPortals());
+      }
       router.replace(signedInHome(found.role));
     });
     return () => {
@@ -115,22 +141,56 @@ export function SignIn() {
     if (!result.ok) {
       setBusy(false);
       setNotice({ title: "Sign in failed", body: result.error.message });
+      if (result.error.code === "throttled") setRetryIn(result.error.retryAfter ?? 0);
       return;
     }
-    handOnSession(result.role, result.session);
-    if (result.role === "operator") {
-      forgetVerifiedViewer();
-      if (!(await resolveViewer())) {
-        await signOutOfMachineConsole(result.role);
-        setBusy(false);
-        setNotice({
-          title: "Machine access isn't on for this account yet",
-          body: "Your sign-in details are right. Ask the person who added you to switch it on.",
-        });
-        return;
-      }
+    for (const portal of result.portals) cacheSession(portal.role, portal.session);
+    if (result.portals.length > 1) {
+      setBusy(false);
+      setChoices(result.portals);
+      return;
     }
-    router.push(signedInHome(result.role));
+    await enter(result.portals[0]!, result.portals);
+  }
+
+  async function enter(portal: SignedInPortal, all: SignedInPortal[]) {
+    setBusy(true);
+    selectPortal(portal.role);
+    forgetVerifiedViewer();
+    if (portal.role === "operator" && !(await resolveViewer())) {
+      await signOutOfMachineConsole(portal.role);
+      setBusy(false);
+      setChoices(null);
+      setNotice({
+        title: "Machine access isn't on for this account yet",
+        body: "Your sign-in details are right. Ask the person who added you to switch it on.",
+      });
+      return;
+    }
+    if (isPartner(portal.role)) rememberPartner(portal.role, portal.expiresAt, Date.now(), all.map((p) => p.role).filter(isPartner));
+    router.push(signedInHome(portal.role));
+  }
+
+  if (choices) {
+    return (
+      <Frame title="Choose where to go" subtitle="This email opens more than one account. You can switch from the top of any page.">
+        <div className="space-y-3" role="group" aria-label="Accounts">
+          {choices.filter((portal): portal is SignedInPortal & { role: PartnerRole } => isPartner(portal.role)).map((portal) => (
+            <button
+              key={portal.role}
+              type="button"
+              disabled={busy}
+              onClick={() => void enter(portal, choices)}
+              className="block min-h-14 w-full cursor-pointer rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left transition-colors hover:border-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
+              data-testid={`choose-${portal.role}`}
+            >
+              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ROLE_TITLE[portal.role]}</span>
+              <span className="block text-sm font-semibold text-foreground">{portal.label || ROLE_TITLE[portal.role]}</span>
+            </button>
+          ))}
+        </div>
+      </Frame>
+    );
   }
 
   return (
@@ -176,8 +236,8 @@ export function SignIn() {
           <FieldMessage id="console-password-error" message={errors.password ?? null} />
         </div>
         {notice && <Alert title={notice.title} body={notice.body} testId="login-notice" />}
-        <Button type="submit" disabled={busy} className={primaryClass} data-testid="button-login">
-          {busy ? "Signing in..." : "Sign in"}
+        <Button type="submit" disabled={busy || retryIn > 0} className={primaryClass} data-testid="button-login">
+          {retryIn > 0 ? `Try again in ${countdown(retryIn)}` : busy ? "Signing in..." : "Sign in"}
         </Button>
       </form>
     </Frame>
@@ -199,7 +259,7 @@ export function ForgotPassword() {
     setBusy(true);
     const result = await requestMachineConsolePasswordReset(email.trim());
     setBusy(false);
-    if (!result.ok) return setNotice("We couldn't reach the server. Check your connection and try again.");
+    if (!result.ok) return setNotice(result.message ?? "We couldn't reach the server. Check your connection and try again.");
     setSent(true);
   }
 
@@ -213,7 +273,7 @@ export function ForgotPassword() {
               Request received
             </p>
             <p className="text-sm text-foreground leading-relaxed mt-3">
-              If that address has an account, a link is on its way. It works once and expires in an hour. Check your spam folder if it doesn't arrive.
+              If that address has an account, a link is on its way. An address with both a gym and a franchise account gets one email for each. Each link works once and expires in an hour. Check your spam folder if it doesn't arrive.
             </p>
           </div>
           <button

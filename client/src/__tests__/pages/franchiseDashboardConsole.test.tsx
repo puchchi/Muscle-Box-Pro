@@ -3,13 +3,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 
-const { mockReplace, api, franchise } = vi.hoisted(() => ({
+const { mockReplace, mockSignOut, api, franchise } = vi.hoisted(() => ({
   mockReplace: vi.fn(),
+  mockSignOut: vi.fn(),
   api: { fetchViewer: vi.fn(), fetchMachineSummary: vi.fn(), fetchSalesStats: vi.fn(), listFeedback: vi.fn() },
   franchise: {
     FRANCHISE_SESSION_QUERY_KEY: ["franchise-session"],
     fetchFranchiseSession: vi.fn(),
-    signOutOfFranchisePortal: vi.fn(),
   },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: mockReplace }) }));
@@ -20,7 +20,7 @@ vi.mock("@/lib/franchisePortalApi", async (importOriginal) => ({
   fetchFranchisePortalSnapshot: () => new Promise(() => {}),
 }));
 vi.mock("@/lib/apiClient", () => ({ apiBaseUrl: () => "https://api.example" }));
-vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: vi.fn() }));
+vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: mockSignOut }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -86,7 +86,7 @@ describe("Franchise dashboard in the console", () => {
     api.fetchViewer.mockResolvedValue({ ok: false, error: { code: "invalid_token" } });
     renderDashboard();
     await userEvent.setup().click(await screen.findByTestId("button-signout"));
-    expect(franchise.signOutOfFranchisePortal).toHaveBeenCalled();
+    expect(mockSignOut).toHaveBeenCalledWith("franchise");
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/login"));
   });
 

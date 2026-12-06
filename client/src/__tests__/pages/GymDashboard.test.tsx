@@ -31,8 +31,8 @@ const { mockFetchSession, mockSignOut } = vi.hoisted(() => ({
 vi.mock("@/lib/gymSession", () => ({
   GYM_SESSION_QUERY_KEY: ["gym-session"],
   fetchGymSession: mockFetchSession,
-  signOutOfPortal: mockSignOut,
 }));
+vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: mockSignOut }));
 
 const { mockRemoveQueries } = vi.hoisted(() => ({ mockRemoveQueries: vi.fn() }));
 vi.mock("@/lib/queryClient", () => ({
@@ -852,7 +852,7 @@ describe("GymDashboard", () => {
       await user.click(screen.getByTestId("button-signout"));
 
       await waitFor(() => {
-        expect(mockSignOut).toHaveBeenCalled();
+        expect(mockSignOut).toHaveBeenCalledWith("gym");
         expect(mockReplace).toHaveBeenCalledWith("/login");
       });
     });
@@ -870,14 +870,10 @@ describe("GymDashboard", () => {
       await waitFor(() => screen.getByTestId("button-signout"));
       await user.click(screen.getByTestId("button-signout"));
 
+      // All of it: sign-out ends every partner role, so a franchise's cache goes too.
       await waitFor(() => {
-        expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: GYM_PORTAL_QUERY_KEY });
+        expect(mockRemoveQueries).toHaveBeenCalledWith();
       });
-      // Same reasoning, and this one names a bank account rather than a figure.
-      expect(mockRemoveQueries).toHaveBeenCalledWith({
-        queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY,
-      });
-      expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["gym-session"] });
     });
   });
 

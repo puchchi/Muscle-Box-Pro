@@ -17,12 +17,12 @@ refresh, so "30 days" is really 12 hours until this is done.
 
 - Gym and franchise sessions: cookie `Max-Age` and token expiry of 30 days (`mbp_gym`,
   `mbp_franchise`). Admin and operator sessions stay as they are.
-- Return `expiresAt` (ISO) from `GET /gym/session` and `POST /gym/login`, as the franchise routes
+- Return `expiresAt` (ISO) from `GET /gym/session` and the gym portal in `POST /login`, as the franchise routes
   already do, so the frontend hint can follow it exactly.
 - Optional, better security: a sliding window, so each authenticated request pushes the expiry out
   and an unused session lapses after 30 days. Without it a session ends 30 days after sign-in
   whatever the activity.
-- `POST /gym/logout` and `POST /franchise/logout` must still end the session on the server (revoke
+- `POST /logout` must still end gym and franchise sessions on the server (revoke
   the token or its session row), because a 30-day credential that sign-out only hides in the browser
   is worth stealing.
 - Password reset and set-password should revoke existing sessions for that user.
