@@ -257,7 +257,6 @@ describe("GymDashboard", () => {
 
     // Synchronous on purpose: nothing is awaited before these hold.
     expect(screen.getByText("owner@yourgym.com")).toBeInTheDocument();
-    expect(screen.queryByText(/loading your portal/i)).toBeNull();
     // And the figures request went out with the first frame rather than after the session.
     expect(screen.getByTestId("portal-loading")).toBeInTheDocument();
     await waitFor(() => screen.getByTestId("card-payout"));
@@ -270,7 +269,7 @@ describe("GymDashboard", () => {
     mockFetchSession.mockReturnValue(new Promise(() => {}));
     renderPortal();
 
-    expect(screen.getByText(/loading your portal/i)).toBeInTheDocument();
+    expect(screen.getByTestId("portal-loading")).toBeInTheDocument();
     expect(screen.queryByTestId("button-signout")).toBeNull();
   });
 

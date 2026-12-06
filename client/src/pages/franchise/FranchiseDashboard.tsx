@@ -54,7 +54,7 @@ import { AdminChecking } from "../admin/AdminShell";
 import { MachinesShell, type PortalSection } from "../admin/machines/MachinesShell";
 import { MachinesHeader } from "../admin/machines/MachinesUi";
 import { consoleHref } from "../admin/machines/consolePaths";
-import { forgetVerifiedViewer } from "../admin/machines/viewer";
+import { forgetVerifiedViewer, rememberVerifiedViewer } from "../admin/machines/viewer";
 import { formatIstDate, formatIstDateTime } from "../gym/istDates";
 
 /**
@@ -243,6 +243,10 @@ export default function FranchiseDashboard({ view = "overview" }: { view?: Porta
     retry: (attempt, err) => !isSessionGone(err) && attempt < 2,
   });
 
+  useEffect(() => {
+    if (consoleViewer) rememberVerifiedViewer(consoleViewer);
+  }, [consoleViewer]);
+
   const sessionGone = isError && isSessionGone(error);
   useEffect(() => {
     if (signedOut || sessionGone) router.replace("/login");
@@ -255,7 +259,7 @@ export default function FranchiseDashboard({ view = "overview" }: { view?: Porta
     router.replace("/login");
   }
 
-  if (!session || sessionGone || consoleViewer === undefined) return <AdminChecking />;
+  if (!session || sessionGone) return <AdminChecking />;
 
   const viewer = consoleViewer ?? portalOnlyViewer(session);
 

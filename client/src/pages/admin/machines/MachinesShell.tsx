@@ -229,6 +229,10 @@ function BackLink({ back, className = "" }: { back: { href: string; label: strin
   );
 }
 
+function Logo() {
+  return <img src="/assets/logo.png" alt="MuscleBoxPro home" className="h-8 w-auto brightness-0 invert" />;
+}
+
 function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
@@ -261,11 +265,8 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
       >
         <Menu className="h-5 w-5" aria-hidden />
       </button>
-      <Link
-        href={homeFor(session.role)}
-        className="inline-flex min-h-11 min-w-0 items-center truncate font-display text-sm font-black uppercase tracking-tight text-foreground"
-      >
-        MBP machines
+      <Link href="/" className="inline-flex min-h-11 items-center" data-testid="link-site-home">
+        <Logo />
       </Link>
     </>
   );
@@ -274,10 +275,10 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
     <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex">
       <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
         <div className="px-5 py-5">
-          <Link href={homeFor(session.role)} className="block">
-            <span className="block font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</span>
-            <span className="block text-xs text-muted-foreground">{consoleLabel}</span>
+          <Link href="/" className="block" data-testid="link-site-home">
+            <Logo />
           </Link>
+          <span className="mt-2 block text-xs text-muted-foreground">{consoleLabel}</span>
         </div>
 
         <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">

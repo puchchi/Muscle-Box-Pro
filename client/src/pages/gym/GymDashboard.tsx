@@ -261,18 +261,15 @@ export default function GymDashboard() {
     if (sessionGone) router.replace("/login");
   }, [sessionGone, router]);
 
-  // No chrome here on purpose: there is no session yet, so there is no email to show
-  // and no meaningful Sign out. `sessionGone` and `signedOut` share this branch because the
-  // redirect they trigger has not landed yet, and the chrome would otherwise flash a
-  // signed-in header belonging to nobody.
-  //
-  // Only a cold entry reaches this. Arriving from the login form, the session is already
-  // in the cache and the first thing on screen is the portal itself.
+  // No email and no Sign out here: there is no session yet, so the header would belong to
+  // nobody. `sessionGone` and `signedOut` share this branch because the redirect they
+  // trigger has not landed yet. Only a cold entry reaches this; arriving from the login
+  // form, the session is already in the cache and the first thing on screen is the portal.
   if (isCheckingSession || signedOut || sessionGone) {
     return (
-      <div className="dark theme-console flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Loading your portal...
-      </div>
+      <PortalChrome email={null}>
+        <PortalLoading />
+      </PortalChrome>
     );
   }
 
@@ -624,7 +621,7 @@ function PortalChrome({
   children,
 }: {
   email: string | null;
-  onSignOut: () => void;
+  onSignOut?: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -661,7 +658,7 @@ function PortalChrome({
 
           <div className="flex items-center gap-3">
             {email && <AccountChip name={email} />}
-            <SignOutButton onClick={onSignOut} />
+            {onSignOut && <SignOutButton onClick={onSignOut} />}
           </div>
         </div>
       </header>

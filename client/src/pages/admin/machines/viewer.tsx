@@ -32,6 +32,10 @@ export function forgetVerifiedViewer() {
   verified = null;
 }
 
+export function rememberVerifiedViewer(viewer: MachineViewer) {
+  verified = viewer;
+}
+
 // Production may not serve /me yet; an admin session still opens the console with everything.
 export async function resolveViewer(): Promise<MachineViewer | null> {
   const me = await fetchViewer();

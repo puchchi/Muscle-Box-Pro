@@ -165,11 +165,31 @@ function NavLink({
   );
 }
 
-/** What every admin page shows while `useAdminGuard` is still asking. */
+/** The shell's shape in skeleton, for every page while its guard is still asking. */
 export function AdminChecking() {
   return (
-    <div className="dark theme-console min-h-screen flex items-center justify-center bg-background text-muted-foreground">
-      Checking your session…
+    <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex" role="status" aria-busy="true">
+      <span className="sr-only">Loading</span>
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-card p-5 lg:block" aria-hidden>
+        <div className="h-4 w-24 animate-pulse rounded bg-secondary" />
+        <div className="mt-8 space-y-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-8 animate-pulse rounded-lg bg-secondary/60" />
+          ))}
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1" aria-hidden>
+        <div className="h-14 border-b border-border" />
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />
+          <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-secondary/60" />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-32 animate-pulse rounded-2xl border border-border bg-card" />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
