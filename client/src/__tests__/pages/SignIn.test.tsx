@@ -121,6 +121,35 @@ describe("One sign in", () => {
     expect(partnerPortals()).toEqual(["gym", "franchise"]);
   });
 
+  it("shows and hides the password on request, and starts with it hidden", async () => {
+    render(<SignIn />);
+    const field = screen.getByTestId("input-password");
+    expect(field).toHaveAttribute("type", "password");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(field).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(field).toHaveAttribute("type", "password");
+  });
+
+  it("starts on the sign-in field", () => {
+    render(<SignIn />);
+    expect(screen.getByTestId("input-login")).toHaveFocus();
+  });
+
+  it("signs out and returns to the form when someone is not the account offered", async () => {
+    consoleSignIn.signInToMachineConsole.mockResolvedValue({
+      ok: true,
+      portals: [portal("gym", "Iron Temple"), portal("franchise", "Vardhan Ventures")],
+    });
+    render(<SignIn />);
+    await signIn("p@x.in", "secret-phrase");
+    await userEvent.setup().click(await screen.findByTestId("button-different-account"));
+    expect(consoleSignIn.signOutOfMachineConsole).toHaveBeenCalled();
+    expect(await screen.findByTestId("input-login")).toBeInTheDocument();
+    expect(screen.getByTestId("input-password")).toHaveValue("");
+  });
+
   it("disables the form and counts down when sign-in is throttled", async () => {
     consoleSignIn.signInToMachineConsole.mockResolvedValue({
       ok: false,

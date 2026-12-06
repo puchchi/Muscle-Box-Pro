@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MailCheck } from "lucide-react";
+import { ChevronRight, Dumbbell, Eye, EyeOff, MailCheck, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,32 +27,39 @@ import { FormNotice } from "@/components/auth/FormNotice";
 const looksLikeEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const looksLikeSignIn = (v: string) => (v.includes("@") ? looksLikeEmail(v) : OPERATOR_ID_PATTERN.test(v.toLowerCase()));
 const fieldClass =
-  "bg-gray-50 border-gray-200 text-foreground placeholder:text-gray-400 focus:border-primary focus:bg-white transition-colors h-11 rounded-xl";
+  "bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background transition-colors h-11 rounded-xl";
 const primaryClass =
   "w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20";
 
 function Frame({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="theme-console min-h-screen bg-white flex items-center justify-center px-6 py-12">
-      <div className="hero-rise w-full max-w-sm">
-        <div className="text-center mb-8">
-          <Link href="/">
-            <img src="/assets/logo.png" alt="MuscleBoxPro" className="h-10 w-auto mx-auto cursor-pointer" />
+    <main className="theme-console flex min-h-screen flex-col items-center justify-center bg-secondary/40 px-4 py-12 sm:px-6">
+      <div className="hero-rise w-full max-w-md">
+        <Link href="/" className="mb-8 block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <img src="/assets/logo.png" alt="MuscleBoxPro home" className="mx-auto h-10 w-auto" />
+        </Link>
+        <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
+          <h1 className="mb-1 font-display text-2xl font-black uppercase tracking-tight text-foreground">{title}</h1>
+          <p className="mb-8 text-sm text-muted-foreground">{subtitle}</p>
+          {children}
+        </div>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          <Link href="/" className="font-semibold text-foreground hover:text-primary-ink">
+            Back to website
           </Link>
-        </div>
-        <div className="mb-8">
-          <h1 className="text-2xl font-display font-black text-foreground uppercase tracking-tight mb-1">{title}</h1>
-          <p className="text-muted-foreground text-sm">{subtitle}</p>
-        </div>
-        {children}
+          <span aria-hidden="true"> · </span>
+          <a href="mailto:contact@muscleboxpro.com" className="hover:text-foreground">
+            contact@muscleboxpro.com
+          </a>
+        </p>
       </div>
-    </div>
+    </main>
   );
 }
 
 function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="block text-gray-700 text-sm font-semibold mb-2">
+    <label htmlFor={htmlFor} className="mb-2 block text-sm font-semibold text-foreground">
       {children}
     </label>
   );
@@ -64,6 +71,46 @@ function FieldMessage({ id, message }: { id: string; message: string | null }) {
     <p id={id} className="mt-2 text-sm font-medium text-destructive" role="alert">
       {message}
     </p>
+  );
+}
+
+function PasswordField({
+  value,
+  onChange,
+  invalid,
+  describedBy,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  invalid: boolean;
+  describedBy?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        id="console-password"
+        name="password"
+        type={shown ? "text" : "password"}
+        autoComplete="current-password"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
+        className={`${fieldClass} pr-12`}
+        data-testid="input-password"
+      />
+      <button
+        type="button"
+        onClick={() => setShown((v) => !v)}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        className="absolute right-0 top-0 grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="button-toggle-password"
+      >
+        {shown ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+      </button>
+    </div>
   );
 }
 
@@ -83,6 +130,8 @@ const SESSION_KEYS: Partial<Record<PortalRole, readonly string[]>> = {
 const isPartner = (role: PortalRole): role is PartnerRole => role === "gym" || role === "franchise";
 
 const ROLE_TITLE: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
+
+const ROLE_ICON = { gym: Dumbbell, franchise: Store } as const;
 
 const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -171,36 +220,65 @@ export function SignIn() {
     router.push(signedInHome(portal.role));
   }
 
+  async function useDifferentAccount() {
+    setBusy(true);
+    await signOutOfMachineConsole("gym");
+    setBusy(false);
+    setChoices(null);
+    setPassword("");
+  }
+
   if (choices) {
     return (
       <Frame title="Choose where to go" subtitle="This email opens more than one account. You can switch from the top of any page.">
         <div className="space-y-3" role="group" aria-label="Accounts">
-          {choices.filter((portal): portal is SignedInPortal & { role: PartnerRole } => isPartner(portal.role)).map((portal) => (
-            <button
-              key={portal.role}
-              type="button"
-              disabled={busy}
-              onClick={() => void enter(portal, choices)}
-              className="block min-h-14 w-full cursor-pointer rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left transition-colors hover:border-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
-              data-testid={`choose-${portal.role}`}
-            >
-              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ROLE_TITLE[portal.role]}</span>
-              <span className="block text-sm font-semibold text-foreground">{portal.label || ROLE_TITLE[portal.role]}</span>
-            </button>
-          ))}
+          {choices.filter((portal): portal is SignedInPortal & { role: PartnerRole } => isPartner(portal.role)).map((portal, index) => {
+            const Icon = ROLE_ICON[portal.role];
+            return (
+              <button
+                key={portal.role}
+                type="button"
+                disabled={busy}
+                autoFocus={index === 0}
+                onClick={() => void enter(portal, choices)}
+                className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-left transition-colors hover:border-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
+                data-testid={`choose-${portal.role}`}
+              >
+                <span aria-hidden="true" className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-lg bg-background text-primary-ink">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ROLE_TITLE[portal.role]}</span>
+                  <span className="block truncate text-sm font-semibold text-foreground">{portal.label || ROLE_TITLE[portal.role]}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void useDifferentAccount()}
+          className="mt-5 min-h-11 cursor-pointer text-sm font-semibold text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          data-testid="button-different-account"
+        >
+          Use a different account
+        </button>
       </Frame>
     );
   }
 
   return (
-    <Frame title="Sign in" subtitle="Gym partners, franchise owners and operators sign in here.">
+    <Frame title="Sign in" subtitle="For gym partners, franchise owners and operators.">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div>
           <Label htmlFor="console-login">Email or operator ID</Label>
           <Input
             id="console-login"
+            name="username"
             type="text"
+            autoFocus
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
@@ -214,29 +292,27 @@ export function SignIn() {
           <FieldMessage id="console-login-error" message={errors.login ?? null} />
         </div>
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <label htmlFor="console-password" className="text-gray-700 text-sm font-semibold">
+          <div className="mb-2 flex items-center justify-between">
+            <label htmlFor="console-password" className="text-sm font-semibold text-foreground">
               Password
             </label>
-            <Link href={FORGOT_PASSWORD_PAGE} className="text-xs text-primary hover:text-primary/80 font-medium">
+            <Link
+              href={FORGOT_PASSWORD_PAGE}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-fine:min-h-0"
+            >
               Forgot password?
             </Link>
           </div>
-          <Input
-            id="console-password"
-            type="password"
-            autoComplete="current-password"
+          <PasswordField
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? "console-password-error" : undefined}
-            className={fieldClass}
-            data-testid="input-password"
+            onChange={setPassword}
+            invalid={Boolean(errors.password)}
+            describedBy={errors.password ? "console-password-error" : undefined}
           />
           <FieldMessage id="console-password-error" message={errors.password ?? null} />
         </div>
         {notice && <Alert title={notice.title} body={notice.body} testId="login-notice" />}
-        <Button type="submit" disabled={busy || retryIn > 0} className={primaryClass} data-testid="button-login">
+        <Button type="submit" disabled={busy || retryIn > 0} aria-busy={busy} className={primaryClass} data-testid="button-login">
           {retryIn > 0 ? `Try again in ${countdown(retryIn)}` : busy ? "Signing in..." : "Sign in"}
         </Button>
       </form>
@@ -267,9 +343,9 @@ export function ForgotPassword() {
     <Frame title="Forgot password" subtitle="We email you a link to choose a new one.">
       {sent ? (
         <>
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5" role="status" data-testid="reset-requested">
+          <div className="rounded-2xl border border-border bg-secondary/50 p-5" role="status" data-testid="reset-requested">
             <p className="text-sm font-bold text-foreground flex items-center gap-2">
-              <MailCheck className="h-4 w-4 text-primary" />
+              <MailCheck className="h-4 w-4 text-primary-ink" />
               Request received
             </p>
             <p className="text-sm text-foreground leading-relaxed mt-3">
@@ -279,7 +355,7 @@ export function ForgotPassword() {
           <button
             type="button"
             onClick={() => setSent(false)}
-            className="mt-4 text-sm font-semibold text-primary hover:text-primary/80 cursor-pointer"
+            className="mt-4 min-h-11 cursor-pointer text-sm font-semibold text-primary-ink hover:underline"
             data-testid="button-try-again"
           >
             Try a different address
@@ -312,7 +388,7 @@ export function ForgotPassword() {
         Don't have an email on your account? Reach out to contact@muscleboxpro.com.
       </p>
       <p className="text-muted-foreground text-sm text-center mt-6">
-        <Link href={SIGN_IN_PAGE} className="text-primary hover:text-primary/80 font-semibold">
+        <Link href={SIGN_IN_PAGE} className="inline-flex min-h-11 items-center font-semibold text-primary-ink hover:underline">
           Back to sign in
         </Link>
       </p>
