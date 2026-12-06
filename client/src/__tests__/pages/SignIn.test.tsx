@@ -133,7 +133,7 @@ describe("Forgot password", () => {
     expect(consoleSignIn.requestMachineConsolePasswordReset).toHaveBeenCalledWith("r@x.in");
     expect(await screen.findByTestId("reset-requested")).toHaveTextContent("If that address has an account");
     expect(screen.getByTestId("reset-requested")).toHaveTextContent("expires in an hour");
-    expect(screen.getByTestId("reset-help-note")).toHaveTextContent("Ask the person who set it up");
+    expect(screen.getByTestId("reset-help-note")).toHaveTextContent("Reach out to contact@muscleboxpro.com");
   });
 
   it("asks for an email in the right shape before sending anything", async () => {
