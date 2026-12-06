@@ -296,7 +296,7 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
         Skip to content
       </a>
       <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
-        <div className="flex h-16 flex-shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+        <div className="flex h-16 flex-shrink-0 items-center border-b border-border px-5">
           <Link
             href="/"
             className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -304,7 +304,6 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
           >
             <Logo />
           </Link>
-          <span className="truncate text-xs text-muted-foreground">{consoleLabel}</span>
         </div>
 
         <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
