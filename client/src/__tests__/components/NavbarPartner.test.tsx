@@ -80,6 +80,35 @@ describe("Navbar for a remembered partner", () => {
     expect(partnerHint()).toBeNull();
   });
 
+  it("names the account in the menu, from the session it checked", async () => {
+    rememberPartner("gym");
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(await screen.findByTestId("button-account-menu"));
+    const identity = await screen.findByTestId("account-identity");
+    expect(identity).toHaveTextContent("Gym partner");
+    await waitFor(() => expect(identity).toHaveTextContent("g@x.in"));
+  });
+
+  it("calls a franchise owner a franchise", async () => {
+    rememberPartner("franchise");
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(await screen.findByTestId("button-account-menu"));
+    expect(await screen.findByTestId("account-identity")).toHaveTextContent("Franchise");
+  });
+
+  it("names the account in the phone menu too, and labels the button that opens it", async () => {
+    rememberPartner("franchise");
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await screen.findByTestId("button-dashboard");
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const account = await screen.findByTestId("mobile-account");
+    await waitFor(() => expect(account).toHaveTextContent("f@x.in"));
+    expect(account).toHaveTextContent("Franchise");
+  });
+
   it("signs out from the dropdown and goes back to Login", async () => {
     rememberPartner("franchise");
     const user = userEvent.setup();
