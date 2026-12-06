@@ -96,7 +96,7 @@ export function StreamSplitFigure({
       <div className="space-y-7">
         {streams.map((stream) => (
           <div key={stream.title}>
-            <h4 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 mb-3.5">
+            <h4 className="flex items-center gap-2 text-xs font-medium text-gray-400 mb-3.5">
               <stream.icon className="w-3.5 h-3.5" aria-hidden={true} />
               {stream.title}
             </h4>
@@ -112,7 +112,7 @@ export function StreamSplitFigure({
                   {i > 0 && (
                     <p className="flex items-center gap-3 mb-3" aria-hidden="true">
                       <span className="h-px flex-1 bg-white/15" />
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">
+                      <span className="text-xs font-medium text-gray-400">
                         {milestone}
                       </span>
                       <span className="h-px flex-1 bg-white/15" />

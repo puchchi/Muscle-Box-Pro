@@ -40,7 +40,7 @@ export default function Features() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+            <span className="text-sm font-medium text-primary-ink mb-3 block">
               Why MuscleBoxPro
             </span>
             <h2
@@ -77,10 +77,10 @@ export default function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="group bg-white rounded-2xl p-7 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-default border border-gray-100"
+              className="group bg-white rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-default border border-gray-100"
             >
               {/* Icon */}
-              <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center mb-5 group-hover:bg-primary/15 transition-colors duration-300">
+              <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center mb-5 group-hover:bg-primary/15 transition-colors duration-200">
                 <feature.icon className="w-5 h-5 text-primary" />
               </div>
 
@@ -99,7 +99,7 @@ export default function Features() {
                 >
                   {feature.stat}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold tracking-[0.2em] uppercase">
+                <span className="text-xs text-gray-500">
                   {feature.statLabel}
                 </span>
               </div>
@@ -124,20 +124,20 @@ export default function Features() {
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
           <div className="absolute inset-0 flex items-center px-8 sm:px-14">
             <div className="max-w-sm">
-              <p className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3">
-                Fresh daily
+              <p className="text-sm font-medium text-primary mb-3">
+                Made to order
               </p>
               <h3
                 className="font-display font-black text-white uppercase leading-none mb-3"
                 style={{ fontSize: "clamp(1.8rem, 3.5vw, 3rem)" }}
               >
-                Real fruit.
+                Fresh protein.
                 <br />
-                Real protein.
+                Every shake.
               </h3>
               <p className="text-white/70 text-sm leading-relaxed max-w-xs">
-                We partner with local suppliers to ensure fresh fruit is
-                restocked daily. No preservatives, no shortcuts.
+                Every shake is blended to order from fresh, sealed protein.
+                No preservatives, no shortcuts.
               </p>
             </div>
           </div>

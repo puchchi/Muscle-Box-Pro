@@ -79,7 +79,7 @@ export default function MachineSpecs() {
         {/* ── Hero ── */}
         <section className="pt-32 pb-16 px-4 text-center bg-background">
           <div className="max-w-3xl mx-auto">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-primary/8 border border-primary/20 text-primary text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-primary/8 border border-primary/20 text-primary-ink text-xs font-medium mb-6">
               Engineering Excellence
             </span>
             <h1
@@ -99,7 +99,7 @@ export default function MachineSpecs() {
                 variant="outline"
                 className="h-11 px-7 rounded-full font-semibold border-gray-300 text-gray-700 hover:bg-gray-100 cursor-pointer"
               >
-                Request a Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
           </div>
@@ -123,7 +123,7 @@ export default function MachineSpecs() {
                   {stat.value}
                 </p>
                 <p className="text-gray-900 text-sm font-semibold mb-0.5">{stat.label}</p>
-                <p className="text-gray-400 text-[11px] uppercase tracking-wider">{stat.sub}</p>
+                <p className="text-gray-400 text-xs ">{stat.sub}</p>
               </motion.div>
             ))}
           </div>
@@ -157,7 +157,7 @@ export default function MachineSpecs() {
                   <p className="text-white font-display text-2xl font-black uppercase tracking-tight">
                     76 × 60 × 180 CM
                   </p>
-                  <p className="text-primary text-xs font-bold tracking-[0.25em] uppercase mt-1">
+                  <p className="text-primary-ink text-xs font-medium mt-1">
                     Width × Depth × Height
                   </p>
                 </div>
@@ -176,7 +176,7 @@ export default function MachineSpecs() {
                 >
                   {/* Group header */}
                   <div className="flex items-center gap-3 mb-5">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase text-white ${group.dotColor}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white ${group.dotColor}`}>
                       {group.group}
                     </span>
                   </div>
@@ -185,13 +185,13 @@ export default function MachineSpecs() {
                     {group.items.map((item, i) => (
                       <div
                         key={i}
-                        className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 hover:-translate-y-0.5 transition-all duration-200 group"
+                        className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition-shadow duration-200 group"
                       >
                         <div className={`w-11 h-11 rounded-xl ${group.iconBg} flex items-center justify-center flex-shrink-0`}>
                           <item.icon className={`w-5 h-5 ${group.iconColor}`} />
                         </div>
                         <div>
-                          <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-1">
+                          <p className="text-xs text-gray-400 font-semibold mb-1">
                             {item.label}
                           </p>
                           <p className="text-gray-900 text-sm font-semibold leading-snug">
@@ -211,7 +211,7 @@ export default function MachineSpecs() {
         <section className="py-20 px-4 bg-background">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-xs font-medium text-primary-ink mb-3 block">
                 Inside the machine
               </span>
               <h2
@@ -266,7 +266,7 @@ export default function MachineSpecs() {
                 <p className="font-display font-black text-white leading-none mb-1" style={{ fontSize: "2.5rem" }}>
                   {item.val}
                 </p>
-                <p className="text-white/70 text-xs uppercase tracking-[0.2em] font-semibold">{item.label}</p>
+                <p className="text-white/70 text-xs font-semibold">{item.label}</p>
               </div>
             ))}
           </div>
@@ -276,7 +276,7 @@ export default function MachineSpecs() {
         <section className="py-20 px-4 bg-gray-50">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-xs font-medium text-primary-ink mb-3 block">
                 Payments
               </span>
               <h2
@@ -298,7 +298,7 @@ export default function MachineSpecs() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+                  className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-lg transition-shadow duration-300 group"
                 >
                   <div className="w-14 h-14 bg-primary/8 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-primary transition-colors duration-300">
                     <method.icon className="w-6 h-6 text-primary group-hover:text-white transition-colors duration-300" />
@@ -332,7 +332,7 @@ export default function MachineSpecs() {
                 size="lg"
                 className="h-14 px-10 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
               >
-                Request a Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
             <p className="text-muted-foreground text-sm mt-6">

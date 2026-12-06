@@ -277,7 +277,7 @@ export default function GymPartnership() {
                 downloaded, hydrated and run a 500ms fade. See `.hero-rise` in index.css.
               */}
               <div className="lg:col-span-7 hero-rise">
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary text-xs font-bold tracking-[0.2em] uppercase mb-5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary-ink text-xs font-medium mb-5">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                   Gym Partnership
                 </span>
@@ -384,7 +384,7 @@ export default function GymPartnership() {
                         <p className="text-white font-display font-black text-base leading-none">
                           {s.value}
                         </p>
-                        <p className="text-white/60 text-[9px] uppercase tracking-wider mt-1">
+                        <p className="text-white/60 text-xs mt-1">
                           {s.label}
                         </p>
                       </div>
@@ -599,10 +599,10 @@ export default function GymPartnership() {
                 marks it as the arithmetic rather than more prose. */}
             <div className="lg:col-span-3 bg-card rounded-2xl p-5 sm:p-6 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
-                <h3 className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   One example month
                 </h3>
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground rounded-full border border-border px-2.5 py-1">
+                <span className="text-xs font-medium text-muted-foreground rounded-full border border-border px-2.5 py-1">
                   Illustration
                 </span>
               </div>
@@ -656,7 +656,7 @@ export default function GymPartnership() {
               <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/[0.06] p-4 sm:p-5">
                 {/* `--primary-ink`, not `--primary`: 12px bold is small text, and the
                     lighter step is 3.25:1 on this white card. */}
-                <p className="text-xs font-bold tracking-[0.15em] uppercase text-primary-ink mb-4">
+                <p className="text-xs font-medium text-primary-ink mb-4">
                   Your share of that month
                 </p>
                 <div className="grid grid-cols-2 gap-4 sm:gap-6">
@@ -1125,7 +1125,7 @@ function CardLabel({ id, children }: { id: string; children: React.ReactNode }) 
   return (
     <h4
       id={id}
-      className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground mb-3"
+      className="text-xs font-medium text-muted-foreground mb-3"
     >
       {children}
     </h4>
@@ -1231,7 +1231,7 @@ function TermCard({
       <p className="font-display font-black text-2xl sm:text-3xl leading-none mb-1.5 tabular-nums text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
         {value}
       </p>
-      <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground mb-3">
+      <h3 className="text-xs font-medium text-muted-foreground mb-3">
         {label}
       </h3>
       <p className="text-muted-foreground text-sm leading-relaxed">{body}</p>

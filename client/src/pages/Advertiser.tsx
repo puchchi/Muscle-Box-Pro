@@ -93,7 +93,7 @@ export default function Advertiser() {
           <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-white translate-x-1/3 translate-y-1/3" />
         </div>
         <div className="max-w-4xl mx-auto text-center relative z-10 hero-rise">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold tracking-[0.25em] uppercase mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-white/20 border border-white/30 text-white text-xs font-medium mb-6">
             Advertise with Us
           </span>
           <h1
@@ -141,7 +141,7 @@ export default function Advertiser() {
               >
                 {s.val}
               </p>
-              <p className="text-gray-500 text-xs font-medium uppercase tracking-wider">{s.label}</p>
+              <p className="text-gray-500 text-xs font-medium ">{s.label}</p>
             </motion.div>
           ))}
         </div>
@@ -151,7 +151,7 @@ export default function Advertiser() {
       <section className="py-20 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+            <span className="text-xs font-medium text-primary-ink mb-3 block">
               Why it works
             </span>
             <h2
@@ -173,7 +173,7 @@ export default function Advertiser() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-white border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 rounded-2xl p-7 cursor-default"
+                className="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 rounded-2xl p-7 cursor-default"
               >
                 <div className={`w-12 h-12 ${perk.bg} rounded-xl flex items-center justify-center mb-5`}>
                   <perk.icon className={`w-6 h-6 ${perk.color}`} />
@@ -253,7 +253,7 @@ export default function Advertiser() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+                      <span className="text-xs font-medium text-primary-ink mb-3 block">
                         Get Started
                       </span>
                       <h2

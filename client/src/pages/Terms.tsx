@@ -37,7 +37,7 @@ export default function TermsAndConditions() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[220px] bg-gradient-to-r from-accent/15 to-primary/15 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-3xl mx-auto relative z-10">
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Legal
             </span>
             <h1

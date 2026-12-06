@@ -86,7 +86,7 @@ export default function Blog() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-4xl mx-auto relative z-10 text-center">
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Insights
             </span>
             <h1
@@ -116,12 +116,12 @@ export default function Blog() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mb-12"
           >
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-5 block">
+            <span className="text-xs font-medium text-primary-ink mb-5 block">
               Featured
             </span>
             <Link
               href={featuredPost.href}
-              className="group bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 flex flex-col lg:flex-row cursor-pointer"
+              className="group bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-md hover:border-primary/20 transition-shadow duration-300 flex flex-col lg:flex-row cursor-pointer"
             >
               <div className="relative lg:w-1/2 aspect-video lg:aspect-auto overflow-hidden bg-gray-100">
                 <Image
@@ -130,7 +130,7 @@ export default function Blog() {
                   fill
                   sizes="(min-width: 1024px) 480px, 100vw"
                   priority
-                  className={`object-cover group-hover:scale-[1.02] transition-transform duration-500 ${featuredPost.imageClass ?? ""}`}
+                  className={`object-cover transition-transform duration-500 ${featuredPost.imageClass ?? ""}`}
                 />
               </div>
               <div className="lg:w-1/2 p-8 lg:p-10 flex flex-col justify-center">
@@ -154,7 +154,7 @@ export default function Blog() {
                 </p>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-400 text-xs">{featuredPost.date}</span>
-                  <span className="inline-flex items-center gap-1.5 text-primary text-sm font-bold group-hover:gap-2.5 transition-all duration-200">
+                  <span className="inline-flex items-center gap-1.5 text-primary text-sm font-bold group-hover:gap-2.5 transition-colors duration-200">
                     Read Article <ArrowRight className="w-4 h-4" />
                   </span>
                 </div>
@@ -164,7 +164,7 @@ export default function Blog() {
 
           {/* ── Remaining Posts Grid ── */}
           <div>
-            <span className="text-xs font-bold tracking-[0.25em] text-gray-400 uppercase mb-5 block">
+            <span className="text-xs font-medium text-gray-400 mb-5 block">
               More Articles
             </span>
             <div className="grid sm:grid-cols-2 gap-6">
@@ -178,7 +178,7 @@ export default function Blog() {
                 >
                   <Link
                     href={post.href}
-                    className="group bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 flex flex-col h-full cursor-pointer"
+                    className="group bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-primary/20 transition-shadow duration-300 flex flex-col h-full cursor-pointer"
                   >
                     <div className="relative aspect-video overflow-hidden bg-gray-100">
                       <Image
@@ -186,7 +186,7 @@ export default function Blog() {
                         alt={post.title}
                         fill
                         sizes="(min-width: 640px) 456px, 100vw"
-                        className={`object-cover group-hover:scale-[1.03] transition-transform duration-500 ${post.imageClass ?? ""}`}
+                        className={`object-cover transition-transform duration-500 ${post.imageClass ?? ""}`}
                       />
                     </div>
                     <div className="p-6 flex flex-col flex-1">
@@ -208,7 +208,7 @@ export default function Blog() {
                       </p>
                       <div className="flex items-center justify-between mt-auto">
                         <span className="text-gray-400 text-xs">{post.date}</span>
-                        <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:gap-2 transition-all duration-200">
+                        <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:gap-2 transition-colors duration-200">
                           Read <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -244,7 +244,7 @@ export default function Blog() {
                 href="/gym-demo"
                 className="inline-flex items-center gap-2 bg-primary text-white font-bold py-3 px-8 rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer shadow-lg shadow-primary/25"
               >
-                Request a Demo <ArrowRight className="w-4 h-4" />
+                Request a demo <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </motion.div>

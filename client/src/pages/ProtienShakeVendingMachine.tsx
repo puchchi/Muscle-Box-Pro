@@ -135,7 +135,7 @@ export default function ProteinShakeVendingMachine() {
 
             {/* Text */}
             <div className="flex-1 hero-rise">
-              <span className="inline-block px-4 py-1.5 rounded-full border border-white/20 text-white/70 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+              <span className="inline-block px-4 py-1.5 rounded-full border border-white/20 text-white/70 text-xs font-medium mb-6">
                 The Future of Gym Revenue
               </span>
               <h1
@@ -224,7 +224,7 @@ export default function ProteinShakeVendingMachine() {
         <section className="py-20 px-4 bg-white">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-xs font-medium text-primary-ink mb-3 block">
                 Why invest
               </span>
               <h2
@@ -249,7 +249,7 @@ export default function ProteinShakeVendingMachine() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="bg-white border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 rounded-2xl p-6 cursor-default"
+                  className="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 rounded-2xl p-6 cursor-default"
                 >
                   <div className={`w-11 h-11 ${f.bg} rounded-xl flex items-center justify-center mb-4`}>
                     <f.icon className={`w-5 h-5 ${f.color}`} />
@@ -362,7 +362,7 @@ export default function ProteinShakeVendingMachine() {
         <section className="py-20 px-4 bg-white border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
             <div className="mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">FAQ</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">FAQ</span>
               <h2
                 className="font-display font-black text-foreground uppercase"
                 style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}
@@ -404,7 +404,7 @@ export default function ProteinShakeVendingMachine() {
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="group flex flex-col items-center gap-2 bg-white border border-gray-200 hover:border-primary/40 hover:shadow-md rounded-2xl p-5 transition-all duration-200 cursor-pointer"
+                  className="group flex flex-col items-center gap-2 bg-white border border-gray-200 hover:border-primary/40 hover:shadow-md rounded-2xl p-5 transition-shadow duration-200 cursor-pointer"
                 >
                   <span className="font-semibold text-gray-800 group-hover:text-primary transition-colors text-sm">{card.title}</span>
                   <span className="text-xs text-gray-400">{card.sub}</span>

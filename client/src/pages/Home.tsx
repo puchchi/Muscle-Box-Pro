@@ -55,7 +55,7 @@ export default function Home() {
               transition={{ duration: 0.6 }}
               className="text-center mb-16"
             >
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-sm font-medium text-primary-ink mb-3 block">
                 How it works
               </span>
               <h2
@@ -99,7 +99,7 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.12 }}
-                  className="relative bg-white border border-gray-100 rounded-2xl p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default"
+                  className="relative bg-white border border-gray-100 rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-default"
                 >
                   <span className="text-[3rem] font-display font-black text-gray-100 leading-none absolute top-6 right-6 select-none">
                     {item.step}
@@ -127,7 +127,7 @@ export default function Home() {
               transition={{ duration: 0.6 }}
               className="mb-14"
             >
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-sm font-medium text-primary-ink mb-3 block">
                 For gym owners
               </span>
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -160,7 +160,7 @@ export default function Home() {
               >
                 <div className="absolute -top-8 -right-8 w-48 h-48 bg-gradient-to-br from-accent/5 to-primary/5 rounded-full blur-[60px]" />
 
-                <p className="text-xs font-bold tracking-[0.2em] text-gray-400 uppercase mb-4">
+                <p className="text-sm font-medium text-gray-500 mb-4">
                   Monthly revenue per machine
                 </p>
                 <p
@@ -205,7 +205,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: i * 0.1 }}
-                    className="flex gap-4 p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default group"
+                    className="flex gap-4 p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-default group"
                   >
                     <div className="w-11 h-11 rounded-xl bg-primary/8 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/15 transition-colors">
                       <item.icon className="w-5 h-5 text-primary" />
@@ -233,7 +233,7 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.7 }}
               >
-                <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+                <span className="text-sm font-medium text-primary-ink mb-3 block">
                   Advertising opportunities
                 </span>
                 <h2
@@ -295,9 +295,9 @@ export default function Home() {
                   </div>
                   <div className="text-center">
                     <p className="font-display font-black text-white text-xl tracking-[0.2em] uppercase mb-1">
-                      Your Ad Here
+                      Your ad here
                     </p>
-                    <p className="text-white/50 text-xs tracking-wider uppercase">
+                    <p className="text-white/60 text-xs">
                       HD display · 45 seconds · Captive audience
                     </p>
                   </div>
@@ -306,8 +306,8 @@ export default function Home() {
                 {/* Bottom status bar */}
                 <div className="absolute bottom-0 left-0 right-0 h-10 bg-black/40 backdrop-blur-sm border-t border-white/10 flex items-center px-4 justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-white/60 text-xs font-medium">LIVE</span>
+                    <div className="w-2 h-2 rounded-full bg-green-400" />
+                    <span className="text-white/60 text-xs font-medium">Live</span>
                   </div>
                   <div className="flex items-center gap-2 text-white/40">
                     <Wifi className="w-3 h-3" />

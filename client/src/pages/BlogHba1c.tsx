@@ -413,7 +413,7 @@ export default function BlogHba1c() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[240px] bg-gradient-to-r from-green-500/15 to-primary/15 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-3xl mx-auto relative z-10">
           <div className="hero-rise text-center pb-10">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Personal Health Story
             </span>
             <h1
@@ -575,7 +575,7 @@ export default function BlogHba1c() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.04 }}
-                className="flex gap-3 p-4 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-primary/20 hover:shadow-sm transition-all duration-200"
+                className="flex gap-3 p-4 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-primary/20 hover:shadow-sm transition-colors duration-200"
               >
                 <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${item.iconClass}`}>
                   <item.icon className="w-4 h-4" />
@@ -668,7 +668,7 @@ export default function BlogHba1c() {
           <div className="bg-gray-900 rounded-2xl p-8 text-center relative overflow-hidden">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[160px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[60px] rounded-full pointer-events-none" />
             <div className="relative z-10">
-              <p className="text-white/50 text-xs tracking-widest uppercase mb-3">Related Reading</p>
+              <p className="text-white/50 text-xs mb-3">Related Reading</p>
               <h3 className="font-display font-black text-white uppercase leading-none text-xl mb-3">
                 Protein &amp; blood sugar - the science
               </h3>

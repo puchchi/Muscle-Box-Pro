@@ -348,7 +348,7 @@ export default function Franchise() {
                 downloaded, hydrated and run a 500ms fade. See `.hero-rise` in index.css.
               */}
               <div className="lg:col-span-7 hero-rise">
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary text-xs font-bold tracking-[0.2em] uppercase mb-5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary-ink text-xs font-medium mb-5">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                   For operators and investors
                 </span>
@@ -428,7 +428,7 @@ export default function Franchise() {
                       card is a preview of that section, and "Two ways in" is the title
                       down there; printing it here too put the same three words on the
                       page twice inside one screen. */}
-                  <p className="text-xs font-bold tracking-[0.2em] uppercase text-primary mb-4">
+                  <p className="text-xs font-medium text-primary-ink mb-4">
                     The franchises
                   </p>
                   <div className="space-y-3">
@@ -586,7 +586,7 @@ export default function Franchise() {
 
                   <dl className="grid grid-cols-2 gap-3 mt-5">
                     <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-3">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      <dt className="text-xs font-medium text-muted-foreground">
                         Machines
                       </dt>
                       <dd className="font-bold text-[15px] tabular-nums mt-0.5">
@@ -597,7 +597,7 @@ export default function Franchise() {
                       </dd>
                     </div>
                     <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-3">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      <dt className="text-xs font-medium text-muted-foreground">
                         Market rights
                       </dt>
                       <dd className="font-bold text-[15px] mt-0.5 leading-snug">
@@ -605,7 +605,7 @@ export default function Franchise() {
                       </dd>
                     </div>
                     <div className="col-span-2 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      <dt className="text-xs font-medium text-muted-foreground">
                         Adding machines
                       </dt>
                       <dd className="font-bold text-[15px] mt-0.5 leading-snug">
@@ -734,7 +734,7 @@ export default function Franchise() {
           <div className="bg-card rounded-2xl p-6 sm:p-8 shadow-xl mt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1.5">
               <CardHeading>How recovery adds up</CardHeading>
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground rounded-full border border-border px-2.5 py-1">
+              <span className="text-xs font-medium text-muted-foreground rounded-full border border-border px-2.5 py-1">
                 Illustration
               </span>
             </div>
@@ -972,7 +972,7 @@ export default function Franchise() {
             */}
             <div className="flex lg:flex-col items-center gap-3 px-6 py-4 lg:px-5 lg:py-8 bg-muted/50 border-y lg:border-y-0 lg:border-x border-border">
               <span className="h-px flex-1 lg:h-auto lg:w-px lg:flex-1 bg-border" />
-              <span className="flex items-center gap-2 lg:flex-col text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground whitespace-nowrap">
+              <span className="flex items-center gap-2 lg:flex-col text-xs font-medium text-muted-foreground whitespace-nowrap">
                 <Warehouse className="w-4 h-4 text-primary" aria-hidden="true" />
                 <span className="lg:[writing-mode:vertical-rl] lg:rotate-180">Your warehouse</span>
               </span>
@@ -1020,7 +1020,7 @@ export default function Franchise() {
 
             <ul className="grid sm:grid-cols-2 gap-3 mt-7 pt-7 border-t border-border">
               <li className="rounded-xl bg-muted/40 border border-border p-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1.5">
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   You cannot hand this over
                 </p>
                 <p className="text-[14px] leading-relaxed">
@@ -1030,7 +1030,7 @@ export default function Franchise() {
                 </p>
               </li>
               <li className="rounded-xl bg-muted/40 border border-border p-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1.5">
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   If machines sit empty
                 </p>
                 <p className="text-[14px] leading-relaxed">
@@ -1266,7 +1266,7 @@ export default function Franchise() {
               */}
               <ul className="space-y-3 lg:border-l lg:border-border lg:pl-10">
                 <li className="rounded-xl bg-muted/40 border border-border p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1.5">
+                  <p className="text-xs font-medium text-muted-foreground mb-1.5">
                     What this does not mean
                   </p>
                   <p className="text-[14px] leading-relaxed">
@@ -1276,7 +1276,7 @@ export default function Franchise() {
                   </p>
                 </li>
                 <li className="rounded-xl bg-muted/40 border border-border p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1.5">
+                  <p className="text-xs font-medium text-muted-foreground mb-1.5">
                     It also does not mean
                   </p>
                   <p className="text-[14px] leading-relaxed">
@@ -1494,7 +1494,7 @@ function ResponsibilityColumn({
 /** The label above a block inside a card. `h4`, since every one of these sits under an `h3`. */
 function CardLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground mt-6 mb-3">
+    <h4 className="text-xs font-medium text-muted-foreground mt-6 mb-3">
       {children}
     </h4>
   );
@@ -1680,7 +1680,7 @@ function ApplicationSection({
         <div className="bg-primary/[0.05] border-b lg:border-b-0 lg:border-r border-border p-8 sm:p-10 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary/20 to-accent/10 blur-[80px] pointer-events-none" />
           <div className="relative z-10">
-            <span className="block text-primary-ink text-xs font-bold tracking-[0.25em] uppercase mb-3">
+            <span className="block text-primary-ink text-xs font-medium mb-3">
               Apply
             </span>
             <h2 className="font-display font-black uppercase text-[clamp(2rem,3.5vw,2.5rem)] leading-none mb-4">
@@ -1797,7 +1797,7 @@ function ApplicationSection({
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
                 <div>
                   {/* On a white card, so the darker step of the hue. See index.css. */}
-                  <span className="inline-block text-primary-ink text-xs font-bold tracking-[0.2em] uppercase mb-2.5">
+                  <span className="inline-block text-primary-ink text-xs font-medium mb-2.5">
                     Franchise application
                   </span>
                   <CardHeading>Your details</CardHeading>

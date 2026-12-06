@@ -37,7 +37,8 @@ One family: **Plus Jakarta Sans** (`--font-sans`, loaded in `app/layout.tsx`).
 `font-display` is the same family, used at weight 900 for headlines.
 
 Write headings in sentence case in the source. `uppercase` does the capitals. Screen
-readers and crawlers then get normal text.
+readers and crawlers then get normal text. Labels and eyebrows are plain sentence case with
+no wide letter-spacing.
 
 ### Type scale
 
@@ -50,13 +51,13 @@ readers and crawlers then get normal text.
 | Section h2 | `font-display font-black uppercase leading-none` + `clamp(2rem, 4.5vw, 3.5rem)` | Every section; `SectionHeading` does this |
 | Minor section h2 | same, `clamp(1.8rem, 3.5vw, 2.8rem)` | Secondary sections on Specs |
 | CTA band h2 | `font-display font-black uppercase leading-none text-white` + `clamp(2.5rem, 6vw, 4.5rem)` | Bottom gradient band |
-| Eyebrow | `block text-xs font-bold tracking-[0.25em] uppercase mb-3` | Above every h1/h2 |
+| Eyebrow | `block text-sm font-medium text-primary-ink mb-3` | Above every h1/h2 |
 | Hero lead | `text-lg leading-relaxed` | Under the h1 |
 | Section blurb | `text-base leading-relaxed text-muted-foreground` | Under a section h2 |
 | Card title | `font-bold text-lg` (or `font-display font-black uppercase text-lg`) | h3 in cards |
 | Body in cards and lists | `text-[15px] leading-relaxed` | Bullet lists, FAQ answers |
 | Supporting text | `text-sm leading-relaxed text-muted-foreground` | Card descriptions, notes |
-| Labels | `text-xs font-bold uppercase tracking-[0.12em]`–`[0.2em]` | Card labels, figure labels |
+| Labels | `text-xs font-medium` | Card labels, figure labels |
 
 Rules:
 
@@ -209,7 +210,7 @@ renamed section cannot leave a dead link.
 - **Reference:** nothing fades in. People scan these pages, jump around and come back.
 - **Every hero:** CSS `.hero-rise` (transform only). Never fade the `h1`. It is the LCP
   element, and an opacity start leaves it invisible until hydration.
-- Micro-interactions 150 to 300ms, `transition-colors` by default. Animate `transform` and
+- No lift or scale on hover, no looping pulses on static elements. Micro-interactions 150 to 300ms, `transition-colors` by default (`transition-shadow` for cards). Animate `transform` and
   `opacity`, never layout properties.
 - `prefers-reduced-motion` is handled globally in `index.css`. Do not override it.
 
@@ -238,6 +239,7 @@ renamed section cannot leave a dead link.
 - Pages with commercial terms keep their disclaimer band visible above the fold.
 - **No em dashes in rendered text.** Split into two sentences.
 - **Plain English.** No software words on a page asking someone for money.
+- **Ingredients.** Shakes are made from fresh, sealed protein, not fresh fruit. Do not describe fruit suppliers or daily fruit restocking.
 - Short lists (under about six words per item) are chips. Long ones are checklists.
 
 ---
@@ -262,7 +264,7 @@ The showroom pages were built before some of these rules. Fix them when you touc
 - Small eyebrows and links use `text-primary` on white instead of `text-primary-ink`.
 - Raw `bg-white`, `border-gray-100`, `text-gray-900`, `text-gray-400` instead of tokens.
 - Specs and Gym Demo use blue and purple icon chips.
-- Some non-clickable cards lift on hover (`hover:-translate-y-0.5 ... cursor-default`).
+- Do not lift or scale cards on hover, and do not use `transition-all`. Cards change shadow only (`hover:shadow-md transition-shadow`).
 
 ---
 

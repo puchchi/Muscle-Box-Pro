@@ -26,7 +26,7 @@ export default function BlogProteinDiabetes() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[240px] bg-gradient-to-r from-blue-500/15 to-primary/15 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-3xl mx-auto relative z-10">
           <div className="hero-rise text-center pb-10">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Health &amp; Nutrition
             </span>
             <h1
@@ -294,7 +294,7 @@ export default function BlogProteinDiabetes() {
 
           {/* Related articles */}
           <div className="bg-gray-50 border border-gray-100 rounded-2xl p-7">
-            <p className="font-bold text-gray-900 mb-4 text-sm uppercase tracking-wider">Read More</p>
+            <p className="font-medium text-gray-900 mb-4 text-sm ">Read More</p>
             <div className="space-y-2">
               <Link href="/blog/why-gyms-need-vending-machines" className="flex items-center gap-2 text-primary hover:underline text-sm font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />

@@ -43,7 +43,7 @@ export default function ProteinVendingMachineIndia({
             pages, so that was twelve routes. See `.hero-rise` in index.css.
           */}
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               {locationLabel}
             </span>
             {/*
@@ -97,7 +97,7 @@ export default function ProteinVendingMachineIndia({
                 alt={`protein vending machine for gyms in ${locationLabel}`}
                 fill
                 sizes="(min-width: 640px) 512px, 100vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
+                className="object-cover transition-transform duration-700"
               />
             </div>
             <div className="flex flex-col justify-end p-8">
@@ -116,7 +116,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* What is section */}
           <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Overview</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">Overview</span>
             <h2 className="font-display font-black text-foreground uppercase mb-5" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               What is a Protein Vending Machine?
             </h2>
@@ -135,7 +135,7 @@ export default function ProteinVendingMachineIndia({
           {/* City-specific local scene — only on city pages */}
           {cityData && (
             <div className="mb-16">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Local Scene</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Local Scene</span>
               <h2 className="font-display font-black text-foreground uppercase mb-5" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
                 The {locationLabel} Fitness Scene
               </h2>
@@ -154,7 +154,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* Why gyms section */}
           <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Benefits</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">Benefits</span>
             <h2 className="font-display font-black text-foreground uppercase mb-4" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               Why Gyms in {locationLabel} Are Installing Protein Vending Machines
             </h2>
@@ -177,7 +177,7 @@ export default function ProteinVendingMachineIndia({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.07 }}
-                  className="flex items-center gap-3 bg-white border border-gray-100 shadow-sm p-4 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="flex items-center gap-3 bg-white border border-gray-100 shadow-sm p-4 rounded-xl hover:shadow-md transition-shadow duration-200"
                 >
                   <CheckCircle2 className="text-primary h-5 w-5 flex-shrink-0" />
                   <span className="text-gray-800 font-medium text-sm">{text}</span>
@@ -188,7 +188,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* How it works */}
           <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Process</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">Process</span>
             <h2 className="font-display font-black text-foreground uppercase mb-8" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               How a Protein Vending Machine Works
             </h2>
@@ -218,7 +218,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* Features */}
           <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Features</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">Features</span>
             <h2 className="font-display font-black text-foreground uppercase mb-8" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               Features of the MuscleBoxPro Protein Vending Machine
             </h2>
@@ -239,7 +239,7 @@ export default function ProteinVendingMachineIndia({
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center gap-4 bg-white border border-gray-100 shadow-sm p-4 rounded-xl hover:shadow-md hover:border-primary/20 transition-all duration-200 group"
+                  className="flex items-center gap-4 bg-white border border-gray-100 shadow-sm p-4 rounded-xl hover:shadow-md hover:border-primary/20 transition-shadow duration-200 group"
                 >
                   <div className="w-9 h-9 bg-primary/8 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-primary/15 transition-colors">
                     <f.icon className="text-primary h-4 w-4" />
@@ -272,7 +272,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* City links */}
           <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Coverage</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">Coverage</span>
             <h2 className="font-display font-black text-foreground uppercase mb-4" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               {isIndiaPage
                 ? "Protein Vending Machines for Gyms Across India"
@@ -300,7 +300,7 @@ export default function ProteinVendingMachineIndia({
                 <Link
                   key={slug}
                   href={`/protein-vending-machine-${slug}`}
-                  className="flex items-center gap-1.5 bg-primary/8 text-primary px-4 py-2 rounded-full text-sm font-semibold hover:bg-primary hover:text-white transition-all duration-200 cursor-pointer"
+                  className="flex items-center gap-1.5 bg-primary/8 text-primary px-4 py-2 rounded-full text-sm font-semibold hover:bg-primary hover:text-white transition-colors duration-200 cursor-pointer"
                 >
                   <MapPin className="h-3.5 w-3.5" /> {name}
                 </Link>
@@ -310,7 +310,7 @@ export default function ProteinVendingMachineIndia({
 
           {/* FAQ */}
           <div>
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">FAQ</span>
+            <span className="text-xs font-medium text-primary-ink mb-3 block">FAQ</span>
             <h2 className="font-display font-black text-foreground uppercase mb-8" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
               Protein Vending Machine FAQ
             </h2>

@@ -37,7 +37,7 @@ export default function Hero() {
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
             {/* Live pill badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/8 border border-primary/20 text-primary text-sm font-semibold mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/8 border border-primary/20 text-primary-ink text-sm font-semibold mb-8">
               <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
               Now live in gyms across India
             </div>
@@ -63,7 +63,7 @@ export default function Hero() {
               {categories.map((cat) => (
                 <span
                   key={cat}
-                  className="px-4 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-200 hover:text-gray-900 transition-all cursor-pointer select-none"
+                  className="px-4 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-200 hover:text-gray-900 transition-colors cursor-pointer select-none"
                 >
                   {cat}
                 </span>
@@ -77,7 +77,7 @@ export default function Hero() {
                   size="lg"
                   className="h-14 px-8 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
                 >
-                  Request a Demo
+                  Request a demo
                 </Button>
               </Link>
               <Link href="/menu">
@@ -86,7 +86,7 @@ export default function Hero() {
                   variant="outline"
                   className="h-14 px-8 rounded-full font-semibold text-gray-800 border-gray-300 hover:bg-gray-100 cursor-pointer text-base"
                 >
-                  Explore Menu →
+                  Explore menu →
                 </Button>
               </Link>
             </div>
@@ -96,7 +96,7 @@ export default function Hero() {
               {quickStats.map((item, i) => (
                 <div key={i} className="flex flex-col gap-0.5">
                   <strong className="text-foreground font-bold text-base font-display">{item.val}</strong>
-                  <span className="text-muted-foreground text-[11px] uppercase tracking-wider">{item.label}</span>
+                  <span className="text-muted-foreground text-xs">{item.label}</span>
                 </div>
               ))}
             </div>
@@ -130,7 +130,7 @@ export default function Hero() {
               transition={{ delay: 0.8 }}
               className="absolute -left-8 top-14 bg-white px-5 py-4 rounded-2xl shadow-xl border border-gray-100 hidden lg:block"
             >
-              <p className="text-[10px] text-gray-400 uppercase tracking-[0.25em] mb-1">Blend Time</p>
+              <p className="text-xs text-gray-500 mb-1">Blend time</p>
               <p
                 className="font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary leading-none"
                 style={{ fontSize: "2.4rem" }}
@@ -146,7 +146,7 @@ export default function Hero() {
               transition={{ delay: 1.0 }}
               className="absolute -right-8 bottom-16 bg-white p-5 rounded-2xl shadow-xl border border-gray-100 min-w-[190px] hidden lg:block"
             >
-              <p className="text-[10px] text-gray-400 uppercase tracking-[0.25em] mb-2">Protein Per Shake</p>
+              <p className="text-xs text-gray-500 mb-2">Protein per shake</p>
               <p
                 className="font-display font-black text-gray-900 leading-none mb-3"
                 style={{ fontSize: "2.6rem" }}

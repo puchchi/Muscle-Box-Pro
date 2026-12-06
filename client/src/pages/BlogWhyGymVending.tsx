@@ -34,7 +34,7 @@ export default function BlogWhyGymVending() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[240px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-3xl mx-auto relative z-10">
           <div className="hero-rise text-center pb-10">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Gym Owner Guide
             </span>
             <h1
@@ -264,7 +264,7 @@ export default function BlogWhyGymVending() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild size="lg" className="h-11 px-7 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg">
-                <Link href="/gym-demo">Request a Demo Machine <ArrowRight className="ml-2 w-4 h-4" /></Link>
+                <Link href="/gym-demo">Request a demo Machine <ArrowRight className="ml-2 w-4 h-4" /></Link>
               </Button>
               <Button asChild size="lg" className="h-11 px-7 rounded-full font-semibold bg-white/15 text-white border border-white/30 hover:bg-white/25 cursor-pointer">
                 <Link href="/contact">Speak to Sales</Link>

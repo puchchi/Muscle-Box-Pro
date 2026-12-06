@@ -95,7 +95,7 @@ export default function GymDemo() {
                     {trustStats.map((s, i) => (
                       <div key={i} className="flex-1 bg-black/50 backdrop-blur-sm rounded-xl py-2 px-2 text-center border border-white/10">
                         <p className="text-white font-display font-black text-base leading-none">{s.val}</p>
-                        <p className="text-white/50 text-[9px] uppercase tracking-wider mt-0.5">{s.label}</p>
+                        <p className="text-white/50 text-xs mt-0.5">{s.label}</p>
                       </div>
                     ))}
                   </div>
@@ -104,7 +104,7 @@ export default function GymDemo() {
 
               {/* Headline + benefits */}
               <div className="mt-8 lg:mt-0 flex-1 hero-rise">
-                <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+                <span className="text-xs font-medium text-primary-ink mb-3 block">
                   Free Demo
                 </span>
                 <h1

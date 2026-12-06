@@ -66,7 +66,7 @@ export default function HelpCenter() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-2xl mx-auto text-center relative z-10">
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Support
             </span>
             <h1
@@ -102,7 +102,7 @@ export default function HelpCenter() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
-                className="bg-white border border-gray-100 rounded-2xl p-4 text-center hover:border-primary/20 hover:shadow-sm transition-all duration-200 cursor-pointer group"
+                className="bg-white border border-gray-100 rounded-2xl p-4 text-center hover:border-primary/20 hover:shadow-sm transition-shadow duration-200 cursor-pointer group"
               >
                 <div className={`w-10 h-10 ${cat.bg} rounded-xl flex items-center justify-center mx-auto mb-2.5`}>
                   <cat.icon className={`w-5 h-5 ${cat.color}`} />
@@ -118,7 +118,7 @@ export default function HelpCenter() {
         <section className="py-16 px-4 bg-white">
           <div className="max-w-3xl mx-auto">
             <div className="mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">FAQ</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">FAQ</span>
               <h2
                 className="font-display font-black text-foreground uppercase"
                 style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}
@@ -136,7 +136,7 @@ export default function HelpCenter() {
                   viewport={{ once: true }}
                   transition={{ delay: gi * 0.06 }}
                 >
-                  <h3 className="text-xs font-bold tracking-[0.2em] text-gray-400 uppercase mb-3 pl-1">
+                  <h3 className="text-xs font-medium text-gray-400 mb-3 pl-1">
                     {group.category}
                   </h3>
                   <Accordion type="single" collapsible className="space-y-2">
@@ -177,7 +177,7 @@ export default function HelpCenter() {
             <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
               <a
                 href="mailto:contact@muscleboxpro.com"
-                className="bg-white border border-gray-100 rounded-2xl p-6 text-center hover:border-primary/20 hover:shadow-sm transition-all duration-200 cursor-pointer group"
+                className="bg-white border border-gray-100 rounded-2xl p-6 text-center hover:border-primary/20 hover:shadow-sm transition-shadow duration-200 cursor-pointer group"
               >
                 <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
                   <Mail className="w-5 h-5 text-primary" />
@@ -188,7 +188,7 @@ export default function HelpCenter() {
 
               <Link
                 href="/gym-demo"
-                className="bg-white border border-gray-100 rounded-2xl p-6 text-center hover:border-primary/20 hover:shadow-sm transition-all duration-200 cursor-pointer group"
+                className="bg-white border border-gray-100 rounded-2xl p-6 text-center hover:border-primary/20 hover:shadow-sm transition-shadow duration-200 cursor-pointer group"
               >
                 <div className="w-11 h-11 bg-green-50 rounded-xl flex items-center justify-center mx-auto mb-3">
                   <MessageCircle className="w-5 h-5 text-green-600" />
