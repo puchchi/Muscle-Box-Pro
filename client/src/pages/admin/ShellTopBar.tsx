@@ -16,7 +16,7 @@ export function AccountAvatar({ name }: { name: string }) {
 
 export function AccountChip({ name, role, testId = "account-chip" }: { name: string; role?: string | null; testId?: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 rounded-full border border-border bg-secondary/50 py-1 pl-1 pr-1 sm:pr-3">
+    <span className="flex min-w-0 items-center gap-2.5 py-1 pl-1 pr-1">
       <AccountAvatar name={name} />
       <span className="hidden min-w-0 sm:block" data-testid={testId}>
         <span className="block max-w-[200px] truncate text-sm font-medium leading-tight text-foreground" title={name}>
@@ -48,6 +48,7 @@ export function ShellTopBar({
   role,
   nameTestId,
   leading,
+  crumb,
   className = "",
 }: {
   onSignOut: () => void;
@@ -55,12 +56,14 @@ export function ShellTopBar({
   role?: string | null;
   nameTestId?: string;
   leading?: ReactNode;
+  crumb?: ReactNode;
   className?: string;
 }) {
   return (
     <div className={`sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur ${className}`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 lg:hidden">{leading}</div>
+        {crumb && <div className="hidden min-w-0 lg:block">{crumb}</div>}
         <div className="ml-auto flex min-w-0 items-center gap-3">
           {name && <AccountChip name={name} role={role} testId={nameTestId} />}
           <SignOutButton onClick={onSignOut} />

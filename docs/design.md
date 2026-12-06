@@ -287,8 +287,10 @@ two console pages, so a sidebar would be an empty frame. It links to the console
 
 ### Chrome: navigation, account and Sign out
 
-- **One top bar, one Sign out.** `ShellTopBar` is sticky at the top right of every console page:
-  `AccountChip` (avatar, name, role) then `SignOutButton`. The gym dashboard, which has its own header,
+- **One top bar, one Sign out.** `ShellTopBar` is sticky at the top of every console page, 64px, in line
+  with the sidebar's logo row. Left: a breadcrumb (group, page). Right: `AccountChip` (avatar, name, role;
+  no border, it is not clickable) then `SignOutButton`, the only bordered control. The logo links to the
+  marketing home, and the first Tab stop is a "Skip to content" link. The gym dashboard, which has its own header,
   uses the same two components. Do not add a second Sign out, a text-link variant, or a name in the
   sidebar footer.
 - **Under `lg`, the sidebar becomes a drawer.** The top bar gains a menu button and the brand at the left;

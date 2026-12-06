@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   BarChart3,
   Boxes,
+  ChevronRight,
   ClipboardList,
   FlaskConical,
   Container,
@@ -191,11 +192,12 @@ function NavGroups({
                 href={href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors ${
+                className={`relative flex items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   roomy ? "min-h-11" : "py-1.5 pointer-coarse:min-h-11"
                 } ${active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"}`}
                 data-testid={`machines-tab-${id}`}
               >
+                {active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />}
                 <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} aria-hidden />
                 {label}
                 {id === "feedback" && newFeedback > 0 && (
@@ -229,6 +231,18 @@ function BackLink({ back, className = "" }: { back: { href: string; label: strin
   );
 }
 
+function Crumb({ group, label }: { group: string; label: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm" data-testid="shell-crumb">
+      <span className="text-muted-foreground">{group}</span>
+      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+      <span className="truncate font-medium text-foreground" aria-current="page">
+        {label}
+      </span>
+    </nav>
+  );
+}
+
 function Logo() {
   return <img src="/assets/logo.png" alt="MuscleBoxPro home" className="h-8 w-auto brightness-0 invert" />;
 }
@@ -243,6 +257,8 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
   const back = BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));
+  const crumbItem = crumbGroup?.items.find((item) => item.id === section);
   const roleLabel = session.role === "admin" ? null : ROLE_LABEL[session.role];
   const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${ROLE_LABEL[session.role]} console`;
 
@@ -273,15 +289,25 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
 
   return (
     <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
-        <div className="px-5 py-5">
-          <Link href="/" className="block" data-testid="link-site-home">
+        <div className="flex h-16 flex-shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+          <Link
+            href="/"
+            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-testid="link-site-home"
+          >
             <Logo />
           </Link>
-          <span className="mt-2 block text-xs text-muted-foreground">{consoleLabel}</span>
+          <span className="truncate text-xs text-muted-foreground">{consoleLabel}</span>
         </div>
 
-        <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+        <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
           <NavGroups groups={groups} section={section} newFeedback={newFeedback} />
         </nav>
 
@@ -293,8 +319,15 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <ShellTopBar onSignOut={handleSignOut} name={session.name} role={roleLabel} nameTestId="shell-admin" leading={menuButton} />
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>
+        <ShellTopBar
+          onSignOut={handleSignOut}
+          name={session.name}
+          role={roleLabel}
+          nameTestId="shell-admin"
+          leading={menuButton}
+          crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
+        />
+        <main id="main-content" tabIndex={-1} className="focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>
         <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
           {session.role === "admin" && (
             <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
