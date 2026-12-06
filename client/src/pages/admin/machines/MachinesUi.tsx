@@ -189,9 +189,19 @@ export function SelectFilter({
   );
 }
 
+// Edge shadows that appear only while there is more to scroll to; without them a clipped column looks like the end of the table.
+const SCROLL_HINT = {
+  backgroundImage:
+    "linear-gradient(to right, hsl(var(--card)) 30%, transparent), linear-gradient(to left, hsl(var(--card)) 30%, transparent), radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.45), transparent), radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.45), transparent)",
+  backgroundPosition: "0 0, 100% 0, 0 0, 100% 0",
+  backgroundSize: "40px 100%, 40px 100%, 14px 100%, 14px 100%",
+  backgroundRepeat: "no-repeat",
+  backgroundAttachment: "local, local, scroll, scroll",
+} as const;
+
 export function DataTable({ children, testId }: { children: React.ReactNode; testId: string }) {
   return (
-    <div className="relative rounded-2xl border border-border bg-card overflow-x-auto" data-testid={testId}>
+    <div className="relative rounded-2xl border border-border bg-card overflow-x-auto" style={SCROLL_HINT} data-testid={testId}>
       <table className="w-full text-sm">{children}</table>
     </div>
   );
@@ -281,7 +291,7 @@ export function Pager({
       <select
         value={pageSize}
         onChange={(event) => onPageSize(Number(event.target.value))}
-        className="h-8 rounded-lg border border-border bg-card px-2 text-foreground cursor-pointer"
+        className="h-8 pointer-coarse:h-11 rounded-lg border border-border bg-card px-2 text-foreground cursor-pointer"
         aria-label="Rows per page"
         data-testid="pager-size"
       >
@@ -320,7 +330,7 @@ export function Pager({
           }}
           onBlur={() => goTo && jump()}
           inputMode="numeric"
-          className="h-8 w-14 rounded-lg bg-card border-border text-center"
+          className="h-8 w-14 pointer-coarse:h-11 rounded-lg bg-card border-border text-center"
           data-testid="pager-goto"
         />
       </label>
@@ -359,7 +369,7 @@ function PageButton({
       onClick={onClick}
       disabled={disabled}
       aria-current={active ? "page" : undefined}
-      className={`h-8 min-w-8 rounded-lg px-2 text-sm tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`h-8 min-w-8 pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-lg px-2 text-sm tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
         active ? "bg-primary text-primary-foreground font-semibold" : "hover:bg-secondary text-foreground"
       }`}
       data-testid={testId}
@@ -414,7 +424,7 @@ export function MachineLabel({ deviceExtNo, sn }: { deviceExtNo: string; sn: str
   return (
     <span>
       <span className="font-semibold text-foreground">{deviceExtNo || "—"}</span>
-      <span className="block font-mono text-[11px] text-muted-foreground">{sn}</span>
+      <span className="block font-mono text-xs text-muted-foreground">{sn}</span>
     </span>
   );
 }

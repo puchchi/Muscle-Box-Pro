@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 import { matchConsoleRoute } from "@/pages/admin/machines/consoleRoutes";
 
@@ -58,5 +59,44 @@ describe("App versions in the console", () => {
 
   it("routes /apps before it could be read as a machine serial", () => {
     expect(matchConsoleRoute(["apps"])?.route.id).toBe("apps");
+  });
+});
+
+describe("The console on a small screen", () => {
+  it("has one Sign out, whatever the width, and shows who is signed in", () => {
+    render(
+      <MachinesShell session={viewer("franchise", ["machines.list.view"])} section="machines">
+        x
+      </MachinesShell>,
+    );
+    expect(screen.getAllByTestId("button-signout")).toHaveLength(1);
+    expect(screen.getByTestId("shell-admin")).toHaveTextContent("A");
+    expect(screen.getByTestId("shell-admin")).toHaveTextContent("Franchise");
+  });
+
+  it("opens the menu in a drawer with every page, and closes it on choosing one", async () => {
+    const user = userEvent.setup();
+    render(
+      <MachinesShell session={viewer("franchise", ["machines.list.view", "orders.view"])} section="machines">
+        x
+      </MachinesShell>,
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("button-open-menu"));
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).getByRole("navigation", { name: "Machine console menu" })).toBeInTheDocument();
+    const orders = within(drawer).getByTestId("machines-tab-orders");
+    expect(orders).toHaveAttribute("href", "/franchise/dashboard/console/orders");
+    await user.click(orders);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("names the menu button for a screen reader", () => {
+    render(
+      <MachinesShell session={viewer("franchise", ["machines.list.view"])} section="machines">
+        x
+      </MachinesShell>,
+    );
+    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
   });
 });

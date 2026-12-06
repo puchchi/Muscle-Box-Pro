@@ -169,7 +169,7 @@ export function RemoteCommands({ sn }: { sn: string }) {
               {group.commands.some((c) => c.name === "uploadLog") && (
                 <div className="mb-3 max-w-[14rem] text-sm">
                   <label htmlFor="log-date" className="mb-1 block text-muted-foreground">
-                    Log date <span className="text-muted-foreground/70">(empty for today)</span>
+                    Log date <span className="text-muted-foreground">(empty for today)</span>
                   </label>
                   <TextInput id="log-date" type="date" value={logDate} onChange={setLogDate} />
                 </div>

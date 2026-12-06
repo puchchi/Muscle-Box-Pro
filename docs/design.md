@@ -285,6 +285,25 @@ detail for links straight to that console page. The franchise dashboard works th
 The gym dashboard keeps its own chrome and tabs on purpose. A gym has one machine and at most
 two console pages, so a sidebar would be an empty frame. It links to the console instead.
 
+### Chrome: navigation, account and Sign out
+
+- **One top bar, one Sign out.** `ShellTopBar` is sticky at the top right of every console page:
+  `AccountChip` (avatar, name, role) then `SignOutButton`. The gym dashboard, which has its own header,
+  uses the same two components. Do not add a second Sign out, a text-link variant, or a name in the
+  sidebar footer.
+- **Under `lg`, the sidebar becomes a drawer.** The top bar gains a menu button and the brand at the left;
+  the drawer holds the same groups at 44px rows, the account name, and closes when a page is chosen. Do
+  not go back to a scrolling strip of tabs: with 12 or more destinations nothing says it scrolls.
+- **Touch targets are 44px.** Mouse layouts may stay compact (sidebar rows are 32px), so touch is handled
+  with the `pointer-coarse:` variant (`pointer-coarse:min-h-11`) as well as by breakpoint, because a
+  tablet in landscape gets the desktop layout.
+- **Tables that scroll sideways** use `DataTable`, which paints edge shadows only while there is more to
+  scroll to. Columns that repeat one value on every row (a single model) are left out.
+- **Overview figures say what needs attention** ("1 offline · 1 low on stock"), not what is fine, and use
+  the amber caption only when something does. A figure with a daily series gets a bar chart with a text
+  table for screen readers (`DailySalesChart`).
+- **Closed by default** for panels that tell people what is missing (`ComingSoon` is a `<details>`).
+
 ### Theme
 
 The root carries `dark theme-console`. That switches the brand to magenta and inverts the

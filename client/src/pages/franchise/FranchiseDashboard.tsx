@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   BadgeCheck,
+  ChevronDown,
   Clock,
   CupSoda,
   Cpu,
@@ -48,6 +49,7 @@ import type {
   FranchisePayment,
 } from "@shared/franchise/onboarding/types";
 import { Card, Row, RowGroup, type CardProps } from "../gym/portalCards";
+import { DailySalesChart } from "./DailySalesChart";
 import { AdminChecking } from "../admin/AdminShell";
 import { MachinesShell, type PortalSection } from "../admin/machines/MachinesShell";
 import { MachinesHeader } from "../admin/machines/MachinesUi";
@@ -351,13 +353,16 @@ export function MachinesMetric({ allocation, fleet }: { allocation: number; flee
       </MetricCard>
     );
   }
+  const attention = [
+    fleet.offline > 0 && `${count(fleet.offline)} offline`,
+    fleet.faulty > 0 && `${count(fleet.faulty)} faulty`,
+    fleet.lowStock > 0 && `${count(fleet.lowStock)} low on stock`,
+  ].filter(Boolean);
+  const status = attention.length > 0 ? attention.join(" · ") : fleet.machines === 0 ? "None placed yet" : `All ${count(fleet.machines)} online`;
+  const caption = fleet.machines < allocation ? `${status} · agreement has ${count(allocation)}` : status;
   return (
     <MetricCard icon={Cpu} label="Your machines" testId="metric-machines" href={consoleHref("franchise")}>
-      <Figure
-        value={count(fleet.machines)}
-        caption={`${count(fleet.online)} online now. Your agreement has ${count(allocation)}.`}
-        warn={fleet.online < fleet.machines}
-      />
+      <Figure value={count(fleet.machines)} caption={caption} warn={attention.length > 0} />
     </MetricCard>
   );
 }
@@ -434,7 +439,10 @@ function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; 
       {!active && <NotLiveBanner status={snapshot.onboardingStatus} />}
 
       {active && sales ? (
-        <SalesPanel sales={sales} machines={machines} />
+        <>
+          <SalesPanel sales={sales} machines={machines} />
+          <DailySalesChart sales={sales} />
+        </>
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-3">
@@ -1029,32 +1037,38 @@ function ComingSoon({
   salesShown: boolean;
 }) {
   return (
-    <section className="rounded-2xl border border-border bg-secondary/30 p-5" data-testid="coming-soon">
-      <p className="flex items-start gap-2.5 text-sm font-semibold text-foreground">
-        <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground/80" aria-hidden="true" />
+    <details
+      open={!salesShown}
+      className="group rounded-2xl border border-border bg-secondary/30"
+      data-testid="coming-soon"
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-2xl px-5 py-4 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <Info className="h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
         {salesShown ? "Still to come" : "Nothing to show here yet"}
-      </p>
-      <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
-        {salesShown
-          ? "These need our monthly settlement, which is still being built. Rather than show you a zero, we show you nothing. None of them changes what your agreement entitles you to."
-          : "The trading side of your portal is still being built. Rather than show you a zero, we show you nothing: none of these is a figure we can state today, and none of them affects what your agreement entitles you to."}
-      </p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((entry) => (
-          <li
-            key={entry.label}
-            className="flex items-baseline justify-between gap-3 rounded-xl border border-border/70 bg-card/50 px-3.5 py-2.5 text-sm"
-          >
-            <span className="text-muted-foreground">{entry.label}</span>
-            <span className="flex-shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {!entry.section.available && entry.section.reason === "no_data_yet"
-                ? "None yet"
-                : "Coming"}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+        <span className="ml-auto text-sm font-normal text-muted-foreground">{sections.length} items</span>
+        <ChevronDown className="h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="px-5 pb-5">
+        <p className="max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
+          {salesShown
+            ? "These need our monthly settlement, which is still being built. Rather than show you a zero, we show you nothing. None of them changes what your agreement entitles you to."
+            : "The trading side of your portal is still being built. Rather than show you a zero, we show you nothing: none of these is a figure we can state today, and none of them affects what your agreement entitles you to."}
+        </p>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map((entry) => (
+            <li
+              key={entry.label}
+              className="flex items-baseline justify-between gap-3 rounded-xl border border-border/70 bg-card/50 px-3.5 py-2.5 text-sm"
+            >
+              <span className="text-muted-foreground">{entry.label}</span>
+              <span className="flex-shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {!entry.section.available && entry.section.reason === "no_data_yet" ? "None yet" : "Coming"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
   );
 }
 

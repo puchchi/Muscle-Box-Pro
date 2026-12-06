@@ -114,7 +114,7 @@ export function MachinePicker({
               <span className="min-w-0">
                 <span className="font-semibold text-foreground">{m.deviceExtNo || m.sn}</span>
                 <span className="text-muted-foreground"> · {m.name}</span>
-                <span className="block font-mono text-[11px] text-muted-foreground">{m.sn}</span>
+                <span className="block font-mono text-xs text-muted-foreground">{m.sn}</span>
               </span>
             </label>
           </li>
@@ -216,7 +216,7 @@ export function GoodsPicker({
               />
               <span className="min-w-0">
                 <span className="font-semibold text-foreground">{g.name}</span>
-                {g.no && <span className="block font-mono text-[11px] text-muted-foreground">{g.no}</span>}
+                {g.no && <span className="block font-mono text-xs text-muted-foreground">{g.no}</span>}
               </span>
             </label>
           </li>

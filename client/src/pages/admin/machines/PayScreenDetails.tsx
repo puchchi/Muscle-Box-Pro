@@ -180,7 +180,7 @@ function DeleteButton({ label, onClick, testId }: { label: string; onClick: () =
 }
 
 const rowError = (message: string | undefined) =>
-  message ? <span className="mt-0.5 block text-[11px] text-rose-300">{message}</span> : null;
+  message ? <span className="mt-0.5 block text-xs text-rose-300">{message}</span> : null;
 
 export function PayScreenDetails({
   draft,

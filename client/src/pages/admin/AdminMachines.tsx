@@ -472,7 +472,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               <Col>Stock</Col>
               {can("owner.view") && <Col className="hidden sm:table-cell">Owner</Col>}
               <Col className="hidden md:table-cell">Last seen</Col>
-              <Col className="hidden lg:table-cell">Model</Col>
+              {models.length > 1 && <Col className="hidden lg:table-cell">Model</Col>}
               {showApp && <Col className="hidden md:table-cell">App</Col>}
               {showApp && <Col className="hidden md:table-cell">GS</Col>}
               <Col>
@@ -494,7 +494,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                   </tr>
                 )
               ) : (
-                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} showApp={showApp} />)
+                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} showApp={showApp} showModel={models.length > 1} />)
               )}
             </tbody>
           </DataTable>
@@ -643,7 +643,7 @@ function HealthTile({
   );
 }
 
-function MachineTableRow({ row, showOwner, showApp }: { row: MachineRow; showOwner: boolean; showApp: boolean }) {
+function MachineTableRow({ row, showOwner, showApp, showModel }: { row: MachineRow; showOwner: boolean; showApp: boolean; showModel: boolean }) {
   const router = useRouter();
   const toConsole = useConsoleHref();
   const href = `/${encodeURIComponent(row.sn)}`;
@@ -662,7 +662,7 @@ function MachineTableRow({ row, showOwner, showApp }: { row: MachineRow; showOwn
           {row.deviceExtNo || row.name || row.sn}
         </ConsoleLink>
         {row.deviceExtNo && row.name && <span className="block text-sm text-foreground/80">{row.name}</span>}
-        <span className="block font-mono text-[11px] text-muted-foreground">{row.sn}</span>
+        <span className="block font-mono text-xs text-muted-foreground">{row.sn}</span>
       </Cell>
       <Cell className="min-w-[10rem]">
         <StatusPills row={row} />
@@ -695,7 +695,7 @@ function MachineTableRow({ row, showOwner, showApp }: { row: MachineRow; showOwn
       <Cell className="hidden whitespace-nowrap text-xs text-muted-foreground md:table-cell">
         <span title={formatIstStamp(row.lastSeenAt)}>{timeAgo(row.lastSeenAt)}</span>
       </Cell>
-      <Cell className="hidden text-xs text-muted-foreground lg:table-cell">{row.modelName}</Cell>
+      {showModel && <Cell className="hidden text-xs text-muted-foreground lg:table-cell">{row.modelName}</Cell>}
       {showApp && (
         <Cell className="hidden whitespace-nowrap text-xs md:table-cell">
           {row.appVersionCode == null ? (

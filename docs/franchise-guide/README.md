@@ -52,7 +52,7 @@ You sign in once and get a single console with a menu on the left.
 You only ever see your own machines: the ones at your gyms and any you hold that are not yet placed.
 Other franchises, and MBP's own machines, are never visible to you.
 
-The console works on a phone as well as a desktop.
+The console works on a phone as well as a desktop. On a phone the menu opens from the button at the top left, and **Sign out** stays at the top right.
 
 ![Overview on a phone](images/22-overview-mobile.png)
 

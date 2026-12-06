@@ -131,7 +131,7 @@ function Assets({ session }: { session: MachineViewer }) {
                   {a.sn ? (
                     <>
                       <span className="font-semibold">{a.placement?.machineName || "—"}</span>
-                      <span className="block font-mono text-[11px] text-muted-foreground">{a.sn}</span>
+                      <span className="block font-mono text-xs text-muted-foreground">{a.sn}</span>
                     </>
                   ) : (
                     <span className="text-muted-foreground">Not enrolled</span>

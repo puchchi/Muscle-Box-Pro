@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ConsoleLink } from "./ConsoleLink";
-import { ShellTopBar } from "../ShellTopBar";
+import { AccountAvatar, ShellTopBar } from "../ShellTopBar";
 import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import {
   FileText,
   IndianRupee,
   LayoutDashboard,
+  Menu,
   MessageSquare,
   MonitorPlay,
   Package,
@@ -33,6 +34,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { apiBaseUrl } from "@/lib/apiClient";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ROLE_LABEL, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
 import { useNewFeedbackCount } from "./newFeedbackCount";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
@@ -159,6 +161,74 @@ export function MachinesShell({ session, section, needs, onSignOut, children }: 
   );
 }
 
+type VisibleGroup = ReturnType<typeof visibleGroups>[number];
+
+function NavGroups({
+  groups,
+  section,
+  newFeedback,
+  onNavigate,
+  roomy = false,
+}: {
+  groups: VisibleGroup[];
+  section: MachineSection | PortalSection;
+  newFeedback: number;
+  onNavigate?: () => void;
+  roomy?: boolean;
+}) {
+  return (
+    <>
+      {groups.map((group, i) => (
+        <div key={group.label} role="group" aria-label={group.label} className="flex flex-col gap-0.5" data-testid={`machines-nav-group-${i}`}>
+          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground" aria-hidden>
+            {group.label}
+          </p>
+          {group.items.map(({ href, label, id, icon: Icon }) => {
+            const active = id === section;
+            return (
+              <Link
+                key={id}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors ${
+                  roomy ? "min-h-11" : "py-1.5 pointer-coarse:min-h-11"
+                } ${active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"}`}
+                data-testid={`machines-tab-${id}`}
+              >
+                <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} aria-hidden />
+                {label}
+                {id === "feedback" && newFeedback > 0 && (
+                  <span
+                    className="relative ml-auto rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 tabular-nums text-primary-foreground"
+                    data-testid="badge-new-feedback"
+                  >
+                    {newFeedback}
+                    <span className="sr-only"> new</span>
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function BackLink({ back, className = "" }: { back: { href: string; label: string }; className?: string }) {
+  return (
+    <Link
+      href={back.href}
+      className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary/50 hover:text-foreground pointer-coarse:min-h-11 ${className}`}
+      data-testid="link-back-to-admin"
+    >
+      <ArrowLeft className="h-4 w-4" aria-hidden />
+      {back.label}
+    </Link>
+  );
+}
+
 function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
@@ -168,110 +238,63 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
   const allowed = (!current || allows(session, current.needs)) && (!needs || allows(session, needs));
   const back = BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const roleLabel = session.role === "admin" ? null : ROLE_LABEL[session.role];
+  const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${ROLE_LABEL[session.role]} console`;
 
   useEffect(() => {
     const nav = navRef.current;
     const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!nav || !active) return;
-    if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-    if (nav.scrollHeight > nav.clientHeight) nav.scrollTop = active.offsetTop - (nav.clientHeight - active.offsetHeight) / 2;
+    if (!nav || !active || nav.scrollHeight <= nav.clientHeight) return;
+    nav.scrollTop = active.offsetTop - (nav.clientHeight - active.offsetHeight) / 2;
   }, [section]);
+
+  const menuButton = (
+    <>
+      <button
+        type="button"
+        onClick={() => setMenuOpen(true)}
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        className="grid h-11 w-11 flex-shrink-0 cursor-pointer place-items-center rounded-xl text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="button-open-menu"
+      >
+        <Menu className="h-5 w-5" aria-hidden />
+      </button>
+      <Link
+        href={homeFor(session.role)}
+        className="inline-flex min-h-11 min-w-0 items-center truncate font-display text-sm font-black uppercase tracking-tight text-foreground"
+      >
+        MBP machines
+      </Link>
+    </>
+  );
 
   return (
     <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex">
-      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-5">
+      <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+        <div className="px-5 py-5">
           <Link href={homeFor(session.role)} className="block">
-            <span className="block font-display text-sm font-black uppercase tracking-tight text-foreground">
-              MBP machines
-            </span>
-            <span className="hidden text-xs text-muted-foreground lg:block">
-              {session.role === "admin" ? "Vending fleet console" : `${ROLE_LABEL[session.role]} console`}
-            </span>
+            <span className="block font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</span>
+            <span className="block text-xs text-muted-foreground">{consoleLabel}</span>
           </Link>
         </div>
 
-        <nav
-          ref={navRef}
-          aria-label="Machine console"
-          className="relative flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-3 lg:pb-3"
-        >
-          {groups.map((group, i) => (
-            <div
-              key={group.label}
-              role="group"
-              aria-label={group.label}
-              className={`flex shrink-0 gap-1 lg:flex-col lg:gap-0.5 ${i > 0 ? "border-l border-border pl-1 lg:border-l-0 lg:pl-0" : ""}`}
-              data-testid={`machines-nav-group-${i}`}
-            >
-              <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80 lg:block" aria-hidden>
-                {group.label}
-              </p>
-              {group.items.map(({ href, label, id, icon: Icon }) => {
-                const active = id === section;
-                return (
-                  <Link
-                    key={id}
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors lg:py-1.5 ${
-                      active
-                        ? "bg-secondary text-foreground"
-                        : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
-                    }`}
-                    data-testid={`machines-tab-${id}`}
-                  >
-                    <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} aria-hidden />
-                    {label}
-                    {id === "feedback" && newFeedback > 0 && (
-                      <span
-                        className="relative ml-auto rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 tabular-nums text-primary-foreground"
-                        data-testid="badge-new-feedback"
-                      >
-                        {newFeedback}
-                        <span className="sr-only"> new</span>
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+        <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+          <NavGroups groups={groups} section={section} newFeedback={newFeedback} />
         </nav>
 
-        <div className="hidden border-t border-border px-3 py-4 lg:block">
-          {back && (
-            <Link
-              href={back.href}
-              className="mb-3 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
-              data-testid="link-back-to-admin"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden />
-              {back.label}
-            </Link>
-          )}
-          <div className="px-3 pb-3" data-testid="shell-admin">
-            <p className="truncate text-sm font-medium text-foreground" title={session.name}>
-              {session.name}
-            </p>
-            {session.role !== "admin" && <p className="text-xs text-muted-foreground">{ROLE_LABEL[session.role]}</p>}
+        {back && (
+          <div className="border-t border-border px-3 py-4">
+            <BackLink back={back} />
           </div>
-        </div>
+        )}
       </aside>
 
       <div className="min-w-0 flex-1">
-        <ShellTopBar onSignOut={handleSignOut} />
+        <ShellTopBar onSignOut={handleSignOut} name={session.name} role={roleLabel} nameTestId="shell-admin" leading={menuButton} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>
         <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          {back && (
-            <Link
-              href={back.href}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground lg:hidden"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-              {back.label}
-            </Link>
-          )}
           {session.role === "admin" && (
             <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
               API: {apiBaseUrl("machineAdmin") ?? "not configured"}
@@ -279,6 +302,27 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
           )}
         </footer>
       </div>
+
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="dark theme-console flex w-4/5 max-w-xs flex-col gap-0 border-border bg-card p-0 text-foreground">
+          <SheetHeader className="px-5 py-5 pr-16 text-left">
+            <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">{consoleLabel}</SheetDescription>
+            <p className="flex items-center gap-2 pt-2 text-sm font-medium text-foreground" data-testid="drawer-account">
+              <AccountAvatar name={session.name} />
+              <span className="min-w-0 truncate">{session.name}</span>
+            </p>
+          </SheetHeader>
+          <nav aria-label="Machine console menu" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+            <NavGroups groups={groups} section={section} newFeedback={newFeedback} roomy onNavigate={() => setMenuOpen(false)} />
+          </nav>
+          {back && (
+            <div className="border-t border-border px-3 py-3">
+              <BackLink back={back} />
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

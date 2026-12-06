@@ -280,7 +280,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
 
 function ShopOrderRef({ shopOrderId }: { shopOrderId: string }) {
   const order = shopAdminConfigured() ? shopOrderOfCode(shopOrderId) : null;
-  const className = "mt-1 block font-mono text-[11px]";
+  const className = "mt-1 block font-mono text-xs";
   if (!order) return <span className={`${className} text-muted-foreground`}>{shopOrderId}</span>;
   return (
     <ConsoleLink href={shopOrderHref(order)} className={`${className} text-primary hover:underline`} data-testid={`shop-order-link-${shopOrderId}`}>

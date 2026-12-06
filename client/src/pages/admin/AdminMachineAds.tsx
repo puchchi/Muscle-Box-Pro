@@ -154,7 +154,7 @@ function Ads({ session }: { session: MachineViewer }) {
                   <ConsoleLink href={`/ads/${encodeURIComponent(ad.adId)}`} className="font-semibold text-foreground hover:text-primary">
                     {ad.name}
                   </ConsoleLink>
-                  <span className="block font-mono text-[11px] text-muted-foreground">{ad.no}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{ad.no}</span>
                 </Cell>
                 <Cell className="text-muted-foreground">{ad.type === "video" ? "Video" : "Image"}</Cell>
                 <Cell align="right" className="whitespace-nowrap tabular-nums text-muted-foreground">

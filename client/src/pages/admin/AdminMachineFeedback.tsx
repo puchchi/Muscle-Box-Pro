@@ -291,7 +291,7 @@ function OrderRef({ item }: { item: Feedback }) {
   return (
     <span title={ORDER_NOT_FOUND_HINT} data-testid={`order-${item.id}`}>
       <span className="block text-muted-foreground">{item.orderId}</span>
-      <span className="block font-sans text-[11px] text-amber-200">Not found</span>
+      <span className="block font-sans text-xs text-amber-200">Not found</span>
     </span>
   );
 }

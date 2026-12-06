@@ -43,7 +43,7 @@ created. Gym partners, franchise owners and operators all sign in on the same pa
 
 - Use **Forgot password?** on the sign-in page to get a reset link by email.
 - Sessions last a fixed time. When yours ends you are sent back to the sign-in page. You can also
-  press **Sign out** at the bottom of the menu at any time.
+  press **Sign out**, at the top right of every page, at any time.
 - Every account is private to one franchise. You never see another franchise's machines or
   figures.
 

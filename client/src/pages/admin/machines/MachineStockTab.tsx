@@ -220,7 +220,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
                   <Cell className="font-semibold">
                     {slot.name}
                     {slot.powder && (
-                      <span className="mt-0.5 block text-[11px] font-normal text-sky-200" data-testid={`powder-${slot.slotId}`}>
+                      <span className="mt-0.5 block text-xs font-normal text-sky-200" data-testid={`powder-${slot.slotId}`}>
                         Own powder for this machine
                       </span>
                     )}
@@ -273,10 +273,10 @@ export function MachineStockTab({ sn }: { sn: string }) {
                         data-testid={`add-${slot.slotId}`}
                       />
                       {errors[slot.slotId] ? (
-                        <span className="mt-0.5 block text-[11px] text-rose-300">{errors[slot.slotId]}</span>
+                        <span className="mt-0.5 block text-xs text-rose-300">{errors[slot.slotId]}</span>
                       ) : (
                         preview !== null && (
-                          <span className="mt-0.5 block text-[11px] text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
+                          <span className="mt-0.5 block text-xs text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
                             New level: {trim(preview)}
                           </span>
                         )

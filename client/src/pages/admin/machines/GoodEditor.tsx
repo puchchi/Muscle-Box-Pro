@@ -424,31 +424,31 @@ export function GoodEditor({
                         options={options}
                       />
                       {errors[`recipe.${i}.materialId`] && (
-                        <span className="mt-0.5 block text-[11px] text-rose-300">{errors[`recipe.${i}.materialId`]}</span>
+                        <span className="mt-0.5 block text-xs text-rose-300">{errors[`recipe.${i}.materialId`]}</span>
                       )}
                     </td>
                     <td className="px-3 py-2 min-w-[10rem]">
-                      <span className="mb-1 block text-[11px] text-muted-foreground">{label}</span>
+                      <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
                       <TextInput
                         id={`recipe-${i}-amount`}
                         value={line.amount}
                         onChange={(amount) => setLine(line.key, { amount, saved: undefined })}
                         inputMode="decimal"
                       />
-                      {amountError && <span className="mt-0.5 block text-[11px] text-rose-300">{amountError}</span>}
+                      {amountError && <span className="mt-0.5 block text-xs text-rose-300">{amountError}</span>}
                       {perUnit !== null && typed !== null && !Number.isNaN(typed) && typed > 0 && (
-                        <span className="mt-0.5 block text-[11px] text-muted-foreground" data-testid={`recipe-${i}-units`}>
+                        <span className="mt-0.5 block text-xs text-muted-foreground" data-testid={`recipe-${i}-units`}>
                           = {unitsFromGrams(typed, perUnit)} units on the machine
                         </span>
                       )}
                       {field === "qty" && gramsKnown && material && perUnit === null && (
-                        <span className="mt-0.5 block text-[11px] text-amber-300" data-testid={`recipe-${i}-uncalibrated`}>
+                        <span className="mt-0.5 block text-xs text-amber-300" data-testid={`recipe-${i}-uncalibrated`}>
                           Set grams per unit on Materials to enter grams.
                         </span>
                       )}
                     </td>
                     <td className="px-3 py-2 min-w-[7rem]">
-                      <span className="mb-1 block text-[11px] text-muted-foreground">&nbsp;</span>
+                      <span className="mb-1 block text-xs text-muted-foreground">&nbsp;</span>
                       <NativeSelect
                         id={`recipe-${i}-water`}
                         value={line.waterType}

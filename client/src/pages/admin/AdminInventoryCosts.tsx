@@ -148,7 +148,7 @@ function Costs({ session }: { session: MachineViewer }) {
                 <tr key={row.sn} data-testid={`row-cost-machine-${row.sn}`}>
                   <Cell>
                     <span className="font-semibold">{row.machineName || row.sn}</span>
-                    <span className="block font-mono text-[11px] text-muted-foreground">{row.sn}</span>
+                    <span className="block font-mono text-xs text-muted-foreground">{row.sn}</span>
                   </Cell>
                   <Cell align="right" className="tabular-nums">{row.drinks.toLocaleString("en-IN")}</Cell>
                   <Cell align="right" className="tabular-nums">{formatRupees(row.salesInr)}</Cell>

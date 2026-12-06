@@ -51,7 +51,7 @@ describe("Feedback in the machine menu", () => {
 });
 
 describe("Machine menu groups", () => {
-  it("puts every page under one of four named groups, and marks the current one", () => {
+  it("puts every page under one of five named groups, and marks the current one", () => {
     mockList.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null, newCount: 0, counts: null } });
     render(
       <MachinesShell session={session} section="qr">
@@ -59,15 +59,16 @@ describe("Machine menu groups", () => {
       </MachinesShell>,
     );
     const groups = screen.getAllByRole("group");
-    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Fleet", "Sales", "Menu", "On screen"]);
+    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Fleet", "Sales", "Inventory", "Menu", "On screen"]);
     const ids = (g: HTMLElement) => within(g).getAllByRole("link").map((a) => a.dataset.testid?.replace("machines-tab-", ""));
     expect(groups.map(ids)).toEqual([
-      ["machines", "statistics", "logs", "operators"],
+      ["machines", "statistics", "logs", "operators", "apps"],
       ["orders", "shopOrders", "customers", "redeemCodes", "feedback"],
-      ["goods", "materials", "discounts", "newProducts"],
+      ["inventory", "costs", "assets"],
+      ["goods", "materials", "powders", "discounts", "newProducts"],
       ["ads", "voices", "qr"],
     ]);
-    expect(within(groups[3]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
+    expect(within(groups[4]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
   });
 });
 

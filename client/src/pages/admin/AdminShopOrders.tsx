@@ -178,7 +178,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
                     {seesCustomers && (
                       <Cell className="whitespace-nowrap font-mono text-xs">
                         {order.code ?? <span className="font-sans text-muted-foreground">None yet</span>}
-                        {order.reissues > 0 && <span className="block font-sans text-[11px] text-muted-foreground">Reissued</span>}
+                        {order.reissues > 0 && <span className="block font-sans text-xs text-muted-foreground">Reissued</span>}
                       </Cell>
                     )}
                     {seesCustomers && (

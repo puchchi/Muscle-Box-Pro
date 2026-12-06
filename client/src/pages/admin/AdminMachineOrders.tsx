@@ -225,7 +225,7 @@ function Orders({ session }: { session: MachineViewer }) {
                 <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(order.amountInr)}</Cell>
                 <Cell className="whitespace-nowrap">
                   {PAY_METHOD_LABEL[order.payMethod]}
-                  {order.redeemCode && <span className="block font-mono text-[11px] text-muted-foreground">{order.redeemCode}</span>}
+                  {order.redeemCode && <span className="block font-mono text-xs text-muted-foreground">{order.redeemCode}</span>}
                 </Cell>
                 <Cell className="max-w-[16rem]">
                   <span title={order.status === "unknown" ? UNKNOWN_HINT : undefined}>

@@ -338,7 +338,7 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
                   {r.goodsName}
-                  <span className="block font-mono text-[11px] text-muted-foreground">{r.goodsId}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{r.goodsId}</span>
                 </Cell>
                 <Cell>
                   <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
@@ -393,7 +393,7 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
                   {r.adName ?? <span className="text-muted-foreground">Deleted ad</span>}
-                  <span className="block font-mono text-[11px] text-muted-foreground">{r.adId}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{r.adId}</span>
                 </Cell>
                 <Cell>
                   <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />

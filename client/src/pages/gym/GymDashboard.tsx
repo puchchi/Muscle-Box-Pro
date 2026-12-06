@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountChip, SignOutButton } from "../admin/ShellTopBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queryClient } from "@/lib/queryClient";
 import {
@@ -659,27 +660,8 @@ function PortalChrome({
           </div>
 
           <div className="flex items-center gap-3">
-            {email && (
-              <span className="hidden items-center gap-2 rounded-full border border-border bg-secondary/50 py-1 pl-1 pr-3 sm:flex">
-                <span
-                  aria-hidden="true"
-                  className="grid h-7 w-7 place-items-center rounded-full bg-brand-gradient text-xs font-bold text-white"
-                >
-                  {email.charAt(0).toUpperCase()}
-                </span>
-                <span className="max-w-[180px] truncate text-xs font-medium text-muted-foreground lg:max-w-none">
-                  {email}
-                </span>
-              </span>
-            )}
-            <Button
-              variant="ghost"
-              onClick={onSignOut}
-              className="h-9 cursor-pointer rounded-xl border-border bg-secondary/50 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-              data-testid="button-signout"
-            >
-              Sign out
-            </Button>
+            {email && <AccountChip name={email} />}
+            <SignOutButton onClick={onSignOut} />
           </div>
         </div>
       </header>

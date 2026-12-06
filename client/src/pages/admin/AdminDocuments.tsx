@@ -39,7 +39,7 @@ export default function AdminDocuments() {
                 <span className="flex items-center gap-2">
                   {doc.kind === "video" ? <Film className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
                   {doc.title}
-                  <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{doc.kind === "video" ? "Video" : "PDF"}</span>
+                  <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{doc.kind === "video" ? "Video" : "PDF"}</span>
                 </span>
               </Cell>
               <Cell className="max-w-[22rem]">

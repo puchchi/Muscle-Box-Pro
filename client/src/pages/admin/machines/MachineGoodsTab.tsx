@@ -440,7 +440,7 @@ function CellInput({
         className={`h-8 ${width} rounded-lg bg-secondary/50 border-border text-sm tabular-nums ${error ? "border-rose-400/60" : ""}`}
         data-testid={testId}
       />
-      {error && <span className="mt-0.5 block text-[11px] text-rose-300">{error}</span>}
+      {error && <span className="mt-0.5 block text-xs text-rose-300">{error}</span>}
     </span>
   );
 }

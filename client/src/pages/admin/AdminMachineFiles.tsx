@@ -444,7 +444,7 @@ function BackupCompare({ pair }: { pair: BackupPair }) {
               <tr key={i}>
                 <Cell>
                   {c.label}
-                  <span className="block text-[11px] text-muted-foreground">{c.section ? `${c.group} · ${c.section}` : c.group}</span>
+                  <span className="block text-xs text-muted-foreground">{c.section ? `${c.group} · ${c.section}` : c.group}</span>
                 </Cell>
                 <Cell className="break-all text-muted-foreground">{c.before}</Cell>
                 <Cell className="break-all font-semibold text-foreground">{c.after}</Cell>

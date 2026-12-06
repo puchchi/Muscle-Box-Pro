@@ -250,7 +250,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                         <GoodsPicture url={good.image?.url} alt={good.name} />
                         {good.media.length > 0 && (
                           <span
-                            className="absolute -bottom-1 -right-1.5 rounded-full border border-border bg-card px-1 text-[10px] font-semibold leading-4 text-foreground"
+                            className="absolute -bottom-1 -right-1.5 rounded-full border border-border bg-card px-1.5 text-xs font-semibold leading-4 text-foreground"
                             title={`${good.media.length} more pictures and videos`}
                             data-testid={`gallery-count-${good.goodsId}`}
                           >
