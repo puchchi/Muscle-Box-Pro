@@ -27,9 +27,8 @@ import type { FranchiseOnboardingErrorCode } from "@shared/franchise/onboarding/
  * forwarded email would hand someone a working portal. Typing the new password once more on the
  * sign-in page is also the only check that it is the password they think they set.
  *
- * Unlike the gym's, this link is self-serve: the franchisee asked for it on
- * [FranchiseForgotPassword](./FranchiseForgotPassword.tsx) and can ask again. So every refusal
- * below offers that page rather than an email address, and the mailto is gone.
+ * The franchisee asked for this link on `/forgot-password` and can ask again, so every refusal
+ * below offers that page rather than an email address.
  */
 
 type Problem = { title: string; body: string; askForNew: boolean };

@@ -138,7 +138,37 @@ describe("Forgot password", () => {
     await user.click(screen.getByTestId("button-send-reset"));
     expect(consoleSignIn.requestMachineConsolePasswordReset).toHaveBeenCalledWith("r@x.in");
     expect(await screen.findByTestId("reset-requested")).toHaveTextContent("If that address has an account");
+    expect(screen.getByTestId("reset-requested")).toHaveTextContent("expires in an hour");
     expect(screen.getByTestId("operator-reset-note")).toHaveTextContent("Ask the person who added you");
+  });
+
+  it("asks for an email in the right shape before sending anything", async () => {
+    const user = userEvent.setup();
+    render(<ForgotPassword />);
+    await user.type(screen.getByTestId("input-email"), "not-an-email");
+    await user.click(screen.getByTestId("button-send-reset"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter the email you sign in with.");
+    expect(consoleSignIn.requestMachineConsolePasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("says so, and stays on the form, when the server cannot be reached", async () => {
+    consoleSignIn.requestMachineConsolePasswordReset.mockResolvedValue({ ok: false });
+    const user = userEvent.setup();
+    render(<ForgotPassword />);
+    await user.type(screen.getByTestId("input-email"), "r@x.in");
+    await user.click(screen.getByTestId("button-send-reset"));
+    expect(await screen.findByTestId("reset-notice")).toHaveTextContent("couldn't reach the server");
+    expect(screen.queryByTestId("reset-requested")).not.toBeInTheDocument();
+  });
+
+  it("lets someone try a different address after sending", async () => {
+    consoleSignIn.requestMachineConsolePasswordReset.mockResolvedValue({ ok: true });
+    const user = userEvent.setup();
+    render(<ForgotPassword />);
+    await user.type(screen.getByTestId("input-email"), "r@x.in");
+    await user.click(screen.getByTestId("button-send-reset"));
+    await user.click(await screen.findByTestId("button-try-again"));
+    expect(screen.getByTestId("input-email")).toBeInTheDocument();
   });
 
   it("links back to the one sign-in page", () => {

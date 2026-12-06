@@ -215,6 +215,7 @@ Specified in [machine-powder-backend-requirements.md](machine-powder-backend-req
 | 3 | `gramsPerUnit`, grams in recipes, dispense and COGS in grams, migration | Needed |
 | 4 | Per-machine powder override, rebuild, COGS and item link | Needed |
 | 5 | New link paths in emails; optional middleware | Minor |
+| 2 (follow-up) | Emails: gym dashboard mail says "reply for a reset link" but gyms now reset themselves at `/forgot-password`; `gymLoginUrl` and `franchiseLoginUrl` still build `/gym/login` and `/franchise/login` (redirected to `/login`, so harmless) | Minor |
 | 6 | 30-day gym and franchise sessions, `expiresAt` on gym session | Needed |
 
 ## 6. Sign out top right, and partners stay signed in

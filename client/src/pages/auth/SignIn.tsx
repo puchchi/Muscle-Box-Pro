@@ -215,7 +215,7 @@ export function ForgotPassword() {
               Request received
             </p>
             <p className="text-sm text-foreground leading-relaxed mt-3">
-              If that address has an account, a link is on its way.
+              If that address has an account, a link is on its way. It works once and expires in an hour. Check your spam folder if it doesn't arrive.
             </p>
           </div>
           <button

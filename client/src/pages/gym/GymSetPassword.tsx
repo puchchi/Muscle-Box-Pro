@@ -12,13 +12,10 @@ import { portalPasswordSchema } from "@shared/onboarding/schema";
 import type { OnboardingErrorCode } from "@shared/onboarding/types";
 
 /**
- * Where a relayed set-password link lands.
- *
- * There is no self-service password reset (§9.2). Someone at MuscleBoxPro mints a single-use
- * handle with `POST /admin/gyms/{gymId}/set-password-link`, confirms by hand that the person
- * asking is the account holder, and sends them the link; this page spends it. Its counterpart
- * is [GymForgotPassword](./GymForgotPassword.tsx), which explains the arrangement to a gym
- * that is locked out and has no link yet.
+ * Where a set-password link lands, whether the gym asked for it on the forgot-password page or
+ * someone at MuscleBoxPro minted it with `POST /admin/gyms/{gymId}/set-password-link`. Both are
+ * the same single-use handle, and this page spends it. A refusal sends the gym back to
+ * `/forgot-password` for a fresh one.
  *
  * **The handle is in the path, not a query string, and the reason is logging.** A credential
  * in `?handle=` is archived by every access log and analytics beacon it passes through, and
@@ -33,22 +30,28 @@ import type { OnboardingErrorCode } from "@shared/onboarding/types";
  * also the only check that it is the password they think they set.
  */
 
-const COPY: Record<OnboardingErrorCode, { title: string; body: string } | undefined> = {
+type Problem = { title: string; body: string; askForNew: boolean };
+
+const COPY: Record<OnboardingErrorCode, Problem | undefined> = {
   expired_token: {
     title: "This link has expired",
-    body: "Set-password links are short-lived on purpose. Email us and we'll send a fresh one. It only takes a moment at our end.",
+    body: "Set-password links are short-lived on purpose. Ask for a fresh one and it will be in your inbox in a moment.",
+    askForNew: true,
   },
   revoked_token: {
     title: "This link has already been used",
-    body: "Each link works once. If you've set a password, sign in with it. If you didn't set one, email us and we'll issue another.",
+    body: "Each link works once. If you've set a password, sign in with it. If you didn't set one, ask for a new link.",
+    askForNew: true,
   },
   invalid_token: {
     title: "We don't recognise this link",
-    body: "It may have been broken across two lines by an email client, or copied without its last few characters. Try opening it from the original message, or email us for a new one.",
+    body: "It may have been broken across two lines by an email client, or copied without its last few characters. Try opening it from the original message, or ask for a new one.",
+    askForNew: true,
   },
   network: {
     title: "We couldn't reach us just now",
     body: "Nothing has changed and your link is still good. Check your connection and try again.",
+    askForNew: false,
   },
   // The remaining codes belong to the onboarding wizard's step machine and cannot arise on
   // this route, which has one step and no state to be out of sequence with. They are listed
@@ -62,9 +65,10 @@ const COPY: Record<OnboardingErrorCode, { title: string; body: string } | undefi
   otp_invalid: undefined,
 };
 
-const FALLBACK = {
+const FALLBACK: Problem = {
   title: "We couldn't set your password",
-  body: "Something went wrong at our end rather than with your link. Email us and we'll sort it out.",
+  body: "Something went wrong at our end rather than with your link. Ask for a new link, and if it happens again email us.",
+  askForNew: true,
 };
 
 export default function GymSetPassword({ handle }: { handle: string }) {
@@ -72,7 +76,7 @@ export default function GymSetPassword({ handle }: { handle: string }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const [problem, setProblem] = useState<{ title: string; body: string } | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
@@ -161,17 +165,28 @@ export default function GymSetPassword({ handle }: { handle: string }) {
 
             {problem && (
               <div
-                className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 mb-5"
+                className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 mb-5"
                 data-testid="set-password-problem"
                 role="alert"
               >
-                <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <AlertCircle className="w-4 h-4 text-amber-600" />
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground mb-0.5">{problem.title}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{problem.body}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground mb-0.5">{problem.title}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{problem.body}</p>
-                </div>
+                {problem.askForNew && (
+                  <Link
+                    href="/forgot-password"
+                    className="mt-3 ml-11 inline-flex text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                    data-testid="link-ask-for-new"
+                  >
+                    Send me a new link
+                  </Link>
+                )}
               </div>
             )}
 

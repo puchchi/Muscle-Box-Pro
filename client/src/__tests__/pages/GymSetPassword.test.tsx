@@ -11,8 +11,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({ children, href }: { children: React.ReactNode; href: string }) => (
-    <a href={href}>{children}</a>
+  default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
   ),
 }));
 
@@ -115,6 +117,15 @@ describe("GymSetPassword", () => {
       expect(screen.getByTestId("input-new-password")).toBeInTheDocument();
     });
 
+    it.each(["expired_token", "revoked_token", "invalid_token"])("offers a new link by email for %s", async (code) => {
+      mockSetPassword.mockResolvedValue({ ok: false, error: { code, message: "server copy" } });
+      render(<GymSetPassword handle={HANDLE} />);
+      await submit("a-good-long-password");
+
+      expect(await screen.findByTestId("link-ask-for-new")).toHaveAttribute("href", "/forgot-password");
+      expect(screen.getByTestId("set-password-problem")).not.toHaveTextContent(/email us/i);
+    });
+
     it("keeps a network failure away from the link's reputation", async () => {
       mockSetPassword.mockResolvedValue({
         ok: false,
@@ -126,6 +137,7 @@ describe("GymSetPassword", () => {
       const problem = await screen.findByTestId("set-password-problem");
       expect(problem).toHaveTextContent(/your link is still good/i);
       expect(problem).not.toHaveTextContent(/expired|already been used/i);
+      expect(screen.queryByTestId("link-ask-for-new")).toBeNull();
     });
 
     it("falls back to a general explanation for a code with no copy", async () => {

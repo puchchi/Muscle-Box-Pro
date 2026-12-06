@@ -218,12 +218,9 @@ export default function StepDone({
               </p>
             </div>
             {/*
-              Revealable, and this field more than most. It is typed once with no confirm box,
-              and there is no self-service reset behind it: a mistyped password means a person
-              at our end mints a set-password link and someone relays it by hand, which
-              [GymForgotPassword](../../gym/GymForgotPassword.tsx) exists to explain. The
-              recovery screen has two password boxes; this one has one, so seeing it is the
-              only check available.
+              Revealable, and this field more than most: it is typed once with no confirm box,
+              so seeing it is the only check available. A mistyped one is recoverable through
+              the forgot-password page, whose set-password screen has two boxes.
             */}
             <div className="relative">
               <input

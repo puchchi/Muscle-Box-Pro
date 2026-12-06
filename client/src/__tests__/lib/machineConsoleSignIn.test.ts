@@ -13,7 +13,7 @@ vi.mock("@/lib/franchiseSession", () => franchise);
 vi.mock("@/lib/gymSession", () => gym);
 vi.mock("@/lib/operatorSession", () => operator);
 
-import { findSignedInRole, signInToMachineConsole } from "@/lib/machineConsoleSignIn";
+import { findSignedInRole, requestMachineConsolePasswordReset, signInToMachineConsole } from "@/lib/machineConsoleSignIn";
 
 const wrong = { ok: false, error: { code: "invalid_token", message: "Incorrect email or password. Please try again." } };
 
@@ -81,5 +81,38 @@ describe("who is already signed in", () => {
     admin.fetchAdminSession.mockRejectedValue(new Error("offline"));
     gym.fetchGymSession.mockResolvedValue({ email: "g@x.in" });
     expect(await findSignedInRole()).toEqual({ role: "gym", session: { email: "g@x.in" } });
+  });
+});
+
+describe("one password reset for gyms and franchises", () => {
+  const sent = { ok: true, data: undefined };
+  const down = { ok: false, error: { code: "network", message: "offline" } };
+
+  it("asks the franchise and the gym route, since the address does not say which it is", async () => {
+    franchise.requestFranchisePasswordReset.mockResolvedValue(sent);
+    gym.requestPortalPasswordReset.mockResolvedValue(sent);
+    expect(await requestMachineConsolePasswordReset("r@x.in")).toEqual({ ok: true });
+    expect(franchise.requestFranchisePasswordReset).toHaveBeenCalledWith("r@x.in");
+    expect(gym.requestPortalPasswordReset).toHaveBeenCalledWith("r@x.in");
+  });
+
+  it("counts as sent when only one route was reached", async () => {
+    franchise.requestFranchisePasswordReset.mockResolvedValue(down);
+    gym.requestPortalPasswordReset.mockResolvedValue(sent);
+    expect(await requestMachineConsolePasswordReset("r@x.in")).toEqual({ ok: true });
+  });
+
+  it("says it failed only when neither route was reached", async () => {
+    franchise.requestFranchisePasswordReset.mockResolvedValue(down);
+    gym.requestPortalPasswordReset.mockResolvedValue(down);
+    expect(await requestMachineConsolePasswordReset("r@x.in")).toEqual({ ok: false });
+  });
+
+  it("never asks the admin or operator routes", async () => {
+    franchise.requestFranchisePasswordReset.mockResolvedValue(sent);
+    gym.requestPortalPasswordReset.mockResolvedValue(sent);
+    await requestMachineConsolePasswordReset("r@x.in");
+    expect(admin.signInAsAdmin).not.toHaveBeenCalled();
+    expect(operator.signInAsOperator).not.toHaveBeenCalled();
   });
 });
