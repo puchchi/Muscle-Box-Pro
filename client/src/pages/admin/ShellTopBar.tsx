@@ -2,13 +2,29 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, LogOut } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, LogOut } from "lucide-react";
 import { switchPartnerPortal } from "@/lib/machineConsoleSignIn";
 import { partnerPortals, type PartnerRole } from "@/lib/partnerHint";
 import { signedInHome } from "./machines/consolePaths";
 import { forgetVerifiedViewer } from "./machines/viewer";
 
 const PORTAL_NAME: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
+
+export function Crumb({ group, label }: { group: string; label: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm" data-testid="shell-crumb">
+      <span className="text-muted-foreground">{group}</span>
+      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+      <span className="truncate font-medium text-foreground" aria-current="page">
+        {label}
+      </span>
+    </nav>
+  );
+}
+
+export function ShellLogo() {
+  return <img src="/assets/logo.png" alt="MuscleBoxPro home" className="h-8 w-auto brightness-0 invert" />;
+}
 
 export function AccountAvatar({ name }: { name: string }) {
   return (

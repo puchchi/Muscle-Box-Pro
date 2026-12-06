@@ -3,13 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ConsoleLink } from "./ConsoleLink";
-import { AccountAvatar, ShellTopBar } from "../ShellTopBar";
+import { AccountAvatar, Crumb, ShellLogo, ShellTopBar } from "../ShellTopBar";
 import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
   BarChart3,
   Boxes,
-  ChevronRight,
   ClipboardList,
   FlaskConical,
   Container,
@@ -269,22 +268,6 @@ function BackLink({ back, className = "" }: { back: { href: string; label: strin
   );
 }
 
-function Crumb({ group, label }: { group: string; label: string }) {
-  return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm" data-testid="shell-crumb">
-      <span className="text-muted-foreground">{group}</span>
-      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-      <span className="truncate font-medium text-foreground" aria-current="page">
-        {label}
-      </span>
-    </nav>
-  );
-}
-
-function Logo() {
-  return <img src="/assets/logo.png" alt="MuscleBoxPro home" className="h-8 w-auto brightness-0 invert" />;
-}
-
 function Shell({ session, section, needs, onSignOut, bare = false, gate = true, children }: ShellFrameProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
@@ -319,7 +302,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
         <Menu className="h-5 w-5" aria-hidden />
       </button>
       <Link href="/" className="inline-flex min-h-11 items-center" data-testid="link-site-home">
-        <Logo />
+        <ShellLogo />
       </Link>
     </>
   );
@@ -342,7 +325,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
               className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="link-site-home"
             >
-              <Logo />
+              <ShellLogo />
             </Link>
           </div>
 

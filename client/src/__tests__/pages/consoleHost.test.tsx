@@ -9,7 +9,11 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+const { pathname } = vi.hoisted(() => ({ pathname: { value: "/admin" } }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => pathname.value,
+}));
 vi.mock("@/pages/admin/machines/newFeedbackCount", () => ({ useNewFeedbackCount: () => 0 }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
@@ -17,7 +21,8 @@ vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
 }));
 
 import { ConsoleHost, MachinesShell } from "@/pages/admin/machines/MachinesShell";
-import { AdminChecking } from "@/pages/admin/AdminShell";
+import { AdminChecking, AdminHost, AdminShell } from "@/pages/admin/AdminShell";
+import type { AdminSession } from "@/lib/adminSession";
 
 const viewer = (can: Permission[]): MachineViewer => ({
   role: "franchise",
@@ -123,5 +128,71 @@ describe("The console layout", () => {
     );
     screen.getByTestId("button-signout").click();
     expect(onSignOut).toHaveBeenCalled();
+  });
+});
+
+describe("The admin layout", () => {
+  const session = { email: "ops@x.in", displayName: "Ops", role: "admin", expiresAt: null } as AdminSession;
+
+  it("keeps the sidebar while the page beside it changes, and says where you are", () => {
+    pathname.value = "/admin/gyms";
+    const { container, rerender } = render(
+      <AdminHost>
+        <AdminShell session={session}>gyms page</AdminShell>
+      </AdminHost>,
+    );
+    const aside = container.querySelector("aside");
+    expect(aside).not.toBeNull();
+    expect(screen.getByTestId("link-gyms")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Admin");
+    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Gyms");
+    expect(screen.getByTestId("link-site-home")).toHaveAttribute("href", "/");
+
+    pathname.value = "/admin/leads";
+    rerender(
+      <AdminHost>
+        <AdminShell session={session}>leads page</AdminShell>
+      </AdminHost>,
+    );
+    expect(container.querySelector("aside")).toBe(aside);
+    expect(screen.getByTestId("link-leads")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("link-gyms")).not.toHaveAttribute("aria-current");
+    expect(screen.getByText("leads page")).toBeInTheDocument();
+  });
+
+  it("draws content only while loading once the sidebar is up, and a whole page before", () => {
+    pathname.value = "/admin";
+    const { container, rerender } = render(
+      <AdminHost>
+        <AdminChecking />
+      </AdminHost>,
+    );
+    expect(container.querySelectorAll("aside")).toHaveLength(1);
+    expect(screen.queryByTestId("link-gyms")).not.toBeInTheDocument();
+
+    rerender(
+      <AdminHost>
+        <AdminShell session={session}>home</AdminShell>
+      </AdminHost>,
+    );
+    const aside = container.querySelector("aside");
+    rerender(
+      <AdminHost>
+        <AdminChecking />
+      </AdminHost>,
+    );
+    expect(container.querySelector("aside")).toBe(aside);
+    expect(container.querySelectorAll("aside")).toHaveLength(1);
+  });
+
+  it("leaves a page with no admin session, like the sign-in, without a sidebar", () => {
+    pathname.value = "/admin/login";
+    const { container } = render(
+      <AdminHost>
+        <p>sign in form</p>
+      </AdminHost>,
+    );
+    expect(container.querySelector("aside")).toBeNull();
+    expect(screen.getByText("sign in form")).toBeInTheDocument();
   });
 });
