@@ -253,6 +253,8 @@ class IndexNowPlugin {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The mock-backed screenshot server must not share `.next` with a real dev server: NEXT_PUBLIC_* is inlined at compile time.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   devIndicators: { position: "bottom-right" },
   images: {
