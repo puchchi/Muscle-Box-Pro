@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ConsoleLink } from "./ConsoleLink";
 import { AccountAvatar, ShellTopBar } from "../ShellTopBar";
@@ -36,8 +36,9 @@ import {
 } from "lucide-react";
 import { apiBaseUrl } from "@/lib/apiClient";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ROLE_LABEL, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
+import { ROLE_LABEL, adminViewer, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
 import { useNewFeedbackCount } from "./newFeedbackCount";
+import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
 
 type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true };
@@ -152,13 +153,50 @@ type ShellProps = {
   children: React.ReactNode;
 };
 
-export function MachinesShell({ session, section, needs, onSignOut, children }: ShellProps) {
+type ShellFrameProps = ShellProps & { bare?: boolean; gate?: boolean };
+
+const canOpen = (session: MachineViewer, section: ShellProps["section"], needs: NavItem["needs"]) => {
+  const current = ALL_ITEMS.find((item) => item.id === section);
+  return (!current || allows(session, current.needs)) && (!needs || allows(session, needs));
+};
+
+export function MachinesShell(props: ShellProps) {
+  const host = useConsoleHost();
+  if (host) return <InHost register={host.register} {...props} />;
   return (
-    <ViewerProvider value={session}>
-      <Shell session={session} section={section} needs={needs} onSignOut={onSignOut}>
-        {children}
-      </Shell>
+    <ViewerProvider value={props.session}>
+      <Shell {...props} />
     </ViewerProvider>
+  );
+}
+
+// Inside a layout that owns the chrome, a page only says which section it is and renders its content.
+function InHost({ register, session, section, needs, onSignOut, children }: ShellProps & { register: ConsoleHostValue["register"] }) {
+  useLayoutEffect(() => register({ session, section, onSignOut }), [register, session, section, onSignOut]);
+  return <ViewerProvider value={session}>{canOpen(session, section, needs) ? children : <NoAccess />}</ViewerProvider>;
+}
+
+const BARE_VIEWER = adminViewer("", "");
+
+// The sidebar and top bar live in the layout, so moving between console pages swaps only the content beside them.
+export function ConsoleHost({ children }: { children: React.ReactNode }) {
+  const [registration, setRegistration] = useState<HostRegistration | null>(null);
+  const [host] = useState<Pick<ConsoleHostValue, "register">>({ register: setRegistration });
+  const value = { register: host.register, hasChrome: registration !== null };
+  return (
+    <ConsoleHostContext.Provider value={value}>
+      <ViewerProvider value={registration?.session ?? BARE_VIEWER}>
+        <Shell
+          session={registration?.session ?? BARE_VIEWER}
+          section={(registration?.section ?? "machines") as ShellProps["section"]}
+          onSignOut={registration?.onSignOut}
+          bare={registration === null}
+          gate={false}
+        >
+          {children}
+        </Shell>
+      </ViewerProvider>
+    </ConsoleHostContext.Provider>
   );
 }
 
@@ -247,13 +285,12 @@ function Logo() {
   return <img src="/assets/logo.png" alt="MuscleBoxPro home" className="h-8 w-auto brightness-0 invert" />;
 }
 
-function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
+function Shell({ session, section, needs, onSignOut, bare = false, gate = true, children }: ShellFrameProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
   const newFeedback = useNewFeedbackCount(session.can.has("feedback.view"));
   const groups = visibleGroups(session);
-  const current = ALL_ITEMS.find((item) => item.id === section);
-  const allowed = (!current || allows(session, current.needs)) && (!needs || allows(session, needs));
+  const allowed = !gate || canOpen(session, section, needs);
   const back = BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -288,75 +325,91 @@ function Shell({ session, section, needs, onSignOut, children }: ShellProps) {
   );
 
   return (
-    <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
-      >
-        Skip to content
-      </a>
-      <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
-        <div className="flex h-16 flex-shrink-0 items-center border-b border-border px-5">
-          <Link
-            href="/"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            data-testid="link-site-home"
-          >
-            <Logo />
-          </Link>
-        </div>
-
-        <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
-          <NavGroups groups={groups} section={section} newFeedback={newFeedback} />
-        </nav>
-
-        {back && (
-          <div className="border-t border-border px-3 py-4">
-            <BackLink back={back} />
+    <div className={bare ? "contents" : "dark theme-console min-h-screen bg-background text-foreground lg:flex"}>
+      {!bare && (
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+      )}
+      {!bare && (
+        <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+          <div className="flex h-16 flex-shrink-0 items-center border-b border-border px-5">
+            <Link
+              href="/"
+              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="link-site-home"
+            >
+              <Logo />
+            </Link>
           </div>
-        )}
-      </aside>
 
-      <div className="min-w-0 flex-1">
-        <ShellTopBar
-          onSignOut={handleSignOut}
-          name={session.name}
-          role={roleLabel}
-          nameTestId="shell-admin"
-          leading={menuButton}
-          current={session.role === "gym" || session.role === "franchise" ? session.role : undefined}
-          crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
-        />
-        <main id="main-content" tabIndex={-1} className="focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{allowed ? children : <NoAccess />}</main>
-        <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          {session.role === "admin" && (
-            <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
-              API: {apiBaseUrl("machineAdmin") ?? "not configured"}
-            </p>
-          )}
-        </footer>
-      </div>
-
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="dark theme-console flex w-4/5 max-w-xs flex-col gap-0 border-border bg-card p-0 text-foreground">
-          <SheetHeader className="px-5 py-5 pr-16 text-left">
-            <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</SheetTitle>
-            <SheetDescription className="text-xs text-muted-foreground">{consoleLabel}</SheetDescription>
-            <p className="flex items-center gap-2 pt-2 text-sm font-medium text-foreground" data-testid="drawer-account">
-              <AccountAvatar name={session.name} />
-              <span className="min-w-0 truncate">{session.name}</span>
-            </p>
-          </SheetHeader>
-          <nav aria-label="Machine console menu" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
-            <NavGroups groups={groups} section={section} newFeedback={newFeedback} roomy onNavigate={() => setMenuOpen(false)} />
+          <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+            <NavGroups groups={groups} section={section} newFeedback={newFeedback} />
           </nav>
+
           {back && (
-            <div className="border-t border-border px-3 py-3">
+            <div className="border-t border-border px-3 py-4">
               <BackLink back={back} />
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </aside>
+      )}
+
+      <div className={bare ? "contents" : "min-w-0 flex-1"}>
+        {!bare && (
+          <ShellTopBar
+            onSignOut={handleSignOut}
+            name={session.name}
+            role={roleLabel}
+            nameTestId="shell-admin"
+            leading={menuButton}
+            current={session.role === "gym" || session.role === "franchise" ? session.role : undefined}
+            crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
+          />
+        )}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={bare ? "contents" : "focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"}
+        >
+          {allowed ? children : <NoAccess />}
+        </main>
+        {!bare && (
+          <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+            {session.role === "admin" && (
+              <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
+                API: {apiBaseUrl("machineAdmin") ?? "not configured"}
+              </p>
+            )}
+          </footer>
+        )}
+      </div>
+
+      {!bare && (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" className="dark theme-console flex w-4/5 max-w-xs flex-col gap-0 border-border bg-card p-0 text-foreground">
+            <SheetHeader className="px-5 py-5 pr-16 text-left">
+              <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground">{consoleLabel}</SheetDescription>
+              <p className="flex items-center gap-2 pt-2 text-sm font-medium text-foreground" data-testid="drawer-account">
+                <AccountAvatar name={session.name} />
+                <span className="min-w-0 truncate">{session.name}</span>
+              </p>
+            </SheetHeader>
+            <nav aria-label="Machine console menu" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+              <NavGroups groups={groups} section={section} newFeedback={newFeedback} roomy onNavigate={() => setMenuOpen(false)} />
+            </nav>
+            {back && (
+              <div className="border-t border-border px-3 py-3">
+                <BackLink back={back} />
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }

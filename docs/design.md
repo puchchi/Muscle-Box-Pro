@@ -293,6 +293,10 @@ two console pages, so a sidebar would be an empty frame. It links to the console
   marketing home, and the first Tab stop is a "Skip to content" link. The gym dashboard, which has its own header,
   uses the same two components. Do not add a second Sign out, a text-link variant, or a name in the
   sidebar footer.
+- **The chrome lives in the layout.** `app/**/layout.tsx` wraps each console route tree in `ConsoleHost`, which owns the
+  sidebar and top bar. A page still renders `MachinesShell`, but inside the host that only registers its section and
+  renders its content, so moving between pages swaps the content and leaves the sidebar in place. Loading states
+  (`AdminChecking`) draw content only once the sidebar is up. A new console route tree needs a `layout.tsx` with `ConsoleHost`.
 - **Under `lg`, the sidebar becomes a drawer.** The top bar gains a menu button and the brand at the left;
   the drawer holds the same groups at 44px rows, the account name, and closes when a page is chosen. Do
   not go back to a scrolling strip of tabs: with 12 or more destinations nothing says it scrolls.

@@ -10,6 +10,7 @@ import { BEARER_SESSION_ALLOWED, MBP_API_BASE_URL } from "@/lib/apiClient";
 import { formatIstDateTime } from "./adminFormat";
 import { CONSOLE_BASE } from "./machines/consolePaths";
 import { ShellTopBar } from "./ShellTopBar";
+import { useConsoleHost } from "./machines/consoleHost";
 
 /**
  * The chrome every signed-in admin page sits in: who you are, where you can go, how to leave.
@@ -165,8 +166,31 @@ function NavLink({
   );
 }
 
-/** The shell's shape in skeleton, for every page while its guard is still asking. */
+function ContentSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8" aria-hidden>
+      <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />
+      <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-secondary/60" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-32 animate-pulse rounded-2xl border border-border bg-card" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The shell's shape in skeleton, for every page while its guard is still asking. Inside a console layout the sidebar is already on screen, so only the content is drawn. */
 export function AdminChecking() {
+  const host = useConsoleHost();
+  if (host?.hasChrome) {
+    return (
+      <div role="status" aria-busy="true">
+        <span className="sr-only">Loading</span>
+        <ContentSkeleton />
+      </div>
+    );
+  }
   return (
     <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex" role="status" aria-busy="true">
       <span className="sr-only">Loading</span>
@@ -178,17 +202,9 @@ export function AdminChecking() {
           ))}
         </div>
       </aside>
-      <div className="min-w-0 flex-1" aria-hidden>
-        <div className="h-14 border-b border-border" />
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />
-          <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-secondary/60" />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-32 animate-pulse rounded-2xl border border-border bg-card" />
-            ))}
-          </div>
-        </div>
+      <div className="min-w-0 flex-1">
+        <div className="h-14 border-b border-border" aria-hidden />
+        <ContentSkeleton />
       </div>
     </div>
   );
