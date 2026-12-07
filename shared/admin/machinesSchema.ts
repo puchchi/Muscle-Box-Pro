@@ -257,6 +257,43 @@ export const materialsSchema = z.object({ items: z.array(materialSchema) });
 
 export const materialSaveSchema = z.object({ material: materialSchema, machinesUpdated: count });
 
+export const materialSetSchema = z.object({
+  setId: z.string().min(1),
+  name: z.string(),
+  isGlobal: z.boolean().optional().transform((v) => v === true),
+  partners: z
+    .array(z.object({ partnerId: z.string().min(1), name: z.string().nullable().transform((n) => n ?? "") }))
+    .optional()
+    .transform((v) => v ?? []),
+  machines: count.optional().transform((v) => v ?? 0),
+  goods: count.optional().transform((v) => v ?? 0),
+  uncalibrated: count.optional().transform((v) => v ?? 0),
+  version: z.number().int().min(0),
+});
+
+export const materialSetsSchema = z.object({ items: z.array(materialSetSchema) });
+
+export const materialSetEnvelopeSchema = z.object({ set: materialSetSchema });
+
+const setMaterialSchema = materialSchema.extend({
+  sameAsGlobal: z
+    .object({
+      name: z.string(),
+      capacity: z.number(),
+      warnCapacity: z.number(),
+      gramsPerUnit: z.number().nullable().optional(),
+    })
+    .optional(),
+});
+
+export const setMaterialsSchema = z.object({ items: z.array(setMaterialSchema) });
+
+export const setMaterialSaveSchema = z.object({
+  material: setMaterialSchema,
+  machinesUpdated: count,
+  recipesUpdated: count.optional().transform((v) => v ?? 0),
+});
+
 const recipeLineSchema = z.object({
   materialId: z.string(),
   qty: z.number(),
@@ -656,6 +693,8 @@ export type RestockHistory = z.infer<typeof restockHistorySchema>;
 export type RestockEvent = RestockHistory["items"][number];
 export type MachineModel = z.infer<typeof modelsSchema>["items"][number];
 export type Material = z.infer<typeof materialSchema>;
+export type MaterialSet = z.infer<typeof materialSetSchema>;
+export type SetMaterial = z.infer<typeof setMaterialSchema>;
 export type MaterialSave = z.infer<typeof materialSaveSchema>;
 export type Good = z.infer<typeof goodSchema>;
 export type GoodRating = NonNullable<Good["rating"]>;

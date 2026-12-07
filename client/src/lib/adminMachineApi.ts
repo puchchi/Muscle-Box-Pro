@@ -11,6 +11,7 @@ import type {
   MachineGoodsPatch,
   MachineListFilters,
   MaterialInput,
+  SetMaterialInput,
   OperationsLogFilters,
   OrderFilters,
   PromotionFilters,
@@ -49,7 +50,11 @@ import {
   machineListSchema,
   machineVoicesSchema,
   materialSaveSchema,
+  materialSetEnvelopeSchema,
+  materialSetsSchema,
   materialsSchema,
+  setMaterialSaveSchema,
+  setMaterialsSchema,
   modelsSchema,
   operationsLogSchema,
   orderDetailSchema,
@@ -188,6 +193,24 @@ export const updateMaterial = (
     ...input,
     expectedVersion,
   });
+
+export const fetchMaterialSets = (modelId: string) => call(materialSetsSchema, "GET", `/models/${seg(modelId)}/material-sets`);
+
+export const createMaterialSet = (modelId: string, input: { name: string; copyFromSetId?: string }) =>
+  call(materialSetEnvelopeSchema, "POST", `/models/${seg(modelId)}/material-sets`, input);
+
+export const renameMaterialSet = (setId: string, name: string, expectedVersion: number) =>
+  call(materialSetEnvelopeSchema, "PATCH", `/material-sets/${seg(setId)}`, { name, expectedVersion });
+
+export async function deleteMaterialSet(setId: string): Promise<MachineCall<true>> {
+  const result = await machineApiRequest<unknown>("DELETE", `/material-sets/${seg(setId)}`);
+  return result.ok ? { ok: true, data: true } : { ok: false, error: result.error, issues: [] };
+}
+
+export const fetchSetMaterials = (setId: string) => call(setMaterialsSchema, "GET", `/material-sets/${seg(setId)}/materials`);
+
+export const updateSetMaterial = (setId: string, materialId: string, input: SetMaterialInput, expectedVersion: number) =>
+  call(setMaterialSaveSchema, "PATCH", `/material-sets/${seg(setId)}/materials/${seg(materialId)}`, { ...input, expectedVersion });
 
 export const fetchGoods = (
   filters: { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no" },

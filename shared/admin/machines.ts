@@ -112,6 +112,8 @@ export type MaterialInput = {
   enabled: boolean;
 };
 
+export type SetMaterialInput = Partial<Pick<MaterialInput, "name" | "capacity" | "warnCapacity" | "enabled" | "calibration">>;
+
 export type OrderFilters = {
   orderId?: string;
   machine?: string;

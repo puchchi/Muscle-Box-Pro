@@ -300,6 +300,8 @@ SetMaterial {                       // one per jar of the model, per set
 - Permissions: `materialSets.view` and `materialSets.edit` for the routes above (admin only). A partner with
   the `materials` feature may `GET` and `PATCH` **its own set's materials** through the same routes, and may
   never touch the global set or another set (`404`). It may not create, rename, delete or assign sets.
+  `GET /models/{modelId}/material-sets` for such a partner returns the global set (read only for it) and its own
+  set, never another partner's. The dashboard shows Edit only on the partner's own set.
 
 ### B4. Effective set of a machine
 

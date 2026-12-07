@@ -93,6 +93,8 @@ export const PERMISSIONS = [
   "apps.view",
   "apps.edit",
   "apps.approve.edit",
+  "materialSets.view",
+  "materialSets.edit",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
