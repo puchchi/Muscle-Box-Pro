@@ -8,7 +8,7 @@ import { partnerPortals, type PartnerRole } from "@/lib/partnerHint";
 import { signedInHome } from "./machines/consolePaths";
 import { forgetVerifiedViewer } from "./machines/viewer";
 
-const PORTAL_NAME: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
+const PORTAL_NAME: Record<PartnerRole, string> = { partner: "Partner", franchise: "Franchise" };
 
 export function Crumb({ group, label }: { group: string; label: string }) {
   return (

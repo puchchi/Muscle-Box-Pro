@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Dumbbell, Eye, EyeOff, MailCheck, Store } from "lucide-react";
+import { Building2, ChevronRight, Eye, EyeOff, MailCheck, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -124,14 +124,14 @@ function Alert({ title, body, testId }: { title: string; body: string; testId: s
 
 const SESSION_KEYS: Partial<Record<PortalRole, readonly string[]>> = {
   franchise: FRANCHISE_SESSION_QUERY_KEY,
-  gym: GYM_SESSION_QUERY_KEY,
+  partner: GYM_SESSION_QUERY_KEY,
 };
 
-const isPartner = (role: PortalRole): role is PartnerRole => role === "gym" || role === "franchise";
+const isPartner = (role: PortalRole): role is PartnerRole => role === "partner" || role === "franchise";
 
-const ROLE_TITLE: Record<PartnerRole, string> = { gym: "Gym", franchise: "Franchise" };
+const ROLE_TITLE: Record<PartnerRole, string> = { partner: "Partner", franchise: "Franchise" };
 
-const ROLE_ICON = { gym: Dumbbell, franchise: Store } as const;
+const ROLE_ICON = { partner: Building2, franchise: Store } as const;
 
 const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -222,7 +222,7 @@ export function SignIn() {
 
   async function useDifferentAccount() {
     setBusy(true);
-    await signOutOfMachineConsole("gym");
+    await signOutOfMachineConsole("partner");
     setBusy(false);
     setChoices(null);
     setPassword("");

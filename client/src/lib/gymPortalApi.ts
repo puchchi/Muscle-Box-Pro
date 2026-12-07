@@ -58,7 +58,7 @@ export class GymPortalRequestError extends Error {
  * `credentials: "include"` and the `mbp_gym` cookie goes with it.
  */
 export async function fetchGymPortalSnapshot(): Promise<GymPortalSnapshot> {
-  const result = await apiRequest<unknown>("GET", "/gym/portal");
+  const result = await apiRequest<unknown>("GET", "/partner/portal");
   if (!result.ok) throw new GymPortalRequestError(result.error.code, result.error.message);
   return validate(result.data);
 }

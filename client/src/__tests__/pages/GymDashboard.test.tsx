@@ -8,7 +8,7 @@ const mockReplace = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({ replace: mockReplace })),
-  usePathname: vi.fn(() => "/gym/dashboard"),
+  usePathname: vi.fn(() => "/partner/dashboard"),
 }));
 
 vi.mock("next/link", () => ({
@@ -292,7 +292,7 @@ describe("GymDashboard", () => {
     expect(screen.queryByTestId("card-machine")).toBeNull();
     expect(screen.queryByTestId("card-statements")).toBeNull();
     expect(screen.queryByTestId("card-deposit")).toBeNull();
-    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/gym/dashboard/console");
+    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/partner/dashboard/console");
   });
 
   it("shows the account record when its tab is chosen", async () => {
@@ -852,7 +852,7 @@ describe("GymDashboard", () => {
       await user.click(screen.getByTestId("button-signout"));
 
       await waitFor(() => {
-        expect(mockSignOut).toHaveBeenCalledWith("gym");
+        expect(mockSignOut).toHaveBeenCalledWith("partner");
         expect(mockReplace).toHaveBeenCalledWith("/login");
       });
     });

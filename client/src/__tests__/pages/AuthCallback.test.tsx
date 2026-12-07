@@ -38,14 +38,14 @@ describe("AuthCallback page", () => {
     expect(screen.getByText(/finalizing sign-in/i)).toBeInTheDocument();
   });
 
-  it("redirects to /gym/dashboard when session is valid", async () => {
+  it("redirects to /partner/dashboard when session is valid", async () => {
     mockGetSession.mockResolvedValue({
       data: { session: { access_token: "tok", user: { email: "u@e.com" } } },
     });
     render(<AuthCallback />);
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/gym/dashboard");
+      expect(mockPush).toHaveBeenCalledWith("/partner/dashboard");
     });
   });
 

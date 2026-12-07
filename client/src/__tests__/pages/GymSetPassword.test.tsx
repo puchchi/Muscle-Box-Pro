@@ -7,7 +7,7 @@ const mockPush = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({ push: mockPush })),
-  usePathname: vi.fn(() => "/gym/set-password/abc"),
+  usePathname: vi.fn(() => "/partner/set-password/abc"),
 }));
 
 vi.mock("next/link", () => ({

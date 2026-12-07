@@ -115,13 +115,13 @@ describe("Navbar", () => {
    * whether one exists, and `/login` forwards an existing session to the dashboard
    * instead. What is worth pinning is that the nav does not try — a reinstated probe would
    * be one request per visitor on every marketing page, and a reinstated
-   * `/gym/dashboard` href would send a signed-out visitor to a page that bounces them
+   * `/partner/dashboard` href would send a signed-out visitor to a page that bounces them
    * back. Both are the kind of change that looks like an improvement in review.
    */
   it("never links straight to the dashboard", () => {
     render(<Navbar />);
     const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
-    expect(hrefs).not.toContain("/gym/dashboard");
+    expect(hrefs).not.toContain("/partner/dashboard");
   });
 
   it("makes no request when it renders", () => {

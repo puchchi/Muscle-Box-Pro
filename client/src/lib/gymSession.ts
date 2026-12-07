@@ -99,7 +99,7 @@ type GymSessionResponse = {
  * dashboard shell with no data in it.
  */
 export async function fetchGymSession(): Promise<GymSession | null> {
-  const result = await apiRequest<GymSessionResponse>("GET", "/gym/session");
+  const result = await apiRequest<GymSessionResponse>("GET", "/partner/session");
   if (!result.ok || typeof result.data?.email !== "string") return null;
   return asGymSession(result.data, result.data.email);
 }
@@ -137,7 +137,7 @@ export async function setPortalPassword(
   handle: string,
   password: string,
 ): Promise<OnboardingResult<void>> {
-  const result = await apiRequest<unknown>("POST", "/gym/account", { handle, body: { password } });
+  const result = await apiRequest<unknown>("POST", "/partner/account", { handle, body: { password } });
   if (!result.ok) return result;
   // The body is deliberately ignored. A reset has no onboarding state to fold in and no
   // session to return — the gym signs in afterwards like anyone else, which is also the

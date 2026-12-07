@@ -206,7 +206,7 @@ describe("the Materials page with material sets", () => {
   });
 
   it("gives a partner with the Materials feature its own set only: no new sets, no shared set to edit", async () => {
-    viewerRef.current = viewer(["materials.view", "materials.edit"], "gym");
+    viewerRef.current = viewer(["materials.view", "materials.edit"], "partner");
     const user = userEvent.setup();
     render(<AdminMachineMaterials />);
     await screen.findByTestId("row-material-p2");

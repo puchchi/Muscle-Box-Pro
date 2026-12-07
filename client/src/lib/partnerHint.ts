@@ -1,11 +1,11 @@
-export type PartnerRole = "gym" | "franchise";
+export type PartnerRole = "partner" | "franchise";
 
 const KEY = "mbp:partner";
 export const PARTNER_HINT_DAYS = 30;
 
 type Hint = { role: PartnerRole; until: number; portals?: PartnerRole[] };
 
-const isPartnerRole = (value: unknown): value is PartnerRole => value === "gym" || value === "franchise";
+const isPartnerRole = (value: unknown): value is PartnerRole => value === "partner" || value === "franchise";
 
 function store(): Storage | null {
   try {

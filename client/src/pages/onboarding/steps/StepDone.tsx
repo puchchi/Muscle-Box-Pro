@@ -36,7 +36,7 @@ import type { StepViewProps } from "../types";
  * one is a calendar of things about to happen to them.
  *
  * **Creating the password no longer redirects to the dashboard.** It used to push
- * `/gym/dashboard`, which was the end of the flow when step 5 was the last step. Step 6
+ * `/partner/dashboard`, which was the end of the flow when step 5 was the last step. Step 6
  * is now where installation is tracked, and a redirect fired the moment the account
  * exists meant the one screen a gym has any reason to come back to was the one screen
  * they were never shown. The button sets the password and the wizard advances; step 6
@@ -195,7 +195,7 @@ export default function StepDone({
             asChild
             className="h-11 px-6 rounded-xl font-bold text-sm mt-4 w-full sm:w-auto cursor-pointer"
           >
-            <Link href="/gym/dashboard" data-testid="link-dashboard">
+            <Link href="/partner/dashboard" data-testid="link-dashboard">
               Open my dashboard
             </Link>
           </Button>

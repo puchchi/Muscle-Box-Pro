@@ -28,7 +28,7 @@ import {
 } from "@/lib/machineConsoleSignIn";
 import { forgetPartner, partnerHint, partnerPortals, rememberPartner } from "@/lib/partnerHint";
 
-const gymPortal = { type: "gym", email: "o@x.in", gymId: "g1", role: "owner", gymDisplayName: "Iron Temple", status: "active", expiresAt: "2999-01-01T00:00:00.000Z" };
+const gymPortal = { type: "partner", email: "o@x.in", gymId: "g1", role: "owner", partnerDisplayName: "Iron Temple", status: "active", expiresAt: "2999-01-01T00:00:00.000Z" };
 const franchisePortal = { type: "franchise", email: "o@x.in", franchiseId: "f1", role: "owner", franchiseDisplayName: "Vardhan Ventures", expiresAt: "2999-01-01T00:00:00.000Z" };
 const operatorPortal = { type: "operator", operatorId: "op_mbp_01", email: null, name: "Ravi", role: "operator", franchiseId: null, machines: ["SN1"], expiresAt: null };
 
@@ -58,7 +58,7 @@ describe("one sign-in for every partner", () => {
       ok: true,
       portals: [
         {
-          role: "gym",
+          role: "partner",
           label: "Iron Temple",
           expiresAt: "2999-01-01T00:00:00.000Z",
           session: { email: "o@x.in", gymId: "g1", role: "owner", gymStatus: "active" },
@@ -71,7 +71,7 @@ describe("one sign-in for every partner", () => {
     api.rawApiRequest.mockResolvedValue(ok(gymPortal, franchisePortal));
     const result = await signInToMachineConsole("o@x.in", "pw");
     expect(result.ok && result.portals.map((p) => [p.role, p.label])).toEqual([
-      ["gym", "Iron Temple"],
+      ["partner", "Iron Temple"],
       ["franchise", "Vardhan Ventures"],
     ]);
   });
@@ -85,7 +85,7 @@ describe("one sign-in for every partner", () => {
   it("skips a portal type it does not know rather than failing the sign-in", async () => {
     api.rawApiRequest.mockResolvedValue(ok({ type: "robot" }, gymPortal));
     const result = await signInToMachineConsole("o@x.in", "pw");
-    expect(result.ok && result.portals.map((p) => p.role)).toEqual(["gym"]);
+    expect(result.ok && result.portals.map((p) => p.role)).toEqual(["partner"]);
   });
 
   it("never offers the admin route an email, which has its own page", async () => {
@@ -133,7 +133,7 @@ describe("sandbox bearer tokens, one per portal", () => {
     api.rawApiRequest.mockResolvedValue(ok({ ...gymPortal, sessionToken: "gym-token" }, { ...franchisePortal, sessionToken: "franchise-token" }));
     await signInToMachineConsole("o@x.in", "pw");
     expect(api.rememberBearerSession).not.toHaveBeenCalled();
-    selectPortal("gym");
+    selectPortal("partner");
     expect(api.rememberBearerSession).toHaveBeenLastCalledWith("gym-token");
     selectPortal("franchise");
     expect(api.rememberBearerSession).toHaveBeenLastCalledWith("franchise-token");
@@ -142,17 +142,17 @@ describe("sandbox bearer tokens, one per portal", () => {
   it("offers nothing when the response carried no token, as in production", async () => {
     api.rawApiRequest.mockResolvedValue(ok(gymPortal));
     await signInToMachineConsole("o@x.in", "pw");
-    selectPortal("gym");
+    selectPortal("partner");
     expect(api.rememberBearerSession).toHaveBeenCalledWith(undefined);
   });
 });
 
 describe("switching between a gym and a franchise", () => {
   it("makes the other portal current without asking the server", () => {
-    rememberPartner("gym", null, Date.now(), ["gym", "franchise"]);
+    rememberPartner("partner", null, Date.now(), ["partner", "franchise"]);
     switchPartnerPortal("franchise");
     expect(partnerHint()).toBe("franchise");
-    expect(partnerPortals()).toEqual(["gym", "franchise"]);
+    expect(partnerPortals()).toEqual(["partner", "franchise"]);
     expect(api.apiRequest).not.toHaveBeenCalled();
     expect(api.rawApiRequest).not.toHaveBeenCalled();
   });
@@ -177,21 +177,21 @@ describe("who is already signed in", () => {
   it("prefers the portal the person was last in", async () => {
     sessions.gym.mockResolvedValue({ email: "g@x.in" });
     sessions.franchise.mockResolvedValue({ email: "f@x.in" });
-    rememberPartner("gym");
-    expect(await findSignedInRole()).toEqual({ role: "gym", session: { email: "g@x.in" } });
+    rememberPartner("partner");
+    expect(await findSignedInRole()).toEqual({ role: "partner", session: { email: "g@x.in" } });
   });
 
   it("treats a probe that fails as no session", async () => {
     sessions.franchise.mockRejectedValue(new Error("offline"));
     sessions.gym.mockResolvedValue({ email: "g@x.in" });
-    expect(await findSignedInRole()).toEqual({ role: "gym", session: { email: "g@x.in" } });
+    expect(await findSignedInRole()).toEqual({ role: "partner", session: { email: "g@x.in" } });
   });
 });
 
 describe("signing out", () => {
-  it.each(["gym", "franchise", "operator"] as const)("ends every partner role with one POST /logout for a %s", async (role) => {
+  it.each(["partner", "franchise", "operator"] as const)("ends every partner role with one POST /logout for a %s", async (role) => {
     api.apiRequest.mockResolvedValue({ ok: true, data: { ok: true } });
-    rememberPartner("gym", null, Date.now(), ["gym", "franchise"]);
+    rememberPartner("partner", null, Date.now(), ["partner", "franchise"]);
     await signOutOfMachineConsole(role);
     expect(api.apiRequest).toHaveBeenCalledTimes(1);
     expect(api.apiRequest).toHaveBeenCalledWith("POST", "/logout");
@@ -209,11 +209,11 @@ describe("signing out", () => {
   });
 
   it("uses the admin route, and leaves a partner's sign-in alone, for an admin", async () => {
-    rememberPartner("gym");
+    rememberPartner("partner");
     await signOutOfMachineConsole("admin");
     expect(admin.signOutAsAdmin).toHaveBeenCalled();
     expect(api.apiRequest).not.toHaveBeenCalled();
-    expect(partnerHint()).toBe("gym");
+    expect(partnerHint()).toBe("partner");
   });
 });
 

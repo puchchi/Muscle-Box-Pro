@@ -32,8 +32,8 @@ function toPortal(body: unknown, identifier: string): Parsed | null {
   const portal = body as Record<string, unknown>;
   const common = { expiresAt: text(portal.expiresAt), token: portal.sessionToken };
   switch (portal.type) {
-    case "gym":
-      return { ...common, role: "gym", label: text(portal.gymDisplayName) ?? "", session: asGymSession(portal, identifier) };
+    case "partner":
+      return { ...common, role: "partner", label: text(portal.partnerDisplayName) ?? "", session: asGymSession(portal, identifier) };
     case "franchise":
       return { ...common, role: "franchise", label: text(portal.franchiseDisplayName) ?? "", session: asFranchiseSession(portal, identifier) };
     case "operator":
@@ -101,7 +101,7 @@ export async function signInToMachineConsole(
 
 const SESSION_PROBES: { role: PortalRole; fetch: () => Promise<unknown> }[] = [
   { role: "franchise", fetch: fetchFranchiseSession },
-  { role: "gym", fetch: fetchGymSession },
+  { role: "partner", fetch: fetchGymSession },
   ...(OPERATOR_ACCOUNTS_LIVE ? [{ role: "operator" as const, fetch: fetchOperatorSession }] : []),
 ];
 

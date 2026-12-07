@@ -51,10 +51,10 @@ describe("One sign in", () => {
   });
 
   it("opens a gym on its own dashboard, not on the machine console", async () => {
-    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("gym"));
+    consoleSignIn.signInToMachineConsole.mockResolvedValue(ok("partner"));
     render(<SignIn />);
     await signIn("g@x.in", "secret-phrase");
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/gym/dashboard"));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/partner/dashboard"));
     expect(cache.setQueryData).toHaveBeenCalledWith(["gym-session"], { email: "p@x.in" });
     expect(consoleSignIn.signOutOfMachineConsole).not.toHaveBeenCalled();
   });
@@ -104,11 +104,11 @@ describe("One sign in", () => {
   it("lets a person who holds a gym and a franchise choose, and remembers both", async () => {
     consoleSignIn.signInToMachineConsole.mockResolvedValue({
       ok: true,
-      portals: [portal("gym", "Iron Temple", { email: "g@x.in" }), portal("franchise", "Vardhan Ventures", { email: "f@x.in" })],
+      portals: [portal("partner", "Iron Temple", { email: "g@x.in" }), portal("franchise", "Vardhan Ventures", { email: "f@x.in" })],
     });
     render(<SignIn />);
     await signIn("p@x.in", "secret-phrase");
-    expect(await screen.findByTestId("choose-gym")).toHaveTextContent("Iron Temple");
+    expect(await screen.findByTestId("choose-partner")).toHaveTextContent("Iron Temple");
     expect(screen.getByTestId("choose-franchise")).toHaveTextContent("Vardhan Ventures");
     expect(mockPush).not.toHaveBeenCalled();
     expect(cache.setQueryData).toHaveBeenCalledWith(["gym-session"], { email: "g@x.in" });
@@ -118,7 +118,7 @@ describe("One sign in", () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/franchise/dashboard"));
     expect(consoleSignIn.selectPortal).toHaveBeenCalledWith("franchise");
     expect(partnerHint()).toBe("franchise");
-    expect(partnerPortals()).toEqual(["gym", "franchise"]);
+    expect(partnerPortals()).toEqual(["partner", "franchise"]);
   });
 
   it("shows and hides the password on request, and starts with it hidden", async () => {
@@ -140,7 +140,7 @@ describe("One sign in", () => {
   it("signs out and returns to the form when someone is not the account offered", async () => {
     consoleSignIn.signInToMachineConsole.mockResolvedValue({
       ok: true,
-      portals: [portal("gym", "Iron Temple"), portal("franchise", "Vardhan Ventures")],
+      portals: [portal("partner", "Iron Temple"), portal("franchise", "Vardhan Ventures")],
     });
     render(<SignIn />);
     await signIn("p@x.in", "secret-phrase");
@@ -182,7 +182,7 @@ describe("One sign in", () => {
 
   it.each([
     ["franchise", "/franchise/dashboard"],
-    ["gym", "/gym/dashboard"],
+    ["partner", "/partner/dashboard"],
     ["operator", "/operator/console"],
   ])("sends someone already signed in as %s straight to their dashboard", async (role, home) => {
     consoleSignIn.findSignedInRole.mockResolvedValue({ role, session: { email: "p@x.in" } });

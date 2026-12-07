@@ -26,7 +26,7 @@ describe("consoleHref", () => {
   it("gives each role its own prefix", () => {
     expect(consoleHref("admin")).toBe("/admin-machines-dashboard");
     expect(consoleHref("franchise", "/orders")).toBe("/franchise/dashboard/console/orders");
-    expect(consoleHref("gym", "/")).toBe("/gym/dashboard/console");
+    expect(consoleHref("partner", "/")).toBe("/partner/dashboard/console");
     expect(consoleHref("operator", "/?stock=lack")).toBe("/operator/console?stock=lack");
   });
 });

@@ -271,7 +271,7 @@ const nextConfig = {
       // Consumer auth was removed in favour of the gym partner portal.
       // See docs/gym-onboarding.md §9. There is no gym signup: portal accounts
       // are created by the onboarding flow, so /signup goes to lead capture.
-      { source: "/account", destination: "/gym/dashboard", permanent: true },
+      { source: "/account", destination: "/partner/dashboard", permanent: true },
       {
         source: "/:portal(gym|franchise|operator)/login",
         destination: "/login",
@@ -347,7 +347,7 @@ const nextConfig = {
         // onboarding one in a specific way: whoever receives it can spend the link before the
         // gym owner does, and the gym owner then sees "already used" on a link they never got
         // to click.
-        source: "/gym/set-password/:path*",
+        source: "/partner/set-password/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       {

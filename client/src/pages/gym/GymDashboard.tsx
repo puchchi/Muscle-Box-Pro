@@ -225,7 +225,7 @@ export default function GymDashboard() {
     // must leave the screen either way. `removeQueries`, not `invalidateQueries` — the
     // snapshot in the cache is this gym's revenue, and invalidating would leave it sitting
     // there for whoever signs in next while the refetch is in flight.
-    await signOutOfMachineConsole("gym");
+    await signOutOfMachineConsole("partner");
     // Everything, not just the gym's keys: signing out ends every partner role at once, and the
     // payout account names a bank account rather than a figure.
     queryClient.removeQueries();
@@ -656,7 +656,7 @@ function PortalChrome({
           </div>
 
           <div className="flex items-center gap-3">
-            {onSignOut && <SwitchPortalButton current="gym" />}
+            {onSignOut && <SwitchPortalButton current="partner" />}
             {email && <AccountChip name={email} />}
             {onSignOut && <SignOutButton onClick={onSignOut} />}
           </div>

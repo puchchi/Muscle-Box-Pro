@@ -86,9 +86,8 @@ Rules:
    exactly as they do now. They accept an existing `partnerId` instead of creating the record. The invite goes
    out only when that flow sends it, with the terms in it.
 6. The full one-shot creates (`POST /admin/gyms` with details, terms and machine; the franchise create) stay
-   and now create a partner of that type, so an admin can use either path. Rename `gymId` to `partnerId` in
-   the response bodies the frontend consumes (A3); the gym agreement routes keep their gym naming and take
-   the same id.
+   and now create a partner of that type, so an admin can use either path. The machine side renames `gymId` to
+   `partnerId` (A3); the gym agreement and onboarding bodies keep `gymId` and take the same id.
 
 ### A3. Machines on a partner (ownership)
 
@@ -212,6 +211,8 @@ rename in the same release.
 | Role value `gym` (`/me`, `POST /login`, the sign-in chooser, session responses, actor `kind`, `by` records) | `partner` |
 | Cookie `mbp_gym` | `mbp_partner` (same flags as today, own secret, no `Domain`) |
 | `GET /gym/session`, `GET /gym/portal`, partner-facing reads | `GET /partner/session`, `GET /partner/portal` |
+| `POST /login` portal entry `type: "gym"` and `gymDisplayName` | `type: "partner"`, `partnerDisplayName`, plus `partnerType` |
+| `POST /gym/account` as used by the set-password page | `POST /partner/account` (same body). The onboarding wizard keeps `POST /gym/account` |
 | `permissions.ts` matrix column `gym` | `partner` (cell values unchanged) |
 | `ROLES` / `ACTOR_KINDS`, the session guard's allowed-roles lists, shop-admin and machine-iot guards | `partner` |
 | Set-password and forgot-password email links for hosts | `https://www.muscleboxpro.com/partner/set-password` |

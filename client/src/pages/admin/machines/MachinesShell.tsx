@@ -123,7 +123,7 @@ const ALL_ITEMS: ReadonlyArray<NavItem> = GROUPS.flatMap((g) => g.items as Reado
 const BACK_LINK: Record<ViewerRole, { href: string; label: string } | null> = {
   admin: { href: "/admin", label: "Back to admin" },
   franchise: null,
-  gym: { href: "/gym/dashboard", label: "Back to your dashboard" },
+  partner: { href: "/partner/dashboard", label: "Back to your dashboard" },
   operator: null,
 };
 
@@ -347,7 +347,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
             role={roleLabel}
             nameTestId="shell-admin"
             leading={menuButton}
-            current={session.role === "gym" || session.role === "franchise" ? session.role : undefined}
+            current={session.role === "partner" || session.role === "franchise" ? session.role : undefined}
             crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
           />
         )}

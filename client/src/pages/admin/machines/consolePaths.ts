@@ -3,7 +3,7 @@ import type { ViewerRole } from "@shared/admin/viewerSchema";
 export const CONSOLE_BASE: Record<ViewerRole, string> = {
   admin: "/admin-machines-dashboard",
   franchise: "/franchise/dashboard/console",
-  gym: "/gym/dashboard/console",
+  partner: "/partner/dashboard/console",
   operator: "/operator/console",
 };
 
@@ -22,6 +22,6 @@ export function consoleHref(role: ViewerRole, path = "/"): string {
 export function signedInHome(role: ViewerRole): string {
   if (role === "admin") return "/admin";
   if (role === "franchise") return "/franchise/dashboard";
-  if (role === "gym") return "/gym/dashboard";
+  if (role === "partner") return "/partner/dashboard";
   return consoleHref(role);
 }

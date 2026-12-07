@@ -20,7 +20,7 @@ import type { OnboardingErrorCode } from "@shared/onboarding/types";
  * **The handle is in the path, not a query string, and the reason is logging.** A credential
  * in `?handle=` is archived by every access log and analytics beacon it passes through, and
  * `document.referrer` carries the query string to anything this page links out to. The path
- * segment plus `Referrer-Policy: no-referrer` scoped to `/gym/set-password/` in
+ * segment plus `Referrer-Policy: no-referrer` scoped to `/partner/set-password/` in
  * `next.config.mjs` is the same treatment the onboarding link gets, for the same reason.
  *
  * **This page does not sign anyone in.** `POST /gym/account` sets the password and stops; the

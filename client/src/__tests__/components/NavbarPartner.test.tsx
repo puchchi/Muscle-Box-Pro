@@ -30,8 +30,8 @@ describe("partner hint", () => {
   const days = (n: number) => now + n * 86_400_000;
 
   it("remembers a partner for 30 days", () => {
-    rememberPartner("gym", null, now);
-    expect(partnerHint(days(PARTNER_HINT_DAYS - 1))).toBe("gym");
+    rememberPartner("partner", null, now);
+    expect(partnerHint(days(PARTNER_HINT_DAYS - 1))).toBe("partner");
     expect(partnerHint(days(PARTNER_HINT_DAYS + 1))).toBeNull();
   });
 
@@ -61,19 +61,19 @@ describe("Navbar for a remembered partner", () => {
     expect(fetchFranchise).not.toHaveBeenCalled();
   });
 
-  it.each(["gym", "franchise"] as const)("says what the %s owns, not Dashboard, and opens the menu", async (role) => {
+  it.each(["partner", "franchise"] as const)("says what the %s owns, not Dashboard, and opens the menu", async (role) => {
     rememberPartner(role);
     const user = userEvent.setup();
     render(<Navbar />);
     const button = await screen.findByTestId("button-account-menu");
-    expect(button).toHaveTextContent(role === "gym" ? "MY GYM" : "MY FRANCHISE");
+    expect(button).toHaveTextContent(role === "partner" ? "MY ACCOUNT" : "MY FRANCHISE");
     expect(screen.queryByTestId("button-login")).not.toBeInTheDocument();
     await user.click(button);
     expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", `/${role}/dashboard`);
   });
 
   it("checks the session once, and goes back to Login when the server no longer knows it", async () => {
-    rememberPartner("gym");
+    rememberPartner("partner");
     fetchGym.mockResolvedValue(null);
     render(<Navbar />);
     await waitFor(() => expect(screen.getByTestId("button-login")).toBeInTheDocument());
@@ -82,12 +82,12 @@ describe("Navbar for a remembered partner", () => {
   });
 
   it("names the account in the menu, from the session it checked", async () => {
-    rememberPartner("gym");
+    rememberPartner("partner");
     const user = userEvent.setup();
     render(<Navbar />);
     await user.click(await screen.findByTestId("button-account-menu"));
     const identity = await screen.findByTestId("account-identity");
-    expect(identity).toHaveTextContent("Gym partner");
+    expect(identity).toHaveTextContent("Partner");
     await waitFor(() => expect(identity).toHaveTextContent("g@x.in"));
   });
 
@@ -123,11 +123,11 @@ describe("Navbar for a remembered partner", () => {
   });
 
   it("gives a gym its dashboard and nothing it cannot open", async () => {
-    rememberPartner("gym");
+    rememberPartner("partner");
     const user = userEvent.setup();
     render(<Navbar />);
     await user.click(await screen.findByTestId("button-account-menu"));
-    expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", "/gym/dashboard");
+    expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", "/partner/dashboard");
     expect(screen.queryByTestId("menu-machines")).not.toBeInTheDocument();
     expect(screen.queryByTestId("menu-record")).not.toBeInTheDocument();
   });

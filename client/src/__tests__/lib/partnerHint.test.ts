@@ -5,29 +5,29 @@ beforeEach(() => forgetPartner());
 
 describe("the partner hint", () => {
   it("remembers one role with no portals to switch between", () => {
-    rememberPartner("gym");
-    expect(partnerHint()).toBe("gym");
+    rememberPartner("partner");
+    expect(partnerHint()).toBe("partner");
     expect(partnerPortals()).toEqual([]);
   });
 
   it("remembers both roles when a sign-in opened both", () => {
-    rememberPartner("franchise", null, Date.now(), ["gym", "franchise"]);
+    rememberPartner("franchise", null, Date.now(), ["partner", "franchise"]);
     expect(partnerHint()).toBe("franchise");
-    expect(partnerPortals()).toEqual(["gym", "franchise"]);
+    expect(partnerPortals()).toEqual(["partner", "franchise"]);
   });
 
   it("keeps no list for a single portal", () => {
-    rememberPartner("gym", null, Date.now(), ["gym"]);
+    rememberPartner("partner", null, Date.now(), ["partner"]);
     expect(partnerPortals()).toEqual([]);
   });
 
   it("drops anything that is not a partner role", () => {
-    localStorage.setItem("mbp:partner", JSON.stringify({ role: "gym", until: Date.now() + 1000, portals: ["gym", "admin", 3] }));
-    expect(partnerPortals()).toEqual(["gym"]);
+    localStorage.setItem("mbp:partner", JSON.stringify({ role: "partner", until: Date.now() + 1000, portals: ["partner", "admin", 3] }));
+    expect(partnerPortals()).toEqual(["partner"]);
   });
 
   it("forgets all of it once it has lapsed", () => {
-    rememberPartner("gym", null, 0, ["gym", "franchise"]);
+    rememberPartner("partner", null, 0, ["partner", "franchise"]);
     expect(partnerHint()).toBeNull();
     expect(partnerPortals()).toEqual([]);
   });

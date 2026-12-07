@@ -21,14 +21,14 @@ beforeEach(() => {
 
 describe("Switching between a gym and a franchise", () => {
   it("shows nothing to someone with one account", () => {
-    rememberPartner("gym");
-    render(<SwitchPortalButton current="gym" />);
+    rememberPartner("partner");
+    render(<SwitchPortalButton current="partner" />);
     expect(screen.queryByTestId("button-switch-portal")).not.toBeInTheDocument();
   });
 
   it("offers the other portal, and switches without signing out", async () => {
-    rememberPartner("gym", null, Date.now(), ["gym", "franchise"]);
-    render(<SwitchPortalButton current="gym" />);
+    rememberPartner("partner", null, Date.now(), ["partner", "franchise"]);
+    render(<SwitchPortalButton current="partner" />);
     const button = await screen.findByRole("button", { name: "Switch to Franchise" });
     await userEvent.setup().click(button);
     expect(signIn.switchPartnerPortal).toHaveBeenCalledWith("franchise");
@@ -37,10 +37,10 @@ describe("Switching between a gym and a franchise", () => {
   });
 
   it("offers the gym from a franchise", async () => {
-    rememberPartner("franchise", null, Date.now(), ["gym", "franchise"]);
+    rememberPartner("franchise", null, Date.now(), ["partner", "franchise"]);
     render(<SwitchPortalButton current="franchise" />);
     await userEvent.setup().click(await screen.findByTestId("button-switch-portal"));
-    expect(signIn.switchPartnerPortal).toHaveBeenCalledWith("gym");
-    expect(mockPush).toHaveBeenCalledWith("/gym/dashboard");
+    expect(signIn.switchPartnerPortal).toHaveBeenCalledWith("partner");
+    expect(mockPush).toHaveBeenCalledWith("/partner/dashboard");
   });
 });

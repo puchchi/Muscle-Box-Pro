@@ -31,14 +31,14 @@ import { consoleHref, signedInHome } from "@/pages/admin/machines/consolePaths";
  * still forwards a live session to its dashboard. `nofollow` because robots.txt disallows `/login`
  * and this bar is on every indexable page.
  */
-const ROLE_NAME: Record<PartnerRole, string> = { gym: "Gym partner", franchise: "Franchise" };
+const ROLE_NAME: Record<PartnerRole, string> = { partner: "Partner", franchise: "Franchise" };
 
-const NAV_LABEL: Record<PartnerRole, string> = { gym: "MY GYM", franchise: "MY FRANCHISE" };
+const NAV_LABEL: Record<PartnerRole, string> = { partner: "MY ACCOUNT", franchise: "MY FRANCHISE" };
 
 type Account = { email: string | null; name: string | null };
 
 const MENU_LINKS: Record<PartnerRole, { label: string; href: string; icon: LucideIcon; testId: string }[]> = {
-  gym: [{ label: "Dashboard", href: signedInHome("gym"), icon: LayoutDashboard, testId: "menu-dashboard" }],
+  partner: [{ label: "Dashboard", href: signedInHome("partner"), icon: LayoutDashboard, testId: "menu-dashboard" }],
   franchise: [
     { label: "Dashboard", href: signedInHome("franchise"), icon: LayoutDashboard, testId: "menu-dashboard" },
     { label: "Machines", href: consoleHref("franchise"), icon: CupSoda, testId: "menu-machines" },
@@ -55,7 +55,7 @@ function usePartner(): [PartnerRole | null, Account | null, () => void] {
     setRole(hint);
     if (!hint) return;
     let cancelled = false;
-    (hint === "gym" ? fetchGymSession : fetchFranchiseSession)().then((session) => {
+    (hint === "partner" ? fetchGymSession : fetchFranchiseSession)().then((session) => {
       if (cancelled) return;
       if (session) {
         const name = "franchiseDisplayName" in session ? session.franchiseDisplayName : null;

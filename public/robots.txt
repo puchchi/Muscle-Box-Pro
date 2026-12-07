@@ -21,6 +21,7 @@ User-agent: *
 # `robots: { index: false }` in its own metadata, and that is the control that keeps it out of
 # search results. Both are wanted, and neither substitutes for the other.
 Disallow: /gym/
+Disallow: /partner/
 Disallow: /onboarding/
 Disallow: /auth/
 Disallow: /admin/

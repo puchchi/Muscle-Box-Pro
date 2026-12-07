@@ -18,7 +18,7 @@ vi.mock("@/lib/apiClient", () => ({ apiRequest: mockApiRequest }));
 
 import * as gymSession from "@/lib/gymSession";
 
-/** A complete `GET /gym/session` body, as the deployed handler sends it. */
+/** A complete `GET /partner/session` body, as the deployed handler sends it. */
 const LIVE_SESSION = {
   email: "owner@testgym7.com",
   gymId: "04e97b8c-641b-4707-914e-f9294d8aed4a",
@@ -47,7 +47,7 @@ describe("asking who is signed in", () => {
     await fetchGymSession();
     const [method, path] = mockApiRequest.mock.calls[0] as [string, string];
     expect(method).toBe("GET");
-    expect(path).toBe("/gym/session");
+    expect(path).toBe("/partner/session");
   });
 
   it("answers null when there is no session and when we could not ask", async () => {

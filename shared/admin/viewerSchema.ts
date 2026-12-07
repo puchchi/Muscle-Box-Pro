@@ -101,7 +101,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const KNOWN: ReadonlySet<string> = new Set(PERMISSIONS);
 
-export const VIEWER_ROLES = ["admin", "franchise", "gym", "operator"] as const;
+export const VIEWER_ROLES = ["admin", "franchise", "partner", "operator"] as const;
 export type ViewerRole = (typeof VIEWER_ROLES)[number];
 
 export type MachineViewer = {
@@ -144,6 +144,6 @@ export const adminViewer = (name: string, email: string): MachineViewer => ({
 export const ROLE_LABEL: Record<ViewerRole, string> = {
   admin: "MBP team",
   franchise: "Franchise",
-  gym: "Gym",
+  partner: "Partner",
   operator: "Operator",
 };

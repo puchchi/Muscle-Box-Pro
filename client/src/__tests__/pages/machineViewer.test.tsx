@@ -21,11 +21,11 @@ beforeEach(() => {
 
 describe("useMachineGuard", () => {
   it("uses /me when the server has it", async () => {
-    const me = viewerSchema.parse({ role: "gym", name: "Gym", email: "g@x.in", franchiseId: null, gymId: "g1", can: ["machines.list.view"] });
+    const me = viewerSchema.parse({ role: "partner", name: "Gym", email: "g@x.in", franchiseId: null, gymId: "g1", can: ["machines.list.view"] });
     mockViewer.mockResolvedValue({ ok: true, data: me });
     const { result } = renderHook(() => useMachineGuard());
     await waitFor(() => expect(result.current.state).toBe("ready"));
-    expect(result.current.session?.role).toBe("gym");
+    expect(result.current.session?.role).toBe("partner");
     expect(mockAdmin).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe("useMachineSignOut", () => {
     expect(mockReplace).toHaveBeenCalledWith("/admin/login");
   });
 
-  it.each(["gym", "franchise", "operator"] as const)("returns a %s to the shared sign-in", async (role) => {
+  it.each(["partner", "franchise", "operator"] as const)("returns a %s to the shared sign-in", async (role) => {
     await signOutAs({ ...adminViewer("P", "p@x.in"), role });
     expect(mockReplace).toHaveBeenCalledWith(SIGN_IN_PAGE);
   });
