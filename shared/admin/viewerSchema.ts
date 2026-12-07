@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { partnerTypeSchema, type PartnerType } from "./partnerTypes";
 
 // mbp-backend services/machine/src/admin/lib/permissions.ts, in its order.
 export const PERMISSIONS = [
@@ -110,7 +111,9 @@ export type MachineViewer = {
   email: string | null;
   operatorId: string | null;
   franchiseId: string | null;
-  gymId: string | null;
+  partnerId: string | null;
+  partnerType: PartnerType | null;
+  partnerName: string | null;
   can: ReadonlySet<Permission>;
 };
 
@@ -121,7 +124,9 @@ export const viewerSchema = z
     email: z.string().nullable().catch(null),
     operatorId: z.string().nullable().optional().catch(null).transform((v) => v ?? null),
     franchiseId: z.string().nullable().catch(null),
-    gymId: z.string().nullable().catch(null),
+    partnerId: z.string().nullable().catch(null),
+    partnerType: partnerTypeSchema.nullable().optional().catch(null).transform((v) => v ?? null),
+    partnerName: z.string().nullable().optional().catch(null).transform((v) => v ?? null),
     can: z.array(z.string()),
   })
   .transform(
@@ -137,7 +142,9 @@ export const adminViewer = (name: string, email: string): MachineViewer => ({
   email,
   operatorId: null,
   franchiseId: null,
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(PERMISSIONS),
 });
 

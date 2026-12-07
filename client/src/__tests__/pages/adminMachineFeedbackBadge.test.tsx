@@ -78,7 +78,9 @@ const viewer = (role: MachineViewer["role"], can: Permission[]): MachineViewer =
   email: "p@x.in",
   operatorId: null,
   franchiseId: role === "franchise" ? "f1" : null,
-  gymId: role === "partner" ? "g1" : null,
+  partnerId: role === "partner" ? "g1" : null,
+  partnerType: role === "partner" ? "gym" : null,
+  partnerName: null,
   can: new Set(can),
 });
 

@@ -29,7 +29,7 @@ import {
   STATUS_LABEL,
   UNKNOWN_HINT,
 } from "./machines/orderLabels";
-import { FranchiseLink, GymLink } from "./machines/ownerBits";
+import { FranchiseLink, PartnerLink } from "./machines/ownerBits";
 
 const STEP_LABEL: Record<string, string> = { created: "Created", made: "Made", dispensed: "Dispensed", failed: "Failed" };
 
@@ -84,7 +84,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <dt className="text-sm text-muted-foreground">Gym</dt>
                 <dd className="text-sm text-foreground" data-testid="order-gym">
-                  {order.gymId ? <GymLink gymId={order.gymId} name={order.gymName} /> : <span className="text-muted-foreground">Not assigned</span>}
+                  {order.partnerId ? <PartnerLink partnerId={order.partnerId} name={order.partnerName} /> : <span className="text-muted-foreground">Not assigned</span>}
                 </dd>
               </div>
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
@@ -93,7 +93,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                   {order.franchiseId ? (
                     <FranchiseLink franchiseId={order.franchiseId} name={order.franchiseName} />
                   ) : (
-                    <span className="text-muted-foreground">{order.gymId ? "None. The gym was MBP-direct." : "Not assigned"}</span>
+                    <span className="text-muted-foreground">{order.partnerId ? "None. The partner was MBP-direct." : "Not assigned"}</span>
                   )}
                 </dd>
               </div>

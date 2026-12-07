@@ -43,7 +43,7 @@ export type MachineListFilters = {
   notLatest?: "yes";
 } & OwnerFilters;
 
-export type OwnerFilters = { gymId?: string; franchiseId?: string };
+export type OwnerFilters = { partnerId?: string; franchiseId?: string };
 
 export type MachineEditInput = {
   deviceExtNo: string;

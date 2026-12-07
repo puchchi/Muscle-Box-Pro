@@ -74,7 +74,9 @@ describe("Franchise dashboard in the console", () => {
         email: "p@x.in",
         operatorId: null,
         franchiseId: "FR-1",
-        gymId: null,
+        partnerId: null,
+        partnerType: null,
+        partnerName: null,
         can: new Set(["machines.list.view"]),
       },
     });

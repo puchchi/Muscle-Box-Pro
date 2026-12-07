@@ -21,9 +21,10 @@ import * as gymSession from "@/lib/gymSession";
 /** A complete `GET /partner/session` body, as the deployed handler sends it. */
 const LIVE_SESSION = {
   email: "owner@testgym7.com",
-  gymId: "04e97b8c-641b-4707-914e-f9294d8aed4a",
+  partnerId: "04e97b8c-641b-4707-914e-f9294d8aed4a",
+  partnerType: "gym",
   role: "owner",
-  gymDisplayName: "test gym 7",
+  partnerDisplayName: "test gym 7",
   status: "deposit_paid",
   expiresAt: "2026-08-27T06:03:53.102Z",
 };
@@ -59,7 +60,7 @@ describe("asking who is signed in", () => {
     fails("network", "We couldn't reach us just now.");
     expect(await fetchGymSession()).toBeNull();
     // And a 200 that describes nobody. `apiRequest` casts rather than validates.
-    resolves({ gymId: "gym_1", role: "owner" });
+    resolves({ partnerId: "gym_1", role: "owner" });
     expect(await fetchGymSession()).toBeNull();
   });
 
@@ -72,7 +73,8 @@ describe("asking who is signed in", () => {
     resolves(LIVE_SESSION);
     expect(await fetchGymSession()).toEqual({
       email: "owner@testgym7.com",
-      gymId: "04e97b8c-641b-4707-914e-f9294d8aed4a",
+      partnerId: "04e97b8c-641b-4707-914e-f9294d8aed4a",
+      partnerType: "gym",
       role: "owner",
       gymStatus: "deposit_paid",
     });
@@ -82,14 +84,15 @@ describe("asking who is signed in", () => {
   });
 
   it("nulls the fields a body left out rather than guessing them", async () => {
-    // `gymId` is for display and for support calls, never sent back as a parameter, so an
+    // `partnerId` is for display and for support calls, never sent back as a parameter, so an
     // absent one is renderable. Inventing any of these would be the browser deciding what
     // it may reach.
     resolves({ email: "owner@testgym7.com" });
     const { fetchGymSession } = gymSession;
     expect(await fetchGymSession()).toEqual({
       email: "owner@testgym7.com",
-      gymId: null,
+      partnerId: null,
+      partnerType: null,
       role: null,
       gymStatus: null,
     });

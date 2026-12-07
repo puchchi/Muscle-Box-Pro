@@ -80,11 +80,11 @@ export function GymFranchiseCard({ gym, onChanged }: { gym: AdminGymView; onChan
         </Row>
         <Row label="Sales">
           <span className="flex flex-wrap gap-x-4 gap-y-1">
-            <ConsoleLink href={`/orders?gymId=${encodeURIComponent(gym.gymId)}`} className="text-primary hover:underline" data-testid="gym-orders-link">
+            <ConsoleLink href={`/orders?partnerId=${encodeURIComponent(gym.gymId)}`} className="text-primary hover:underline" data-testid="gym-orders-link">
               Orders
             </ConsoleLink>
             <ConsoleLink
-              href={`/statistics?gymId=${encodeURIComponent(gym.gymId)}`}
+              href={`/statistics?partnerId=${encodeURIComponent(gym.gymId)}`}
               className="text-primary hover:underline"
               data-testid="gym-stats-link"
             >

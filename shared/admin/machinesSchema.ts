@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { partnerTypeSchema } from "./partnerTypes";
 import { toParse, type AdminParse } from "./parse";
 import { OWNER_STATES } from "./ownership";
 import { mqttSchema } from "./remoteSchema";
@@ -18,8 +19,9 @@ const machineOwnerFields = {
     .object({
       franchiseId: z.string().nullable(),
       franchiseName: z.string().nullable(),
-      gymId: z.string().nullable(),
-      gymName: z.string().nullable(),
+      partnerId: z.string().nullable(),
+      partnerName: z.string().nullable(),
+      partnerType: partnerTypeSchema.nullable().optional().transform((v) => v ?? null),
       since: instant,
     })
     .nullable()
@@ -363,8 +365,8 @@ const orderSchema = z.object({
   status: z.enum(["created", "unknown", "made", "failed"]),
   dispensed: z.boolean(),
   failReason: z.string().nullable(),
-  gymId: z.string().nullable(),
-  gymName: z.string().nullable(),
+  partnerId: z.string().nullable(),
+  partnerName: z.string().nullable(),
   franchiseId: z.string().nullable(),
   franchiseName: z.string().nullable(),
   createdAt: instant,

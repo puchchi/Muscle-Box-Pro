@@ -290,7 +290,9 @@ function portalOnlyViewer(session: FranchiseSession): MachineViewer {
     email: session.email,
     operatorId: null,
     franchiseId: session.franchiseId,
-    gymId: null,
+    partnerId: null,
+    partnerType: null,
+    partnerName: null,
     can: new Set(),
   };
 }

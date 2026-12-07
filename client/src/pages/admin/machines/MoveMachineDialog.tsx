@@ -8,20 +8,21 @@ import {
   fetchGymsWithoutMachine,
   moveMachine,
   type FranchiseTarget,
-  type GymTarget,
+  type PartnerTarget,
 } from "@/lib/adminOwnershipApi";
+import { hasOnboarding } from "@shared/admin/partnerTypes";
 import type { MachineMove, OwnerMove, OwnerView } from "@shared/admin/ownership";
 import { WarningPanel } from "./WarningPanel";
 import { FormRow, NativeSelect, TextInput } from "./formBits";
 import { MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
 import { allocationNote, checkPlacement, franchiseChangeNote, ownerLine, ownershipProblem, type PlacementDraft } from "./ownerRules";
 
-type Destination = "stock" | "franchise" | "gym";
+type Destination = "stock" | "franchise" | "partner";
 
 const DESTINATIONS: { value: Destination; label: string; hint: string }[] = [
-  { value: "gym", label: "A gym", hint: "Place it at a gym that has no machine." },
-  { value: "franchise", label: "A franchise", hint: "The franchise holds it until it is placed at one of its gyms." },
-  { value: "stock", label: "MBP stock", hint: "Back with MBP, not held by any gym or franchise." },
+  { value: "partner", label: "A partner", hint: "Place it with a gym, wellness center, office or mall." },
+  { value: "franchise", label: "A franchise", hint: "The franchise holds it until it is placed with one of its partners." },
+  { value: "stock", label: "MBP stock", hint: "Back with MBP, not held by any partner or franchise." },
 ];
 
 export function MoveMachineDialog({
@@ -41,9 +42,9 @@ export function MoveMachineDialog({
   onMoved: (result: MachineMove) => void;
   onStale: () => void;
 }) {
-  const [destination, setDestination] = useState<Destination>("gym");
+  const [destination, setDestination] = useState<Destination>("partner");
   const [franchises, setFranchises] = useState<FranchiseTarget[] | null>(null);
-  const [gyms, setGyms] = useState<GymTarget[] | null>(null);
+  const [partners, setPartners] = useState<PartnerTarget[] | null>(null);
   const [franchiseId, setFranchiseId] = useState("");
   const [draft, setDraft] = useState<PlacementDraft>(emptyDraft(defaultModel));
   const [allocation, setAllocation] = useState<string | null>(null);
@@ -54,7 +55,7 @@ export function MoveMachineDialog({
 
   useEffect(() => {
     if (!open) return;
-    setDestination(owner.ownerState === "placed" ? "stock" : "gym");
+    setDestination(owner.ownerState === "placed" ? "stock" : "partner");
     setFranchiseId("");
     setDraft(emptyDraft(defaultModel));
     setErrors({});
@@ -66,13 +67,14 @@ export function MoveMachineDialog({
       else setProblem({ message: result.error.message, issues: result.issues });
     });
     fetchGymsWithoutMachine().then((result) => {
-      if (result.ok) setGyms(result.data);
+      if (result.ok) setPartners(result.data);
       else setProblem({ message: result.error.message, issues: result.issues });
     });
   }, [open, owner.ownerState, defaultModel]);
 
-  const gym = gyms?.find((g) => g.gymId === draft.gymId) ?? null;
-  const receivingFranchise = destination === "franchise" ? franchiseId : destination === "gym" ? (gym?.franchiseId ?? "") : "";
+  const partner = partners?.find((p) => p.partnerId === draft.partnerId) ?? null;
+  const withDetails = partner ? hasOnboarding(partner.partnerType) : true;
+  const receivingFranchise = destination === "franchise" ? franchiseId : destination === "partner" ? (partner?.franchiseId ?? "") : "";
   const alreadyHeld = receivingFranchise !== "" && receivingFranchise === owner.franchiseId;
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export function MoveMachineDialog({
   const unchanged =
     (destination === "stock" && owner.ownerState === "stock") ||
     (destination === "franchise" && owner.ownerState === "franchise_unplaced" && franchiseId === owner.franchiseId);
-  const franchiseNote = destination === "gym" && gym ? franchiseChangeNote(owner, gym) : null;
+  const franchiseNote = destination === "partner" && partner ? franchiseChangeNote(owner, partner) : null;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -103,12 +105,12 @@ export function MoveMachineDialog({
       }
       move = { to: "franchise", franchiseId, expectedVersion: owner.version };
     } else {
-      const checked = checkPlacement(draft);
+      const checked = checkPlacement(draft, withDetails);
       if (!checked.placement) {
         setErrors(checked.errors);
         return;
       }
-      move = { to: "gym", ...checked.placement, expectedVersion: owner.version };
+      move = { to: "partner", ...checked.placement, expectedVersion: owner.version };
     }
     setErrors({});
     setSaving(true);
@@ -132,7 +134,7 @@ export function MoveMachineDialog({
       onClose={onClose}
       title="Move machine"
       description={`Now: ${ownerLine(owner)}. Past orders keep the owner they were made under.`}
-      wide={destination === "gym"}
+      wide={destination === "partner" && withDetails}
       testId="dialog-move-machine"
     >
       <form onSubmit={submit} noValidate className="space-y-4" data-testid="move-machine-form">
@@ -189,21 +191,23 @@ export function MoveMachineDialog({
           </FormRow>
         )}
 
-        {destination === "gym" && (
+        {destination === "partner" && (
           <>
-            <FormRow label="Gym" htmlFor="move-gym" error={errors.gymId} hint="Gyms with no machine. Offboarded gyms aren't listed.">
+            <FormRow label="Partner" htmlFor="move-partner" error={errors.partnerId} hint="A gym can hold one machine. Offboarded partners aren't listed.">
               <NativeSelect
-                id="move-gym"
-                value={draft.gymId}
-                onChange={(gymId) => set({ gymId })}
-                disabled={!gyms}
+                id="move-partner"
+                value={draft.partnerId}
+                onChange={(partnerId) => set({ partnerId })}
+                disabled={!partners}
                 options={[
-                  { value: "", label: gyms ? (gyms.length ? "Choose a gym" : "Every gym has a machine") : "Loading…" },
-                  ...(gyms ?? []).map((g) => ({ value: g.gymId, label: g.franchiseName ? `${g.name} (${g.franchiseName})` : g.name })),
+                  { value: "", label: partners ? (partners.length ? "Choose a partner" : "No partner can take a machine") : "Loading…" },
+                  ...(partners ?? []).map((p) => ({ value: p.partnerId, label: p.franchiseName ? `${p.name} (${p.franchiseName})` : p.name })),
                 ]}
               />
             </FormRow>
             {franchiseNote && <WarningPanel testId="move-franchise-note">{franchiseNote}</WarningPanel>}
+            {withDetails && (
+              <>
             <p className="text-xs text-muted-foreground">These go on the gym's machine record and its agreement schedule.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormRow label="Model" htmlFor="move-model" error={errors.model}>
@@ -228,12 +232,14 @@ export function MoveMachineDialog({
                 maxLength={2000}
               />
             </FormRow>
+              </>
+            )}
           </>
         )}
 
         {destination === "stock" && owner.ownerState === "placed" && (
           <WarningPanel testId="move-stock-note">
-            {owner.gymName ?? "The gym"} will have no machine until another one is placed there.
+            {owner.partnerName ?? "The partner"} will no longer have this machine.
           </WarningPanel>
         )}
         {allocation && <WarningPanel testId="move-allocation-note">{allocation}</WarningPanel>}
@@ -253,5 +259,5 @@ export function MoveMachineDialog({
 }
 
 function emptyDraft(model: string): PlacementDraft {
-  return { gymId: "", model, serialNumber: "", valueInr: "", accessories: "", installationDate: "" };
+  return { partnerId: "", model, serialNumber: "", valueInr: "", accessories: "", installationDate: "" };
 }

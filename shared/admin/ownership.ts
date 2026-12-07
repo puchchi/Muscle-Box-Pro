@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { toParse, type AdminParse } from "./parse";
+import { partnerTypeSchema } from "./partnerTypes";
 
 export const OWNER_STATES = ["stock", "franchise_unplaced", "placed"] as const;
 export type OwnerState = (typeof OWNER_STATES)[number];
@@ -16,8 +17,9 @@ const instant = z.string().nullable();
 const ownerRefSchema = z.object({
   franchiseId: id.nullable(),
   franchiseName: name,
-  gymId: id.nullable(),
-  gymName: name,
+  partnerId: id.nullable(),
+  partnerName: name,
+  partnerType: partnerTypeSchema.nullable().optional().transform((v) => v ?? null),
 });
 
 const ownerViewSchema = ownerRefSchema.extend({
@@ -85,7 +87,7 @@ export type FranchiseNetwork = z.infer<typeof franchiseNetworkSchema>;
 export type NetworkGym = FranchiseNetwork["gyms"][number];
 
 export type GymPlacement = {
-  gymId: string;
+  partnerId: string;
   model: string;
   serialNumber?: string;
   valueInr: number;
@@ -96,7 +98,7 @@ export type GymPlacement = {
 export type OwnerMove =
   | { to: "stock"; expectedVersion: number }
   | { to: "franchise"; franchiseId: string; expectedVersion: number }
-  | ({ to: "gym"; expectedVersion: number } & GymPlacement);
+  | ({ to: "partner"; expectedVersion: number } & Partial<GymPlacement> & { partnerId: string });
 
 export function parseOwnership<S extends z.ZodTypeAny>(schema: S, raw: unknown): AdminParse<z.infer<S>> {
   return toParse(schema.safeParse(raw));

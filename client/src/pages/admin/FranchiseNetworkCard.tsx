@@ -8,7 +8,7 @@ import type { OffboardingState } from "@shared/admin/gyms";
 import type { OnboardingStatus } from "@shared/onboarding/types";
 import { Card, Empty, ErrorPanel, Pill } from "./AdminUi";
 import { formatIstStamp } from "./machines/MachinesUi";
-import { GymLink } from "./machines/ownerBits";
+import { PartnerLink } from "./machines/ownerBits";
 import { WarningPanel } from "./machines/WarningPanel";
 import { OFFBOARDING_STATE_LABEL, STATUS_CLASS, STATUS_LABEL } from "./adminFormat";
 
@@ -80,7 +80,7 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
                   {network.gyms.map((gym) => (
                     <tr key={gym.gymId} data-testid={`network-gym-${gym.gymId}`}>
                       <td className="px-4 py-2.5 sm:px-5">
-                        <GymLink gymId={gym.gymId} name={gym.gymName} className="font-medium text-foreground" />
+                        <PartnerLink partnerId={gym.gymId} name={gym.gymName} className="font-medium text-foreground" />
                       </td>
                       <td className="px-4 py-2.5">
                         <GymStatus status={gym.status} lifecycle={gym.lifecycle} />

@@ -50,6 +50,7 @@
 
 import { apiRequest } from "./apiClient";
 import type { OnboardingResult } from "@shared/onboarding/types";
+import { partnerTypeSchema, type PartnerType } from "@shared/admin/partnerTypes";
 
 /**
  * Who is signed in.
@@ -61,7 +62,8 @@ import type { OnboardingResult } from "@shared/onboarding/types";
 export type GymSession = {
   email: string;
   /** For display and for support calls. Never sent back as a parameter. */
-  gymId: string | null;
+  partnerId: string | null;
+  partnerType: PartnerType | null;
   role: string | null;
   gymStatus: string | null;
 };
@@ -83,7 +85,8 @@ export const GYM_SESSION_QUERY_KEY = ["gym-session"] as const;
  */
 type GymSessionResponse = {
   email?: unknown;
-  gymId?: unknown;
+  partnerId?: unknown;
+  partnerType?: unknown;
   role?: unknown;
   status?: unknown;
   sessionToken?: unknown;
@@ -108,7 +111,8 @@ export async function fetchGymSession(): Promise<GymSession | null> {
 export function asGymSession(body: GymSessionResponse | undefined, fallbackEmail: string): GymSession {
   return {
     email: typeof body?.email === "string" ? body.email : fallbackEmail,
-    gymId: typeof body?.gymId === "string" ? body.gymId : null,
+    partnerId: typeof body?.partnerId === "string" ? body.partnerId : null,
+    partnerType: partnerTypeSchema.safeParse(body?.partnerType).data ?? null,
     role: typeof body?.role === "string" ? body.role : null,
     gymStatus: typeof body?.status === "string" ? body.status : null,
   };

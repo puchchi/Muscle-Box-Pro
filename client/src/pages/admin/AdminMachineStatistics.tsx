@@ -57,7 +57,7 @@ type ReportId = (typeof REPORTS)[number]["id"];
 
 const reportOf = (raw: string | null): ReportId => (REPORTS.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
 
-type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; from: string; to: string; franchiseId: string; gymId: string };
+type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; from: string; to: string; franchiseId: string; partnerId: string };
 
 type Result = { report: "orders"; data: OrderStats } | { report: "sales"; data: SalesStats } | { report: "ads"; data: AdStats };
 
@@ -71,7 +71,7 @@ function toFilters(period: StatPeriod, d: Draft, report: ReportId): StatFilters 
     goodsName: report === "sales" ? d.goodsName.trim() || undefined : undefined,
     ad: report === "ads" ? d.ad.trim() || undefined : undefined,
     franchiseId: d.franchiseId || undefined,
-    gymId: d.gymId || undefined,
+    partnerId: d.partnerId || undefined,
   };
 }
 
@@ -106,10 +106,10 @@ function Statistics({ session }: { session: MachineViewer }) {
     goodsName: "",
     ad: "",
     franchiseId: "",
-    gymId: "",
+    partnerId: "",
     ...defaultRange(p, istToday(Date.now())),
   });
-  const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", gymId: search?.get("gymId") ?? "" });
+  const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", partnerId: search?.get("partnerId") ?? "" });
   const [draft, setDraft] = useState<Draft>(initial);
   const [filters, setFilters] = useState<StatFilters>(() => toFilters("day", initial(), report));
   const choices = useOwnerChoices();
@@ -249,9 +249,9 @@ function Statistics({ session }: { session: MachineViewer }) {
         <OwnerSelectFilters
           choices={choices}
           franchiseId={draft.franchiseId}
-          gymId={draft.gymId}
+          partnerId={draft.partnerId}
           onFranchise={set("franchiseId")}
-          onGym={set("gymId")}
+          onPartner={set("partnerId")}
         />
         {report === "sales" && <TextFilter label="Goods" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
         {report === "ads" && <TextFilter label="Program" value={draft.ad} onChange={set("ad")} testId="filter-ad" />}

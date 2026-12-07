@@ -49,7 +49,9 @@ const viewer = (can: Permission[], over: Partial<MachineViewer> = {}): MachineVi
   email: "asha@x.in",
   operatorId: null,
   franchiseId: null,
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(can),
   ...over,
 });

@@ -1,3 +1,4 @@
+import type { PartnerType } from "@shared/admin/partnerTypes";
 import * as z from "zod";
 import { fetchAdminGymList, type AdminReadResult } from "./adminApi";
 import { fetchAdminFranchiseList } from "./adminFranchiseApi";
@@ -48,8 +49,8 @@ export const fetchFranchiseNetwork = (franchiseId: string) =>
 const MAX_PAGES = 10;
 
 export type FranchiseTarget = { franchiseId: string; name: string };
-export type GymTarget = { gymId: string; name: string; franchiseId: string | null; franchiseName: string | null };
-export type OwnerChoices = { franchises: FranchiseTarget[]; gyms: GymTarget[] };
+export type PartnerTarget = { partnerId: string; partnerType: PartnerType; name: string; franchiseId: string | null; franchiseName: string | null };
+export type OwnerChoices = { franchises: FranchiseTarget[]; partners: PartnerTarget[] };
 
 type Page<T> = AdminReadResult<{ rows: T[]; nextCursor: string | null }>;
 
@@ -83,7 +84,7 @@ async function allFranchises(): Promise<AdminReadResult<(FranchiseTarget & { sta
   };
 }
 
-async function allGyms(hasMachine?: boolean): Promise<AdminReadResult<(GymTarget & { lifecycle: string | null })[]>> {
+async function allGyms(hasMachine?: boolean): Promise<AdminReadResult<(PartnerTarget & { lifecycle: string | null })[]>> {
   const result = await everyPage(async (cursor) => {
     const page = await fetchAdminGymList({ limit: 200, cursor, hasMachine });
     if (!page.ok) return page;
@@ -94,7 +95,8 @@ async function allGyms(hasMachine?: boolean): Promise<AdminReadResult<(GymTarget
     ok: true,
     data: byName(
       result.data.map((row) => ({
-        gymId: row.gymId,
+        partnerId: row.gymId,
+        partnerType: "gym" as const,
         name: row.tradeName || row.legalEntityName || row.gymId,
         franchiseId: row.franchiseId,
         franchiseName: row.franchiseName,
@@ -112,7 +114,7 @@ export async function fetchActiveFranchises(): Promise<AdminReadResult<Franchise
 
 export const OFFBOARDED_LIFECYCLES: ReadonlySet<string> = new Set(["terminated", "machine_recovered", "settled"]);
 
-export async function fetchGymsWithoutMachine(): Promise<AdminReadResult<GymTarget[]>> {
+export async function fetchGymsWithoutMachine(): Promise<AdminReadResult<PartnerTarget[]>> {
   const result = await allGyms(false);
   if (!result.ok) return result;
   return { ok: true, data: result.data.filter((g) => !g.lifecycle || !OFFBOARDED_LIFECYCLES.has(g.lifecycle)) };
@@ -126,7 +128,7 @@ export async function fetchOwnerChoices(): Promise<AdminReadResult<OwnerChoices>
     ok: true,
     data: {
       franchises: franchises.data.map(({ franchiseId, name }) => ({ franchiseId, name })),
-      gyms: gyms.data.map(({ gymId, name, franchiseId, franchiseName }) => ({ gymId, name, franchiseId, franchiseName })),
+      partners: gyms.data.map(({ partnerId, partnerType, name, franchiseId, franchiseName }) => ({ partnerId, partnerType, name, franchiseId, franchiseName })),
     },
   };
 }

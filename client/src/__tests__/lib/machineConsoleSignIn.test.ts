@@ -28,7 +28,7 @@ import {
 } from "@/lib/machineConsoleSignIn";
 import { forgetPartner, partnerHint, partnerPortals, rememberPartner } from "@/lib/partnerHint";
 
-const gymPortal = { type: "partner", email: "o@x.in", gymId: "g1", role: "owner", partnerDisplayName: "Iron Temple", status: "active", expiresAt: "2999-01-01T00:00:00.000Z" };
+const gymPortal = { type: "partner", email: "o@x.in", partnerId: "g1", partnerType: "gym", role: "owner", partnerDisplayName: "Iron Temple", status: "active", expiresAt: "2999-01-01T00:00:00.000Z" };
 const franchisePortal = { type: "franchise", email: "o@x.in", franchiseId: "f1", role: "owner", franchiseDisplayName: "Vardhan Ventures", expiresAt: "2999-01-01T00:00:00.000Z" };
 const operatorPortal = { type: "operator", operatorId: "op_mbp_01", email: null, name: "Ravi", role: "operator", franchiseId: null, machines: ["SN1"], expiresAt: null };
 
@@ -61,7 +61,7 @@ describe("one sign-in for every partner", () => {
           role: "partner",
           label: "Iron Temple",
           expiresAt: "2999-01-01T00:00:00.000Z",
-          session: { email: "o@x.in", gymId: "g1", role: "owner", gymStatus: "active" },
+          session: { email: "o@x.in", partnerId: "g1", partnerType: "gym", role: "owner", gymStatus: "active" },
         },
       ],
     });

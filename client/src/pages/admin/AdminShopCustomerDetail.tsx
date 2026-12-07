@@ -11,7 +11,7 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, Empty, Field, Fields, SuccessPanel } from "./AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
-import { GymLink, FranchiseLink } from "./machines/ownerBits";
+import { PartnerLink, FranchiseLink } from "./machines/ownerBits";
 import { CustomerBalance } from "./machines/CustomerBalance";
 import { ReasonDialog } from "./machines/ReasonDialog";
 import { WarningPanel } from "./machines/WarningPanel";
@@ -151,7 +151,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
                   )}
                   {c.joinedGymId && (
                     <span className="block text-xs">
-                      Gym <GymLink gymId={c.joinedGymId} name={null} />
+                      Gym <PartnerLink partnerId={c.joinedGymId} name={null} />
                     </span>
                   )}
                   {c.joinedFranchiseId && (

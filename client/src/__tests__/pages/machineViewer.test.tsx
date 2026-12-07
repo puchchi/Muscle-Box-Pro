@@ -21,7 +21,7 @@ beforeEach(() => {
 
 describe("useMachineGuard", () => {
   it("uses /me when the server has it", async () => {
-    const me = viewerSchema.parse({ role: "partner", name: "Gym", email: "g@x.in", franchiseId: null, gymId: "g1", can: ["machines.list.view"] });
+    const me = viewerSchema.parse({ role: "partner", name: "Gym", email: "g@x.in", franchiseId: null, partnerId: "g1", can: ["machines.list.view"] });
     mockViewer.mockResolvedValue({ ok: true, data: me });
     const { result } = renderHook(() => useMachineGuard());
     await waitFor(() => expect(result.current.state).toBe("ready"));

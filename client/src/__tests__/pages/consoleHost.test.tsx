@@ -30,7 +30,9 @@ const viewer = (can: Permission[]): MachineViewer => ({
   email: "f@x.in",
   operatorId: null,
   franchiseId: "f1",
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(can),
 });
 

@@ -4,7 +4,7 @@ import type { OnboardingError } from "@shared/onboarding/types";
 export const OWNER_STATE_LABEL: Record<OwnerState, string> = {
   stock: "MBP stock",
   franchise_unplaced: "Franchise, not placed",
-  placed: "At a gym",
+  placed: "Placed",
 };
 
 export const OWNER_REASON_LABEL: Record<string, string> = {
@@ -16,19 +16,19 @@ export const OWNER_REASON_LABEL: Record<string, string> = {
   migration: "Set up from existing records",
 };
 
-type OwnerNames = Pick<OwnerRef, "franchiseId" | "franchiseName" | "gymId" | "gymName">;
+type OwnerNames = Pick<OwnerRef, "franchiseId" | "franchiseName" | "partnerId" | "partnerName">;
 
-export const ownerGymName = (owner: Pick<OwnerRef, "gymId" | "gymName">) => owner.gymName ?? owner.gymId ?? "";
+export const ownerPartnerName = (owner: Pick<OwnerRef, "partnerId" | "partnerName">) => owner.partnerName ?? owner.partnerId ?? "";
 export const ownerFranchiseName = (owner: Pick<OwnerRef, "franchiseId" | "franchiseName">) => owner.franchiseName ?? owner.franchiseId ?? "";
 
 export function ownerLine(owner: OwnerNames | null): string {
-  if (!owner || (!owner.gymId && !owner.franchiseId)) return "MBP stock";
-  if (!owner.gymId) return `${ownerFranchiseName(owner)}, not placed`;
-  return owner.franchiseId ? `${ownerGymName(owner)} (${ownerFranchiseName(owner)})` : `${ownerGymName(owner)}`;
+  if (!owner || (!owner.partnerId && !owner.franchiseId)) return "MBP stock";
+  if (!owner.partnerId) return `${ownerFranchiseName(owner)}, not placed`;
+  return owner.franchiseId ? `${ownerPartnerName(owner)} (${ownerFranchiseName(owner)})` : `${ownerPartnerName(owner)}`;
 }
 
 export type PlacementDraft = {
-  gymId: string;
+  partnerId: string;
   model: string;
   serialNumber: string;
   valueInr: string;
@@ -36,13 +36,19 @@ export type PlacementDraft = {
   installationDate: string;
 };
 
-export function checkPlacement(draft: PlacementDraft): { errors: Record<string, string>; placement: GymPlacement | null } {
+export type Placement = Omit<GymPlacement, "model" | "valueInr"> & Partial<Pick<GymPlacement, "model" | "valueInr">>;
+
+// Only a partner with an agreement onboarding (a gym) carries model and value with the move.
+export function checkPlacement(draft: PlacementDraft, withDetails = true): { errors: Record<string, string>; placement: Placement | null } {
+  if (!withDetails) {
+    return draft.partnerId ? { errors: {}, placement: { partnerId: draft.partnerId } } : { errors: { partnerId: "Choose a partner." }, placement: null };
+  }
   const errors: Record<string, string> = {};
   const model = draft.model.trim();
   const serialNumber = draft.serialNumber.trim();
   const accessories = draft.accessories.trim();
   const value = draft.valueInr.trim().replace(/,/g, "");
-  if (!draft.gymId) errors.gymId = "Choose a gym.";
+  if (!draft.partnerId) errors.partnerId = "Choose a partner.";
   if (!model) errors.model = "Required.";
   else if (model.length > OWNER_LIMITS.model) errors.model = `Up to ${OWNER_LIMITS.model} characters.`;
   if (serialNumber.length > OWNER_LIMITS.serialNumber) errors.serialNumber = `Up to ${OWNER_LIMITS.serialNumber} characters.`;
@@ -56,7 +62,7 @@ export function checkPlacement(draft: PlacementDraft): { errors: Record<string, 
   return {
     errors,
     placement: {
-      gymId: draft.gymId,
+      partnerId: draft.partnerId,
       model,
       valueInr,
       ...(serialNumber ? { serialNumber } : {}),

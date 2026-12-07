@@ -10,7 +10,7 @@ import { Card, Empty, SuccessPanel } from "../AdminUi";
 import { WarningPanel } from "./WarningPanel";
 import { Cell, Col, formatIstStamp, Head, ProblemPanel, type Problem } from "./MachinesUi";
 import { MoveMachineDialog } from "./MoveMachineDialog";
-import { FranchiseLink, GymLink, OwnerCellText, OwnerPill } from "./ownerBits";
+import { FranchiseLink, OwnerCellText, OwnerPill, PartnerLink } from "./ownerBits";
 import { ownerLine, OWNER_REASON_LABEL } from "./ownerRules";
 import { useCan } from "./viewer";
 
@@ -28,8 +28,8 @@ function OwnerSummary({ machine }: { machine: Machine }) {
             <OwnerPill state={machine.ownerState} testId="owner-state" />
           </Row>
         )}
-        <Row label="Gym" testId="owner-gym">
-          {owner?.gymName ?? (owner?.gymId ? "A gym" : "Not placed")}
+        <Row label="Partner" testId="owner-partner">
+          {owner?.partnerName ?? (owner?.partnerId ? "A partner" : "Not placed")}
         </Row>
         <Row label="Franchise" testId="owner-franchise">
           {owner?.franchiseName ?? (owner?.franchiseId ? "A franchise" : "None")}
@@ -77,7 +77,7 @@ function ManageOwner({ machine, onChanged }: { machine: Machine; onChanged: () =
       {moved && <SuccessPanel testId="owner-moved">{moved}</SuccessPanel>}
       {data && !data.migrated && (
         <WarningPanel testId="owner-unmigrated">
-          This machine is at {owner?.gymName ?? "a gym"} but has no ownership record yet, so it can't be moved. It can be moved once
+          This machine is at {owner?.partnerName ?? "a partner"} but has no ownership record yet, so it can't be moved. It can be moved once
           the ownership migration has run.
         </WarningPanel>
       )}
@@ -107,13 +107,13 @@ function ManageOwner({ machine, onChanged }: { machine: Machine; onChanged: () =
               <Row label="Status">
                 <OwnerPill state={owner.ownerState} testId="owner-state" />
               </Row>
-              <Row label="Gym" testId="owner-gym">
-                {owner.gymId ? <GymLink gymId={owner.gymId} name={owner.gymName} className="text-foreground" /> : "Not placed"}
+              <Row label="Partner" testId="owner-partner">
+                {owner.partnerId ? <PartnerLink partnerId={owner.partnerId} name={owner.partnerName} className="text-foreground" /> : "Not placed"}
               </Row>
               <Row label="Franchise" testId="owner-franchise">
                 {owner.franchiseId ? (
                   <FranchiseLink franchiseId={owner.franchiseId} name={owner.franchiseName} className="text-foreground" />
-                ) : owner.gymId ? (
+                ) : owner.partnerId ? (
                   "None. The gym is MBP-direct."
                 ) : (
                   "None"

@@ -23,14 +23,14 @@ export function OwnerPill({ state, testId }: { state: OwnerState; testId?: strin
   );
 }
 
-type OwnerNames = { gymId: string | null; gymName: string | null; franchiseId: string | null; franchiseName: string | null };
+type OwnerNames = { partnerId: string | null; partnerName: string | null; franchiseId: string | null; franchiseName: string | null };
 
 export function OwnerCellText({ owner, empty = "MBP stock" }: { owner: OwnerNames | null; empty?: string }) {
-  if (!owner || (!owner.gymId && !owner.franchiseId)) return <span className="text-muted-foreground">{empty}</span>;
+  if (!owner || (!owner.partnerId && !owner.franchiseId)) return <span className="text-muted-foreground">{empty}</span>;
   return (
     <span className="block min-w-0">
-      {owner.gymId ? (
-        <GymLink gymId={owner.gymId} name={owner.gymName} className="font-medium text-foreground" />
+      {owner.partnerId ? (
+        <PartnerLink partnerId={owner.partnerId} name={owner.partnerName} className="font-medium text-foreground" />
       ) : (
         <span className="text-muted-foreground">Not placed</span>
       )}
@@ -43,11 +43,11 @@ export function OwnerCellText({ owner, empty = "MBP stock" }: { owner: OwnerName
   );
 }
 
-export function GymLink({ gymId, name, className = "" }: { gymId: string; name: string | null; className?: string }) {
-  if (useViewer().role !== "admin") return <span className={className}>{name ?? "A gym"}</span>;
+export function PartnerLink({ partnerId, name, className = "" }: { partnerId: string; name: string | null; className?: string }) {
+  if (useViewer().role !== "admin") return <span className={className}>{name ?? "A partner"}</span>;
   return (
-    <Link href={`/admin/gyms/${encodeURIComponent(gymId)}`} className={`hover:text-primary hover:underline ${className}`}>
-      {name ?? <span className="font-mono text-xs">{gymId}</span>}
+    <Link href={`/admin/partners/${encodeURIComponent(partnerId)}`} className={`hover:text-primary hover:underline ${className}`}>
+      {name ?? <span className="font-mono text-xs">{partnerId}</span>}
     </Link>
   );
 }
@@ -66,7 +66,7 @@ export function useOwnerChoices(): OwnerChoices | null {
   useEffect(() => {
     let current = true;
     fetchOwnerChoices().then((result) => {
-      if (current) setChoices(result.ok ? result.data : { franchises: [], gyms: [] });
+      if (current) setChoices(result.ok ? result.data : { franchises: [], partners: [] });
     });
     return () => {
       current = false;
@@ -78,15 +78,15 @@ export function useOwnerChoices(): OwnerChoices | null {
 export function OwnerSelectFilters({
   choices,
   franchiseId,
-  gymId,
+  partnerId,
   onFranchise,
-  onGym,
+  onPartner,
 }: {
   choices: OwnerChoices | null;
   franchiseId: string;
-  gymId: string;
+  partnerId: string;
   onFranchise: (franchiseId: string) => void;
-  onGym: (gymId: string) => void;
+  onPartner: (partnerId: string) => void;
 }) {
   const all = choices ? "All" : "Loading…";
   const withMissing = (options: { value: string; label: string }[], value: string) =>
@@ -101,11 +101,11 @@ export function OwnerSelectFilters({
         testId="filter-franchise"
       />
       <SelectFilter
-        label="Gym"
-        value={gymId}
-        onChange={onGym}
-        options={[{ value: "", label: all }, ...withMissing((choices?.gyms ?? []).map((g) => ({ value: g.gymId, label: g.name })), gymId)]}
-        testId="filter-gym"
+        label="Partner"
+        value={partnerId}
+        onChange={onPartner}
+        options={[{ value: "", label: all }, ...withMissing((choices?.partners ?? []).map((p) => ({ value: p.partnerId, label: p.name })), partnerId)]}
+        testId="filter-partner"
       />
     </>
   );

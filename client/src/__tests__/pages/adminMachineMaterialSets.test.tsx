@@ -36,7 +36,9 @@ const viewer = (can: Permission[], role: ViewerRole = "admin"): MachineViewer =>
   email: "a@x.in",
   operatorId: null,
   franchiseId: null,
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(can),
 });
 

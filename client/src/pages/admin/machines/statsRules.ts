@@ -80,7 +80,7 @@ export const ordersCsv = (orders: readonly Order[]): string =>
       o.deviceExtNo,
       o.machineName,
       o.sn,
-      o.gymName ?? o.gymId,
+      o.partnerName ?? o.partnerId,
       o.franchiseName ?? o.franchiseId,
       o.goodsName,
       money(o.amountInr),

@@ -52,10 +52,10 @@ type Draft = {
   from: string;
   to: string;
   franchiseId: string;
-  gymId: string;
+  partnerId: string;
 };
 
-const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", from: "", to: "", franchiseId: "", gymId: "" };
+const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", from: "", to: "", franchiseId: "", partnerId: "" };
 
 function toFilters(d: Draft): OrderFilters {
   return {
@@ -67,7 +67,7 @@ function toFilters(d: Draft): OrderFilters {
     from: d.from || undefined,
     to: d.to || undefined,
     franchiseId: d.franchiseId || undefined,
-    gymId: d.gymId || undefined,
+    partnerId: d.partnerId || undefined,
   };
 }
 
@@ -76,7 +76,7 @@ function Orders({ session }: { session: MachineViewer }) {
   const [draft, setDraft] = useState<Draft>(() => ({
     ...EMPTY,
     franchiseId: search?.get("franchiseId") ?? "",
-    gymId: search?.get("gymId") ?? "",
+    partnerId: search?.get("partnerId") ?? "",
   }));
   const [filters, setFilters] = useState<OrderFilters>(() => toFilters(draft));
   const choices = useOwnerChoices();
@@ -177,9 +177,9 @@ function Orders({ session }: { session: MachineViewer }) {
         <OwnerSelectFilters
           choices={choices}
           franchiseId={draft.franchiseId}
-          gymId={draft.gymId}
+          partnerId={draft.partnerId}
           onFranchise={set("franchiseId")}
-          onGym={set("gymId")}
+          onPartner={set("partnerId")}
         />
         <FilterRange>
           <TextFilter label="From" type="datetime-local" value={draft.from} onChange={set("from")} testId="filter-from" />
