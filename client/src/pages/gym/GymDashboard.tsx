@@ -195,7 +195,7 @@ function neverInstalled(machine: GymPortalSnapshot["machine"]): boolean {
   return machine.status === "allocated" || machine.installationDate === null;
 }
 
-export default function GymDashboard() {
+export default function GymDashboard({ viewAs = false }: { viewAs?: boolean } = {}) {
   const router = useRouter();
 
   /**
@@ -218,10 +218,11 @@ export default function GymDashboard() {
   const signedOut = !isCheckingSession && !session;
 
   useEffect(() => {
-    if (signedOut) router.replace("/login");
-  }, [signedOut, router]);
+    if (signedOut && !viewAs) router.replace("/login");
+  }, [signedOut, viewAs, router]);
 
   async function handleSignOut() {
+    if (viewAs) return;
     // The call goes first and its result is not checked: only the server can expire an
     // `HttpOnly` cookie, and a gym who has pressed Sign out on a shared office machine
     // must leave the screen either way. `removeQueries`, not `invalidateQueries` — the
@@ -259,11 +260,11 @@ export default function GymDashboard() {
   // which is both wrong and unactionable.
   const sessionGone = isError && isSessionGone(error);
   useEffect(() => {
-    if (sessionGone) router.replace("/login");
-  }, [sessionGone, router]);
+    if (sessionGone && !viewAs) router.replace("/login");
+  }, [sessionGone, viewAs, router]);
 
   // An office, mall or wellness center has no agreement or payout figures: its dashboard is the console.
-  const consoleOnly = session?.partnerType != null && !hasOnboarding(session.partnerType);
+  const consoleOnly = !viewAs && session?.partnerType != null && !hasOnboarding(session.partnerType);
   useEffect(() => {
     if (consoleOnly) router.replace(consoleHref("partner"));
   }, [consoleOnly, router]);
@@ -272,6 +273,16 @@ export default function GymDashboard() {
   // nobody. `sessionGone` and `signedOut` share this branch because the redirect they
   // trigger has not landed yet. Only a cold entry reaches this; arriving from the login
   // form, the session is already in the cache and the first thing on screen is the portal.
+  if (viewAs && (signedOut || sessionGone)) {
+    return (
+      <PortalChrome email={null}>
+        <p className="text-sm text-muted-foreground" data-testid="view-as-no-portal">
+          This partner has no portal to show.
+        </p>
+      </PortalChrome>
+    );
+  }
+
   if (isCheckingSession || signedOut || sessionGone || consoleOnly) {
     return (
       <PortalChrome email={null}>
@@ -285,7 +296,7 @@ export default function GymDashboard() {
   // strips the header is a page you can only leave with the back button.
   if (isPending) {
     return (
-      <PortalChrome email={email} onSignOut={handleSignOut}>
+      <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
         <PortalLoading />
       </PortalChrome>
     );
@@ -293,14 +304,14 @@ export default function GymDashboard() {
 
   if (isError || !snapshot) {
     return (
-      <PortalChrome email={email} onSignOut={handleSignOut}>
+      <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
         <PortalError error={error} onRetry={() => refetch()} isRetrying={isFetching} />
       </PortalChrome>
     );
   }
 
   return (
-    <PortalChrome email={email} onSignOut={handleSignOut}>
+    <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
       <PortalContent snapshot={snapshot} />
     </PortalChrome>
   );

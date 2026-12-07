@@ -48,6 +48,7 @@
  * and nothing else.
  */
 
+import { isViewAsReadOnly, viewAsHeaders, viewAsReadOnlyMessage } from "./viewAs";
 import { ONBOARDING_STEPS } from "@shared/onboarding/types";
 import type {
   OnboardingError,
@@ -436,7 +437,7 @@ async function rawRequest(
     return { kind: "network" };
   }
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...viewAsHeaders() };
   // The handle wins. Both credentials travel in `Authorization`, and where a caller has
   // supplied a handle that route is handle-authenticated — `POST /gym/account` is the one
   // that can plausibly be reached with both a stored sandbox session and a set-password
@@ -501,6 +502,8 @@ async function rawRequest(
   if (response.status === 401 && usesBearerSession) forgetBearerSession();
 
   const retryAfter = response.status === 429 ? Number(response.headers.get("Retry-After")) : NaN;
+  // A write refused while viewing as a partner is said in those words, not as a missing permission.
+  if (response.status === 403 && isViewAsReadOnly(body)) body = { code: "forbidden", message: viewAsReadOnlyMessage() };
   return { kind: "status", status: response.status, body, ...(retryAfter > 0 ? { retryAfter } : {}) };
 }
 

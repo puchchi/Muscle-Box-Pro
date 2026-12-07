@@ -1,5 +1,6 @@
 "use client";
 
+import { currentViewAs } from "@/lib/viewAs";
 import { hasOnboarding } from "@shared/admin/partnerTypes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -109,8 +110,9 @@ const shopConfigured = apiBaseUrl("shopAdmin") !== null;
 const allows = (viewer: MachineViewer, needs: NavItem["needs"]) =>
   needs === undefined || (Array.isArray(needs) ? needs : [needs]).some((p) => viewer.can.has(p));
 
+// Those pages sit outside the console, so a view-as session leaves them out rather than send the admin to a sign-in.
 const visibleGroups = (viewer: MachineViewer) => [
-  ...(PORTAL_GROUPS[viewer.role] ? [PORTAL_GROUPS[viewer.role]!] : []),
+  ...(PORTAL_GROUPS[viewer.role] && !currentViewAs() ? [PORTAL_GROUPS[viewer.role]!] : []),
   ...GROUPS.map((g) => ({
     label: g.label,
     items: (g.items as ReadonlyArray<NavItem>)
@@ -273,7 +275,15 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
   const newFeedback = useNewFeedbackCount(session.can.has("feedback.view"));
   const groups = visibleGroups(session);
   const allowed = !gate || canOpen(session, section, needs);
-  const back = session.role === "partner" && session.partnerType && !hasOnboarding(session.partnerType) ? null : BACK_LINK[session.role];
+  const viewing = currentViewAs();
+  const hasPortal = session.role === "partner" && (session.partnerType === null || session.partnerType === "gym");
+  const back = viewing
+    ? hasPortal
+      ? { href: `/admin/partners/${encodeURIComponent(viewing.partnerId)}/view/portal`, label: "Back to the portal" }
+      : null
+    : session.role === "partner" && session.partnerType && !hasOnboarding(session.partnerType)
+      ? null
+      : BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));

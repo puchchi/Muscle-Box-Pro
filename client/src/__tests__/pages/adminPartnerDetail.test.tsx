@@ -175,6 +175,19 @@ describe("the partner page", () => {
     expect(screen.queryByTestId("button-resend-invite")).not.toBeInTheDocument();
   });
 
+  it("offers to view as the partner, and its portal only when it is a gym", async () => {
+    api.fetchPartner.mockResolvedValue({ ok: true, data: { partner: partner({ partnerId: "p1", name: "Acme HQ" }), inviteSent: false } });
+    const { unmount } = render(<AdminPartnerDetail partnerId="p1" />);
+    expect(await screen.findByTestId("link-view-as-console")).toHaveAttribute("href", "/admin/partners/p1/view/console");
+    expect(screen.getByTestId("link-view-as-console")).toHaveTextContent("View as Acme HQ");
+    expect(screen.queryByTestId("link-view-as-portal")).not.toBeInTheDocument();
+    unmount();
+
+    api.fetchPartner.mockResolvedValue({ ok: true, data: { partner: partner({ partnerId: "g1", partnerType: "gym", hasOnboarding: true }), inviteSent: false } });
+    render(<AdminPartnerDetail partnerId="g1" />);
+    expect(await screen.findByTestId("link-view-as-portal")).toHaveAttribute("href", "/admin/partners/g1/view/portal");
+  });
+
   it("shows the server's reason when the partner cannot load", async () => {
     api.fetchPartner.mockResolvedValue({ ok: false, error: { code: "network", message: "Not found" }, issues: [] });
     render(<AdminPartnerDetail partnerId="p1" />);

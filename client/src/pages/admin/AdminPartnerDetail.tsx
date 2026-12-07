@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchPartner } from "@/lib/partnersApi";
 import { hasOnboarding, isHostType } from "@shared/admin/partnerTypes";
@@ -77,6 +79,21 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
             </h1>
             <PartnerTypePill type={partner.partnerType} testId="partner-type" />
             <PartnerStatusPill status={partner.status} testId="partner-status" />
+            <div className="ml-auto flex gap-2">
+              <Button asChild variant="outline" size="sm" className="rounded-xl cursor-pointer">
+                <Link href={`/admin/partners/${encodeURIComponent(partner.partnerId)}/view/console`} data-testid="link-view-as-console">
+                  <Eye className="h-4 w-4" aria-hidden />
+                  View as {partner.name || "partner"}
+                </Link>
+              </Button>
+              {partner.partnerType === "gym" && (
+                <Button asChild variant="outline" size="sm" className="rounded-xl cursor-pointer">
+                  <Link href={`/admin/partners/${encodeURIComponent(partner.partnerId)}/view/portal`} data-testid="link-view-as-portal">
+                    Portal
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
         ) : (
           <h1 className="font-display text-2xl font-black tracking-tight text-foreground">{problem ? "Partner" : "Loading…"}</h1>

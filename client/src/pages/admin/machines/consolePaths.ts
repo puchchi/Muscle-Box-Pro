@@ -1,3 +1,4 @@
+import { viewAsBase } from "@/lib/viewAs";
 import type { ViewerRole } from "@shared/admin/viewerSchema";
 
 export const CONSOLE_BASE: Record<ViewerRole, string> = {
@@ -14,7 +15,7 @@ export const signInPageFor = (role: ViewerRole): string => (role === "admin" ? A
 export const FORGOT_PASSWORD_PAGE = "/forgot-password";
 
 export function consoleHref(role: ViewerRole, path = "/"): string {
-  const base = CONSOLE_BASE[role];
+  const base = viewAsBase(role) ?? CONSOLE_BASE[role];
   if (path === "/" || path === "") return base;
   return path.startsWith("/?") ? `${base}${path.slice(1)}` : `${base}${path}`;
 }

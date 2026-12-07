@@ -94,6 +94,9 @@ export const PERMISSIONS = [
   "apps.view",
   "apps.edit",
   "apps.approve.edit",
+  "partners.view",
+  "partners.edit",
+  "partners.viewAs.edit",
   "materialSets.view",
   "materialSets.edit",
 ] as const;

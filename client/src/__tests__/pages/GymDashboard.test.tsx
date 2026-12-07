@@ -167,7 +167,7 @@ const NO_TRADING_DATA = {
  * can decline to retry a rejected session, and a `useQuery` option beats a default. Hence
  * `retryDelay: 0`: without it the failure tests sit through exponential backoff.
  */
-function renderPortal({ cachedSession }: { cachedSession?: unknown } = {}) {
+function renderPortal({ cachedSession, viewAs }: { cachedSession?: unknown; viewAs?: boolean } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 } },
   });
@@ -176,7 +176,7 @@ function renderPortal({ cachedSession }: { cachedSession?: unknown } = {}) {
   if (cachedSession !== undefined) client.setQueryData(["gym-session"], cachedSession);
   return render(
     <QueryClientProvider client={client}>
-      <GymDashboard />
+      <GymDashboard viewAs={viewAs} />
     </QueryClientProvider>,
   );
 }
@@ -240,6 +240,21 @@ describe("GymDashboard", () => {
     renderPortal();
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/partner/dashboard/console"));
     expect(screen.queryByTestId("card-payout")).not.toBeInTheDocument();
+  });
+
+  it("viewed by an admin, never redirects, never offers sign-out, and says so when there is no portal", async () => {
+    mockFetchSession.mockResolvedValue(null);
+    renderPortal({ viewAs: true });
+    expect(await screen.findByTestId("view-as-no-portal")).toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("viewed by an admin, shows the partner's figures without a sign-out button", async () => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType: "office" });
+    renderPortal({ viewAs: true });
+    await waitFor(() => screen.getByTestId("card-payout"));
+    expect(screen.queryByRole("button", { name: /sign out/i })).not.toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   it("keeps a gym on its portal", async () => {
