@@ -181,6 +181,7 @@ export const availableGoodsSchema = z.object({
       image: imageSchema,
     }),
   ),
+  hiddenBecauseOfSet: count.optional().transform((v) => v ?? 0),
 });
 
 export const stockSlotSchema = z.object({
@@ -314,6 +315,11 @@ export const goodSchema = z.object({
   modelId: z.string(),
   image: imageSchema,
   recipe: z.array(recipeLineSchema),
+  materialSetId: z.string().nullable().optional(),
+  materialSet: z
+    .object({ setId: z.string().min(1), name: z.string(), isGlobal: z.boolean().optional().transform((v) => v === true) })
+    .nullable()
+    .optional(),
   tagline: z.string().optional().transform((v) => v ?? ""),
   nutrition: z
     .array(z.object({ name: z.string(), value: z.string() }))

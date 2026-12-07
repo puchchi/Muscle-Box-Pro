@@ -13,6 +13,8 @@ vi.mock("@/lib/adminMachineApi", async (importOriginal) => {
   return {
     contentTypeOf: actual.contentTypeOf,
     fetchMaterials: mockFetchMaterials,
+    fetchMaterialSets: vi.fn(async () => ({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] })),
+    fetchSetMaterials: vi.fn(),
     uploadGoodsPicture: vi.fn(),
     uploadMachineFile: mockUpload,
     fetchGoods: mockFetchGoods,

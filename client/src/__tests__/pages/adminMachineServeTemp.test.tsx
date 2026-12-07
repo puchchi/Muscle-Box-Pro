@@ -9,6 +9,8 @@ const { mockFetchMaterials, mockFetchGoods, mockFetchModels } = vi.hoisted(() =>
 }));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchMaterials: mockFetchMaterials,
+  fetchMaterialSets: vi.fn(async () => ({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] })),
+  fetchSetMaterials: vi.fn(),
   uploadGoodsPicture: vi.fn(),
   fetchGoods: mockFetchGoods,
   fetchModels: mockFetchModels,

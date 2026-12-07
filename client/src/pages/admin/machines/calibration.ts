@@ -1,9 +1,13 @@
-import type { Material } from "@shared/admin/machinesSchema";
+import type { Good, Material } from "@shared/admin/machinesSchema";
 
 export const MIN_GRAMS_PER_UNIT = 0.0001;
 export const MAX_GRAMS_PER_UNIT = 1000;
 
 export const needsConstant = (rawType: string): boolean => /powder|sugar/i.test(rawType);
+
+// A recipe built on a set other than the shared one; null for the shared set or a backend without sets.
+export const recipeSetOf = (good: Pick<Good, "materialSet"> | null | undefined): { setId: string; name: string } | null =>
+  good?.materialSet && !good.materialSet.isGlobal ? { setId: good.materialSet.setId, name: good.materialSet.name } : null;
 
 export const gramsPerUnitOf = (material: Pick<Material, "gramsPerUnit"> | undefined): number | null =>
   typeof material?.gramsPerUnit === "number" && material.gramsPerUnit > 0 ? material.gramsPerUnit : null;

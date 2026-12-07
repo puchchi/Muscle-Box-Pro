@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { fetchMaterials, uploadGoodsPicture, type MachineCall } from "@/lib/adminMachineApi";
+import { fetchMaterials, fetchMaterialSets, fetchSetMaterials, uploadGoodsPicture, type MachineCall } from "@/lib/adminMachineApi";
 import type { GoodInput, RecipeLineInput, ServeTemp } from "@shared/admin/machines";
-import type { Good, GoodMedia, MachineModel, Material } from "@shared/admin/machinesSchema";
+import type { Good, GoodMedia, MachineModel, Material, MaterialSet } from "@shared/admin/machinesSchema";
 import { Card, SuccessPanel } from "../AdminUi";
 import { FormRow, hasTwoDecimalsAtMost, IconButton, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { GoodsPicture, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } from "./MachinesUi";
@@ -13,7 +13,7 @@ import { checkDetails, detailsDraftOf, draftErrorsOf, PayScreenDetails, type Det
 import { ComingSoonField } from "./ComingSoonField";
 import { GoodsGallery, MAX_GALLERY } from "./GoodsGallery";
 import { ServeTempField } from "./ServeTempField";
-import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, unitsFromGrams } from "./calibration";
+import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, needsConstant, recipeSetOf, unitsFromGrams } from "./calibration";
 
 const MAX_LINES = 20;
 const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
@@ -87,6 +87,7 @@ export function validateGood(
   serveTemp: ServeTemp | null = null,
   comingSoon = false,
   media: Pick<GoodMedia, "url">[] = [],
+  materialSetId?: string | null,
 ): { errors: Record<string, string>; input: GoodInput | null; sent: ReturnType<typeof checkDetails>["sent"] } {
   const checkedDetails = checkDetails(details);
   const errors: Record<string, string> = { ...checkedDetails.errors };
@@ -135,6 +136,9 @@ export function validateGood(
     };
     out[field] = amount ?? 0;
     const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
+    if (materialSetId && material && field === "qty" && needsConstant(material.rawType) && perUnit === null) {
+      errors[`${at}.qty`] = `Calibrate ${material.name} in this set first.`;
+    }
     if (perUnit !== null && amount !== null && !Number.isNaN(amount) && amount > 0) {
       out.qty = unitsFromGrams(amount, perUnit);
       out.grams = amount;
@@ -156,6 +160,7 @@ export function validateGood(
       modelId: values.modelId,
       image: { url: image! },
       recipe,
+      ...(materialSetId !== undefined ? { materialSetId } : {}),
       ...checkedDetails.details,
       serveTemp,
       comingSoon,
@@ -195,6 +200,8 @@ export function GoodEditor({
   const [media, setMedia] = useState<GoodMedia[]>(() => good?.media ?? []);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [sets, setSets] = useState<MaterialSet[]>([]);
+  const [setId, setSetId] = useState(() => recipeSetOf(good)?.setId ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
@@ -204,11 +211,16 @@ export function GoodEditor({
 
   useEffect(() => {
     if (!values.modelId) return;
-    fetchMaterials(values.modelId).then((result) => {
+    fetchMaterialSets(values.modelId).then((result) => setSets(result.ok ? result.data.items : []));
+  }, [values.modelId]);
+
+  useEffect(() => {
+    if (!values.modelId) return;
+    (setId ? fetchSetMaterials(setId) : fetchMaterials(values.modelId)).then((result) => {
       if (result.ok) setMaterials(result.data.items);
       else setProblem(problemOf(result));
     });
-  }, [values.modelId]);
+  }, [values.modelId, setId]);
 
   useEffect(() => {
     setLines((ls) =>
@@ -259,7 +271,7 @@ export function GoodEditor({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setSaved(null);
-    const checked = validateGood(values, lines, image, materials, details, serveTemp, comingSoon, media);
+    const checked = validateGood(values, lines, image, materials, details, serveTemp, comingSoon, media, sets.length > 0 ? setId || null : undefined);
     setErrors(checked.errors);
     if (!checked.input) {
       setProblem({ message: "Some fields need fixing.", issues: [] });
@@ -310,12 +322,27 @@ export function GoodEditor({
                 value={values.modelId}
                 onChange={(value) => {
                   set("modelId")(value);
+                  setSetId("");
                   setLines(linesOf(null));
                 }}
                 options={models.map((m) => ({ value: m.id, label: m.name }))}
                 disabled={!creating}
               />
             </FormRow>
+            {sets.length > 0 && (
+              <FormRow
+                label="Material set"
+                htmlFor="materialSetId"
+                hint="Which powders and calibrations this recipe uses. It can be listed only on machines whose partner uses the same set."
+              >
+                <NativeSelect
+                  id="materialSetId"
+                  value={setId}
+                  onChange={setSetId}
+                  options={sets.map((s) => ({ value: s.isGlobal ? "" : s.setId, label: s.isGlobal ? "Global (shared)" : s.name }))}
+                />
+              </FormRow>
+            )}
             <FormRow label="Name" htmlFor="name" error={errors.name}>
               <TextInput id="name" value={values.name} onChange={set("name")} />
             </FormRow>
@@ -388,6 +415,15 @@ export function GoodEditor({
         }
         testId="card-recipe"
       >
+        {sets.length > 0 && (
+          <p className="px-4 pt-3 text-xs text-muted-foreground sm:px-5" data-testid="recipe-set">
+            Material set{" "}
+            <span className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 font-semibold text-foreground">
+              {sets.find((s) => s.setId === setId)?.name ?? "Global (shared)"}
+            </span>
+            . Powder grams convert with this set&apos;s calibrations.
+          </p>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-secondary/30">

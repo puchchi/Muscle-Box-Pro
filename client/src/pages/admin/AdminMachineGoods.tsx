@@ -18,6 +18,7 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { ComingSoonPill } from "./machines/ComingSoonField";
 import { RatingLink } from "./machines/RatingLink";
+import { recipeSetOf } from "./machines/calibration";
 import { SERVE_TEMP_LABEL } from "./machines/ServeTempField";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
@@ -58,6 +59,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("goodsLibrary.edit");
   const [models, setModels] = useState<MachineModel[]>([]);
   const [rows, setRows] = useState<Good[]>([]);
+  const showSet = rows.some((good) => recipeSetOf(good) !== null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -225,6 +227,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           <Col>Number</Col>
           <Col align="right">Price</Col>
           <Col>Model</Col>
+          {showSet && <Col>Material set</Col>}
           <Col align="right">Listed on</Col>
           <Col>Details</Col>
           <Col>Served</Col>
@@ -236,7 +239,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={11} loading={loading} />
+            <NoData colSpan={showSet ? 12 : 11} loading={loading} />
           ) : (
             rows.map((good) => {
               const editHref = `/goods/${encodeURIComponent(good.goodsId)}`;
@@ -277,6 +280,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                   <Cell className="font-mono text-xs text-muted-foreground">{good.no}</Cell>
                   <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(good.priceInr)}</Cell>
                   <Cell className="whitespace-nowrap">{modelName(good.modelId)}</Cell>
+                  {showSet && (
+                    <Cell className="whitespace-nowrap text-muted-foreground">
+                      <span data-testid={`set-${good.goodsId}`}>{recipeSetOf(good)?.name ?? "Global"}</span>
+                    </Cell>
+                  )}
                   <Cell align="right" className="whitespace-nowrap tabular-nums">
                     <span data-testid={`listed-count-${good.goodsId}`}>{good.machinesListed}</span>
                     <span className="text-muted-foreground"> {good.machinesListed === 1 ? "machine" : "machines"}</span>

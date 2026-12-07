@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event";
 const { mockFetchMaterials } = vi.hoisted(() => ({ mockFetchMaterials: vi.fn() }));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchMaterials: mockFetchMaterials,
+  fetchMaterialSets: vi.fn(async () => ({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] })),
+  fetchSetMaterials: vi.fn(),
   uploadGoodsPicture: vi.fn(),
 }));
 

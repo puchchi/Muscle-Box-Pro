@@ -457,6 +457,7 @@ function GoodsPicker({
   onAdded: (count: number) => void;
 }) {
   const [goods, setGoods] = useState<AvailableGood[] | null>(null);
+  const [hidden, setHidden] = useState(0);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [problem, setProblem] = useState<Problem | null>(null);
   const [adding, setAdding] = useState(false);
@@ -467,8 +468,10 @@ function GoodsPicker({
     setPicked(new Set());
     setProblem(null);
     fetchAvailableGoods(sn).then((result) => {
-      if (result.ok) setGoods(result.data.items);
-      else setProblem(problemOf(result));
+      if (result.ok) {
+        setGoods(result.data.items);
+        setHidden(result.data.hiddenBecauseOfSet);
+      } else setProblem(problemOf(result));
     });
   }, [open, sn]);
 
@@ -509,6 +512,11 @@ function GoodsPicker({
       }
     >
       <ProblemPanel problem={problem} testId="goods-picker-error" />
+      {hidden > 0 && (
+        <p className="text-xs text-muted-foreground" data-testid="goods-picker-hidden">
+          {hidden} recipe{hidden === 1 ? " is" : "s are"} not shown because {hidden === 1 ? "it uses" : "they use"} a different material set from this machine&apos;s.
+        </p>
+      )}
       <DataTable testId="goods-picker-table">
         <Head>
           <Col />

@@ -91,6 +91,7 @@ export type GoodInput = {
   modelId: string;
   image: { url: string } | null;
   recipe: RecipeLineInput[];
+  materialSetId?: string | null;
   tagline: string;
   nutrition: { name: string; value: string }[];
   ingredients: string[];
