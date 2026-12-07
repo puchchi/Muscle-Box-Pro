@@ -10,7 +10,6 @@ import {
   BarChart3,
   Boxes,
   ClipboardList,
-  FlaskConical,
   Container,
   CupSoda,
   FileText,
@@ -90,7 +89,6 @@ const GROUPS = [
     items: [
       { href: "/goods", label: "Goods library", id: "goods", icon: Package, needs: "goodsLibrary.view" },
       { href: "/materials", label: "Materials", id: "materials", icon: Boxes, needs: "materials.view" },
-      { href: "/powders", label: "Powders", id: "powders", icon: FlaskConical, needs: "powders.view" },
       { href: "/discounts", label: "Discounts", id: "discounts", icon: Percent, needs: "discounts.view" },
       { href: "/new-products", label: "New products", id: "newProducts", icon: Sparkles, needs: "newProducts.view" },
     ],

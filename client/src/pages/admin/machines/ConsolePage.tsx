@@ -46,7 +46,6 @@ const ENTRIES: Record<string, Entry> = {
   operators: { Component: page(() => import("../AdminMachineOperators")) },
   orders: { Component: page(() => import("../AdminMachineOrders")) },
   order: { Component: page(() => import("../AdminMachineOrderDetail")), props: (p) => ({ orderId: p.orderId }) },
-  powders: { Component: page(() => import("../AdminMachinePowders")) },
   qr: { Component: page(() => import("../AdminMachineQr")) },
   "redeem-codes": { Component: page(() => import("../AdminMachineRedeemCodes")) },
   "redeem-code-new": { Component: page(() => import("../AdminMachineRedeemCodeNew")) },

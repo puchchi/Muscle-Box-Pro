@@ -194,10 +194,6 @@ export const stockSlotSchema = z.object({
   warnCapacity: z.number(),
   residueQty: z.number(),
   low: z.boolean(),
-  // Grams per unit in force for this jar. `powder` is the machine's own choice for the jar; null means the model's default.
-  // Both are absent from a backend that predates per-machine powders.
-  gramsPerUnit: z.number().nullable().optional(),
-  powder: z.object({ powderId: z.string().min(1), name: z.string() }).nullable().optional(),
 });
 
 export const stockSchema = z.object({ items: z.array(stockSlotSchema) });
@@ -210,24 +206,6 @@ const restockChangeSchema = z.object({
   add: z.number(),
   after: z.number(),
 });
-
-export const powderSchema = z.object({
-  powderId: z.string().min(1),
-  name: z.string(),
-  rawType: z.string(),
-  gramsPerUnit: z.number().positive(),
-  capacity: z.number().positive(),
-  itemId: z.string().nullable().optional().transform((v) => v ?? null),
-  active: z.boolean().optional().transform((v) => v ?? true),
-  machines: count.optional().transform((v) => v ?? 0),
-  version: z.number().int().min(0),
-  updatedAt: instant,
-  updatedBy: actor,
-});
-
-export const powdersSchema = z.object({ items: z.array(powderSchema) });
-
-export const powderEnvelopeSchema = z.object({ powder: powderSchema, machinesUpdated: count.optional() });
 
 export const restockResultSchema = z.object({
   changes: z.array(restockChangeSchema),
@@ -663,7 +641,6 @@ export type MachineGood = z.infer<typeof machineGoodSchema>;
 export type MachineGoods = z.infer<typeof machineGoodsSchema>;
 export type AvailableGood = z.infer<typeof availableGoodsSchema>["items"][number];
 export type StockSlot = z.infer<typeof stockSlotSchema>;
-export type Powder = z.infer<typeof powderSchema>;
 export type RestockResult = z.infer<typeof restockResultSchema>;
 export type RestockHistory = z.infer<typeof restockHistorySchema>;
 export type RestockEvent = RestockHistory["items"][number];

@@ -65,7 +65,7 @@ describe("Machine menu groups", () => {
       ["machines", "statistics", "logs", "operators", "apps"],
       ["orders", "shopOrders", "customers", "redeemCodes", "feedback"],
       ["inventory", "costs", "assets"],
-      ["goods", "materials", "powders", "discounts", "newProducts"],
+      ["goods", "materials", "discounts", "newProducts"],
       ["ads", "voices", "qr"],
     ]);
     expect(within(groups[4]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");

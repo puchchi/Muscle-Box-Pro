@@ -1,5 +1,7 @@
 # Different powder in the same jar on different machines: backend requirements
 
+**Superseded 2026-12-07 by material sets** ([partners-backend-requirements.md](partners-backend-requirements.md) track B). Do not build this.
+
 Frontend contract for item 4 of `dashboard-changes-2026-12.md`. Written 2026-12-05. Builds on
 [powder-grams-backend-requirements.md](powder-grams-backend-requirements.md): the grams-per-unit
 constant has to exist first.
