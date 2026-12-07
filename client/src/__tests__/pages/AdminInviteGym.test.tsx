@@ -72,7 +72,7 @@ function stubClipboard(): void {
 }
 
 import AdminInviteGym from "@/pages/admin/AdminInviteGym";
-import { inviteHrefForLead } from "@/pages/admin/gymInviteLink";
+import { inviteHrefForLead, inviteHrefForPartner } from "@/pages/admin/gymInviteLink";
 
 const SESSION = {
   email: "ops@muscleboxpro.com",
@@ -337,6 +337,36 @@ const DEMO_LEAD = {
 function arrivingFromDemoRequest(): void {
   mockSearchParams.current = inviteHrefForLead(DEMO_LEAD).split("?")[1];
 }
+
+describe("AdminInviteGym, continuing a draft partner", () => {
+  const draft = { partnerId: "p_gym_1", name: "Iron Temple", email: "owner@iron.in", phone: "9876543210" };
+
+  it("opens with what the partner holds, shows no enquiry panel, and sends the partner's id", async () => {
+    mockCreateGym.mockResolvedValue({ ok: true, data: CREATED });
+    mockSearchParams.current = inviteHrefForPartner(draft).split("?")[1];
+    render(<AdminInviteGym />);
+    const user = userEvent.setup();
+
+    expect(await screen.findByTestId("input-details.tradeName")).toHaveValue("Iron Temple");
+    expect(screen.getByTestId("input-details.noticesEmail")).toHaveValue("owner@iron.in");
+    expect(screen.getByTestId("input-details.noticesPhone")).toHaveValue("9876543210");
+    expect(screen.queryByTestId("gym-invite-source")).toBeNull();
+
+    await user.click(screen.getByTestId("button-create-gym"));
+    await waitFor(() => expect(mockCreateGym).toHaveBeenCalled());
+    expect(mockCreateGym.mock.calls[0][0]).toMatchObject({ partnerId: "p_gym_1" });
+  });
+
+  it("sends no partner id for a fresh invite", async () => {
+    mockCreateGym.mockResolvedValue({ ok: true, data: CREATED });
+    render(<AdminInviteGym />);
+    const user = userEvent.setup();
+    await fillEverything(user);
+    await user.click(screen.getByTestId("button-create-gym"));
+    await waitFor(() => expect(mockCreateGym).toHaveBeenCalled());
+    expect("partnerId" in mockCreateGym.mock.calls[0][0]).toBe(false);
+  });
+});
 
 describe("AdminInviteGym, arriving from a demo request", () => {
   it("fills the trade name and contact fields", async () => {

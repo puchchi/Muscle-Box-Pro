@@ -204,7 +204,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminFranchiseInviteRes
     setIsSubmitting(true);
     try {
       const parsed = adminFranchiseInviteFormSchema.parse(values);
-      const response = await createFranchise(toAdminFranchiseInviteBody(parsed));
+      const response = await createFranchise({ ...toAdminFranchiseInviteBody(parsed), ...(prefill.partnerId ? { partnerId: prefill.partnerId } : {}) });
       if (!response.ok) {
         if (response.error.fieldErrors) {
           for (const [field, message] of Object.entries(response.error.fieldErrors)) {

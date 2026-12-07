@@ -250,7 +250,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
     setServerError(null);
     setIsSubmitting(true);
     try {
-      const response = await createGym(toAdminInviteBody(values));
+      const response = await createGym({ ...toAdminInviteBody(values), ...(prefill.partnerId ? { partnerId: prefill.partnerId } : {}) });
       if (!response.ok) {
         if (response.error.fieldErrors) {
           for (const [field, message] of Object.entries(response.error.fieldErrors)) {

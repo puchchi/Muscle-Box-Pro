@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchPartner } from "@/lib/partnersApi";
+import { hasOnboarding } from "@shared/admin/partnerTypes";
 import type { Partner } from "@shared/admin/partners";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
@@ -14,14 +15,16 @@ import { PartnerProfileTab } from "./partners/PartnerProfileTab";
 import { PartnerLoginTab } from "./partners/PartnerLoginTab";
 import { PartnerMachinesTab } from "./partners/PartnerMachinesTab";
 import { PartnerMaterialSetTab } from "./partners/PartnerMaterialSetTab";
+import { PartnerOnboardingTab } from "./partners/PartnerOnboardingTab";
 
-export type PartnerTab = "profile" | "machines" | "material-set" | "login";
+export type PartnerTab = "profile" | "machines" | "material-set" | "onboarding" | "login";
 
-export function tabsFor(_partner: Pick<Partner, "partnerType">): { id: PartnerTab; label: string }[] {
+export function tabsFor(partner: Pick<Partner, "partnerType">): { id: PartnerTab; label: string }[] {
   return [
     { id: "profile", label: "Profile" },
     { id: "machines", label: "Machines" },
     { id: "material-set", label: "Material set" },
+    ...(hasOnboarding(partner.partnerType) ? [{ id: "onboarding" as const, label: "Onboarding" }] : []),
     { id: "login", label: "Login" },
   ];
 }
@@ -97,6 +100,9 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
           </TabsContent>
           <TabsContent value="material-set">
             <PartnerMaterialSetTab partner={partner} onChanged={setPartner} />
+          </TabsContent>
+          <TabsContent value="onboarding">
+            <PartnerOnboardingTab partner={partner} />
           </TabsContent>
           <TabsContent value="login">
             <PartnerLoginTab partner={partner} onChanged={setPartner} />

@@ -31,6 +31,7 @@ const PARAM = {
   tier: "tier",
   applicant: "applicant",
   company: "company",
+  partnerId: "partnerId",
 } as const;
 
 export type ConvertibleApplication = {
@@ -65,7 +66,15 @@ export type InviteSource = {
 export type InvitePrefill = {
   defaults: AdminFranchiseInviteFormInput;
   source: InviteSource | null;
+  partnerId: string | null;
 };
+
+// A draft partner continues its onboarding here: the form opens with what it already holds and sends its id.
+export function inviteHrefForPartner(partner: { partnerId: string; name: string; email: string; phone: string }): string {
+  const params = new URLSearchParams({ [PARAM.partnerId]: partner.partnerId, [PARAM.email]: partner.email, [PARAM.applicant]: partner.name });
+  if (partner.phone.trim()) params.set(PARAM.phone, partner.phone.trim());
+  return `/admin/franchises/new?${params.toString()}`;
+}
 
 /**
  * Read the link, falling back to a blank Territory invite.
@@ -80,7 +89,20 @@ export type InvitePrefill = {
  */
 export function invitePrefillFrom(params: URLSearchParams | null): InvitePrefill {
   const applicationId = params?.get(PARAM.application)?.trim() ?? "";
-  if (applicationId === "") return { defaults: inviteDefaults("territory"), source: null };
+  const partnerId = params?.get(PARAM.partnerId)?.trim() || null;
+  if (applicationId === "" && partnerId) {
+    return {
+      defaults: {
+        ...inviteDefaults("territory"),
+        contactName: params?.get(PARAM.applicant)?.trim() ?? "",
+        noticesEmail: params?.get(PARAM.email)?.trim() ?? "",
+        noticesPhone: params?.get(PARAM.phone)?.trim() ?? "",
+      },
+      source: null,
+      partnerId,
+    };
+  }
+  if (applicationId === "") return { defaults: inviteDefaults("territory"), source: null, partnerId: null };
 
   const tier = params?.get(PARAM.tier)?.trim() ?? "";
   const known = FRANCHISE_TIERS.some((entry) => entry.id === tier);
@@ -101,5 +123,6 @@ export function invitePrefillFrom(params: URLSearchParams | null): InvitePrefill
       applicantName,
       company: company === "" ? null : company,
     },
+    partnerId,
   };
 }

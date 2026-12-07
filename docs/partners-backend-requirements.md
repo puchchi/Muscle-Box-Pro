@@ -83,7 +83,7 @@ Rules:
 5. **Gym and franchise through this route** are step one of their onboarding. The route creates the record
    from name, email and phone in status `draft` and sends nothing. The existing onboarding routes then
    continue on the same id: set terms and machine value, send the onboarding invite, verify payment, activate,
-   exactly as they do now. They accept an existing `partnerId` instead of creating the record. The invite goes
+   exactly as they do now. The one-shot creates (`POST /admin/gyms`, the franchise create) take an optional `partnerId` in the body: with it they continue that draft (same id, name, email and phone kept, terms and invite added) instead of creating a record, and answer `409` if the partner is not a draft of that type. The invite goes
    out only when that flow sends it, with the terms in it.
 6. The full one-shot creates (`POST /admin/gyms` with details, terms and machine; the franchise create) stay
    and now create a partner of that type, so an admin can use either path. The machine side renames `gymId` to

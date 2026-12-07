@@ -15,6 +15,7 @@ const PARAM = {
   name: "name",
   location: "location",
   message: "message",
+  partnerId: "partnerId",
 } as const;
 
 export type ConvertibleLead = {
@@ -47,7 +48,15 @@ export type GymInvitePrefill = {
   noticesEmail: string;
   noticesPhone: string;
   source: GymInviteSource | null;
+  partnerId: string | null;
 };
+
+// A draft partner continues its onboarding here: the form opens with what it already holds and sends its id.
+export function inviteHrefForPartner(partner: { partnerId: string; name: string; email: string; phone: string }): string {
+  const params = new URLSearchParams({ [PARAM.partnerId]: partner.partnerId, [PARAM.email]: partner.email, [PARAM.tradeName]: partner.name });
+  if (partner.phone.trim()) params.set(PARAM.phone, partner.phone.trim());
+  return `/admin/gyms/new?${params.toString()}`;
+}
 
 /**
  * Read the link, falling back to a blank invite.
@@ -58,16 +67,20 @@ export type GymInvitePrefill = {
  */
 export function gymInvitePrefillFrom(params: URLSearchParams | null): GymInvitePrefill {
   const email = params?.get(PARAM.email)?.trim() ?? "";
-  if (email === "") return { tradeName: "", noticesEmail: "", noticesPhone: "", source: null };
+  if (email === "") return { tradeName: "", noticesEmail: "", noticesPhone: "", source: null, partnerId: null };
 
+  const partnerId = params?.get(PARAM.partnerId)?.trim() || null;
   return {
+    partnerId,
     tradeName: params?.get(PARAM.tradeName)?.trim() ?? "",
     noticesEmail: email,
     noticesPhone: params?.get(PARAM.phone)?.trim() ?? "",
-    source: {
-      writtenBy: params?.get(PARAM.name)?.trim() ?? "",
-      location: params?.get(PARAM.location)?.trim() || null,
-      message: params?.get(PARAM.message)?.trim() || null,
-    },
+    source: partnerId
+      ? null
+      : {
+          writtenBy: params?.get(PARAM.name)?.trim() ?? "",
+          location: params?.get(PARAM.location)?.trim() || null,
+          message: params?.get(PARAM.message)?.trim() || null,
+        },
   };
 }

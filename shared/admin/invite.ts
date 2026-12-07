@@ -232,6 +232,8 @@ export type AdminInviteBody = {
     valueInr: number;
   };
   invitedByName?: string;
+  /** The draft partner this onboarding continues, when it started from the Partners page. */
+  partnerId?: string;
 };
 
 /**
