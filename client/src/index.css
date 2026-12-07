@@ -246,6 +246,9 @@
    * and every autofilled field on a dark surface came out white-on-#E8F0FE. The other two
    * declarations were never contested, but they carry it too: they are one effect, and
    * losing half of it is what made the bug look like a colour choice.
+   *
+   * The field's focus ring is a `box-shadow` too, so it rides along in the list. Redrawing it as an
+   * outline instead put a second line beside the field's own border.
    */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
@@ -254,23 +257,12 @@
   textarea:-webkit-autofill:hover,
   textarea:-webkit-autofill:focus,
   select:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+    -webkit-box-shadow:
+      0 0 0 1000px hsl(var(--background)) inset,
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000) !important;
     -webkit-text-fill-color: hsl(var(--foreground)) !important;
     caret-color: hsl(var(--foreground)) !important;
-  }
-
-  /*
-   * The focus ring on a field is `focus-visible:ring-1`, which Tailwind renders as a `box-shadow` —
-   * so the `!important` shadow above erases it and an autofilled field would take focus with nothing
-   * to show for it. An outline is a separate property and cannot be clobbered by a shadow. Both
-   * declarations need `!important`: `Input`, `Textarea` and `SelectTrigger` carry
-   * `focus-visible:outline-none`, which is the utilities layer winning again.
-   */
-  input:-webkit-autofill:focus-visible,
-  textarea:-webkit-autofill:focus-visible,
-  select:-webkit-autofill:focus-visible {
-    outline: 2px solid hsl(var(--ring)) !important;
-    outline-offset: 2px !important;
   }
 
   /*
