@@ -3,7 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CupSoda, Dumbbell, FileText, Inbox, LayoutDashboard, MessageSquare, Store, type LucideIcon } from "lucide-react";
+import { Building2, CupSoda, FileText, Inbox, LayoutDashboard, MessageSquare, type LucideIcon } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { ADMIN_SESSION_QUERY_KEY, signOutAsAdmin, type AdminSession } from "@/lib/adminSession";
 import { forgetVerifiedSession } from "./useAdminGuard";
@@ -56,7 +56,7 @@ export function AdminHost({ children }: { children: React.ReactNode }) {
 function AdminFrame({ session, children }: { session: AdminSession | null; children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const handleSignOut = useAdminSignOut();
-  const current = SECTIONS.find(({ href, exact }) => (exact ? pathname === href : pathname.startsWith(href)));
+  const current = SECTIONS.find((section) => isActive(section, pathname));
 
   return (
     <div className={session ? "dark theme-console min-h-screen bg-background text-foreground lg:flex" : "contents"}>
@@ -84,8 +84,8 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
             aria-label="Admin"
             className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:overflow-visible lg:py-4"
           >
-            {SECTIONS.map(({ href, label, testId, icon, exact }) => (
-              <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact}>
+            {SECTIONS.map(({ href, label, testId, icon, exact, also }) => (
+              <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact} also={also}>
                 {label}
               </NavLink>
             ))}
@@ -145,10 +145,14 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
   );
 }
 
-const SECTIONS: ReadonlyArray<{ href: string; label: string; testId: string; icon: LucideIcon; exact?: boolean }> = [
+type Section = { href: string; label: string; testId: string; icon: LucideIcon; exact?: boolean; also?: readonly string[] };
+
+const isActive = ({ href, exact, also }: Pick<Section, "href" | "exact" | "also">, pathname: string) =>
+  (exact ? pathname === href : pathname.startsWith(href)) || (also ?? []).some((prefix) => pathname.startsWith(prefix));
+
+const SECTIONS: ReadonlyArray<Section> = [
   { href: "/admin", label: "Overview", testId: "link-overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/gyms", label: "Gyms", testId: "link-gyms", icon: Dumbbell },
-  { href: "/admin/franchises", label: "Franchises", testId: "link-franchises", icon: Store },
+  { href: "/admin/partners", label: "Partners", testId: "link-partners", icon: Building2, also: ["/admin/gyms", "/admin/franchises"] },
   { href: "/admin/inbox", label: "Inbox", testId: "link-inbox", icon: Inbox },
   { href: "/admin/leads", label: "Enquiries", testId: "link-leads", icon: MessageSquare },
   { href: "/admin/documents", label: "Documents", testId: "link-documents", icon: FileText },
@@ -187,6 +191,7 @@ function NavLink({
   testId,
   icon: Icon,
   exact = false,
+  also,
   children,
 }: {
   href: string;
@@ -194,9 +199,10 @@ function NavLink({
   testId: string;
   icon: LucideIcon;
   exact?: boolean;
+  also?: readonly string[];
   children: React.ReactNode;
 }) {
-  const active = exact ? pathname === href : pathname.startsWith(href);
+  const active = isActive({ href, exact, also }, pathname);
   return (
     <Link
       href={href}

@@ -145,9 +145,9 @@ describe("The admin layout", () => {
     );
     const aside = container.querySelector("aside");
     expect(aside).not.toBeNull();
-    expect(screen.getByTestId("link-gyms")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("link-partners")).toHaveAttribute("aria-current", "page");
     expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Admin");
-    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Gyms");
+    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Partners");
     expect(screen.getByTestId("link-site-home")).toHaveAttribute("href", "/");
 
     pathname.value = "/admin/leads";
@@ -158,7 +158,7 @@ describe("The admin layout", () => {
     );
     expect(container.querySelector("aside")).toBe(aside);
     expect(screen.getByTestId("link-leads")).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId("link-gyms")).not.toHaveAttribute("aria-current");
+    expect(screen.getByTestId("link-partners")).not.toHaveAttribute("aria-current");
     expect(screen.getByText("leads page")).toBeInTheDocument();
   });
 
@@ -170,7 +170,7 @@ describe("The admin layout", () => {
       </AdminHost>,
     );
     expect(container.querySelectorAll("aside")).toHaveLength(1);
-    expect(screen.queryByTestId("link-gyms")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("link-partners")).not.toBeInTheDocument();
 
     rerender(
       <AdminHost>

@@ -58,7 +58,7 @@ Partner {
 | --- | --- |
 | `GET /admin/partners` | Query `type`, `q` (name, email, phone), `status`, `cursor`, `pageSize`. Rows: `{partnerId, partnerType, name, email, phone, status, machineCount, features, materialSet: {setId, name} \| null, franchise: {franchiseId, name} \| null, hasOnboarding, createdAt}`. Gyms and franchises appear alongside the new types. |
 | `POST /admin/partners` | `{partnerType, name, email, phone, sendInvite?: boolean (default true), franchiseId?: string \| null}` returns `{partner, inviteSent}`. Hosts: status `invited`, invite sent. Gym and franchise: status `draft`, no invite, `sendInvite` ignored (see rule 5). |
-| `GET /admin/partners/{partnerId}` | `{partner}` plus `invite: {state, sentAt, expiresAt}` and `ownershipVersion`. |
+| `GET /admin/partners/{partnerId}` | `{partner}`, where `partner` also carries `invite: {state, sentAt, expiresAt} \| null`, `ownershipVersion`, `updatedAt` and `updatedBy`. Every write below answers the same `{partner}` shape. |
 | `PATCH /admin/partners/{partnerId}` | `{name?, email?, phone?, franchiseId?, expectedVersion}` returns `{partner}`. |
 | `PUT /admin/partners/{partnerId}/features` | `{features: FeatureKey[], expectedVersion}` returns `{partner}`. Unknown or onboarding key: `422`. Franchise: `409 not_supported`. |
 | `PUT /admin/partners/{partnerId}/material-set` | `{setId: string \| null, expectedVersion}` returns `{partner, machinesUpdated, goodsUnlisted}`. See B5. |
