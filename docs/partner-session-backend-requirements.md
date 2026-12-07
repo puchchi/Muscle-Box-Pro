@@ -15,7 +15,7 @@ server no longer knows it.
 The hint is only as long as the session. Today a gym or franchise session is 12 hours and does not
 refresh, so "30 days" is really 12 hours until this is done.
 
-- Gym and franchise sessions: cookie `Max-Age` and token expiry of 30 days (`mbp_gym`,
+- Gym and franchise sessions: cookie `Max-Age` and token expiry of 30 days (`mbp_partner`,
   `mbp_franchise`). Admin and operator sessions stay as they are.
 - Return `expiresAt` (ISO) from `GET /gym/session` and the gym portal in `POST /login`, as the franchise routes
   already do, so the frontend hint can follow it exactly.

@@ -69,52 +69,61 @@ Backend agent takes both tracks in the order of its doc. Frontend builds against
 
 ## Frontend todo
 
+Status 2026-12-07: built, with the following left as they were.
+
+- `/admin/gyms` and `/admin/franchises` list pages still exist beside Partners. The nav shows Partners only.
+- The static `AdminGymDashboard` mirror on the gym detail page is kept. View-as renders the real portal.
+- View-as Portal is for gyms only. A franchise is viewed through its console only, because the franchise portal needs its own session data.
+- The backend must allow the `X-View-As-Partner` request header (CORS) and answer a write sent with it with `403 view_as_read_only`.
+- Set materials show "Differs from global" per powder, not per field.
+- Decisions D5 to D8 are assumed, not confirmed.
+
 ### Track A: Partners
 
-- [ ] **Rename `gymId` to `partnerId`** in `shared/admin/ownership.ts`, `gyms.ts`, the machines schema and filters, the viewer, the franchise network card and their tests, in the same release as the backend. Owner moves use `{to: "partner", partnerId}`. Drop fixtures and tests that exist only to cover old data.
-- [ ] **Rename role, cookie and URLs** in the same release as backend A8: `ViewerRole` `gym` to `partner`, `CONSOLE_BASE`, `signedInHome`, `ROLE_LABEL` and `BACK_LINK` (labels by `partnerType`), `machineConsoleSignIn` (`findSignedInRole`, `selectPortal`, the chooser), `gymSession` and `gymPortalApi` to `partner*` against `/partner/session` and `/partner/portal`. Move `app/gym/dashboard/**` to `app/partner/dashboard/**` and `app/gym/set-password` to `app/partner/set-password`; update the layouts, every link, `robots.txt`, `next.config.mjs`, `README.md`, the franchise guide capture script and the docs. Keep `app/gym/onboarding` and `app/gym/deposit-return`. No redirects.
-- [ ] **Shared contract** `shared/admin/partners.ts` and `partnersSchema.ts`: `PARTNER_TYPES`, labels, `Partner`, `PartnerListRow`, `PartnerFeature` catalog entry, create and patch inputs with Zod (name, email, phone rules shared with the gym form), feature keys.
-- [ ] **API** `client/src/lib/partnersApi.ts`: list, get, create, patch, resend invite, disable, set features, set material set, assign and unassign machine. Mock until the backend ships.
-- [ ] **Nav**: "Partners" replaces Gyms and Franchises in `AdminShell` `SECTIONS`. `/admin/gyms` and `/admin/franchises` list pages redirect to `/admin/partners?type=`. Their detail pages stay, linked from the partner's Record tab.
-- [ ] **Partners list** `app/admin/partners/page.tsx`: type filter chips, search, status, machine count, enabled features, set. Skeleton, empty and error states per `docs/design.md`.
-- [ ] **Add partner** `/admin/partners/new`: type, name, email, phone, and for hosts "Send invite now" (default on). One screen, no steps. Duplicate email shows the server's sentence. For gym and franchise it creates the `draft` and lands on the detail page's **Onboarding** tab, where the existing terms, deposit, machine value and invite forms (`AdminInviteGym`, `AdminInviteFranchise` content) continue on that id. They are reused, not rewritten.
-- [ ] **Partner detail** `/admin/partners/[partnerId]` tabs:
+- [x] **Rename `gymId` to `partnerId`** in `shared/admin/ownership.ts`, `gyms.ts`, the machines schema and filters, the viewer, the franchise network card and their tests, in the same release as the backend. Owner moves use `{to: "partner", partnerId}`. Drop fixtures and tests that exist only to cover old data.
+- [x] **Rename role, cookie and URLs** in the same release as backend A8: `ViewerRole` `gym` to `partner`, `CONSOLE_BASE`, `signedInHome`, `ROLE_LABEL` and `BACK_LINK` (labels by `partnerType`), `machineConsoleSignIn` (`findSignedInRole`, `selectPortal`, the chooser), `gymSession` and `gymPortalApi` to `partner*` against `/partner/session` and `/partner/portal`. Move `app/gym/dashboard/**` to `app/partner/dashboard/**` and `app/gym/set-password` to `app/partner/set-password`; update the layouts, every link, `robots.txt`, `next.config.mjs`, `README.md`, the franchise guide capture script and the docs. Keep `app/gym/onboarding` and `app/gym/deposit-return`. No redirects.
+- [x] **Shared contract** `shared/admin/partners.ts` and `partnersSchema.ts`: `PARTNER_TYPES`, labels, `Partner`, `PartnerListRow`, `PartnerFeature` catalog entry, create and patch inputs with Zod (name, email, phone rules shared with the gym form), feature keys.
+- [x] **API** `client/src/lib/partnersApi.ts`: list, get, create, patch, resend invite, disable, set features, set material set, assign and unassign machine. Mock until the backend ships.
+- [x] **Nav**: "Partners" replaces Gyms and Franchises in `AdminShell` `SECTIONS`. `/admin/gyms` and `/admin/franchises` list pages redirect to `/admin/partners?type=`. Their detail pages stay, linked from the partner's Record tab.
+- [x] **Partners list** `app/admin/partners/page.tsx`: type filter chips, search, status, machine count, enabled features, set. Skeleton, empty and error states per `docs/design.md`.
+- [x] **Add partner** `/admin/partners/new`: type, name, email, phone, and for hosts "Send invite now" (default on). One screen, no steps. Duplicate email shows the server's sentence. For gym and franchise it creates the `draft` and lands on the detail page's **Onboarding** tab, where the existing terms, deposit, machine value and invite forms (`AdminInviteGym`, `AdminInviteFranchise` content) continue on that id. They are reused, not rewritten.
+- [x] **Partner detail** `/admin/partners/[partnerId]` tabs:
   - Profile: edit name, email, phone. Email change warns that the person is signed out and re-invited.
   - Machines: assigned list, **Assign machine** picker (machines in MBP stock, search by serial), unassign (moves back to stock) with a confirm. A gym takes one machine and asks for the placement value, model and installation date as today; the other types take many and ask for nothing.
   - Features: one switch per catalog entry with its description and what it unlocks. Save as one call. Everything off by default.
   - Material set: select (Global by default), shows what changes (name, constants) and warns that goods that no longer match are unlisted.
   - Onboarding: for gym and franchise only, the existing detail content (terms, deposit, machine value, agreement, payout, offboarding). Hidden for the other types.
   - Login: invite state, resend, disable and enable.
-- [ ] **Strings by type.** `partnerTypeLabel` drives `ROLE_LABEL.gym`, `BACK_LINK`, the console top bar, the sign-in chooser and the portal headings: "Your gym", "Your office", "Your mall". No raw "gym" left in shared console chrome.
-- [ ] **Viewer**: `viewerSchema` gains optional `partnerType`, `partnerName`, `features`, `viewAs`. Add permissions `partners.view`, `partners.edit`, `partners.viewAs.edit`, `materialSets.view`, `materialSets.edit` to `PERMISSIONS` in the backend's order. Remove `powders.view`, `powders.edit`, `stock.powder.edit`.
-- [ ] **Console nav for partners**: items already key on `needs`, so a partner sees Goods, Materials, Discounts, Ads and so on exactly when `can` says so. Verify each page degrades for a partner (own rows only, no fleet-wide controls, no admin-only columns).
-- [ ] **Tests**: schemas, create form validation, features save, a partner viewer with features shows the extra nav items and a plain gym does not, strings per type.
+- [x] **Strings by type.** `partnerTypeLabel` drives `ROLE_LABEL.gym`, `BACK_LINK`, the console top bar, the sign-in chooser and the portal headings: "Your gym", "Your office", "Your mall". No raw "gym" left in shared console chrome.
+- [x] **Viewer**: `viewerSchema` gains optional `partnerType`, `partnerName`, `features`, `viewAs`. Add permissions `partners.view`, `partners.edit`, `partners.viewAs.edit`, `materialSets.view`, `materialSets.edit` to `PERMISSIONS` in the backend's order. Remove `powders.view`, `powders.edit`, `stock.powder.edit`.
+- [x] **Console nav for partners**: items already key on `needs`, so a partner sees Goods, Materials, Discounts, Ads and so on exactly when `can` says so. Verify each page degrades for a partner (own rows only, no fleet-wide controls, no admin-only columns).
+- [x] **Tests**: schemas, create form validation, features save, a partner viewer with features shows the extra nav items and a plain gym does not, strings per type.
 
 ### Track A3: View as
 
-- [ ] "View as partner" on the detail page, admin only (`partners.viewAs.edit`). Two entries: **Console** and **Portal** (only for partners with onboarding).
-- [ ] Route `/admin/partners/[partnerId]/view/[[...console]]` mounting the existing `ConsoleHost` with the viewer from `GET /me` sent with the header. Its own `QueryClientProvider`, so nothing mixes with the admin's cache, cleared on exit.
-- [ ] Header: `apiClient` takes the header from a `ViewAsProvider` (module state set on mount, cleared on unmount). No other code path sets it.
-- [ ] `CONSOLE_BASE` becomes context-aware (`ConsoleBaseContext`) so `consoleHref` inside view-as stays inside it. Links that leave the console are inert or open the partner's real path in the same view-as.
-- [ ] Persistent banner on every page: "Viewing as Gym_1. Read only." with an Exit button. Buttons stay visible, because "exactly what they see" is the point. A rejected write shows "You are viewing as Gym_1. Nothing can be changed here." instead of the raw error.
-- [ ] Portal view: extract the data part of `GymDashboard` from its session, sign-in redirect and sign-out, so it renders from the view-as response. Replace the static `AdminGymDashboard` mirror with it.
-- [ ] Tests: header is set only inside the provider and gone after exit, a 403 `view_as_read_only` becomes the banner message, links stay inside the prefix.
+- [x] "View as partner" on the detail page, admin only (`partners.viewAs.edit`). Two entries: **Console** and **Portal** (only for partners with onboarding).
+- [x] Route `/admin/partners/[partnerId]/view/[[...console]]` mounting the existing `ConsoleHost` with the viewer from `GET /me` sent with the header. Its own `QueryClientProvider`, so nothing mixes with the admin's cache, cleared on exit.
+- [x] Header: `apiClient` takes the header from a `ViewAsProvider` (module state set on mount, cleared on unmount). No other code path sets it.
+- [x] `CONSOLE_BASE` becomes context-aware (`ConsoleBaseContext`) so `consoleHref` inside view-as stays inside it. Links that leave the console are inert or open the partner's real path in the same view-as.
+- [x] Persistent banner on every page: "Viewing as Gym_1. Read only." with an Exit button. Buttons stay visible, because "exactly what they see" is the point. A rejected write shows "You are viewing as Gym_1. Nothing can be changed here." instead of the raw error.
+- [x] Portal view: extract the data part of `GymDashboard` from its session, sign-in redirect and sign-out, so it renders from the view-as response. Replace the static `AdminGymDashboard` mirror with it.
+- [x] Tests: header is set only inside the provider and gone after exit, a 403 `view_as_read_only` becomes the banner message, links stay inside the prefix.
 
 ### Track B: Material sets and calibration
 
-- [ ] **Drop consume rate**: remove the column, field and `expendRate` from payloads on the Materials page. Backend relaxes the requirement (see its doc); until then send `expendRate: 0`. Remove from docs/design copy and tests.
-- [ ] **Calibration in Edit powder**: replace the single-test helper (`CalibrationTest`) with three rows, each "Units sent" and "Grams weighed", then a read-only **Calibration** line ("0.41 g per unit"). Needs 3 filled rows to enable Save of a new calibration. Warn when the tests disagree by more than 10 percent ("Test 2 is far from the others. Weigh it again."). Shows the saved tests when reopened, with who and when.
-- [ ] `constantFromTest` becomes `constantFromTests(tests)`: sum of grams over sum of units, rounded to 4 decimals, null when fewer than 3 valid rows. Same function the backend uses, same fixtures in both test suites.
-- [ ] **Sets UI** on the Materials page: a set switcher (Global first), **New set** dialog (name, copy from Global, optional partner to assign), rename, delete (refused with the server's reason when assigned or used). Each set shows its partners as chips. Creating a set never needs a partner.
-- [ ] Non-global sets: position, jar number, type and unit are locked (hardware), name, capacity, warning level, stock-item link and calibration are editable. A "Same as global" marker per field and a reset per powder.
-- [ ] **Recipe editor**: a **Material set** select at the top (default Global). Grams to units uses that set's calibration ("= 98 units on the machine"). A powder with no calibration in the chosen set blocks Save with the reason. Changing the set recomputes units and says so.
-- [ ] **Where the set shows**: a chip on the goods list and the recipe editor header, shown once more than one set exists. Machine Goods "Add goods" offers only goods whose set matches the machine, with a line saying why others are hidden.
-- [ ] **Remove**: Powders page, per-jar powder selector on the Stock tab, `powder` fields in `stockSlotSchema`, `powderSchema`, `AdminMachinePowders.tsx`, `adminMachinePowders.test.tsx`, and the Powders nav item. The Stock tab shows the set name beside the powder name only when the machine's set is not global.
-- [ ] **Tests**: calibration worked example (20 units giving 8, 8.4 and 8.2 g is 0.41; 40 g is 98 units), fewer than 3 rows, spread warning, create set with and without partner, recipe set change, listing filter, global behaviour unchanged against a backend with no sets (nothing new appears).
+- [x] **Drop consume rate**: remove the column, field and `expendRate` from payloads on the Materials page. Backend relaxes the requirement (see its doc); until then send `expendRate: 0`. Remove from docs/design copy and tests.
+- [x] **Calibration in Edit powder**: replace the single-test helper (`CalibrationTest`) with three rows, each "Units sent" and "Grams weighed", then a read-only **Calibration** line ("0.41 g per unit"). Needs 3 filled rows to enable Save of a new calibration. Warn when the tests disagree by more than 10 percent ("Test 2 is far from the others. Weigh it again."). Shows the saved tests when reopened, with who and when.
+- [x] `constantFromTest` becomes `constantFromTests(tests)`: sum of grams over sum of units, rounded to 4 decimals, null when fewer than 3 valid rows. Same function the backend uses, same fixtures in both test suites.
+- [x] **Sets UI** on the Materials page: a set switcher (Global first), **New set** dialog (name, copy from Global, optional partner to assign), rename, delete (refused with the server's reason when assigned or used). Each set shows its partners as chips. Creating a set never needs a partner.
+- [x] Non-global sets: position, jar number, type and unit are locked (hardware), name, capacity, warning level, stock-item link and calibration are editable. A "Same as global" marker per field and a reset per powder.
+- [x] **Recipe editor**: a **Material set** select at the top (default Global). Grams to units uses that set's calibration ("= 98 units on the machine"). A powder with no calibration in the chosen set blocks Save with the reason. Changing the set recomputes units and says so.
+- [x] **Where the set shows**: a chip on the goods list and the recipe editor header, shown once more than one set exists. Machine Goods "Add goods" offers only goods whose set matches the machine, with a line saying why others are hidden.
+- [x] **Remove**: Powders page, per-jar powder selector on the Stock tab, `powder` fields in `stockSlotSchema`, `powderSchema`, `AdminMachinePowders.tsx`, `adminMachinePowders.test.tsx`, and the Powders nav item. The Stock tab shows the set name beside the powder name only when the machine's set is not global.
+- [x] **Tests**: calibration worked example (20 units giving 8, 8.4 and 8.2 g is 0.41; 40 g is 98 units), fewer than 3 rows, spread warning, create set with and without partner, recipe set change, listing filter, global behaviour unchanged against a backend with no sets (nothing new appears).
 
 ### Docs to update when done
 
-`docs/machine-access-matrix.md` (partner features, view-as), `docs/design.md` (calibration rows, partner list), `docs/dashboard-changes-2026-12.md` (items 3 and 4), `docs/gym-onboarding.md` (quick create vs agreement flow).
+Done: `docs/machine-access-matrix.md`, `docs/design.md`, `docs/gym-onboarding.md`, `docs/dashboard-changes-2026-12.md`.
 
 ## Open risks
 

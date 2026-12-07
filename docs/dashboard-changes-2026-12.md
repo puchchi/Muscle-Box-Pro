@@ -5,6 +5,8 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 
 ## Status
 
+*2026-12-07:* items 3 and 4 are superseded by [partners-plan.md](partners-plan.md): consume rate is replaced by calibration from weigh tests, powders by material sets. Role `gym` is now `partner` and `/gym/dashboard` is `/partner/dashboard` throughout.
+
 | Item | State |
 | --- | --- |
 | 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |

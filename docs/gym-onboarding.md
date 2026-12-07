@@ -3,6 +3,13 @@
 Design for the public partnership page, the gym-partner onboarding flow, the gym portal, and the
 online Machine Placement & Profit Sharing Agreement. Written 2026-08-22, before implementation.
 
+> *2026-12-07:* gyms are now one of five **partner** types (gym, wellness center, office, mall,
+> franchise), created by admin at `/admin/partners`. A gym still goes through the terms, deposit
+> and agreement flow below, started from the partner's Onboarding tab; the other host types are
+> created with name, email and phone only. The role is `partner`, the cookie `mbp_partner`, and
+> `/gym/dashboard` and `/gym/set-password` are now `/partner/dashboard` and `/partner/set-password`.
+> Paths below still show the old URLs. See [partners-plan.md](partners-plan.md).
+
 Two things change at once:
 
 1. **Consumer login/signup is removed.** There are no customer accounts. Members buy a shake at
