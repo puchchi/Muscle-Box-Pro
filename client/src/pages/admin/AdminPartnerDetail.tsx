@@ -1,0 +1,98 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { fetchPartner } from "@/lib/partnersApi";
+import type { Partner } from "@shared/admin/partners";
+import { useAdminGuard } from "./useAdminGuard";
+import { AdminChecking, AdminShell } from "./AdminShell";
+import { ErrorPanel } from "./AdminUi";
+import { PartnerStatusPill, PartnerTypePill } from "./partners/partnerUi";
+import { PartnerProfileTab } from "./partners/PartnerProfileTab";
+import { PartnerLoginTab } from "./partners/PartnerLoginTab";
+
+export type PartnerTab = "profile" | "login";
+
+export function tabsFor(_partner: Pick<Partner, "partnerType">): { id: PartnerTab; label: string }[] {
+  return [
+    { id: "profile", label: "Profile" },
+    { id: "login", label: "Login" },
+  ];
+}
+
+export default function AdminPartnerDetail({ partnerId }: { partnerId: string }) {
+  const guard = useAdminGuard();
+  const router = useRouter();
+  const search = useSearchParams();
+  const [partner, setPartner] = useState<Partner | null>(null);
+  const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
+  const [tab, setTab] = useState<string>(search?.get("tab") ?? "profile");
+
+  const load = useCallback(async () => {
+    const result = await fetchPartner(partnerId);
+    if (!result.ok) {
+      setProblem({ message: result.error.message, issues: result.issues });
+      return;
+    }
+    setProblem(null);
+    setPartner(result.data.partner);
+  }, [partnerId]);
+
+  useEffect(() => {
+    if (guard.state === "ready") void load();
+  }, [guard.state, load]);
+
+  if (guard.state !== "ready") return <AdminChecking />;
+
+  const tabs = partner ? tabsFor(partner) : [];
+  const active = tabs.some((t) => t.id === tab) ? tab : "profile";
+  const open = (next: string) => {
+    setTab(next);
+    router.replace(`/admin/partners/${encodeURIComponent(partnerId)}?tab=${next}`, { scroll: false });
+  };
+
+  return (
+    <AdminShell session={guard.session}>
+      <div className="mb-5">
+        <p className="mb-1 text-sm">
+          <Link href="/admin/partners" className="text-muted-foreground hover:underline" data-testid="link-back">
+            Back to partners
+          </Link>
+        </p>
+        {partner ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-2xl font-black tracking-tight text-foreground" data-testid="admin-partner-heading">
+              {partner.name || partner.email}
+            </h1>
+            <PartnerTypePill type={partner.partnerType} testId="partner-type" />
+            <PartnerStatusPill status={partner.status} testId="partner-status" />
+          </div>
+        ) : (
+          <h1 className="font-display text-2xl font-black tracking-tight text-foreground">{problem ? "Partner" : "Loading…"}</h1>
+        )}
+      </div>
+
+      {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="admin-partner-error" />}
+
+      {partner && (
+        <Tabs value={active} onValueChange={open}>
+          <TabsList className="mb-4 h-auto flex-wrap" data-testid="partner-tabs">
+            {tabs.map((t) => (
+              <TabsTrigger key={t.id} value={t.id} className="min-h-9" data-testid={`tab-${t.id}`}>
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value="profile">
+            <PartnerProfileTab partner={partner} onSaved={setPartner} onReload={() => void load()} />
+          </TabsContent>
+          <TabsContent value="login">
+            <PartnerLoginTab partner={partner} onChanged={setPartner} />
+          </TabsContent>
+        </Tabs>
+      )}
+    </AdminShell>
+  );
+}
