@@ -22,7 +22,7 @@ vi.mock("@/lib/adminOwnershipApi", () => ({
   fetchMachineOwner: mockOwner,
   moveMachine: mockMove,
   fetchActiveFranchises: mockFranchises,
-  fetchGymsWithoutMachine: mockGyms,
+  fetchPlacementTargets: mockGyms,
   fetchFranchiseNetwork: mockNetwork,
 }));
 

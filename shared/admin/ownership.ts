@@ -44,7 +44,12 @@ export const machineOwnerSchema = z.object({
   ),
 });
 
-export const machineMoveSchema = z.object({ sn: id, changed: z.boolean(), owner: ownerViewSchema });
+export const machineMoveSchema = z.object({
+  sn: id,
+  changed: z.boolean(),
+  owner: ownerViewSchema,
+  goodsUnlisted: z.number().int().min(0).optional().transform((v) => v ?? 0),
+});
 
 export const gymFranchiseSchema = z.object({
   gymId: id,

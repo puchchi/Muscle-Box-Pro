@@ -12,12 +12,16 @@ import { ErrorPanel } from "./AdminUi";
 import { PartnerStatusPill, PartnerTypePill } from "./partners/partnerUi";
 import { PartnerProfileTab } from "./partners/PartnerProfileTab";
 import { PartnerLoginTab } from "./partners/PartnerLoginTab";
+import { PartnerMachinesTab } from "./partners/PartnerMachinesTab";
+import { PartnerMaterialSetTab } from "./partners/PartnerMaterialSetTab";
 
-export type PartnerTab = "profile" | "login";
+export type PartnerTab = "profile" | "machines" | "material-set" | "login";
 
 export function tabsFor(_partner: Pick<Partner, "partnerType">): { id: PartnerTab; label: string }[] {
   return [
     { id: "profile", label: "Profile" },
+    { id: "machines", label: "Machines" },
+    { id: "material-set", label: "Material set" },
     { id: "login", label: "Login" },
   ];
 }
@@ -87,6 +91,12 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
           </TabsList>
           <TabsContent value="profile">
             <PartnerProfileTab partner={partner} onSaved={setPartner} onReload={() => void load()} />
+          </TabsContent>
+          <TabsContent value="machines">
+            <PartnerMachinesTab partner={partner} onChanged={() => void load()} />
+          </TabsContent>
+          <TabsContent value="material-set">
+            <PartnerMaterialSetTab partner={partner} onChanged={setPartner} />
           </TabsContent>
           <TabsContent value="login">
             <PartnerLoginTab partner={partner} onChanged={setPartner} />
