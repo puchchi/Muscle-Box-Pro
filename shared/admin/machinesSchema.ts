@@ -237,6 +237,16 @@ export const materialSchema = z.object({
   expendRate: z.number(),
   // Grams of this material per board unit. Absent: the backend predates it. Null: not measured yet.
   gramsPerUnit: z.number().positive().nullable().optional(),
+  calibration: z
+    .object({
+      tests: z.array(z.object({ units: z.number(), grams: z.number() })),
+      gramsPerUnit: z.number().positive(),
+      spreadPct: z.number().optional(),
+      calibratedAt: instant.optional(),
+      calibratedBy: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   enabled: z.boolean(),
   version: z.number().int().min(0),
   updatedAt: instant,

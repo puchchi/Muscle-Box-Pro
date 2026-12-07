@@ -108,7 +108,7 @@ export type MaterialInput = {
   capacity: number;
   warnCapacity: number;
   expendRate: number;
-  gramsPerUnit?: number | null;
+  calibration?: { tests: Array<{ units: number; grams: number }> };
   enabled: boolean;
 };
 

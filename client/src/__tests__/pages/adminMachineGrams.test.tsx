@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -11,9 +12,10 @@ vi.mock("@/lib/adminMachineApi", () => ({
 import { goodSchema, materialSchema, type Material } from "@shared/admin/machinesSchema";
 import { GoodEditor, validateGood } from "@/pages/admin/machines/GoodEditor";
 import { validateMaterial } from "@/pages/admin/AdminMachineMaterials";
+import { CalibrationTests, emptyTests } from "@/pages/admin/machines/CalibrationTest";
 import {
   backendKnowsGrams,
-  constantFromTest,
+  calibrationFromTests,
   gramsFromUnits,
   gramsPerUnitOf,
   unitsFromGrams,
@@ -50,11 +52,39 @@ describe("calibration", () => {
     expect(unitsFromGrams(0.1, 1)).toBe(1);
   });
 
-  it("works the constant out from a weighed test, or refuses nonsense", () => {
-    expect(constantFromTest(75, 40)).toBe(0.5333);
-    expect(constantFromTest(0, 40)).toBeNull();
-    expect(constantFromTest(75, -1)).toBeNull();
-    expect(constantFromTest(1, 5000)).toBeNull();
+  it("works the calibration out from three weighed tests", () => {
+    const result = calibrationFromTests([
+      { units: 20, grams: 8 },
+      { units: 20, grams: 8.4 },
+      { units: 20, grams: 8.2 },
+    ]);
+    expect(result?.gramsPerUnit).toBe(0.41);
+    expect(unitsFromGrams(40, result!.gramsPerUnit)).toBe(98);
+  });
+
+  it("refuses too few tests, too many, or nonsense", () => {
+    const test = { units: 20, grams: 8 };
+    expect(calibrationFromTests([test, test])).toBeNull();
+    expect(calibrationFromTests(Array(6).fill(test))).toBeNull();
+    expect(calibrationFromTests([test, test, { units: 0, grams: 8 }])).toBeNull();
+    expect(calibrationFromTests([test, test, { units: 1, grams: -1 }])).toBeNull();
+    expect(calibrationFromTests(Array(3).fill({ units: 1, grams: 5000 }))).toBeNull();
+  });
+
+  it("reports how far the tests disagree and which one is odd", () => {
+    const result = calibrationFromTests([
+      { units: 20, grams: 8 },
+      { units: 20, grams: 8.2 },
+      { units: 20, grams: 10 },
+    ]);
+    expect(result?.spreadPct).toBeGreaterThan(10);
+    expect(result?.oddOne).toBe(2);
+    const steady = calibrationFromTests([
+      { units: 20, grams: 8 },
+      { units: 20, grams: 8.4 },
+      { units: 20, grams: 8.2 },
+    ]);
+    expect(steady?.spreadPct).toBeLessThan(10);
   });
 
   it("reads a missing constant as an older backend and a null one as not measured yet", () => {
@@ -65,7 +95,47 @@ describe("calibration", () => {
   });
 });
 
-describe("validateMaterial with grams per unit", () => {
+describe("the calibration rows", () => {
+  const Harness = ({ saved = null }: { saved?: { gramsPerUnit: number; calibratedAt: string | null; calibratedBy: string | null } | null }) => {
+    const [rows, setRows] = useState(emptyTests());
+    return <CalibrationTests rows={rows} onChange={setRows} saved={saved} />;
+  };
+
+  it("shows the saved calibration until something is typed, then the new one", async () => {
+    const user = userEvent.setup();
+    render(<Harness saved={{ gramsPerUnit: 0.5, calibratedAt: null, calibratedBy: "a@b.c" }} />);
+    expect(screen.getByTestId("calibration-saved")).toHaveTextContent("0.5 g per unit");
+    await user.type(screen.getByTestId("input-test-0-units"), "20");
+    expect(screen.getByTestId("calibration-incomplete")).toBeInTheDocument();
+    for (const [i, grams] of [8, 8.4, 8.2].entries()) {
+      if (i > 0) await user.type(screen.getByTestId(`input-test-${i}-units`), "20");
+      await user.type(screen.getByTestId(`input-test-${i}-grams`), String(grams));
+    }
+    expect(screen.getByTestId("calibration-result")).toHaveTextContent("0.41 g per unit");
+    expect(screen.queryByTestId("calibration-spread")).not.toBeInTheDocument();
+  });
+
+  it("warns when one test is far from the others, and allows up to five rows", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    for (const [i, grams] of [8, 8.2, 12].entries()) {
+      await user.type(screen.getByTestId(`input-test-${i}-units`), "20");
+      await user.type(screen.getByTestId(`input-test-${i}-grams`), String(grams));
+    }
+    expect(screen.getByTestId("calibration-spread")).toHaveTextContent("Test 3");
+    await user.click(screen.getByTestId("button-add-test"));
+    await user.click(screen.getByTestId("button-add-test"));
+    expect(screen.queryByTestId("button-add-test")).not.toBeInTheDocument();
+    expect(screen.getByTestId("input-test-4-grams")).toBeInTheDocument();
+  });
+});
+
+describe("validateMaterial with calibration", () => {
+  const tests = [
+    { units: "20", grams: "8" },
+    { units: "20", grams: "8.4" },
+    { units: "20", grams: "8.2" },
+  ];
   const values = {
     name: "Whey",
     position: "3",
@@ -74,11 +144,11 @@ describe("validateMaterial with grams per unit", () => {
     capacity: "2000",
     warnCapacity: "200",
     expendRate: "5",
-    gramsPerUnit: "0.5333",
+    tests,
     enabled: true,
   };
 
-  it("sends the constant and still sends the consume rate the backend requires", () => {
+  it("sends the tests, never the constant, and keeps sending the consume rate the backend requires", () => {
     expect(validateMaterial(values, true).input).toEqual({
       name: "Whey",
       position: "3",
@@ -86,26 +156,35 @@ describe("validateMaterial with grams per unit", () => {
       capacity: 2000,
       warnCapacity: 200,
       expendRate: 5,
-      gramsPerUnit: 0.5333,
+      calibration: { tests: [{ units: 20, grams: 8 }, { units: 20, grams: 8.4 }, { units: 20, grams: 8.2 }] },
       enabled: true,
     });
   });
 
-  it("wants a constant for a powder, but not for water", () => {
-    expect(validateMaterial({ ...values, gramsPerUnit: "" }, true).errors.gramsPerUnit).toMatch(/Required/);
-    const asWater = validateMaterial({ ...values, rawType: "water", unit: "ml", gramsPerUnit: "" }, true);
-    expect(asWater.errors.gramsPerUnit).toBeUndefined();
-    expect(asWater.input).toMatchObject({ gramsPerUnit: null });
+  it("wants three tests for a powder that has none, but not for water", () => {
+    const empty = [{ units: "", grams: "" }, { units: "", grams: "" }, { units: "", grams: "" }];
+    expect(validateMaterial({ ...values, tests: empty }, true).errors.calibration).toMatch(/Required/);
+    const asWater = validateMaterial({ ...values, rawType: "water", unit: "ml", tests: empty }, true);
+    expect(asWater.errors.calibration).toBeUndefined();
+    expect(asWater.input).not.toHaveProperty("calibration");
   });
 
-  it("keeps a constant within a sensible range", () => {
-    expect(validateMaterial({ ...values, gramsPerUnit: "0" }, true).errors.gramsPerUnit).toBeDefined();
-    expect(validateMaterial({ ...values, gramsPerUnit: "5000" }, true).errors.gramsPerUnit).toBeDefined();
+  it("leaves an existing calibration alone when no tests are entered", () => {
+    const empty = [{ units: "", grams: "" }, { units: "", grams: "" }, { units: "", grams: "" }];
+    const kept = validateMaterial({ ...values, tests: empty }, true, true);
+    expect(kept.errors.calibration).toBeUndefined();
+    expect(kept.input).not.toHaveProperty("calibration");
   });
 
-  it("does not ask for the consume rate once grams per unit replaces it", () => {
-    expect(validateMaterial({ ...values, expendRate: "" }, true).errors.expendRate).toBeUndefined();
-    expect(validateMaterial({ ...values, expendRate: "" }, false).errors.expendRate).toBeDefined();
+  it("refuses two tests, a half-filled test and nonsense", () => {
+    expect(validateMaterial({ ...values, tests: tests.slice(0, 2) }, true).errors.calibration).toMatch(/3 tests/);
+    expect(validateMaterial({ ...values, tests: [...tests.slice(0, 2), { units: "20", grams: "" }] }, true).errors.calibration).toMatch(/above 0/);
+    expect(validateMaterial({ ...values, tests: tests.map(() => ({ units: "1", grams: "5000" })) }, true).errors.calibration).toMatch(/outside/);
+  });
+
+  it("never asks for the consume rate, and still sends one because the backend requires it", () => {
+    expect(validateMaterial({ ...values, expendRate: "" }, true).errors).toEqual({});
+    expect(validateMaterial({ ...values, expendRate: "" }, false).input?.expendRate).toBe(1);
   });
 });
 

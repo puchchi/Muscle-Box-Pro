@@ -13,8 +13,16 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./machines/formBits";
-import { backendKnowsGrams, formatConstant, MAX_GRAMS_PER_UNIT, MIN_GRAMS_PER_UNIT, needsConstant } from "./machines/calibration";
-import { CalibrationTest } from "./machines/CalibrationTest";
+import {
+  backendKnowsGrams,
+  CALIBRATION_MIN_TESTS,
+  calibrationFromTests,
+  formatConstant,
+  MAX_GRAMS_PER_UNIT,
+  MIN_GRAMS_PER_UNIT,
+  needsConstant,
+} from "./machines/calibration";
+import { CalibrationTests, emptyTests, filledTests, testsOf, type TestRow } from "./machines/CalibrationTest";
 import {
   Cell,
   Col,
@@ -43,11 +51,11 @@ type Values = {
   capacity: string;
   warnCapacity: string;
   expendRate: string;
-  gramsPerUnit?: string;
+  tests?: TestRow[];
   enabled: boolean;
 };
 
-export function validateMaterial(v: Values, calibrated = false): { errors: Record<string, string>; input: MaterialInput | null } {
+export function validateMaterial(v: Values, calibrated = false, hasConstant = false): { errors: Record<string, string>; input: MaterialInput | null } {
   const errors: Record<string, string> = {};
   const name = v.name.trim();
   if (!name) errors.name = "Required.";
@@ -64,19 +72,19 @@ export function validateMaterial(v: Values, calibrated = false): { errors: Recor
   } else if (!errors.capacity && capacity !== null && warnCapacity >= capacity) {
     errors.warnCapacity = "Must be below Capacity.";
   }
-  const expendRate = parseNumber(v.expendRate);
-  if (!calibrated && (expendRate === null || Number.isNaN(expendRate) || expendRate < 0.01 || expendRate > 10000)) {
-    errors.expendRate = "Above 0, up to 10000.";
-  }
-  let gramsPerUnit: number | null = null;
-  if (calibrated) {
-    const entered = parseNumber(v.gramsPerUnit ?? "");
-    if (entered !== null && (Number.isNaN(entered) || entered < MIN_GRAMS_PER_UNIT || entered > MAX_GRAMS_PER_UNIT)) {
-      errors.gramsPerUnit = `${MIN_GRAMS_PER_UNIT} to ${MAX_GRAMS_PER_UNIT}.`;
-    } else if (entered === null && needsConstant(v.rawType)) {
-      errors.gramsPerUnit = "Required for a powder. Weigh what the machine gives for a known number of units.";
+  let calibration: MaterialInput["calibration"];
+  if (calibrated && needsConstant(v.rawType)) {
+    const rows = filledTests(v.tests ?? []);
+    if (rows.length === 0) {
+      if (!hasConstant) errors.calibration = `Required for a powder. Dispense and weigh ${CALIBRATION_MIN_TESTS} tests.`;
+    } else if (rows.some((r) => !(Number(r.units) > 0 && Number(r.grams) > 0))) {
+      errors.calibration = "Each test needs units and grams above 0.";
+    } else if (rows.length < CALIBRATION_MIN_TESTS) {
+      errors.calibration = `Enter ${CALIBRATION_MIN_TESTS} tests.`;
+    } else if (!calibrationFromTests(testsOf(rows))) {
+      errors.calibration = `Those tests give a value outside ${MIN_GRAMS_PER_UNIT} to ${MAX_GRAMS_PER_UNIT} grams per unit.`;
     } else {
-      gramsPerUnit = entered;
+      calibration = { tests: testsOf(rows) };
     }
   }
   if (Object.keys(errors).length > 0) return { errors, input: null };
@@ -88,8 +96,8 @@ export function validateMaterial(v: Values, calibrated = false): { errors: Recor
       unit: v.unit,
       capacity: capacity!,
       warnCapacity: warnCapacity!,
-      expendRate: calibrated ? (expendRate ?? 1) : expendRate!,
-      ...(calibrated ? { gramsPerUnit } : {}),
+      expendRate: parseNumber(v.expendRate) || 1,
+      ...(calibration ? { calibration } : {}),
       enabled: v.enabled,
     },
   };
@@ -206,14 +214,14 @@ function Materials({ session }: { session: MachineViewer }) {
               <Col>Unit</Col>
               <Col align="right">Capacity</Col>
               <Col align="right">Warning</Col>
-              <Col align="right">{calibrated ? "Grams per unit" : "Consume rate"}</Col>
+              {calibrated && <Col align="right">Calibration (g/unit)</Col>}
               <Col>Enabled</Col>
               <Col>Updated</Col>
               <Col>Operate</Col>
             </Head>
             <tbody className="divide-y divide-border/70">
               {rows.length === 0 ? (
-                <NoData colSpan={10} loading={loading} />
+                <NoData colSpan={calibrated ? 10 : 9} loading={loading} />
               ) : (
                 rows.map((m) => (
                   <tr key={m.materialId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-material-${m.materialId}`}>
@@ -223,9 +231,11 @@ function Materials({ session }: { session: MachineViewer }) {
                     <Cell className="text-muted-foreground">{m.unit}</Cell>
                     <Cell align="right" className="tabular-nums">{m.capacity}</Cell>
                     <Cell align="right" className="tabular-nums">{m.warnCapacity}</Cell>
-                    <Cell align="right" className="tabular-nums" data-testid={`rate-${m.materialId}`}>
-                      {calibrated ? (m.gramsPerUnit != null ? formatConstant(m.gramsPerUnit) : "—") : m.expendRate}
-                    </Cell>
+                    {calibrated && (
+                      <Cell align="right" className="tabular-nums" data-testid={`rate-${m.materialId}`}>
+                        {m.gramsPerUnit != null ? formatConstant(m.gramsPerUnit) : "—"}
+                      </Cell>
+                    )}
                     <Cell>
                       <span className={m.enabled ? "text-emerald-200" : "text-muted-foreground"} data-testid={`enabled-${m.materialId}`}>
                         {m.enabled ? "Yes" : "No"}
@@ -278,6 +288,16 @@ function Materials({ session }: { session: MachineViewer }) {
   );
 }
 
+function savedCalibration(material: Material | null) {
+  const constant = material?.calibration?.gramsPerUnit ?? material?.gramsPerUnit;
+  if (!material || constant == null) return null;
+  return {
+    gramsPerUnit: constant,
+    calibratedAt: material.calibration?.calibratedAt ? formatIstStamp(material.calibration.calibratedAt) : null,
+    calibratedBy: material.calibration?.calibratedBy ?? null,
+  };
+}
+
 function MaterialDialog({
   modelId,
   material,
@@ -299,7 +319,7 @@ function MaterialDialog({
     capacity: material ? String(material.capacity) : "",
     warnCapacity: material ? String(material.warnCapacity) : "",
     expendRate: material ? String(material.expendRate) : "1",
-    gramsPerUnit: material?.gramsPerUnit != null ? formatConstant(material.gramsPerUnit) : "",
+    tests: emptyTests(),
     enabled: material?.enabled ?? true,
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -313,7 +333,7 @@ function MaterialDialog({
   };
 
   async function save() {
-    const checked = validateMaterial(values, calibrated);
+    const checked = validateMaterial(values, calibrated, material?.gramsPerUnit != null);
     setErrors(checked.errors);
     if (!checked.input) return;
     if (material && checked.input.position !== material.position && !confirmMove) {
@@ -391,22 +411,18 @@ function MaterialDialog({
         <FormRow label="Warning" htmlFor="warnCapacity" error={errors.warnCapacity} hint="Below this, stock shows Lack.">
           <TextInput id="warnCapacity" value={values.warnCapacity} onChange={set("warnCapacity")} inputMode="decimal" />
         </FormRow>
-        {calibrated ? (
-          <FormRow
-            label="Grams per unit"
-            htmlFor="gramsPerUnit"
-            error={errors.gramsPerUnit}
-            hint={needsConstant(values.rawType) ? "Grams the machine gives for one unit of a recipe amount." : "Only powders and sugar need it."}
-          >
-            <TextInput id="gramsPerUnit" value={values.gramsPerUnit ?? ""} onChange={set("gramsPerUnit")} inputMode="decimal" />
-          </FormRow>
-        ) : (
-          <FormRow label="Consume rate" htmlFor="expendRate" error={errors.expendRate} hint="Per second. For reference.">
-            <TextInput id="expendRate" value={values.expendRate} onChange={set("expendRate")} inputMode="decimal" />
-          </FormRow>
-        )}
       </div>
-      {calibrated && needsConstant(values.rawType) && <CalibrationTest onUse={(constant) => set("gramsPerUnit")(constant)} />}
+      {calibrated && needsConstant(values.rawType) && (
+        <CalibrationTests
+          rows={values.tests ?? emptyTests()}
+          onChange={(tests) => {
+            setConfirmMove(false);
+            setValues((v) => ({ ...v, tests }));
+          }}
+          saved={savedCalibration(material)}
+          error={errors.calibration}
+        />
+      )}
       <label className="flex items-center gap-3 text-sm text-foreground">
         <Switch
           checked={values.enabled}
