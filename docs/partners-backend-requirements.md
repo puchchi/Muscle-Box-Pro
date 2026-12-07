@@ -1,0 +1,356 @@
+# Partners, features, view-as and material sets: backend requirements
+
+Written 2026-12-07 for the backend agent. Frontend plan and the reasoning behind each choice:
+[partners-plan.md](partners-plan.md). Where this file and `powder-grams-backend-requirements.md` or
+`machine-powder-backend-requirements.md` disagree, **this file wins**: the per-machine **powder** design in
+the second one is dropped (nothing of it was built), and the `gramsPerUnit` and recipe `grams` parts of the
+first one stay, extended below.
+
+Conventions as everywhere: admin writes carry `expectedVersion` and answer `409 stale_write`; a missing or
+out-of-scope item answers `404`; field problems answer `422` with `fieldErrors`. Names on the wire are a
+contract: add, never rename.
+
+## 0. Vocabulary and scope
+
+- **Partner**: an account that has machines. `partnerType` is `gym | wellness_center | office | mall |
+  franchise`. The first four are **hosts**.
+- Do not use `entityType`. It already means the gym's legal form in onboarding.
+- A partner is the existing gym or franchise record, generalised. Existing gym ids are unchanged and every
+  existing gym is `partnerType: "gym"`. Existing franchises are `franchise`.
+- Phase 1 keeps the wire role `gym` and the cookie `mbp_gym` for every host type. Add `partnerType` beside
+  it wherever the role is returned. Do not rename the role.
+- Routes below say which service. Onboarding owns partner records and ownership; machine owns material sets,
+  goods, stock and `/me`.
+
+## Track A: Partners
+
+### A1. Partner record (onboarding service)
+
+```
+Partner {
+  partnerId,                       // = existing gymId or franchiseId, unchanged
+  partnerType,
+  name, email, phone,
+  status: "invited" | "active" | "disabled" | ...existing,
+  franchiseId: string | null,      // a host may sit under a franchise, as a gym does today
+  features: FeatureKey[],          // hosts only; [] by default; always [] for franchise
+  materialSetId: string | null,    // null = the global set
+  machines: { sn, since }[],
+  hasPartnership: boolean,         // has agreement, deposit, payout, portal figures
+  version, createdAt, createdBy, updatedAt, updatedBy
+}
+```
+
+- Existing gyms: `features: []`, `materialSetId: null`, `hasPartnership: true`. Nothing changes for them.
+- Only gym-type partners have `partnership` today; the `partnership` feature key is derived, not stored, and
+  is returned in `features` when `hasPartnership` is true. Admins cannot toggle it in `PUT features`.
+- A quick-created partner of any type has `hasPartnership: false`, no agreement, no terms, no deposit and no
+  machine value. Every route and job that assumed a gym has an agreement must tolerate that (portal,
+  settlement, offboarding, statements): they skip the partner instead of failing.
+
+### A2. Routes (onboarding service, admin session)
+
+| Route | Body and answer |
+| --- | --- |
+| `GET /admin/partners` | Query `type`, `q` (name, email, phone), `status`, `cursor`, `pageSize`. Rows: `{partnerId, partnerType, name, email, phone, status, machineCount, features, materialSet: {setId, name} \| null, franchise: {franchiseId, name} \| null, hasPartnership, createdAt}`. Gyms and franchises appear alongside the new types. |
+| `POST /admin/partners` | `{partnerType, name, email, phone, sendInvite?: boolean (default true), franchiseId?: string \| null}` returns `{partner, inviteSent}`. |
+| `GET /admin/partners/{partnerId}` | `{partner}` plus `invite: {state, sentAt, expiresAt}` and `ownershipVersion`. |
+| `PATCH /admin/partners/{partnerId}` | `{name?, email?, phone?, franchiseId?, expectedVersion}` returns `{partner}`. |
+| `PUT /admin/partners/{partnerId}/features` | `{features: FeatureKey[], expectedVersion}` returns `{partner}`. Unknown or `partnership` key: `422`. Franchise: `409 not_supported`. |
+| `PUT /admin/partners/{partnerId}/material-set` | `{setId: string \| null, expectedVersion}` returns `{partner, machinesUpdated, goodsUnlisted}`. See B5. |
+| `GET /admin/partners/{partnerId}/machines` | `{items: {sn, name, model, status, since}[]}`. |
+| `POST /admin/partners/{partnerId}/invite` | Sends the set-password email again. |
+| `PUT /admin/partners/{partnerId}/disabled` | `{disabled: boolean, reason?}`. Disabled partners get `401` on every request, as an offboarded gym does. |
+| `GET /admin/partner-features` | The feature catalog (A5). |
+
+Rules:
+
+1. **Validation.** `name` 2 to 200 characters; `email` valid and lowercased; `phone` the same pattern as the
+   gym form's `noticesPhone` (`PHONE_RE`).
+2. **Email uniqueness** is per login table, as today: two partners cannot share an email, but a partner may
+   share one with an admin or a franchise (the sign-in chooser already handles it). Duplicate answers `409
+   email_taken` with a sentence that does not say which role holds it.
+3. **Email change** (PATCH): rewrite the login identity, end every session of the old email, and if the
+   partner is not yet `active` send a fresh invite to the new address. If active, send the new address a
+   set-password link and a notice to the old one. Same `409` rule.
+4. **Create** makes the login in state `invited` and sends the invite unless `sendInvite` is false (then the
+   admin can read the link from `GET /admin/partners/{id}` or resend later). The invite email says it is
+   from MBP and names the partner type ("your office"), using the same email chrome as the gym invite.
+5. **Franchise via this route** (decision D2): creates the franchise record, status `active`, with
+   `onboarding: "admin_created"` and no agreement, KYC or payment. The existing franchise onboarding flow
+   remains and can still be started on it. The `/me` gate that requires an `active` franchise is satisfied.
+6. Old routes (`/admin/gyms`, `/admin/franchises`, the invite flows) keep working and keep their shapes. A
+   gym created there appears in the partner routes as `partnerType: "gym"`.
+
+### A3. Machines on a partner (ownership)
+
+Today a gym holds one machine. A host partner holds many.
+
+- The machine's `owner` stays `{franchiseId, gymId}` on the wire for gym-type partners. For the new host
+  types `owner.gymId` carries the partner id too (the id is opaque; naming is a later rename), and `owner`
+  gains **`partnerType`**. Add `partnerId` equal to `gymId` so new code never reads `gymId`.
+- `ownerStateOf`: any partner id means `placed`. Orders are stamped with `{gymId, franchiseId}` as now, plus
+  `partnerId`, so past sales stay with who earned them.
+- Remove the one-machine limit for host partners. Gym-type partners with a partnership agreement keep it.
+  Return `409 machine_limit` with the reason if an admin tries a second machine on one.
+- `PUT /admin/machines/{sn}/owner` gains `{to: "partner", partnerId, expectedVersion}`. The placement fields
+  (`model`, `serialNumber`, `valueInr`, `accessories`, `installationDate`) are required only when the partner
+  has a partnership and optional otherwise. `to: "gym"` keeps working unchanged.
+- Moving to stock is the unassign. Same route, `to: "stock"`.
+- Moving a machine re-runs B5 for it (its set may change) and answers `{..., goodsUnlisted}`.
+- The machine list filter `?partnerId=` joins `?gymId=` and `?franchiseId=`.
+- The machine list `owner` block gains `partnerType` and the partner's name, looked up at read time (ids
+  only are stored, per `admin/lib/ownerNames.ts`).
+
+### A4. `/me` and permissions (machine service)
+
+`GET /me` for a partner adds:
+
+```json
+{ "role": "gym", "partnerType": "office", "partnerId": "…", "partnerName": "Acme HQ",
+  "features": ["goods", "discounts"], "can": ["…"], "viewAs": null }
+```
+
+- `can` is **role base plus the permissions of every enabled feature** (A5). One table drives both the route
+  checks and `can`, as `permissions.ts` does today, so they cannot drift.
+- A feature's permissions are **scoped**: they apply to the partner's own machines and own rows only (A6).
+  The same permission name means fleet-wide for an admin and scoped for a partner.
+- The machine service reads `features` and `materialSetId` from the partner record on each request (the way
+  it reads the owner's name), or onboarding writes a copy on the machine side in the same transaction as the
+  change. Either is fine; a change must take effect on the partner's next request.
+- New permissions, appended to the end of `PERMISSIONS` in this order (the frontend mirrors the list):
+
+  | Permission | Meaning |
+  | --- | --- |
+  | `partners.view` | Partners pages, list and detail |
+  | `partners.edit` | Create, edit, features, assign machines, invite |
+  | `partners.viewAs.edit` | View as a partner (action, no `.view`) |
+  | `materialSets.view` | See material sets |
+  | `materialSets.edit` | Create, rename, delete, assign sets (admin only) |
+
+- Remove `powders.view`, `powders.edit` and `stock.powder.edit` from the plan. They were never built here.
+- Admin only for all five. Franchise, gym and operator never get them.
+
+### A5. Feature catalog
+
+`GET /admin/partner-features` returns `{items: {key, label, description, grants: Permission[]}[]}`. The
+frontend renders the switches from it, so a new feature needs no frontend release. v1:
+
+| key | label | grants (scoped to own machines and rows) |
+| --- | --- | --- |
+| `goods` | Goods | `goodsLibrary.view`, `machineGoods.add.edit`, `machineGoods.listing.edit`, `machineGoods.price.edit`, `machineGoods.sort.edit` |
+| `stock` | Restock | `stock.restock.edit`, `stock.history.view` |
+| `materials` | Materials | `materials.view`, `materials.edit` on the partner's own set only; never the global set |
+| `discounts` | Discounts | `discounts.view`, `discounts.edit` |
+| `newProducts` | New products | `newProducts.view`, `newProducts.edit` |
+| `ads` | Ads | `ads.view`, `ads.edit` |
+| `redeemCodes` | Redeem codes | `redeemCodes.view`, `redeemCodes.edit` |
+| `remote` | Machine control | `remote.clean.edit`, `remote.door.edit`, `remote.lock.edit`, `remote.unlock.edit`, `remote.water.edit`, `remote.reload.edit`, `remote.restart.edit`, `remote.live.view`, `logs.equipment.view`, `logs.operations.view` |
+| `operators` | Operators | `operators.view`, `operators.edit` for operators the partner created |
+| `feedback` | Feedback | `feedback.view`, `feedback.edit` |
+
+- All off by default. A `PUT features` replaces the whole set.
+- Never grant through a feature: MQTT pairing, upload log, factory PIN, QR payment, free vend, refunds,
+  customers, shop admin, inventory, apps, the global set's materials, anything on `partners.*`. The
+  `settings.*` rows stay exactly as the access matrix has them for the role.
+- A feature a partner type cannot use is still accepted. The role base is what limits a franchise, not the
+  catalog.
+- Turning a feature off removes access at once. Rows the partner created stay and become read-only to it.
+
+### A6. Scoped edit on rows that are global today
+
+Discounts, new-product promotions, ads, redeem codes and voice prompts are fleet-wide rows with no owner.
+For a partner holding the matching feature:
+
+- A new row gets `ownerPartnerId`. Existing rows have none and are MBP's.
+- **List and get** return rows with the partner's `ownerPartnerId`, plus MBP rows that apply to one of the
+  partner's machines, read only. Never another partner's rows.
+- **Create and edit** are allowed only on rows the partner owns. Targets (machines) must all be the
+  partner's own; otherwise `403` with `fieldErrors: {machines: "You can only choose your own machines."}`.
+  "All machines" targeting is refused for a partner.
+- An ad or discount owned by a partner never reaches another partner's machines, and MBP's rows never
+  show the partner's edit controls.
+- Ads: a partner's ads do not enter MBP's ad revenue reporting.
+- Goods: a partner with `goods` adds, lists, unlists, prices and sorts library goods on its own machines
+  only, exactly as a franchise does today. Library goods themselves stay admin-edited.
+
+### A7. View as (machine and onboarding services)
+
+Lets an admin open what a partner sees, read only.
+
+- Request header `X-View-As-Partner: <partnerId>`, honoured only on a valid **admin** session whose `can`
+  includes `partners.viewAs.edit`. On any other session it is ignored and logged, not obeyed.
+- With the header, the request is resolved as that partner's viewer: same `role`, `partnerType`, `features`,
+  scope, `can` and responses the partner would get, including the `/me` answer, which adds
+  `viewAs: {partnerId, name, partnerType, byEmail}`. The viewer's `can` is **not** reduced: the point is to
+  see exactly what they see.
+- **Every non-GET is refused** with `403 {code: "view_as_read_only"}` before the handler runs, including
+  commands, restock, session start, and `POST` reads that mutate. Nothing may write while viewing.
+- Also honoured on onboarding's partner-facing reads: `GET /gym/session` and `GET /gym/portal` (so the
+  portal figures a gym sees can be shown), for partners with a partnership; others answer `404 no_portal`.
+- Unknown or out-of-scope `partnerId`: `404`.
+- Audit: write one `VIEWAS#<partnerId>` row per admin per hour of use, `{adminEmail, partnerId, firstAt,
+  lastAt, requests}`. Show nothing in the partner's own history.
+- CORS: allow the header.
+
+## Track B: Material sets and calibration (machine service)
+
+### B1. Calibration replaces consume rate
+
+On a material (global or in a set):
+
+```
+calibration: {
+  tests: { units: number, grams: number }[],   // 3 to 5 rows, each above 0, each at most 100000
+  gramsPerUnit: number,                         // derived, read only
+  spreadPct: number,                            // derived
+  calibratedAt, calibratedBy
+} | null
+```
+
+- `gramsPerUnit = round(sum(grams) / sum(units), 4)`. The client sends **only `tests`**; it never sends the
+  constant. The response carries the derived `gramsPerUnit`. Reject fewer than 3 or more than 5 tests with
+  `422 fieldErrors.calibration`.
+- `spreadPct = (max(ratio) - min(ratio)) / mean(ratio) * 100` where `ratio = grams / units` per test. Not a
+  validation; the frontend warns above 10.
+- Worked example, which the tests on both sides share: tests `(20, 8)`, `(20, 8.4)`, `(20, 8.2)` give
+  `gramsPerUnit = 0.41`. A recipe line of 40 g gives `qty = max(1, round(40 / 0.41)) = 98`. It is division,
+  not multiplication: the machine delivered less than it was told to, so it must be told more.
+- A material's top-level `gramsPerUnit` (already specified) is the derived value, kept for the machine views
+  and the dispense maths. Setting `gramsPerUnit` directly stays accepted for a material with no
+  `calibration` (older client), and is cleared when `calibration` is saved. Prefer the tests.
+- **`expendRate`**: stop requiring it on `POST` and `PATCH` (default `0`), keep storing and echoing it, and keep
+  it in the vendor-format machine views (`listTypeAllMaterial`, `replenishList`). The frontend stops sending
+  it. Do not remove the field.
+- Changing a calibration does what a `gramsPerUnit` change does in the grams doc: recompute `qty` on every
+  recipe line of the affected set that carries `grams`, bump those goods' versions, rebuild the products of
+  every machine that lists them (`catalogSync.rebuildMachineProducts`), and return how many changed.
+- Dispense, sold-out and cost use the calibration in force for the machine's set (B4). Store the constant and
+  `setId` on the order (`materialExpendList[].gramsPerUnit`, `setId`).
+
+### B2. Set model
+
+```
+MaterialSet { setId, modelId, name, isGlobal, version, createdAt, createdBy, updatedAt, updatedBy }
+SetMaterial {                       // one per jar of the model, per set
+  setId, materialId,                // materialId is the model's jar, unchanged
+  name, capacity, warnCapacity, itemId | null, enabled,
+  calibration | null, gramsPerUnit | null
+}
+```
+
+- The model's existing materials **are** the global set. Create a `MaterialSet` row `{isGlobal: true,
+  setId: "global"}` per model on migration and change no existing data. `/models/{id}/materials` keeps working
+  and reads and writes the global set.
+- A set holds one `SetMaterial` per jar of the model. Position, `no`, `rawType` and `unit` are hardware and
+  **always come from the global material**; a set cannot change them. A non-global set creates its rows by
+  copying the global ones at creation, and from then on they are independent.
+- A set has no owner. It can exist with no partner (a partner points at a set, not the other way round).
+- Names are unique per model, case-insensitive. `global` is reserved.
+- Adding a jar to a model later adds a row to every set, copied from global.
+
+### B3. Set routes (machine service, admin)
+
+| Route | Body and answer |
+| --- | --- |
+| `GET /models/{modelId}/material-sets` | `{items: {setId, name, isGlobal, partners: {partnerId, name}[], machines: number, goods: number, uncalibrated: number, version}[]}` |
+| `POST /models/{modelId}/material-sets` | `{name, copyFromSetId?: string (default "global")}` returns `{set}`. |
+| `PATCH /material-sets/{setId}` | `{name, expectedVersion}` returns `{set}`. Not the global set. |
+| `DELETE /material-sets/{setId}` | `409 set_in_use` with `{partners, goods}` while a partner uses it or a recipe points at it. Not the global set. |
+| `GET /material-sets/{setId}/materials` | `{items: SetMaterial & {position, no, rawType, unit, sameAsGlobal: {name, capacity, warnCapacity, calibration}}[]}`. |
+| `PATCH /material-sets/{setId}/materials/{materialId}` | `{name?, capacity?, warnCapacity?, itemId?, enabled?, calibration?: {tests} \| null, expectedVersion}` returns `{material, machinesUpdated, recipesUpdated}`. `calibration: null` clears it. |
+
+- Saving a set material updates every machine whose partner uses the set (its `STOCK#` row name, capacity,
+  warning level and item link; `remaining` clamped to the new capacity) and rebuilds those machines'
+  products. For the global set that is every machine whose partner has no set.
+- An inventory item fills **a set material**, not the jar: "a material belongs to at most one active item"
+  becomes "a set material belongs to at most one active item". The inventory ledger and cost of drinks read
+  the item of the machine's effective set material.
+- Permissions: `materialSets.view` and `materialSets.edit` for the routes above (admin only). A partner with
+  the `materials` feature may `GET` and `PATCH` **its own set's materials** through the same routes, and may
+  never touch the global set or another set (`404`). It may not create, rename, delete or assign sets.
+
+### B4. Effective set of a machine
+
+`effectiveSet(machine) = machine.owner.partner.materialSetId ?? global`. Computed on read, never stored on the
+machine. A machine in MBP stock, or held by a franchise unplaced, uses global.
+
+Every place that reads a material for a machine uses it:
+
+- the machine's stock view and `replenishList`, and `listTypeAllMaterial` for the machine app (vendor format
+  unchanged; only names, capacities and warning levels come from the set). **Do not send `gramsPerUnit` to the
+  machine app.**
+- the product rebuild (`formulaList[].qty = round(grams / gramsPerUnit)`, at least 1)
+- dispense deduction (`expendTime x gramsPerUnit`), the sold-out check and the cost ledger
+- the inventory item used for cost
+
+### B5. Recipes and sets
+
+- A good gains `materialSetId: string | null` (null is global) and returns `materialSet: {setId, name,
+  isGlobal}`. A new good defaults to global. `PATCH goods/{goodsId}` accepts `materialSetId`.
+- Recipe lines are unchanged: `materialId` is the jar, plus `grams` and `qty` from the grams doc. `qty` is
+  derived with the **recipe's** set's constants, not the machine's.
+- Changing a good's set recomputes every powder line's `qty` from its `grams` with the new set. If a powder
+  line's material has no calibration in the target set, refuse with `422 uncalibrated` and
+  `{materials: [{materialId, name}]}`. A line with no `grams` (water, ice, an unconverted powder) is untouched.
+- **The listing rule.** A good with set S may be listed only on a machine whose effective set is S.
+  - `POST machines/{sn}/goods` with a non-matching good: `409 set_mismatch` with the two set names.
+  - `GET machines/{sn}/goods/available` returns only matching goods.
+  - A machine's products view is built from matching goods only.
+- **When the effective set of a machine changes** (a partner's `materialSetId` changes, or the machine is
+  assigned, moved or unassigned):
+  1. re-point the machine's stock rows to the new set (name, capacity, warning level, item); keep `remaining`
+     clamped to the new capacity;
+  2. write a restock-history row `{kind: "set_change", from, to, before/after per jar}` so a level that jumps
+     is explained;
+  3. set `listed: false` on every listed good whose set no longer matches, with `reason: "set_changed"`;
+  4. rebuild the machine's products;
+  5. return counts: `machinesUpdated`, `goodsUnlisted`.
+  A machine with a non-matching good already listed must never serve it.
+- Partners with the `goods` feature see only matching goods in the picker. A good the partner's set cannot
+  build is not offered, and the response says why in a `hiddenBecauseOfSet` count.
+- Global recipes keep behaving exactly as today on machines whose set is global.
+
+### B6. Migration
+
+1. Create the global set per model from the existing materials. No other data changes.
+2. Existing goods get `materialSetId: null`. Existing partners get `materialSetId: null`.
+3. Stop requiring `expendRate` (B1). Do not delete data.
+4. Nothing of the powder design (`powderId`, per-jar override) is created. If any partial work exists on a
+   branch, drop it.
+5. Measure and enter calibrations for each powder per set from the dashboard once it ships; until then a set
+   can exist uncalibrated, and recipes using it cannot save grams for uncalibrated powders (B5).
+
+## Acceptance scenarios
+
+1. **Quick create.** `POST /admin/partners {partnerType: "office", name: "Acme HQ", email, phone}` returns a
+   partner with `features: []`, `hasPartnership: false`, status `invited`, and an invite is sent. A second
+   create with the same email is `409 email_taken`.
+2. **Many machines.** Assign machines A, B, C to Acme HQ with no value or model fields: all succeed. A fourth
+   on a gym with a partnership answers `409 machine_limit` only for that gym.
+3. **Features.** Acme HQ signs in: `can` holds no `discounts.edit`. Admin enables `discounts`: on the next
+   request `can` holds it, `GET discounts` returns only Acme's rows and MBP rows that touch Acme's machines,
+   and creating a discount that targets machine X (not Acme's) is `403`. Disabling the feature removes the
+   access at once and leaves the rows read only.
+4. **View as.** Admin sends `GET /me` with `X-View-As-Partner: acme` and gets Acme's viewer with `viewAs`.
+   `GET machines` returns only Acme's. `POST machines/{sn}/stock/restock` is `403 view_as_read_only`. The same
+   header on a franchise session is ignored.
+5. **Calibration.** Tests `(20, 8)`, `(20, 8.4)`, `(20, 8.2)` save `gramsPerUnit: 0.41`. Two tests are `422`.
+   A recipe with 40 g of that powder in that set builds `formulaList.qty = 98`. The machine app receives no
+   `gramsPerUnit`.
+6. **Sets.** Create set "Acme blend" with no partner: 201, 9 materials copied from global. Edit powder 3's
+   name and calibration: no machine changes (nobody uses it). Assign it to Acme HQ: Acme's machines get the
+   new names and capacities, history rows `set_change`, global goods are unlisted from them (`goodsUnlisted`
+   counts them), and `goods/available` for an Acme machine lists only "Acme blend" goods.
+7. **Recipe set.** Move a good to "Acme blend" with an uncalibrated powder: `422 uncalibrated` naming the
+   powder. Calibrate it, retry: lines recompute, the good lists on Acme's machines and is refused on others
+   with `409 set_mismatch`.
+8. **Delete.** Deleting "Acme blend" while Acme uses it or a good points at it is `409 set_in_use`.
+9. **Global unchanged.** A machine whose partner has no set behaves byte for byte as before, including its
+   `replenishList` and products.
+
+## Out of scope
+
+Several users per partner, per-machine set override, set per model for a partner with two models, renaming the
+`gym` role and cookie, a neutral URL prefix, water and ice calibration (`mlPerUnit`), settlement figures for
+partners without a partnership.

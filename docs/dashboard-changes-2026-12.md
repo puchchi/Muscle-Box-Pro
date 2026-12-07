@@ -10,8 +10,8 @@ Everything under "Current state" was checked in code or in the repos' docs, not 
 | 5. Rename and admin-only | Done (2026-12-05). D1 taken as recommended: other roles use their own prefix |
 | 2. One login | Done (2026-12-05). Frontend only; D2 taken as franchise first, then gym |
 | 1A. App versions, list and detail | Done (2026-12-05), against the contract on backend branch `app-ota-reporting` |
-| 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md) |
-| 4. Different powder per machine | Frontend done for phase 1 (2026-12-05). Backend open: [docs/machine-powder-backend-requirements.md](machine-powder-backend-requirements.md) |
+| 3. Real grams for powder | Frontend done (2026-12-05). Backend open: [docs/powder-grams-backend-requirements.md](powder-grams-backend-requirements.md). Extended 2026-12-07: calibration from three tests replaces the single-test helper ([partners-backend-requirements.md](partners-backend-requirements.md) B1) |
+| 4. Different powder per machine | Frontend done for phase 1 (2026-12-05), **superseded 2026-12-07 by material sets** ([partners-plan.md](partners-plan.md)). The backend never built it; the Powders page is to be removed |
 | 6. Sign out top right, partners stay signed in | Frontend done (2026-12-06). Backend open: [docs/partner-session-backend-requirements.md](partner-session-backend-requirements.md) |
 | 1B. App versions page | Frontend done (2026-12-06), tested against the handoff contract. Backend open: `apps/*` routes, `apk` upload kind, `apps.*` permissions |
 
