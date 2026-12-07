@@ -33,6 +33,8 @@ import {
   GYM_SESSION_QUERY_KEY,
   fetchGymSession,
 } from "@/lib/gymSession";
+import { hasOnboarding } from "@shared/admin/partnerTypes";
+import { consoleHref } from "../admin/machines/consolePaths";
 import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { formatInr } from "@shared/partnership/summary";
 import { formatAgreementDate } from "@shared/onboarding/agreementFields";
@@ -260,11 +262,17 @@ export default function GymDashboard() {
     if (sessionGone) router.replace("/login");
   }, [sessionGone, router]);
 
+  // An office, mall or wellness center has no agreement or payout figures: its dashboard is the console.
+  const consoleOnly = session?.partnerType != null && !hasOnboarding(session.partnerType);
+  useEffect(() => {
+    if (consoleOnly) router.replace(consoleHref("partner"));
+  }, [consoleOnly, router]);
+
   // No email and no Sign out here: there is no session yet, so the header would belong to
   // nobody. `sessionGone` and `signedOut` share this branch because the redirect they
   // trigger has not landed yet. Only a cold entry reaches this; arriving from the login
   // form, the session is already in the cache and the first thing on screen is the portal.
-  if (isCheckingSession || signedOut || sessionGone) {
+  if (isCheckingSession || signedOut || sessionGone || consoleOnly) {
     return (
       <PortalChrome email={null}>
         <PortalLoading />

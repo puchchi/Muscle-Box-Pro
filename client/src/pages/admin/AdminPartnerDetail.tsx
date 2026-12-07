@@ -5,24 +5,26 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchPartner } from "@/lib/partnersApi";
-import { hasOnboarding } from "@shared/admin/partnerTypes";
+import { hasOnboarding, isHostType } from "@shared/admin/partnerTypes";
 import type { Partner } from "@shared/admin/partners";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { ErrorPanel } from "./AdminUi";
 import { PartnerStatusPill, PartnerTypePill } from "./partners/partnerUi";
 import { PartnerProfileTab } from "./partners/PartnerProfileTab";
+import { PartnerFeaturesTab } from "./partners/PartnerFeaturesTab";
 import { PartnerLoginTab } from "./partners/PartnerLoginTab";
 import { PartnerMachinesTab } from "./partners/PartnerMachinesTab";
 import { PartnerMaterialSetTab } from "./partners/PartnerMaterialSetTab";
 import { PartnerOnboardingTab } from "./partners/PartnerOnboardingTab";
 
-export type PartnerTab = "profile" | "machines" | "material-set" | "onboarding" | "login";
+export type PartnerTab = "profile" | "machines" | "features" | "material-set" | "onboarding" | "login";
 
 export function tabsFor(partner: Pick<Partner, "partnerType">): { id: PartnerTab; label: string }[] {
   return [
     { id: "profile", label: "Profile" },
     { id: "machines", label: "Machines" },
+    ...(isHostType(partner.partnerType) ? [{ id: "features" as const, label: "Features" }] : []),
     { id: "material-set", label: "Material set" },
     ...(hasOnboarding(partner.partnerType) ? [{ id: "onboarding" as const, label: "Onboarding" }] : []),
     { id: "login", label: "Login" },
@@ -97,6 +99,9 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
           </TabsContent>
           <TabsContent value="machines">
             <PartnerMachinesTab partner={partner} onChanged={() => void load()} />
+          </TabsContent>
+          <TabsContent value="features">
+            <PartnerFeaturesTab partner={partner} onChanged={setPartner} />
           </TabsContent>
           <TabsContent value="material-set">
             <PartnerMaterialSetTab partner={partner} onChanged={setPartner} />

@@ -72,6 +72,18 @@ describe("Navbar for a remembered partner", () => {
     expect(await screen.findByTestId("menu-dashboard")).toHaveAttribute("href", `/${role}/dashboard`);
   });
 
+  it.each([
+    ["office", "MY OFFICE"],
+    ["mall", "MY MALL"],
+    ["wellness_center", "MY WELLNESS CENTER"],
+    ["gym", "MY GYM"],
+  ] as const)("names a %s partner's dashboard by what it is", async (partnerType, label) => {
+    rememberPartner("partner");
+    fetchGym.mockResolvedValue({ email: "g@x.in", partnerType });
+    render(<Navbar />);
+    await waitFor(() => expect(screen.getByTestId("button-account-menu")).toHaveTextContent(label));
+  });
+
   it("checks the session once, and goes back to Login when the server no longer knows it", async () => {
     rememberPartner("partner");
     fetchGym.mockResolvedValue(null);

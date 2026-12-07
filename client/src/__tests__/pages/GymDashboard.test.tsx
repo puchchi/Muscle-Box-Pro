@@ -235,6 +235,20 @@ describe("GymDashboard", () => {
     });
   });
 
+  it.each(["office", "mall", "wellness_center"] as const)("sends a %s to its console, which is its whole dashboard", async (partnerType) => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType });
+    renderPortal();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/partner/dashboard/console"));
+    expect(screen.queryByTestId("card-payout")).not.toBeInTheDocument();
+  });
+
+  it("keeps a gym on its portal", async () => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType: "gym" });
+    renderPortal();
+    await waitFor(() => screen.getByTestId("card-payout"));
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it("shows the signed-in email once a session resolves", async () => {
     mockFetchSession.mockResolvedValue(signedIn);
     renderPortal();

@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { partnerTypeSchema, type PartnerType } from "./partnerTypes";
+import { PARTNER_TYPE_LABEL, partnerTypeSchema, type PartnerType } from "./partnerTypes";
 
 // mbp-backend services/machine/src/admin/lib/permissions.ts, in its order.
 export const PERMISSIONS = [
@@ -147,6 +147,10 @@ export const adminViewer = (name: string, email: string): MachineViewer => ({
   partnerName: null,
   can: new Set(PERMISSIONS),
 });
+
+// A partner is worded by what it is: "Office", "Mall". Without a type it is just "Partner".
+export const roleLabelOf = (viewer: Pick<MachineViewer, "role" | "partnerType">): string =>
+  viewer.role === "partner" && viewer.partnerType ? PARTNER_TYPE_LABEL[viewer.partnerType] : ROLE_LABEL[viewer.role];
 
 export const ROLE_LABEL: Record<ViewerRole, string> = {
   admin: "MBP team",

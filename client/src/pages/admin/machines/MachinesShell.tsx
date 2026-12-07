@@ -1,5 +1,6 @@
 "use client";
 
+import { hasOnboarding } from "@shared/admin/partnerTypes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ConsoleLink } from "./ConsoleLink";
@@ -34,7 +35,7 @@ import {
 } from "lucide-react";
 import { apiBaseUrl } from "@/lib/apiClient";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ROLE_LABEL, adminViewer, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
+import { adminViewer, roleLabelOf, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
 import { useNewFeedbackCount } from "./newFeedbackCount";
 import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
@@ -272,13 +273,13 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
   const newFeedback = useNewFeedbackCount(session.can.has("feedback.view"));
   const groups = visibleGroups(session);
   const allowed = !gate || canOpen(session, section, needs);
-  const back = BACK_LINK[session.role];
+  const back = session.role === "partner" && session.partnerType && !hasOnboarding(session.partnerType) ? null : BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));
   const crumbItem = crumbGroup?.items.find((item) => item.id === section);
-  const roleLabel = session.role === "admin" ? null : ROLE_LABEL[session.role];
-  const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${ROLE_LABEL[session.role]} console`;
+  const roleLabel = session.role === "admin" ? null : roleLabelOf(session);
+  const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${roleLabelOf(session)} console`;
 
   useEffect(() => {
     const nav = navRef.current;

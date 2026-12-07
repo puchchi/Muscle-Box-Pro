@@ -20,6 +20,7 @@ import { fetchGymSession } from "@/lib/gymSession";
 import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { forgetPartner, partnerHint, type PartnerRole } from "@/lib/partnerHint";
 import { consoleHref, signedInHome } from "@/pages/admin/machines/consolePaths";
+import { PARTNER_TYPE_LABEL, type PartnerType } from "@shared/admin/partnerTypes";
 
 /**
  * The marketing site's nav bar.
@@ -31,9 +32,11 @@ import { consoleHref, signedInHome } from "@/pages/admin/machines/consolePaths";
  * still forwards a live session to its dashboard. `nofollow` because robots.txt disallows `/login`
  * and this bar is on every indexable page.
  */
-const ROLE_NAME: Record<PartnerRole, string> = { partner: "Partner", franchise: "Franchise" };
+const ROLE_NAME = (role: PartnerRole, type: PartnerType | null): string =>
+  role === "franchise" ? "Franchise" : type ? PARTNER_TYPE_LABEL[type] : "Partner";
 
-const NAV_LABEL: Record<PartnerRole, string> = { partner: "MY ACCOUNT", franchise: "MY FRANCHISE" };
+const NAV_LABEL = (role: PartnerRole, type: PartnerType | null): string =>
+  role === "franchise" ? "MY FRANCHISE" : type ? `MY ${PARTNER_TYPE_LABEL[type].toUpperCase()}` : "MY ACCOUNT";
 
 type Account = { email: string | null; name: string | null };
 
@@ -46,8 +49,9 @@ const MENU_LINKS: Record<PartnerRole, { label: string; href: string; icon: Lucid
   ],
 };
 
-function usePartner(): [PartnerRole | null, Account | null, () => void] {
+function usePartner(): [PartnerRole | null, Account | null, () => void, PartnerType | null] {
   const [role, setRole] = useState<PartnerRole | null>(null);
+  const [type, setType] = useState<PartnerType | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
@@ -59,6 +63,7 @@ function usePartner(): [PartnerRole | null, Account | null, () => void] {
       if (cancelled) return;
       if (session) {
         const name = "franchiseDisplayName" in session ? session.franchiseDisplayName : null;
+        if ("partnerType" in session) setType(session.partnerType);
         return setAccount({ email: session.email ?? null, name: name || null });
       }
       forgetPartner();
@@ -77,11 +82,11 @@ function usePartner(): [PartnerRole | null, Account | null, () => void] {
     setAccount(null);
   }
 
-  return [role, account, signOut];
+  return [role, account, signOut, type];
 }
 
-function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; account: Account | null; onSignOut: () => void }) {
-  const initial = (account?.name || account?.email || ROLE_NAME[role]).trim().charAt(0).toUpperCase();
+function PartnerButton({ role, type, account, onSignOut }: { role: PartnerRole; type: PartnerType | null; account: Account | null; onSignOut: () => void }) {
+  const initial = (account?.name || account?.email || ROLE_NAME(role, type)).trim().charAt(0).toUpperCase();
   const itemClass =
     "min-h-10 cursor-pointer gap-2.5 rounded-lg px-3 text-sm font-medium text-foreground focus:bg-secondary focus:text-foreground pointer-coarse:min-h-11";
   return (
@@ -92,7 +97,7 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
           className="h-10 bg-primary-fill font-bold text-primary-foreground shadow-sm hover:bg-primary-fill/90 data-[state=open]:bg-primary-fill/90 cursor-pointer pointer-coarse:h-11"
           data-testid="button-account-menu"
         >
-          {NAV_LABEL[role]}
+          {NAV_LABEL(role, type)}
         </Button>
       </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={8} className="w-72 rounded-xl border-border bg-card p-1.5 shadow-lg">
@@ -104,7 +109,7 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
               {initial}
             </span>
             <span className="min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ROLE_NAME[role]}</span>
+              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ROLE_NAME(role, type)}</span>
               {account?.name && (
                 <span className="block truncate text-sm font-semibold text-foreground" title={account.name}>
                   {account.name}
@@ -139,7 +144,7 @@ function PartnerButton({ role, account, onSignOut }: { role: PartnerRole; accoun
 export default function Navbar() {
   const location = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [partner, account, signOut] = usePartner();
+  const [partner, account, signOut, partnerType] = usePartner();
 
   /**
    * Six labels plus the login button overflow a 768px bar, which is why the desktop strip
@@ -186,7 +191,7 @@ export default function Navbar() {
               </Link>
             ))}
             {partner ? (
-              <PartnerButton role={partner} account={account} onSignOut={() => void signOut()} />
+              <PartnerButton role={partner} type={partnerType} account={account} onSignOut={() => void signOut()} />
             ) : (
               <Button
                 asChild
@@ -226,7 +231,7 @@ export default function Navbar() {
                   <div className="mt-4 flex flex-col gap-1 border-t border-gray-200 pt-6">
                     {partner && (
                       <p className="mb-2 text-sm text-muted-foreground" data-testid="mobile-account">
-                        <span className="font-semibold uppercase tracking-wide">{ROLE_NAME[partner]}</span>
+                        <span className="font-semibold uppercase tracking-wide">{ROLE_NAME(partner, partnerType)}</span>
                         {account?.name && <span className="mt-0.5 block truncate font-semibold text-foreground">{account.name}</span>}
                         {account?.email && <span className="block truncate">{account.email}</span>}
                       </p>
@@ -236,7 +241,7 @@ export default function Navbar() {
                         className="text-lg font-display tracking-wider text-primary transition-colors hover:text-primary/80 cursor-pointer block py-2.5"
                         onClick={() => setIsOpen(false)}
                       >
-                        {partner ? NAV_LABEL[partner] : "LOGIN"}
+                        {partner ? NAV_LABEL(partner, partnerType) : "LOGIN"}
                       </span>
                     </Link>
                     {partner && (
