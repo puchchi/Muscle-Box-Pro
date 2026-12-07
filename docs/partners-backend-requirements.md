@@ -18,8 +18,8 @@ contract: add, never rename.
 - A partner is the gym or franchise record, generalised. **Nothing is live**, so existing gym and franchise
   rows may be wiped and keys renamed with no alias, no compatibility shim and no data migration for
   partners (decided 2026-12-07). Material, goods and stock data are catalog and are not wiped.
-- Phase 1 keeps the wire role `gym` and the cookie `mbp_gym` for every host type. Add `partnerType` beside
-  it wherever the role is returned. Do not rename the role.
+- The wire role `gym` becomes **`partner`** for every host type, with `partnerType` beside it, and the cookie
+  `mbp_gym` becomes `mbp_partner`. Franchise keeps its own role and cookie. See A8 for everything this touches.
 - Routes below say which service. Onboarding owns partner records and ownership; machine owns material sets,
   goods, stock and `/me`.
 
@@ -116,7 +116,7 @@ Today a gym holds one machine. A host partner holds many.
 `GET /me` for a partner adds:
 
 ```json
-{ "role": "gym", "partnerType": "office", "partnerId": "…", "partnerName": "Acme HQ",
+{ "role": "partner", "partnerType": "office", "partnerId": "…", "partnerName": "Acme HQ",
   "features": ["goods", "discounts"], "can": ["…"], "viewAs": null }
 ```
 
@@ -195,12 +195,34 @@ Lets an admin open what a partner sees, read only.
   see exactly what they see.
 - **Every non-GET is refused** with `403 {code: "view_as_read_only"}` before the handler runs, including
   commands, restock, session start, and `POST` reads that mutate. Nothing may write while viewing.
-- Also honoured on onboarding's partner-facing reads: `GET /gym/session` and `GET /gym/portal` (so the
+- Also honoured on onboarding's partner-facing reads: `GET /partner/session` and `GET /partner/portal` (so the
   portal figures a gym sees can be shown), for partners with `hasOnboarding`; others answer `404 no_portal`.
 - Unknown or out-of-scope `partnerId`: `404`.
 - Audit: write one `VIEWAS#<partnerId>` row per admin per hour of use, `{adminEmail, partnerId, firstAt,
   lastAt, requests}`. Show nothing in the partner's own history.
 - CORS: allow the header.
+
+### A8. Rename the `gym` role to `partner` (all services)
+
+Nothing is live, so rename outright with no alias and no dual-cookie period. The frontend ships the same
+rename in the same release.
+
+| From | To |
+| --- | --- |
+| Role value `gym` (`/me`, `POST /login`, the sign-in chooser, session responses, actor `kind`, `by` records) | `partner` |
+| Cookie `mbp_gym` | `mbp_partner` (same flags as today, own secret, no `Domain`) |
+| `GET /gym/session`, `GET /gym/portal`, partner-facing reads | `GET /partner/session`, `GET /partner/portal` |
+| `permissions.ts` matrix column `gym` | `partner` (cell values unchanged) |
+| `ROLES` / `ACTOR_KINDS`, the session guard's allowed-roles lists, shop-admin and machine-iot guards | `partner` |
+| Set-password and forgot-password email links for hosts | `https://www.muscleboxpro.com/partner/set-password` |
+| Session priority when a browser holds several | admin, franchise, operator, partner |
+
+- **Stays gym-named** because it is gym-specific: the agreement and onboarding routes, the deposit, the
+  payout account and offboarding (`/gym/onboarding`, `/gym/deposit-return`, `/admin/gyms/...`). They take the
+  same `partnerId`.
+- `franchise` and `operator` roles and cookies are unchanged.
+- `partnerType` rides beside the role everywhere it is returned, so the dashboard words things by type
+  ("your office") and never by role.
 
 ## Track B: Material sets and calibration (machine service)
 
@@ -364,6 +386,6 @@ Every place that reads a material for a machine uses it:
 
 ## Out of scope
 
-Several users per partner, per-machine set override, set per model for a partner with two models, renaming the
-`gym` role and cookie, a neutral URL prefix, water and ice calibration (`mlPerUnit`), settlement figures for
+Several users per partner, per-machine set override, set per model for a partner with two models, water and
+ice calibration (`mlPerUnit`), settlement figures for
 partners without onboarding.

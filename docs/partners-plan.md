@@ -20,7 +20,7 @@ Vocabulary: the admin-facing noun is **Partner**, the type field is **`partnerTy
 | 1 | A machine's owner is `{franchiseId, gymId}` (`shared/admin/ownership.ts`, backend `domain/owner.ts`). A gym holds one machine (`AdminGymView.machine`, access matrix: "A gym sees its one machine"). | A mall or office needs several machines. Owner and the gym record must allow many. |
 | 2 | Creating a gym today is an agreement flow: terms, deposit, machine model and value, e-sign (`AdminInviteGym`, 647 lines; `adminGymsCreate`). Placing a machine needs `GymPlacement` (value, model, installation date). | **Kept as is** (decided 2026-12-07). Quick create (name, email, phone) is step one for every type. Gym and franchise then continue through their existing onboarding (terms, deposit, machine value, agreement, KYC, payment). Wellness center, office and mall have none. |
 | 3 | `entityType` already means legal form. | Use `partnerType`. |
-| 4 | Role `gym` is baked into the cookie (`mbp_gym`), `ViewerRole`, `CONSOLE_BASE`, `ROLE_LABEL`, `BACK_LINK`, the sign-in chooser and the gym portal strings. | Phase 1 keeps the wire role `gym` for every host type and adds `partnerType` beside it. Strings come from `partnerType`. A rename is a later, separate change. |
+| 4 | Role `gym` is baked into the cookie (`mbp_gym`), `ViewerRole`, `CONSOLE_BASE`, `ROLE_LABEL`, `BACK_LINK`, the sign-in chooser and the gym portal strings. | Renamed to `partner` outright (role, cookie `mbp_partner`, session routes, permission matrix column), with `partnerType` beside it. Strings come from `partnerType`. See D1, D9 and backend A8. |
 | 5 | The gym portal (`GymDashboard`) is settlement, deposit and agreement figures. An office or mall has no revenue share. | Portal tabs show only for partners with onboarding (gym, franchise). |
 | 6 | Discounts, ads, new products, voices, redeem codes and QR are fleet-wide rows with no owner. Matrix: admin only, franchise view only. | A partner with the feature needs scoped edit: rows get an owner, lists are filtered, a partner can only target its own machines. This is the largest backend change after material sets. |
 | 7 | Permissions are a static role matrix (`permissions.ts`), returned as `can` by `GET /me`. | `can` becomes role base plus the permissions of the partner's features. The frontend keeps keying only on `can`. |
@@ -34,11 +34,11 @@ Vocabulary: the admin-facing noun is **Partner**, the type field is **`partnerTy
 
 ## Decisions
 
-Confirmed by Anurag on 2026-12-07: D2, D3, D4. Nothing is live, so legacy gym and franchise rows can be wiped and keys renamed with no compatibility layer.
+Confirmed by Anurag on 2026-12-07: D2, D3, D4, D9. Nothing is live, so legacy gym and franchise rows can be wiped and keys renamed with no compatibility layer.
 
 | # | Decision | Status |
 | --- | --- | --- |
-| D1 | Data model | Generalise the gym record into a **partner**. `gymId` becomes `partnerId` in ownership, order stamps, the machine filter and the viewer, with no alias. Role `gym`, cookie `mbp_gym` and the `/gym/dashboard` prefix stay for now. The gym agreement routes keep their names and take the same id. |
+| D1 | Data model | Generalise the gym record into a **partner**. `gymId` becomes `partnerId` in ownership, order stamps, the machine filter and the viewer, with no alias. Role `gym` becomes `partner` and cookie `mbp_gym` becomes `mbp_partner`, with no alias (D9). The gym agreement routes keep their names and take the same id. |
 | D2 | Gym and franchise onboarding | Confirmed: terms, deposit, machine value, agreement, KYC and payment stay exactly as built, as part of onboarding. Quick create is step one and leaves them in `draft`; the existing flow continues on the same id. Both the quick path and the existing one-shot create stay. |
 | D3 | Feature edit rights | Confirmed: edit **scoped to the partner's own machines and rows**, not view-only. |
 | D4 | Material set assignment | Confirmed: **per partner.** No per-machine override. |
@@ -46,7 +46,7 @@ Confirmed by Anurag on 2026-12-07: D2, D3, D4. Nothing is live, so legacy gym an
 | D6 | Powders page | Assumed: removed, superseded by sets. |
 | D7 | Calibration | Assumed: 3 to 5 tests per powder. `gramsPerUnit` is computed by the backend from the tests; the client only previews it. |
 | D8 | Portal (figures, record) | Only for partners with onboarding (gym, franchise). |
-| D9 | URL prefix | Assumed: `/gym/dashboard` stays for now. A neutral `/dashboard` with 308 redirects is a later change. |
+| D9 | Role, cookie and URL prefix | Confirmed 2026-12-07: `/gym/dashboard` becomes `/partner/dashboard`, the console `/partner/dashboard/console`, `/gym/set-password` becomes `/partner/set-password`. Role `gym` becomes `partner`, cookie `mbp_gym` becomes `mbp_partner`. No redirects, nothing is live. `/gym/onboarding` and `/gym/deposit-return` stay, being the gym's agreement flow. Franchise and operator are unchanged. |
 
 ## Build order and the parallel split
 
@@ -72,6 +72,7 @@ Backend agent takes both tracks in the order of its doc. Frontend builds against
 ### Track A: Partners
 
 - [ ] **Rename `gymId` to `partnerId`** in `shared/admin/ownership.ts`, `gyms.ts`, the machines schema and filters, the viewer, the franchise network card and their tests, in the same release as the backend. Owner moves use `{to: "partner", partnerId}`. Drop fixtures and tests that exist only to cover old data.
+- [ ] **Rename role, cookie and URLs** in the same release as backend A8: `ViewerRole` `gym` to `partner`, `CONSOLE_BASE`, `signedInHome`, `ROLE_LABEL` and `BACK_LINK` (labels by `partnerType`), `machineConsoleSignIn` (`findSignedInRole`, `selectPortal`, the chooser), `gymSession` and `gymPortalApi` to `partner*` against `/partner/session` and `/partner/portal`. Move `app/gym/dashboard/**` to `app/partner/dashboard/**` and `app/gym/set-password` to `app/partner/set-password`; update the layouts, every link, `robots.txt`, `next.config.mjs`, `README.md`, the franchise guide capture script and the docs. Keep `app/gym/onboarding` and `app/gym/deposit-return`. No redirects.
 - [ ] **Shared contract** `shared/admin/partners.ts` and `partnersSchema.ts`: `PARTNER_TYPES`, labels, `Partner`, `PartnerListRow`, `PartnerFeature` catalog entry, create and patch inputs with Zod (name, email, phone rules shared with the gym form), feature keys.
 - [ ] **API** `client/src/lib/partnersApi.ts`: list, get, create, patch, resend invite, disable, set features, set material set, assign and unassign machine. Mock until the backend ships.
 - [ ] **Nav**: "Partners" replaces Gyms and Franchises in `AdminShell` `SECTIONS`. `/admin/gyms` and `/admin/franchises` list pages redirect to `/admin/partners?type=`. Their detail pages stay, linked from the partner's Record tab.
