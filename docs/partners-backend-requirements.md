@@ -15,8 +15,9 @@ contract: add, never rename.
 - **Partner**: an account that has machines. `partnerType` is `gym | wellness_center | office | mall |
   franchise`. The first four are **hosts**.
 - Do not use `entityType`. It already means the gym's legal form in onboarding.
-- A partner is the existing gym or franchise record, generalised. Existing gym ids are unchanged and every
-  existing gym is `partnerType: "gym"`. Existing franchises are `franchise`.
+- A partner is the gym or franchise record, generalised. **Nothing is live**, so existing gym and franchise
+  rows may be wiped and keys renamed with no alias, no compatibility shim and no data migration for
+  partners (decided 2026-12-07). Material, goods and stock data are catalog and are not wiped.
 - Phase 1 keeps the wire role `gym` and the cookie `mbp_gym` for every host type. Add `partnerType` beside
   it wherever the role is returned. Do not rename the role.
 - Routes below say which service. Onboarding owns partner records and ownership; machine owns material sets,
@@ -28,35 +29,38 @@ contract: add, never rename.
 
 ```
 Partner {
-  partnerId,                       // = existing gymId or franchiseId, unchanged
+  partnerId,                       // replaces gymId everywhere a gym is identified (A3); franchises keep their id
   partnerType,
   name, email, phone,
-  status: "invited" | "active" | "disabled" | ...existing,
+  status: "draft" | "invited" | "active" | "disabled" | ...existing onboarding states,
   franchiseId: string | null,      // a host may sit under a franchise, as a gym does today
   features: FeatureKey[],          // hosts only; [] by default; always [] for franchise
   materialSetId: string | null,    // null = the global set
   machines: { sn, since }[],
-  hasPartnership: boolean,         // has agreement, deposit, payout, portal figures
+  hasOnboarding: boolean,          // true for gym and franchise: terms, deposit, machine value, agreement
   version, createdAt, createdBy, updatedAt, updatedBy
 }
 ```
 
-- Existing gyms: `features: []`, `materialSetId: null`, `hasPartnership: true`. Nothing changes for them.
-- Only gym-type partners have `partnership` today; the `partnership` feature key is derived, not stored, and
-  is returned in `features` when `hasPartnership` is true. Admins cannot toggle it in `PUT features`.
-- A quick-created partner of any type has `hasPartnership: false`, no agreement, no terms, no deposit and no
-  machine value. Every route and job that assumed a gym has an agreement must tolerate that (portal,
-  settlement, offboarding, statements): they skip the partner instead of failing.
+- **Gym and franchise keep their onboarding exactly as built**: terms, security deposit, machine model and
+  value, agreement and e-sign for a gym; agreement, KYC, territory and payment for a franchise. Nothing of it
+  is removed or simplified. `hasOnboarding` is true for these two and false for wellness center, office and
+  mall, which have no terms, deposit, machine value or agreement.
+- `hasOnboarding` also decides whether the portal (figures, record) and view-as portal exist. The portal
+  routes answer `404 no_portal` for a partner without it. Settlement, statements and offboarding jobs skip
+  partners without it instead of failing.
+- `features` never contains an onboarding key. Admins cannot toggle onboarding or the portal through
+  `PUT features`.
 
 ### A2. Routes (onboarding service, admin session)
 
 | Route | Body and answer |
 | --- | --- |
-| `GET /admin/partners` | Query `type`, `q` (name, email, phone), `status`, `cursor`, `pageSize`. Rows: `{partnerId, partnerType, name, email, phone, status, machineCount, features, materialSet: {setId, name} \| null, franchise: {franchiseId, name} \| null, hasPartnership, createdAt}`. Gyms and franchises appear alongside the new types. |
-| `POST /admin/partners` | `{partnerType, name, email, phone, sendInvite?: boolean (default true), franchiseId?: string \| null}` returns `{partner, inviteSent}`. |
+| `GET /admin/partners` | Query `type`, `q` (name, email, phone), `status`, `cursor`, `pageSize`. Rows: `{partnerId, partnerType, name, email, phone, status, machineCount, features, materialSet: {setId, name} \| null, franchise: {franchiseId, name} \| null, hasOnboarding, createdAt}`. Gyms and franchises appear alongside the new types. |
+| `POST /admin/partners` | `{partnerType, name, email, phone, sendInvite?: boolean (default true), franchiseId?: string \| null}` returns `{partner, inviteSent}`. Hosts: status `invited`, invite sent. Gym and franchise: status `draft`, no invite, `sendInvite` ignored (see rule 5). |
 | `GET /admin/partners/{partnerId}` | `{partner}` plus `invite: {state, sentAt, expiresAt}` and `ownershipVersion`. |
 | `PATCH /admin/partners/{partnerId}` | `{name?, email?, phone?, franchiseId?, expectedVersion}` returns `{partner}`. |
-| `PUT /admin/partners/{partnerId}/features` | `{features: FeatureKey[], expectedVersion}` returns `{partner}`. Unknown or `partnership` key: `422`. Franchise: `409 not_supported`. |
+| `PUT /admin/partners/{partnerId}/features` | `{features: FeatureKey[], expectedVersion}` returns `{partner}`. Unknown or onboarding key: `422`. Franchise: `409 not_supported`. |
 | `PUT /admin/partners/{partnerId}/material-set` | `{setId: string \| null, expectedVersion}` returns `{partner, machinesUpdated, goodsUnlisted}`. See B5. |
 | `GET /admin/partners/{partnerId}/machines` | `{items: {sn, name, model, status, since}[]}`. |
 | `POST /admin/partners/{partnerId}/invite` | Sends the set-password email again. |
@@ -76,29 +80,34 @@ Rules:
 4. **Create** makes the login in state `invited` and sends the invite unless `sendInvite` is false (then the
    admin can read the link from `GET /admin/partners/{id}` or resend later). The invite email says it is
    from MBP and names the partner type ("your office"), using the same email chrome as the gym invite.
-5. **Franchise via this route** (decision D2): creates the franchise record, status `active`, with
-   `onboarding: "admin_created"` and no agreement, KYC or payment. The existing franchise onboarding flow
-   remains and can still be started on it. The `/me` gate that requires an `active` franchise is satisfied.
-6. Old routes (`/admin/gyms`, `/admin/franchises`, the invite flows) keep working and keep their shapes. A
-   gym created there appears in the partner routes as `partnerType: "gym"`.
+5. **Gym and franchise through this route** are step one of their onboarding. The route creates the record
+   from name, email and phone in status `draft` and sends nothing. The existing onboarding routes then
+   continue on the same id: set terms and machine value, send the onboarding invite, verify payment, activate,
+   exactly as they do now. They accept an existing `partnerId` instead of creating the record. The invite goes
+   out only when that flow sends it, with the terms in it.
+6. The full one-shot creates (`POST /admin/gyms` with details, terms and machine; the franchise create) stay
+   and now create a partner of that type, so an admin can use either path. Rename `gymId` to `partnerId` in
+   the response bodies the frontend consumes (A3); the gym agreement routes keep their gym naming and take
+   the same id.
 
 ### A3. Machines on a partner (ownership)
 
 Today a gym holds one machine. A host partner holds many.
 
-- The machine's `owner` stays `{franchiseId, gymId}` on the wire for gym-type partners. For the new host
-  types `owner.gymId` carries the partner id too (the id is opaque; naming is a later rename), and `owner`
-  gains **`partnerType`**. Add `partnerId` equal to `gymId` so new code never reads `gymId`.
-- `ownerStateOf`: any partner id means `placed`. Orders are stamped with `{gymId, franchiseId}` as now, plus
-  `partnerId`, so past sales stay with who earned them.
-- Remove the one-machine limit for host partners. Gym-type partners with a partnership agreement keep it.
-  Return `409 machine_limit` with the reason if an admin tries a second machine on one.
-- `PUT /admin/machines/{sn}/owner` gains `{to: "partner", partnerId, expectedVersion}`. The placement fields
-  (`model`, `serialNumber`, `valueInr`, `accessories`, `installationDate`) are required only when the partner
-  has a partnership and optional otherwise. `to: "gym"` keeps working unchanged.
+- The machine's `owner` becomes `{franchiseId, partnerId, partnerType}`. **`gymId` is removed**, not aliased,
+  from `owner`, the owner history, order stamps, the machine list filter, `matchesOwner` and the viewer
+  (`GET /me` returns `partnerId` where it returned `gymId`). The frontend renames in the same release.
+- `ownerStateOf`: any `partnerId` means `placed`. Orders are stamped with `{partnerId, franchiseId}`, so past
+  sales stay with who earned them.
+- **Machine count.** A gym keeps its one machine, with the placement fields the onboarding already collects
+  (`model`, `serialNumber`, `valueInr`, `accessories`, `installationDate`), required as today. A second
+  machine on a gym answers `409 machine_limit`. Wellness center, office and mall hold many, and the
+  placement fields are optional for them.
+- `PUT /admin/machines/{sn}/owner` gains `{to: "partner", partnerId, expectedVersion}` for every partner type;
+  `to: "gym"` is dropped in favour of it. `to: "franchise"` and `to: "stock"` are unchanged.
 - Moving to stock is the unassign. Same route, `to: "stock"`.
 - Moving a machine re-runs B5 for it (its set may change) and answers `{..., goodsUnlisted}`.
-- The machine list filter `?partnerId=` joins `?gymId=` and `?franchiseId=`.
+- The machine list filter is `?partnerId=` (replacing `?gymId=`) next to `?franchiseId=`.
 - The machine list `owner` block gains `partnerType` and the partner's name, looked up at read time (ids
   only are stored, per `admin/lib/ownerNames.ts`).
 
@@ -187,7 +196,7 @@ Lets an admin open what a partner sees, read only.
 - **Every non-GET is refused** with `403 {code: "view_as_read_only"}` before the handler runs, including
   commands, restock, session start, and `POST` reads that mutate. Nothing may write while viewing.
 - Also honoured on onboarding's partner-facing reads: `GET /gym/session` and `GET /gym/portal` (so the
-  portal figures a gym sees can be shown), for partners with a partnership; others answer `404 no_portal`.
+  portal figures a gym sees can be shown), for partners with `hasOnboarding`; others answer `404 no_portal`.
 - Unknown or out-of-scope `partnerId`: `404`.
 - Audit: write one `VIEWAS#<partnerId>` row per admin per hour of use, `{adminEmail, partnerId, firstAt,
   lastAt, requests}`. Show nothing in the partner's own history.
@@ -240,7 +249,7 @@ SetMaterial {                       // one per jar of the model, per set
 ```
 
 - The model's existing materials **are** the global set. Create a `MaterialSet` row `{isGlobal: true,
-  setId: "global"}` per model on migration and change no existing data. `/models/{id}/materials` keeps working
+  setId: "global"}` per model on migration and change no existing material data. `/models/{id}/materials` keeps working
   and reads and writes the global set.
 - A set holds one `SetMaterial` per jar of the model. Position, `no`, `rawType` and `unit` are hardware and
   **always come from the global material**; a set cannot change them. A non-global set creates its rows by
@@ -314,7 +323,7 @@ Every place that reads a material for a machine uses it:
 ### B6. Migration
 
 1. Create the global set per model from the existing materials. No other data changes.
-2. Existing goods get `materialSetId: null`. Existing partners get `materialSetId: null`.
+2. Existing goods get `materialSetId: null`. Partners need no migration (nothing is live).
 3. Stop requiring `expendRate` (B1). Do not delete data.
 4. Nothing of the powder design (`powderId`, per-jar override) is created. If any partial work exists on a
    branch, drop it.
@@ -324,10 +333,14 @@ Every place that reads a material for a machine uses it:
 ## Acceptance scenarios
 
 1. **Quick create.** `POST /admin/partners {partnerType: "office", name: "Acme HQ", email, phone}` returns a
-   partner with `features: []`, `hasPartnership: false`, status `invited`, and an invite is sent. A second
+   partner with `features: []`, `hasOnboarding: false`, status `invited`, and an invite is sent. A second
    create with the same email is `409 email_taken`.
+1a. **Gym onboarding is unchanged.** `POST /admin/partners {partnerType: "gym", ...}` returns status
+   `draft` and sends nothing. Setting terms and machine value and sending the onboarding invite through the
+   existing routes on that `partnerId` behaves exactly as `POST /admin/gyms` does today. The same holds for a
+   franchise with its agreement, KYC and payment.
 2. **Many machines.** Assign machines A, B, C to Acme HQ with no value or model fields: all succeed. A fourth
-   on a gym with a partnership answers `409 machine_limit` only for that gym.
+   on a gym answers `409 machine_limit`, while an office takes all of them.
 3. **Features.** Acme HQ signs in: `can` holds no `discounts.edit`. Admin enables `discounts`: on the next
    request `can` holds it, `GET discounts` returns only Acme's rows and MBP rows that touch Acme's machines,
    and creating a discount that targets machine X (not Acme's) is `403`. Disabling the feature removes the
@@ -353,4 +366,4 @@ Every place that reads a material for a machine uses it:
 
 Several users per partner, per-machine set override, set per model for a partner with two models, renaming the
 `gym` role and cookie, a neutral URL prefix, water and ice calibration (`mlPerUnit`), settlement figures for
-partners without a partnership.
+partners without onboarding.
