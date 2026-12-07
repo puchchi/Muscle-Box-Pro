@@ -27,7 +27,7 @@ import { FormNotice } from "@/components/auth/FormNotice";
 const looksLikeEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const looksLikeSignIn = (v: string) => (v.includes("@") ? looksLikeEmail(v) : OPERATOR_ID_PATTERN.test(v.toLowerCase()));
 const fieldClass =
-  "bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background transition-colors h-11 rounded-xl";
+  "bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-background transition-colors h-11 rounded-xl";
 const primaryClass =
   "w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20";
 
