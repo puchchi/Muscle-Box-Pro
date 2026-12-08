@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { AlertCircle, ArrowLeft, CheckCircle2, Lock } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthFrame, AuthLabel, authFieldClass, authPrimaryClass } from "@/components/auth/AuthFrame";
 import { setFranchisePortalPassword } from "@/lib/franchiseSession";
 import { franchisePasswordSchema } from "@shared/franchise/onboarding/schema";
 import type { FranchiseOnboardingErrorCode } from "@shared/franchise/onboarding/types";
@@ -144,145 +144,84 @@ export default function FranchiseSetPassword({ handle }: { handle: string }) {
     }
   }
 
-  return (
-    <div className="theme-console min-h-screen bg-white flex items-center justify-center px-6 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-sm"
-      >
-        <div className="text-center mb-8">
-          <Link href="/">
-            <img src="/assets/logo.png" alt="MuscleBoxPro" className="h-10 w-auto mx-auto cursor-pointer" />
-          </Link>
-        </div>
-
-        {isDone ? (
-          <div data-testid="set-password-done">
-            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-              <p className="text-sm font-bold text-foreground flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
-                Your password is set
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mt-2">
-                Sign in with it and you are back in your franchise portal. This link will not work
-                again.
-              </p>
-            </div>
-            <Button
-              type="button"
-              onClick={() => router.push("/login")}
-              className="w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20 mt-6"
-              data-testid="button-go-to-login"
-            >
-              Sign in
-            </Button>
+  if (isDone) {
+    return (
+      <AuthFrame title="Password set" subtitle="You can sign in with it now.">
+        <div data-testid="set-password-done">
+          <div className="rounded-2xl border border-border bg-secondary/50 p-5" role="status">
+            <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary-ink" aria-hidden="true" />
+              Your password is set
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Sign in with it and you are back in your franchise portal. This link will not work again.
+            </p>
           </div>
-        ) : (
-          <>
-            <div className="mb-8">
-              <h1 className="text-2xl font-display font-black text-foreground uppercase tracking-tight mb-1">
-                Set a new password
-              </h1>
-              <p className="text-muted-foreground text-sm">
-                For your MuscleBoxPro franchise portal
-              </p>
-            </div>
+          <Button type="button" onClick={() => router.push("/login")} className={`${authPrimaryClass} mt-6`} data-testid="button-go-to-login">
+            Sign in
+          </Button>
+        </div>
+      </AuthFrame>
+    );
+  }
 
-            {problem && (
-              <div
-                className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 mb-5"
-                data-testid="set-password-problem"
-                role="alert"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <AlertCircle className="w-4 h-4 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground mb-0.5">{problem.title}</p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{problem.body}</p>
-                  </div>
-                </div>
-                {/* Only where a new link is the way out. On a rejected password or a dropped
-                    connection the link in hand is still good, and sending someone to request
-                    another would void the one they are holding. */}
-                {problem.askForNew && (
-                  <Link
-                    href="/forgot-password"
-                    className="mt-3 ml-11 inline-flex text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
-                    data-testid="link-ask-for-new"
-                  >
-                    Send me a new link
-                  </Link>
-                )}
-              </div>
+  return (
+    <AuthFrame title="Set a new password" subtitle="For your MuscleBoxPro franchise portal">
+      {problem && (
+        <div className="mb-5 flex items-start gap-3 rounded-xl border border-border bg-secondary/50 px-4 py-3" data-testid="set-password-problem" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-destructive" aria-hidden="true" />
+          <div className="min-w-0 text-sm leading-relaxed">
+            <p className="font-semibold text-foreground">{problem.title}</p>
+            <p className="mt-0.5 text-muted-foreground">{problem.body}</p>
+            {problem.askForNew && (
+              <Link href="/forgot-password" className="mt-2 inline-flex font-semibold text-primary-ink hover:underline" data-testid="link-ask-for-new">
+                Send me a new link
+              </Link>
             )}
+          </div>
+        </div>
+      )}
 
-            <form onSubmit={onSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <label htmlFor="new-password" className="text-gray-700 text-sm font-semibold">
-                  New password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="new-password"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    className="bg-gray-50 border-gray-200 pl-10 focus:border-primary focus:bg-white transition-colors h-11 rounded-xl"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    data-testid="input-new-password"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="confirm-password" className="text-gray-700 text-sm font-semibold">
-                  Type it again
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="confirm-password"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="••••••••"
-                    className="bg-gray-50 border-gray-200 pl-10 focus:border-primary focus:bg-white transition-colors h-11 rounded-xl"
-                    value={confirm}
-                    onChange={(event) => setConfirm(event.target.value)}
-                    data-testid="input-confirm-password"
-                  />
-                </div>
-              </div>
-
-              {fieldError && (
-                <p className="text-sm text-red-600" role="alert" data-testid="password-error">
-                  {fieldError}
-                </p>
-              )}
-
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-11 bg-primary-fill text-primary-foreground font-bold text-sm hover:bg-primary-fill/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20"
-                data-testid="button-set-password"
-              >
-                {isSubmitting ? "Setting your password..." : "Set password"}
-              </Button>
-            </form>
-          </>
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <div>
+          <AuthLabel htmlFor="new-password">New password</AuthLabel>
+          <Input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            className={authFieldClass}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            data-testid="input-new-password"
+          />
+        </div>
+        <div>
+          <AuthLabel htmlFor="confirm-password">Type it again</AuthLabel>
+          <Input
+            id="confirm-password"
+            type="password"
+            autoComplete="new-password"
+            className={authFieldClass}
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            data-testid="input-confirm-password"
+          />
+        </div>
+        {fieldError && (
+          <p className="text-sm font-medium text-destructive" role="alert" data-testid="password-error">
+            {fieldError}
+          </p>
         )}
-
-        <Link href="/login">
-          <span className="mt-6 text-muted-foreground text-sm hover:text-foreground transition-colors cursor-pointer flex items-center justify-center gap-2">
-            <ArrowLeft className="h-4 w-4" /> Back to sign in
-          </span>
+        <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className={authPrimaryClass} data-testid="button-set-password">
+          {isSubmitting ? "Setting your password..." : "Set password"}
+        </Button>
+      </form>
+      <p className="mt-6 text-center text-sm">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-primary-ink hover:underline">
+          Back to sign in
         </Link>
-      </motion.div>
-    </div>
+      </p>
+    </AuthFrame>
   );
 }
