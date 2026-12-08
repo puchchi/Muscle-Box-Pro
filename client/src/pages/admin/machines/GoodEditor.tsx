@@ -296,7 +296,8 @@ export function GoodEditor({
 
   const usable = materials.filter((m) => !isCup(m));
   const materialOf = (id: string) => materials.find((m) => m.materialId === id);
-  const firstWater = lines[0]?.waterType === "2" ? "Cold" : "Hot";
+  const waterLine = lines.find((l) => amountFieldOf(materialOf(l.materialId)?.rawType) !== "qty") ?? lines[0];
+  const firstWater = waterLine?.waterType === "2" ? "Cold" : "Hot";
   const inGrams = materials.some((m) => gramsPerUnitOf(m) !== null);
   const gramsKnown = backendKnowsGrams(materials);
 
@@ -487,16 +488,20 @@ export function GoodEditor({
                       )}
                     </td>
                     <td className="px-3 py-3 align-top min-w-[7rem]">
-                      <span className="mb-1 block text-xs">&nbsp;</span>
-                      <NativeSelect
-                        id={`recipe-${i}-water`}
-                        value={line.waterType}
-                        onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })}
-                        options={[
-                          { value: "1", label: "Hot" },
-                          { value: "2", label: "Cold" },
-                        ]}
-                      />
+                      {field !== "qty" && (
+                        <>
+                          <span className="mb-1 block text-xs">&nbsp;</span>
+                          <NativeSelect
+                            id={`recipe-${i}-water`}
+                            value={line.waterType}
+                            onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })}
+                            options={[
+                              { value: "1", label: "Hot" },
+                              { value: "2", label: "Cold" },
+                            ]}
+                          />
+                        </>
+                      )}
                     </td>
                     <td className="py-3 pl-3 pr-4 align-top whitespace-nowrap sm:pr-5">
                       <span className="mb-1 block text-xs">&nbsp;</span>
