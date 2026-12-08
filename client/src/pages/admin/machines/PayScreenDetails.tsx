@@ -19,6 +19,8 @@ export const DETAIL_LIMITS = {
 
 const STARTER_ROWS = ["Energy", "Protein", "Carbohydrates", "Fat"];
 
+const VALUE_PLACEHOLDER: Record<string, string> = { energy: "200 kcal", protein: "21 g", carbohydrates: "10 g", fat: "2 g" };
+
 type NutritionDraft = { key: number; name: string; value: string };
 type IngredientDraft = { key: number; text: string };
 
@@ -262,7 +264,7 @@ export function PayScreenDetails({
                       id={`nutrition-${i}-value`}
                       value={row.value}
                       onChange={(value) => setNutrition((rows) => rows.map((r) => (r.key === row.key ? { ...r, value } : r)))}
-                      placeholder="21 g"
+                      placeholder={VALUE_PLACEHOLDER[row.name.trim().toLowerCase()] ?? "21 g"}
                       aria-label={`${row.name || `Nutrition row ${i + 1}`} value`}
                       maxLength={DETAIL_LIMITS.nutritionValue}
                     />
