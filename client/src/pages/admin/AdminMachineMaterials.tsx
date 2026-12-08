@@ -45,7 +45,6 @@ import {
   NoData,
   problemOf,
   ProblemPanel,
-  REFRESH_NOTE,
   SelectFilter,
   type Problem,
 } from "./machines/MachinesUi";
@@ -55,6 +54,11 @@ const UNITS = ["g", "ml", "pcs"] as const;
 export const POSITION_WARNING = "The machine will dispense this material from the new slot.";
 
 const inLitres = (rawType: string, unit: string) => rawType.toLowerCase() === "water" && (unit === "g" || unit === "ml");
+
+const savedNotice = (name: string, machines: number) =>
+  machines === 0
+    ? `${name} saved.`
+    : `${name} saved. ${machines === 1 ? "Your machine" : `${machines} machines`} will update within a minute while online.`;
 
 const litres = (amount: number) => Number((amount / 1000).toFixed(3));
 
@@ -384,7 +388,7 @@ function Materials({ session }: { session: MachineViewer }) {
           onClose={() => setEditing(null)}
           onSaved={async (name, machines) => {
             setEditing(null);
-            setNotice(`${name} saved. ${machines} machine${machines === 1 ? "" : "s"} updated. ${REFRESH_NOTE}`);
+            setNotice(savedNotice(name, machines));
             await load();
           }}
         />

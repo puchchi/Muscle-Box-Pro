@@ -203,7 +203,7 @@ describe("the Materials page with material sets", () => {
       1,
     );
     expect(api.updateMaterial).not.toHaveBeenCalled();
-    expect(await screen.findByTestId("materials-notice")).toHaveTextContent("3 machines updated");
+    expect(await screen.findByTestId("materials-notice")).toHaveTextContent("3 machines will update within a minute");
   });
 
   it("creates a set copied from global, with no partner needed", async () => {
