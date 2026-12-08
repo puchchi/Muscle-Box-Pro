@@ -222,15 +222,17 @@ export function MachineStockTab({ sn }: { sn: string }) {
                         className="h-8 w-20 sm:w-24 rounded-lg bg-secondary/50 border-border text-sm tabular-nums"
                         data-testid={`add-${slot.slotId}`}
                       />
-                      {errors[slot.slotId] ? (
-                        <span className="mt-0.5 block text-xs text-rose-300">{errors[slot.slotId]}</span>
-                      ) : (
-                        preview !== null && (
-                          <span className="mt-0.5 block text-xs text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
-                            New level: {trim(preview)}
-                          </span>
-                        )
-                      )}
+                      <span className="mt-0.5 block min-h-4 text-xs">
+                        {errors[slot.slotId] ? (
+                          <span className="text-rose-300">{errors[slot.slotId]}</span>
+                        ) : (
+                          preview !== null && (
+                            <span className="text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
+                              New level: {trim(preview)}
+                            </span>
+                          )
+                        )}
+                      </span>
                     </Cell>
                   )}
                 </tr>
