@@ -112,6 +112,17 @@ describe("the recipe editor with material sets", () => {
     expect(screen.queryByTestId("recipe-set")).not.toBeInTheDocument();
   });
 
+  it("starts a new recipe on the partner's own set when the list has no global entry", async () => {
+    api.fetchMaterialSets.mockResolvedValue({
+      ok: true,
+      data: materialSetsSchema.parse({ items: [{ setId: "acme", name: "Acme blend", version: 2 }] }),
+    });
+    render(<GoodEditor good={null} models={models} onSubmit={vi.fn()} />);
+    await waitFor(() => expect(api.fetchSetMaterials).toHaveBeenCalledWith("acme"));
+    expect(screen.getByTestId("input-materialSetId")).toHaveValue("acme");
+    expect(screen.getByTestId("recipe-set")).toHaveTextContent("Acme blend");
+  });
+
   it("shows which set a recipe uses, loads that set's materials, and re-converts when it changes", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue({ ok: true, data: { good: goodSchema.parse(baseGood) } });

@@ -211,7 +211,11 @@ export function GoodEditor({
 
   useEffect(() => {
     if (!values.modelId) return;
-    fetchMaterialSets(values.modelId).then((result) => setSets(result.ok ? result.data.items : []));
+    fetchMaterialSets(values.modelId).then((result) => {
+      const items = result.ok ? result.data.items : [];
+      setSets(items);
+      if (items.length > 0 && !items.some((s) => s.isGlobal)) setSetId((current) => current || items[0]!.setId);
+    });
   }, [values.modelId]);
 
   useEffect(() => {
