@@ -33,6 +33,12 @@ export function tabsFor(partner: Pick<Partner, "partnerType">): { id: PartnerTab
   ];
 }
 
+const viewAsBlock = (partner: { partnerType: string; status: string }): string | null => {
+  if (partner.status === "draft") return "A draft has no account yet, so there is nothing to view.";
+  if (partner.partnerType === "franchise") return "Viewing a franchise is not supported by the server yet.";
+  return null;
+};
+
 export default function AdminPartnerDetail({ partnerId }: { partnerId: string }) {
   const guard = useAdminGuard();
   const router = useRouter();
@@ -80,13 +86,20 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
             <PartnerTypePill type={partner.partnerType} testId="partner-type" />
             <PartnerStatusPill status={partner.status} testId="partner-status" />
             <div className="ml-auto flex gap-2">
-              <Button asChild variant="outline" size="sm" className="rounded-xl cursor-pointer">
-                <Link href={`/admin/partners/${encodeURIComponent(partner.partnerId)}/view/console`} data-testid="link-view-as-console">
+              {viewAsBlock(partner) ? (
+                <Button variant="outline" size="sm" className="rounded-xl" disabled title={viewAsBlock(partner)!} data-testid="view-as-unavailable">
                   <Eye className="h-4 w-4" aria-hidden />
                   View as {partner.name || "partner"}
-                </Link>
-              </Button>
-              {partner.partnerType === "gym" && (
+                </Button>
+              ) : (
+                <Button asChild variant="outline" size="sm" className="rounded-xl cursor-pointer">
+                  <Link href={`/admin/partners/${encodeURIComponent(partner.partnerId)}/view/console`} data-testid="link-view-as-console">
+                    <Eye className="h-4 w-4" aria-hidden />
+                    View as {partner.name || "partner"}
+                  </Link>
+                </Button>
+              )}
+              {partner.partnerType === "gym" && !viewAsBlock(partner) && (
                 <Button asChild variant="outline" size="sm" className="rounded-xl cursor-pointer">
                   <Link href={`/admin/partners/${encodeURIComponent(partner.partnerId)}/view/portal`} data-testid="link-view-as-portal">
                     Portal
