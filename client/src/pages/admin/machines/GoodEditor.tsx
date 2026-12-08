@@ -540,7 +540,7 @@ export function GoodEditor({
         )}
       </Card>
 
-      <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-xl shadow-black/30 backdrop-blur">
+      <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_-16px_24px_-8px_hsl(var(--background))]">
         <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
           {saving ? "Saving…" : creating ? "Create goods" : "Save"}
         </Button>
