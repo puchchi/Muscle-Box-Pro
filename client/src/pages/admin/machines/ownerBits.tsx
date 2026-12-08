@@ -61,9 +61,13 @@ export function FranchiseLink({ franchiseId, name, className = "" }: { franchise
   );
 }
 
+const EMPTY_CHOICES: OwnerChoices = { franchises: [], partners: [] };
+
 export function useOwnerChoices(): OwnerChoices | null {
-  const [choices, setChoices] = useState<OwnerChoices | null>(null);
+  const role = useViewer()?.role ?? "admin";
+  const [choices, setChoices] = useState<OwnerChoices | null>(role === "admin" ? null : EMPTY_CHOICES);
   useEffect(() => {
+    if (role !== "admin") return;
     let current = true;
     fetchOwnerChoices().then((result) => {
       if (current) setChoices(result.ok ? result.data : { franchises: [], partners: [] });
@@ -71,7 +75,7 @@ export function useOwnerChoices(): OwnerChoices | null {
     return () => {
       current = false;
     };
-  }, []);
+  }, [role]);
   return choices;
 }
 
@@ -88,6 +92,8 @@ export function OwnerSelectFilters({
   onFranchise: (franchiseId: string) => void;
   onPartner: (partnerId: string) => void;
 }) {
+  const role = useViewer()?.role ?? "admin";
+  if (role !== "admin") return null;
   const all = choices ? "All" : "Loading…";
   const withMissing = (options: { value: string; label: string }[], value: string) =>
     value && !options.some((o) => o.value === value) ? [...options, { value, label: value }] : options;
