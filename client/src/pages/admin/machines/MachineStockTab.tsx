@@ -25,6 +25,12 @@ import {
 
 const FILLS = [1, 0.75, 0.5, 0.25] as const;
 
+const PARTNER_FULL_LEVEL: Record<string, number> = { powder: 2500, cup: 200 };
+
+export function barFull(slot: StockSlot, partner: boolean): number {
+  return (partner && PARTNER_FULL_LEVEL[slot.rawType.toLowerCase()]) || slot.capacity;
+}
+
 export function newLevel(slot: StockSlot, add: number): number {
   return Math.min(slot.capacity, Math.max(0, slot.residueQty + add));
 }
@@ -187,7 +193,8 @@ export function MachineStockTab({ sn }: { sn: string }) {
               const text = adds[slot.slotId] ?? "";
               const add = Number(text);
               const preview = text.trim() !== "" && Number.isFinite(add) && add !== 0 ? newLevel(slot, add) : null;
-              const share = slot.capacity > 0 ? Math.min(100, (slot.residueQty / slot.capacity) * 100) : 0;
+              const full = barFull(slot, !showCapacity);
+              const share = full > 0 ? Math.min(100, (slot.residueQty / full) * 100) : 0;
               return (
                 <tr key={slot.slotId} data-testid={`row-slot-${slot.slotId}`}>
                   <Cell className="hidden tabular-nums sm:table-cell">{slot.position}</Cell>

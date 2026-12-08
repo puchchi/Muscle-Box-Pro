@@ -13,7 +13,7 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchRestockHistory: mockHistory,
 }));
 
-import { MachineStockTab } from "@/pages/admin/machines/MachineStockTab";
+import { barFull, MachineStockTab } from "@/pages/admin/machines/MachineStockTab";
 import { ViewerProvider } from "@/pages/admin/machines/viewer";
 import { adminViewer } from "@shared/admin/viewerSchema";
 
@@ -59,6 +59,13 @@ describe("MachineStockTab", () => {
     expect(screen.queryByText("1000 g")).not.toBeInTheDocument();
     expect(screen.queryByTestId("button-fill-100")).not.toBeInTheDocument();
     expect(screen.getByTestId("add-s1")).toBeInTheDocument();
+  });
+
+  it("scales a partner's level bars to 2500 for powder and 200 for cups", () => {
+    expect(barFull({ ...slot, rawType: "powder" } as never, true)).toBe(2500);
+    expect(barFull({ ...slot, rawType: "cup", capacity: 500 } as never, true)).toBe(200);
+    expect(barFull({ ...slot, rawType: "water" } as never, true)).toBe(1000);
+    expect(barFull({ ...slot, rawType: "powder" } as never, false)).toBe(1000);
   });
 
   it("on stale stock, shows the message, reloads levels and keeps what was typed", async () => {
