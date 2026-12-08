@@ -242,6 +242,13 @@ Lets an admin open what a partner sees, read only.
   commands, restock, session start, and `POST` reads that mutate. Nothing may write while viewing.
 - Also honoured on onboarding's partner-facing reads: `GET /partner/session` and `GET /partner/portal` (so the
   portal figures a gym sees can be shown), for partners with `hasOnboarding`; others answer `404 no_portal`.
+- **Also honoured on the partner operator reads (open).** The dashboard's Operators page, viewed as a partner, calls
+  `GET /partner/operators`, `GET /partner/operators/suggested-id` and `GET /partner/operators/{id}` on the franchise admin
+  API with the admin's token and `X-View-As-Partner`, and gets `401` ("Please sign in again"). Cause:
+  `requirePartnerCaller` (`lib/operatorAdmin.ts`) calls `requireGym`, which does not read the header; only
+  `requireGymOrViewAs` does (`gymPortal`, `gymSession`). Resolve the caller through `requireGymOrViewAs` on those three reads,
+  keeping the `features` includes `operators` check and the partner's `tradeName`. Every `POST`, `PATCH` and `PUT` there must
+  answer `403 {code: "view_as_read_only"}` for an admin carrying the header, rather than `401`.
 - Unknown or out-of-scope `partnerId`: `404`.
 - **A franchise can be viewed too (open, sandbox returns 404 today).** `partnerId` of a franchise is its `franchiseId`.
   When `GYM#<id>` is absent, look for `FRANCHISE#<id>` in the franchises table. If it is there and `status` is
