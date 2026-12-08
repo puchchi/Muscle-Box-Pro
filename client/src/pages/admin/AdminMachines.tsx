@@ -197,11 +197,12 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
     </Button>
   ) : null;
   const showSales = can("machines.salesToday.view");
+  const solo = session.role !== "admin" && !filtered && summary?.machines === 1;
 
   return (
     <MachinesShell session={session} section="machines">
       <MachinesHeader
-        title="Machines"
+        title={solo ? "Your machine" : "Machines"}
         subtitle="Online means the machine checked in within the last 3 minutes."
         action={
           <span className="flex flex-wrap gap-2">
@@ -227,7 +228,13 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
 
       <ProblemPanel problem={problem} testId="machines-error" />
 
-      {fleetEmpty ? (
+      {solo ? (
+        rows[0] ? (
+          <MachineHero row={rows[0]} summary={summary} showSales={showSales} />
+        ) : (
+          <p className="text-sm text-muted-foreground">{loading ? "Loading…" : null}</p>
+        )
+      ) : fleetEmpty ? (
         <EmptyFleet action={addButton} admin={session.role === "admin"} />
       ) : (
         <>
@@ -575,6 +582,65 @@ function AppStrip({
           Update failed on {flags.failed}
         </button>
       )}
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-secondary/30 px-4 py-3">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-lg font-display font-black tabular-nums text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+function MachineHero({ row, summary, showSales }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean }) {
+  const href = `/${encodeURIComponent(row.sn)}`;
+  const low = row.stockStatus === "lack";
+  return (
+    <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-5 sm:p-6" data-testid="machine-hero">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-black tracking-tight text-foreground">{row.name || row.deviceExtNo || row.sn}</h2>
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
+            {row.sn}
+            {row.modelName ? ` · ${row.modelName}` : ""}
+          </p>
+          <div className="mt-3">
+            <StatusPills row={row} />
+          </div>
+        </div>
+        <Button asChild className="rounded-xl">
+          <ConsoleLink href={href} data-testid="button-open-machine">
+            Open machine
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </ConsoleLink>
+        </Button>
+      </div>
+      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Fact label="Last seen">
+          <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>
+            {timeAgo(row.lastSeenAt)}
+          </span>
+        </Fact>
+        <Fact label="Stock">
+          <span className={low ? "text-amber-300" : "text-emerald-300"} data-testid="hero-stock">
+            {low ? "Low" : "OK"}
+          </span>
+          {low && row.stockRemark && <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{row.stockRemark}</span>}
+        </Fact>
+        {showSales && (
+          <>
+            <Fact label="Orders today">
+              <span data-testid="hero-orders">{summary?.ordersToday ?? "—"}</span>
+            </Fact>
+            <Fact label="Sales today">
+              <span data-testid="hero-sales">{summary?.salesTodayInr !== undefined ? wholeRupees(summary.salesTodayInr) : "—"}</span>
+            </Fact>
+          </>
+        )}
+      </dl>
     </section>
   );
 }

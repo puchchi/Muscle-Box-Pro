@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { adminViewer, type MachineViewer, type Permission } from "@shared/admin/viewerSchema";
+
+const api = vi.hoisted(() => ({ fetchMachines: vi.fn(), fetchMachineSummary: vi.fn(), viewer: { current: null as MachineViewer | null } }));
+vi.mock("@/lib/adminMachineApi", () => ({
+  fetchMachines: api.fetchMachines,
+  fetchMachineSummary: api.fetchMachineSummary,
+  fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
+  useMachineGuard: () => ({ state: "ready", session: api.viewer.current }),
+}));
+vi.mock("@/pages/admin/machines/MachinesShell", () => ({ MachinesShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+import AdminMachines from "@/pages/admin/AdminMachines";
+
+const machine = {
+  sn: "GS805TEST02",
+  deviceExtNo: "",
+  name: "Protein Shake machine",
+  modelId: "1",
+  modelName: "GS805",
+  enabled: true,
+  online: false,
+  lastSeenAt: null,
+  runStatus: 1,
+  faultStatus: "normal",
+  faultRemark: "",
+  statusAt: null,
+  stockStatus: "lack",
+  stockRemark: "Powder 2",
+  restartPending: true,
+};
+
+const partner = (can: Permission[]): MachineViewer => ({ ...adminViewer("Acme HQ", "p@x.in"), role: "partner", can: new Set(can) });
+
+const open = (viewer: MachineViewer, machines: number) => {
+  api.viewer.current = viewer;
+  api.fetchMachineSummary.mockResolvedValue({ ok: true, data: { machines, online: 0, offline: machines, faulty: 0, lowStock: 1, restartPending: 1, ordersToday: 4, salesTodayInr: 1200 } });
+  api.fetchMachines.mockResolvedValue({ ok: true, data: { items: [machine], total: machines, page: 1, pageSize: 20 } });
+  return render(<AdminMachines />);
+};
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("a single machine", () => {
+  it("is shown to a partner as a card with its status, stock and today's sales", async () => {
+    open(partner(["machines.list.view", "machines.salesToday.view"]), 1);
+    const hero = await screen.findByTestId("machine-hero");
+    expect(hero).toHaveTextContent("Protein Shake machine");
+    expect(hero).toHaveTextContent("GS805TEST02");
+    expect(screen.getByTestId("hero-stock")).toHaveTextContent("Low");
+    expect(screen.getByTestId("hero-orders")).toHaveTextContent("4");
+    expect(screen.getByTestId("hero-sales")).toHaveTextContent("₹1,200");
+    expect(screen.getByTestId("button-open-machine")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02$/));
+    expect(screen.queryByTestId("filter-search")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
+  });
+
+  it("is still a list for a partner with several machines", async () => {
+    open(partner(["machines.list.view"]), 3);
+    expect(await screen.findByTestId("row-machine-GS805TEST02")).toBeInTheDocument();
+    expect(screen.queryByTestId("machine-hero")).not.toBeInTheDocument();
+  });
+
+  it("is still a list for an admin", async () => {
+    open(adminViewer("Ops", "o@x.in"), 1);
+    expect(await screen.findByTestId("row-machine-GS805TEST02")).toBeInTheDocument();
+    expect(screen.queryByTestId("machine-hero")).not.toBeInTheDocument();
+  });
+});
