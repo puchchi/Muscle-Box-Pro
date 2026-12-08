@@ -265,7 +265,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
             {showCapacity && can("materials.edit") && " Capacity and Warning are set per model in Materials."}
           </p>
 
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex justify-end gap-2">
             <Button type="button" onClick={submit} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-submit-stock">
               {saving ? "Submitting…" : "Submit"}
             </Button>
