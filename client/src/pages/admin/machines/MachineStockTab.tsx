@@ -120,11 +120,11 @@ export function MachineStockTab({ sn }: { sn: string }) {
         </div>
       )}
 
-      {(canRestock || canHistory) && (
+      {(canHistory || (canRestock && showCapacity)) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          {canRestock && (
+          {canRestock && showCapacity && (
             <>
-              {showCapacity && FILLS.map((share) => (
+              {FILLS.map((share) => (
                 <Button
                   key={share}
                   type="button"
@@ -138,19 +138,6 @@ export function MachineStockTab({ sn }: { sn: string }) {
                   {share === 1 ? "Fill 100%" : `${share * 100}%`}
                 </Button>
               ))}
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setAdds({});
-                  setErrors({});
-                }}
-                className="rounded-lg cursor-pointer"
-                data-testid="button-clear"
-              >
-                Clear
-              </Button>
             </>
           )}
           {canHistory && (
@@ -173,7 +160,24 @@ export function MachineStockTab({ sn }: { sn: string }) {
           {showCapacity && <Col align="right" className="hidden sm:table-cell">Capacity</Col>}
           <Col align="right" className="hidden sm:table-cell">Warning</Col>
           <Col>Current</Col>
-          {canRestock && <Col>Add</Col>}
+          {canRestock && (
+            <Col>
+              <span className="flex items-center gap-2">
+                Add
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdds({});
+                    setErrors({});
+                  }}
+                  className="rounded px-1.5 py-0.5 text-xs font-semibold normal-case tracking-normal text-primary hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-testid="button-clear"
+                >
+                  Clear
+                </button>
+              </span>
+            </Col>
+          )}
         </Head>
         <tbody className="divide-y divide-border/70">
           {slots.length === 0 ? (
@@ -224,7 +228,8 @@ export function MachineStockTab({ sn }: { sn: string }) {
                         inputMode="numeric"
                         aria-label={`Add to ${slot.name}`}
                         aria-invalid={Boolean(errors[slot.slotId])}
-                        className="h-8 w-20 sm:w-24 rounded-lg bg-secondary/50 border-border text-sm tabular-nums"
+                        placeholder="0"
+                        className="h-9 w-20 sm:w-24 rounded-lg bg-background border-foreground/30 text-sm tabular-nums placeholder:text-muted-foreground/60"
                         data-testid={`add-${slot.slotId}`}
                       />
                       <span className="mt-0.5 block min-h-4 text-xs">
