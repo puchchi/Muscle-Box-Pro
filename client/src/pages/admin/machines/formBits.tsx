@@ -10,16 +10,18 @@ export function FormRow({
   error,
   hint,
   htmlFor,
+  className = "",
   children,
 }: {
   label: string;
   error?: string;
   hint?: string;
   htmlFor: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className={`space-y-1.5 ${className}`.trim()}>
       <label htmlFor={htmlFor} className="block text-sm font-semibold text-muted-foreground">
         {label}
       </label>

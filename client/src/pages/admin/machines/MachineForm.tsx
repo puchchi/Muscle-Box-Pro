@@ -234,7 +234,7 @@ export function MachineForm({
           label="Machine ID (SN)"
           htmlFor="sn"
           error={errors.sn}
-          hint={adding ? "Exactly as shown on the machine's operator home. It can't be changed later." : undefined}
+          hint={adding ? "As shown on the machine. Can't be changed later." : undefined}
         >
           <TextInput id="sn" value={values.sn} onChange={set("sn")} disabled={!adding} mono />
         </FormRow>
@@ -242,7 +242,7 @@ export function MachineForm({
           label="Model"
           htmlFor="modelId"
           error={errors.modelId}
-          hint={adding ? "Drives the board protocol. It can't be changed later." : undefined}
+          hint={adding ? "Can't be changed later." : undefined}
         >
           <NativeSelect
             id="modelId"
@@ -253,8 +253,8 @@ export function MachineForm({
           />
         </FormRow>
         {shown("machineNumber") && (
-          <FormRow label="Machine Number" htmlFor="deviceExtNo" error={errors.deviceExtNo} hint="For example E01904.">
-            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} disabled={locked("machineNumber")} />
+          <FormRow label="Machine Number" htmlFor="deviceExtNo" error={errors.deviceExtNo}>
+            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} placeholder="E01904" disabled={locked("machineNumber")} />
           </FormRow>
         )}
         {shown("name") && (
@@ -275,7 +275,7 @@ export function MachineForm({
         )}
         {shown("location") && (
           <>
-            <FormRow label="Address" htmlFor="address" error={errors.address}>
+            <FormRow label="Address" htmlFor="address" error={errors.address} className="sm:col-span-2">
               <TextInput id="address" value={values.address} onChange={set("address")} disabled={locked("location")} />
             </FormRow>
             <FormRow label="Latitude" htmlFor="latitude" error={errors.latitude}>
@@ -308,27 +308,24 @@ export function MachineForm({
         )}
       </div>
 
-      {shown("enabled") && (
-        <SwitchRow
-          checked={values.enabled}
-          onChange={(checked) => setValues((v) => ({ ...v, enabled: checked }))}
-          label="Enabled"
-          help="A disabled machine is refused service."
-          testId="input-enabled"
-          disabled={locked("enabled")}
-        />
-      )}
-
-      {(shown("qrPay") || shown("freeVend")) && (
-        <fieldset className="rounded-xl border border-border px-4 pb-4 pt-2" data-testid="pay-settings">
-          <legend className="px-1 text-sm font-semibold text-foreground">Payment</legend>
-          <div className="space-y-4">
-            {shown("qrPay") && (
+      {(shown("enabled") || shown("qrPay") || shown("freeVend")) && (
+        <div className="divide-y divide-border rounded-xl border border-border px-4" data-testid="pay-settings">
+          {shown("enabled") && (
+            <SwitchRow
+              checked={values.enabled}
+              onChange={(checked) => setValues((v) => ({ ...v, enabled: checked }))}
+              label="Enabled"
+              help="Off stops the machine serving drinks."
+              testId="input-enabled"
+              disabled={locked("enabled")}
+            />
+          )}
+          {shown("qrPay") && (
               <SwitchRow
                 checked={values.qrPay}
                 onChange={(checked) => setValues((v) => ({ ...v, qrPay: checked }))}
                 label="QR payment"
-                help="Customers pay by scanning a UPI QR code on the machine."
+                help="Customers pay by scanning a UPI QR code."
                 testId="input-qrPay"
                 disabled={locked("qrPay")}
               />
@@ -342,7 +339,7 @@ export function MachineForm({
                   else setValues((v) => ({ ...v, freeVend: false }));
                 }}
                 label="Free vend"
-                help="Customers can take drinks without paying. Every free drink is recorded as a free order. The machine can also turn free vend on locally (Skip payment, No pay); turning this off doesn't turn those off."
+                help="Drinks are free and recorded as free orders."
                 testId="input-freeVend"
               >
                 {machine?.freeVendChangedAt && (
@@ -358,8 +355,7 @@ export function MachineForm({
                 )}
               </SwitchRow>
             )}
-          </div>
-        </fieldset>
+        </div>
       )}
 
       <ConfirmDialog
@@ -409,13 +405,13 @@ function SwitchRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-3 text-sm text-foreground">
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} className="mt-0.5 shrink-0" data-testid={testId} />
-      <span>
-        {label}
-        <span className="block max-w-prose text-xs text-muted-foreground">{help}</span>
+    <div className="flex items-center justify-between gap-4 py-3 text-sm">
+      <label htmlFor={testId} className={`min-w-0 ${disabled ? "" : "cursor-pointer"}`}>
+        <span className="block font-medium text-foreground">{label}</span>
+        <span className="block text-xs text-muted-foreground">{help}</span>
         {children}
-      </span>
+      </label>
+      <Switch id={testId} checked={checked} onCheckedChange={onChange} disabled={disabled} className="shrink-0" data-testid={testId} />
     </div>
   );
 }

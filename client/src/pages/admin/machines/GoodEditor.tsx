@@ -416,7 +416,7 @@ export function GoodEditor({
         testId="card-recipe"
       >
         {sets.length > 0 && (
-          <p className="px-4 pt-3 text-xs text-muted-foreground sm:px-5" data-testid="recipe-set">
+          <p className="flex items-center gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-5" data-testid="recipe-set">
             Material set{" "}
             <span className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 font-semibold text-foreground">
               {sets.find((s) => s.setId === setId)?.name ?? "Global (shared)"}
@@ -427,11 +427,11 @@ export function GoodEditor({
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-secondary/30">
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-3 py-2">#</th>
+                <th className="py-2 pl-4 pr-3 sm:pl-5">#</th>
                 <th className="px-3 py-2">Material</th>
                 <th className="px-3 py-2">{inGrams ? "Amount" : "Amount (board units)"}</th>
                 <th className="px-3 py-2">Water</th>
-                <th className="px-3 py-2" />
+                <th className="py-2 pl-3 pr-4 sm:pr-5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
@@ -450,8 +450,12 @@ export function GoodEditor({
                 const label = perUnit !== null ? "Powder (g)" : field === "qty" && gramsKnown && material ? "Powder (board units)" : AMOUNT_LABEL[field];
                 return (
                   <tr key={line.key} data-testid={`recipe-line-${i}`}>
-                    <td className="px-3 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                    <td className="px-3 py-2 min-w-[14rem]">
+                    <td className="py-3 pl-4 pr-3 align-top tabular-nums text-muted-foreground sm:pl-5">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
+                      <span className="flex h-9 items-center">{i + 1}</span>
+                    </td>
+                    <td className="px-3 py-3 align-top min-w-[14rem]">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
                       <NativeSelect
                         id={`recipe-${i}-material`}
                         value={line.materialId}
@@ -462,7 +466,7 @@ export function GoodEditor({
                         <span className="mt-0.5 block text-xs text-rose-300">{errors[`recipe.${i}.materialId`]}</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 min-w-[10rem]">
+                    <td className="px-3 py-3 align-top min-w-[10rem]">
                       <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
                       <TextInput
                         id={`recipe-${i}-amount`}
@@ -482,8 +486,8 @@ export function GoodEditor({
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 min-w-[7rem]">
-                      <span className="mb-1 block text-xs text-muted-foreground">&nbsp;</span>
+                    <td className="px-3 py-3 align-top min-w-[7rem]">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
                       <NativeSelect
                         id={`recipe-${i}-water`}
                         value={line.waterType}
@@ -494,7 +498,9 @@ export function GoodEditor({
                         ]}
                       />
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td className="py-3 pl-3 pr-4 align-top whitespace-nowrap sm:pr-5">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
+                      <span className="flex h-9 items-center">
                       <IconButton label="Move up" disabled={i === 0} onClick={() => move(i, -1)} testId={`recipe-${i}-up`}>
                         <ArrowUp className="h-4 w-4" />
                       </IconButton>
@@ -509,6 +515,7 @@ export function GoodEditor({
                       >
                         <Trash2 className="h-4 w-4" />
                       </IconButton>
+                      </span>
                     </td>
                   </tr>
                 );
