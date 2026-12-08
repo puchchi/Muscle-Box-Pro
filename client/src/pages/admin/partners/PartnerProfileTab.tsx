@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { updatePartner } from "@/lib/partnersApi";
 import { checkPartnerFields, type Partner, type PartnerFields } from "@shared/admin/partners";
+import { PARTNER_NAME_HINT, partnerNameLabel } from "@shared/admin/partnerTypes";
 import { Card, ErrorPanel, SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "../machines/formBits";
 
@@ -65,7 +66,7 @@ export function PartnerProfileTab({ partner, onSaved, onReload }: { partner: Par
       {saved && <SuccessPanel testId="partner-profile-saved">Saved.</SuccessPanel>}
       <Card title="Contact" testId="card-partner-profile">
         <div className="space-y-4 p-4 sm:p-5">
-          <FormRow label="Name" htmlFor="name" error={errors.name}>
+          <FormRow label={partnerNameLabel(partner.partnerType)} htmlFor="name" error={errors.name} hint={PARTNER_NAME_HINT}>
             <TextInput id="name" value={values.name} onChange={set("name")} />
           </FormRow>
           <FormRow label="Email" htmlFor="email" error={errors.email} hint="They sign in with this.">

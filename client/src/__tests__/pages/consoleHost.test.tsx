@@ -14,7 +14,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => pathname.value,
 }));
-vi.mock("@/pages/admin/machines/newFeedbackCount", () => ({ useNewFeedbackCount: () => 0 }));
+const feedbackAsked = vi.hoisted(() => [] as boolean[]);
+vi.mock("@/pages/admin/machines/newFeedbackCount", () => ({
+  useNewFeedbackCount: (enabled: boolean) => {
+    feedbackAsked.push(enabled);
+    return 0;
+  },
+}));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
   useMachineSignOut: () => vi.fn(),
@@ -39,6 +45,13 @@ const viewer = (can: Permission[]): MachineViewer => ({
 const CAN: Permission[] = ["machines.list.view", "stats.view"];
 
 describe("The console layout", () => {
+  it("does not ask for feedback before a page has said who is signed in", () => {
+    feedbackAsked.length = 0;
+    render(<ConsoleHost>loading</ConsoleHost>);
+    expect(feedbackAsked.length).toBeGreaterThan(0);
+    expect(feedbackAsked.every((asked) => asked === false)).toBe(true);
+  });
+
   it("keeps the same sidebar while the page beside it changes", () => {
     const { container, rerender } = render(
       <ConsoleHost>

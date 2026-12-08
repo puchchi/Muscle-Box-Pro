@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { createPartner } from "@/lib/partnersApi";
-import { PARTNER_TYPES, PARTNER_TYPE_LABEL, hasOnboarding, type PartnerType } from "@shared/admin/partnerTypes";
+import { PARTNER_NAME_EXAMPLE, PARTNER_NAME_HINT, PARTNER_TYPES, PARTNER_TYPE_LABEL, hasOnboarding, partnerNameLabel, type PartnerType } from "@shared/admin/partnerTypes";
 import { checkPartnerFields } from "@shared/admin/partners";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
@@ -101,8 +101,8 @@ export default function AdminPartnerNew() {
                 ))}
               </div>
             </fieldset>
-            <FormRow label="Name" htmlFor="name" error={errors.name}>
-              <TextInput id="name" value={values.name} onChange={set("name")} placeholder={type === "office" ? "Acme HQ" : "Name"} />
+            <FormRow label={partnerNameLabel(type)} htmlFor="name" error={errors.name} hint={PARTNER_NAME_HINT}>
+              <TextInput id="name" value={values.name} onChange={set("name")} placeholder={PARTNER_NAME_EXAMPLE[type]} />
             </FormRow>
             <FormRow label="Email" htmlFor="email" error={errors.email} hint="They sign in with this.">
               <TextInput id="email" value={values.email} onChange={set("email")} autoComplete="off" />

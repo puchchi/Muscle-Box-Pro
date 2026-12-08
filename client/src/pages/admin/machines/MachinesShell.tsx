@@ -272,7 +272,7 @@ function BackLink({ back, className = "" }: { back: { href: string; label: strin
 function Shell({ session, section, needs, onSignOut, bare = false, gate = true, children }: ShellFrameProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
-  const newFeedback = useNewFeedbackCount(session.can.has("feedback.view"));
+  const newFeedback = useNewFeedbackCount(!bare && session.can.has("feedback.view"));
   const groups = visibleGroups(session);
   const allowed = !gate || canOpen(session, section, needs);
   const viewing = currentViewAs();

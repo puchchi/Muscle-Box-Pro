@@ -52,6 +52,11 @@ Partner {
 - `features` never contains an onboarding key. Admins cannot toggle onboarding or the portal through
   `PUT features`.
 
+**Contact person (open).** `name` is the business: it is what the partner's dashboard shows. The person gets their own
+optional `contactName` (1 to 120 characters), accepted by `POST /admin/partners` and `PATCH /admin/partners/{id}`, returned on
+`GET /admin/partners/{id}` and on `GET /partner/session`, so the partner's own Account page can show it beside the email, phone and
+onboarding details. Never used as `name` and never shown in the console top bar.
+
 ### A2. Routes (onboarding service, admin session)
 
 | Route | Body and answer |

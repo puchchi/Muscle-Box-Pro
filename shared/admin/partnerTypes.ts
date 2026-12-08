@@ -16,6 +16,18 @@ export const PARTNER_TYPE_LABEL: Record<PartnerType, string> = {
   franchise: "Franchise",
 };
 
+export const partnerNameLabel = (type: PartnerType): string => `${PARTNER_TYPE_LABEL[type]} name`;
+
+export const PARTNER_NAME_HINT = "Shown on their dashboard. Use the business name, not a person's.";
+
+export const PARTNER_NAME_EXAMPLE: Record<PartnerType, string> = {
+  gym: "Iron Temple Fitness",
+  wellness_center: "Serenity Wellness",
+  office: "Acme HQ",
+  mall: "City Centre Mall",
+  franchise: "Northline Beverages",
+};
+
 // "your gym", "your office": the possessive form the partner's own pages use.
 export const PARTNER_TYPE_NOUN: Record<PartnerType, string> = {
   gym: "gym",
