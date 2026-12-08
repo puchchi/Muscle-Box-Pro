@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { adminViewer, type MachineViewer, type Permission } from "@shared/admin/viewerSchema";
 
 const api = vi.hoisted(() => ({ fetchMachines: vi.fn(), fetchMachineSummary: vi.fn(), viewer: { current: null as MachineViewer | null } }));
@@ -14,6 +14,8 @@ vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
   useMachineGuard: () => ({ state: "ready", session: api.viewer.current }),
 }));
 vi.mock("@/pages/admin/machines/MachinesShell", () => ({ MachinesShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
+vi.mock("@/pages/admin/machines/MachineStockTab", () => ({ MachineStockTab: () => <div data-testid="stock-tab" /> }));
+vi.mock("@/pages/admin/machines/MachineGoodsTab", () => ({ MachineGoodsTab: () => <div data-testid="goods-tab" /> }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -67,17 +69,24 @@ describe("a single machine", () => {
     expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
   });
 
-  it("offers restock and goods straight from the card, for a partner who may use them", async () => {
-    open(partner(["machines.list.view", "stock.restock.edit", "machineGoods.view"]), 1);
-    expect(await screen.findByTestId("button-restock")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02\?tab=stock$/));
-    expect(screen.getByTestId("button-goods")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02\?tab=goods$/));
+  it("puts stock and goods on the card itself, stock first", async () => {
+    open(partner(["machines.list.view", "stock.view", "machineGoods.view"]), 1);
+    expect(await screen.findByTestId("stock-tab")).toBeInTheDocument();
+    expect(screen.queryByTestId("goods-tab")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("workspace-tab-goods"));
+    expect(screen.getByTestId("goods-tab")).toBeInTheDocument();
   });
 
-  it("offers nothing extra to a partner without those permissions", async () => {
+  it("shows only what the partner may see, without a switcher for one", async () => {
+    open(partner(["machines.list.view", "machineGoods.view"]), 1);
+    expect(await screen.findByTestId("goods-tab")).toBeInTheDocument();
+    expect(screen.queryByTestId("workspace-tab-goods")).not.toBeInTheDocument();
+  });
+
+  it("adds nothing for a partner who can see neither", async () => {
     open(partner(["machines.list.view"]), 1);
     await screen.findByTestId("machine-hero");
-    expect(screen.queryByTestId("button-restock")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("button-goods")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("machine-workspace")).not.toBeInTheDocument();
   });
 
   it("shows a skeleton, not the fleet layout, until it knows how many machines there are", async () => {

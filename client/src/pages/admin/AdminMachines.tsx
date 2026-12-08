@@ -14,6 +14,8 @@ import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useCan, useMachineGuard } from "./machines/viewer";
+import { MachineGoodsTab } from "./machines/MachineGoodsTab";
+import { MachineStockTab } from "./machines/MachineStockTab";
 import { FactoryPinBulkDialog } from "./machines/FactoryPinBulkDialog";
 import { Pill } from "./AdminUi";
 import { OwnerCellText } from "./machines/ownerBits";
@@ -635,10 +637,6 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function MachineHero({ row, summary, showSales, can }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean; can: (p: Permission) => boolean }) {
   const href = `/${encodeURIComponent(row.sn)}`;
   const low = row.stockStatus === "lack";
-  const quick = [
-    can("stock.restock.edit") && { id: "restock", label: "Restock", href: `${href}?tab=stock`, primary: low },
-    can("machineGoods.view") && { id: "goods", label: "Goods and prices", href: `${href}?tab=goods`, primary: false },
-  ].filter(Boolean) as { id: string; label: string; href: string; primary: boolean }[];
   return (
     <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-5 sm:p-6" data-testid="machine-hero">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -659,17 +657,6 @@ function MachineHero({ row, summary, showSales, can }: { row: MachineRow; summar
           </ConsoleLink>
         </Button>
       </div>
-      {quick.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick actions">
-          {quick.map((action) => (
-            <Button key={action.id} asChild size="sm" variant={action.primary ? "default" : "outline"} className="rounded-lg">
-              <ConsoleLink href={action.href} data-testid={`button-${action.id}`}>
-                {action.label}
-              </ConsoleLink>
-            </Button>
-          ))}
-        </div>
-      )}
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Fact label="Last seen">
           <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>
@@ -693,7 +680,44 @@ function MachineHero({ row, summary, showSales, can }: { row: MachineRow; summar
           </>
         )}
       </dl>
+      <MachineWorkspace sn={row.sn} can={can} />
     </section>
+  );
+}
+
+const WORKSPACE_TABS = [
+  { id: "stock", label: "Stock", needs: "stock.view" },
+  { id: "goods", label: "Goods and prices", needs: "machineGoods.view" },
+] as const satisfies ReadonlyArray<{ id: string; label: string; needs: Permission }>;
+
+function MachineWorkspace({ sn, can }: { sn: string; can: (p: Permission) => boolean }) {
+  const tabs = WORKSPACE_TABS.filter((t) => can(t.needs));
+  const [picked, setPicked] = useState<string | null>(null);
+  const tab = tabs.find((t) => t.id === picked) ?? tabs[0];
+  if (!tab) return null;
+  return (
+    <div className="mt-6 border-t border-border pt-5" data-testid="machine-workspace">
+      {tabs.length > 1 && (
+        <div className="mb-4 flex flex-wrap gap-1" role="tablist" aria-label="Machine stock and goods">
+          {tabs.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={entry.id === tab.id}
+              onClick={() => setPicked(entry.id)}
+              className={`min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                entry.id === tab.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+              }`}
+              data-testid={`workspace-tab-${entry.id}`}
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab.id === "stock" ? <MachineStockTab sn={sn} /> : <MachineGoodsTab sn={sn} />}
+    </div>
   );
 }
 
