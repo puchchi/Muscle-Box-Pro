@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FormRow, TextInput } from "./formBits";
+import { TextInput } from "./formBits";
 import {
   CALIBRATION_MAX_TESTS,
   CALIBRATION_MIN_TESTS,
@@ -33,24 +33,36 @@ export function CalibrationTests({
   const touched = filledTests(rows).length > 0;
   const set = (index: number, key: keyof TestRow) => (value: string) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
+  const oddRow = result && result.spreadPct > CALIBRATION_SPREAD_WARN_PCT ? result.oddOne : -1;
+  const perUnit = (row: TestRow): string | null => {
+    const units = Number(row.units);
+    const grams = Number(row.grams);
+    return row.units.trim() && row.grams.trim() && units > 0 && grams > 0 ? formatConstant(grams / units) : null;
+  };
   return (
-    <div className="rounded-xl border border-border bg-secondary/30 p-4" data-testid="calibration-tests">
-      <p className="text-sm font-semibold text-foreground">Calibration</p>
-      <p className="mb-3 mt-1 text-xs text-muted-foreground">
+    <section className="rounded-xl border border-border bg-secondary/30 p-4" data-testid="calibration-tests" aria-labelledby="calibration-heading">
+      <h3 id="calibration-heading" className="text-sm font-semibold text-foreground">
+        Calibration
+      </h3>
+      <p className="mb-4 mt-1 text-xs leading-relaxed text-muted-foreground">
         Dispense a known amount {CALIBRATION_MIN_TESTS} times, weigh what comes out, and enter each result. The calibration is worked out from them.
       </p>
-      <div className="grid gap-3">
-        {rows.map((row, i) => (
-          <div key={i} className="flex flex-wrap items-end gap-3">
-            <span className="w-14 pb-2 text-xs font-semibold text-muted-foreground">Test {i + 1}</span>
-            <FormRow label="Units sent" htmlFor={`test-${i}-units`}>
-              <TextInput id={`test-${i}-units`} value={row.units} onChange={set(i, "units")} inputMode="decimal" placeholder="20" />
-            </FormRow>
-            <FormRow label="Grams weighed" htmlFor={`test-${i}-grams`}>
-              <TextInput id={`test-${i}-grams`} value={row.grams} onChange={set(i, "grams")} inputMode="decimal" placeholder="8" />
-            </FormRow>
-          </div>
-        ))}
+      <div className="grid grid-cols-[3rem_1fr_1fr_4.5rem] items-center gap-x-3 gap-y-2">
+        <span className="text-xs font-medium text-muted-foreground">Test</span>
+        <span className="text-xs font-medium text-muted-foreground">Units sent</span>
+        <span className="text-xs font-medium text-muted-foreground">Grams weighed</span>
+        <span className="text-right text-xs font-medium text-muted-foreground">g / unit</span>
+        {rows.map((row, i) => {
+          const ratio = perUnit(row);
+          return (
+            <div key={i} className="contents">
+              <span className="text-sm font-semibold text-foreground">{i + 1}</span>
+              <TextInput id={`test-${i}-units`} value={row.units} onChange={set(i, "units")} inputMode="decimal" placeholder="20" aria-label={`Test ${i + 1}, units sent`} />
+              <TextInput id={`test-${i}-grams`} value={row.grams} onChange={set(i, "grams")} inputMode="decimal" placeholder="8" aria-label={`Test ${i + 1}, grams weighed`} />
+              <span className={`text-right text-sm tabular-nums ${i === oddRow ? "font-semibold text-amber-200" : "text-muted-foreground"}`}>{ratio ?? "-"}</span>
+            </div>
+          );
+        })}
       </div>
       {rows.length < CALIBRATION_MAX_TESTS && (
         <Button
@@ -58,13 +70,13 @@ export function CalibrationTests({
           variant="ghost"
           size="sm"
           onClick={() => onChange([...rows, { units: "", grams: "" }])}
-          className="mt-2 rounded-lg cursor-pointer"
+          className="mt-3 cursor-pointer rounded-lg"
           data-testid="button-add-test"
         >
           Add a test
         </Button>
       )}
-      <div className="mt-3 border-t border-border pt-3 text-sm" aria-live="polite">
+      <div className="mt-4 border-t border-border pt-3 text-sm" aria-live="polite">
         {result ? (
           <>
             <p className="font-semibold text-foreground" data-testid="calibration-result">
@@ -95,6 +107,6 @@ export function CalibrationTests({
           </p>
         )}
       </div>
-    </div>
+    </section>
   );
 }
