@@ -22,7 +22,7 @@ const MALFORMED: OnboardingError = {
 const seg = encodeURIComponent;
 
 async function call<S extends z.ZodTypeAny>(schema: S, method: ApiMethod, path: string, body?: unknown): Promise<AdminReadResult<z.infer<S>>> {
-  const result = await apiRequest<unknown>(method, path, { api: "franchiseAdmin", ...(body === undefined ? {} : { body }) });
+  const result = await apiRequest<unknown>(method, path, { api: "franchiseAdmin", serverMessages: true, ...(body === undefined ? {} : { body }) });
   if (!result.ok) return { ok: false, error: result.error, issues: [] };
   const parsed = toParse<z.infer<S>>(schema.safeParse(result.data));
   if (!parsed.ok) return { ok: false, error: MALFORMED, issues: parsed.issues };

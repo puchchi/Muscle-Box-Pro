@@ -404,6 +404,8 @@ export type ApiRequestOptions = {
    * pass a URL could point a credentialed request anywhere.
    */
   api?: ApiTarget;
+  /** Admin routes whose own sentence for a refusal (400, 404, 409, 422) is the one to show. */
+  serverMessages?: boolean;
 };
 
 /**
@@ -526,7 +528,14 @@ export async function apiRequest<T>(
   const outcome = await rawRequest(method, path, options);
   if (outcome.kind === "ok") return { ok: true, data: outcome.data as T };
   if (outcome.kind === "network") return { ok: false, error: NETWORK_ERROR };
-  return { ok: false, error: toOnboardingError(outcome.status, outcome.body) };
+  const error = toOnboardingError(outcome.status, outcome.body);
+  if (options.serverMessages && [400, 404, 409, 422].includes(outcome.status) && isRecord(outcome.body)) {
+    const { message } = outcome.body;
+    if (typeof message === "string" && message.trim()) error.message = message;
+    const fieldErrors = asFieldErrors(outcome.body.fieldErrors);
+    if (fieldErrors) error.fieldErrors = fieldErrors;
+  }
+  return { ok: false, error };
 }
 
 /**

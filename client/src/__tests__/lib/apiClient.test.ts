@@ -602,3 +602,25 @@ describe("rawApiRequest", () => {
     expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({ kind: "ok", data: { portals: [] } });
   });
 });
+
+describe("an admin route that asks for its own sentence", () => {
+  const refused = { code: "email_taken", message: "That email address cannot be used for a new partner.", fieldErrors: { email: "Already in use." } };
+
+  it("shows the server's message and field errors on a 409", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 409, text: async () => JSON.stringify(refused) });
+    const result = await apiRequest("POST", "/admin/partners", { body: {}, serverMessages: true });
+    expect(result).toMatchObject({ ok: false, error: { message: refused.message, fieldErrors: { email: "Already in use." } } });
+  });
+
+  it("keeps the wizard's sentence when it does not ask", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 409, text: async () => JSON.stringify(refused) });
+    const result = await apiRequest("POST", "/admin/partners", { body: {} });
+    expect(result).toMatchObject({ ok: false, error: { message: expect.stringContaining("already moved on") } });
+  });
+
+  it("does not show the server's sentence for a sign-in failure", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 401, text: async () => JSON.stringify({ code: "x", message: "internal detail" }) });
+    const result = await apiRequest("GET", "/admin/partners", { serverMessages: true });
+    expect(result).toMatchObject({ ok: false, error: { message: "This link is no longer usable." } });
+  });
+});
