@@ -53,7 +53,7 @@ type Editing = { kind: "add" } | { kind: "edit"; operator: Operator } | { kind: 
 type Credentials = { name: string; operatorId: string; password: string; isNew: boolean };
 
 function OperatorsPage({ session }: { session: MachineViewer }) {
-  const as: OperatorManager = session.role === "admin" ? "admin" : "franchise";
+  const as: OperatorManager = session.role === "admin" ? "admin" : session.role === "partner" ? "partner" : "franchise";
   const canEdit = session.can.has("operators.edit");
   const [operators, setOperators] = useState<Operator[]>([]);
   const [machines, setMachines] = useState<MachineRow[]>([]);

@@ -11,14 +11,15 @@ import {
 } from "@shared/admin/operatorsSchema";
 import type { OnboardingError } from "@shared/onboarding/types";
 
-export type OperatorManager = "admin" | "franchise";
+export type OperatorManager = "admin" | "franchise" | "partner";
 
 const MALFORMED: OnboardingError = {
   code: "network",
   message: "The server answered in a shape this page does not understand. Reload before trying again.",
 };
 
-const base = (as: OperatorManager) => (as === "admin" ? "/admin/operators" : "/franchise/operators");
+const BASE: Record<OperatorManager, string> = { admin: "/admin/operators", franchise: "/franchise/operators", partner: "/partner/operators" };
+const base = (as: OperatorManager) => BASE[as];
 const one = (as: OperatorManager, operatorId: string) => `${base(as)}/${encodeURIComponent(operatorId)}`;
 
 async function call<S extends z.ZodTypeAny>(schema: S, method: ApiMethod, path: string, body?: unknown): Promise<AdminReadResult<z.infer<S>>> {
