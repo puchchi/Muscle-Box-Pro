@@ -61,8 +61,7 @@ export function MachineSettingsTab({
 
   return (
     <div className="space-y-5">
-      <Card title="Settings" testId="card-machine-settings">
-        <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-5">
           {saved && <SuccessPanel testId="machine-saved">Saved. {REFRESH_NOTE}</SuccessPanel>}
           {stale && (
             <Button
@@ -83,6 +82,7 @@ export function MachineSettingsTab({
             skipPaymentBackupAt={skipPaymentAt}
             access={settingAccess(can)}
             submitLabel="Save"
+            sectioned
             onSubmit={async (input) => {
               setSaved(false);
               const result = await updateMachine(machine.sn, input as Partial<MachineEditInput>, machine.version);
@@ -96,8 +96,7 @@ export function MachineSettingsTab({
               return result;
             }}
           />
-        </div>
-      </Card>
+      </div>
 
       <Card title="Machine facts" testId="card-machine-facts">
         <Fields>

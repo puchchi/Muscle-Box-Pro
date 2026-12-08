@@ -1,6 +1,6 @@
 "use client";
 
-import { FormActions } from "../AdminUi";
+import { Card, FormActions } from "../AdminUi";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -182,7 +182,9 @@ export function MachineForm({
   submitLabel,
   skipPaymentBackupAt = null,
   access = FULL_ACCESS,
+  sectioned = false,
 }: {
+  sectioned?: boolean;
   machine: Machine | null;
   models: MachineModel[];
   skipPaymentBackupAt?: string | null;
@@ -229,6 +231,7 @@ export function MachineForm({
   return (
     <form onSubmit={submit} className="space-y-5" noValidate data-testid="machine-form">
       <ProblemPanel problem={problem} testId="machine-form-error" />
+      <Section sectioned={sectioned} title="Settings" testId="card-machine-settings">
       <div className="grid gap-4 sm:grid-cols-2">
         <FormRow
           label="Machine ID (SN)"
@@ -307,9 +310,14 @@ export function MachineForm({
           </>
         )}
       </div>
+      </Section>
 
       {(shown("enabled") || shown("qrPay") || shown("freeVend")) && (
-        <div className="divide-y divide-border rounded-xl border border-border px-4" data-testid="pay-settings">
+        <Section sectioned={sectioned} title="Status and payment" testId="card-machine-payment">
+        <div
+          className={sectioned ? "divide-y divide-border" : "divide-y divide-border rounded-xl border border-border px-4"}
+          data-testid="pay-settings"
+        >
           {shown("enabled") && (
             <SwitchRow
               checked={values.enabled}
@@ -356,6 +364,7 @@ export function MachineForm({
               </SwitchRow>
             )}
         </div>
+        </Section>
       )}
 
       <ConfirmDialog
@@ -384,6 +393,15 @@ export function MachineForm({
         </FormActions>
       )}
     </form>
+  );
+}
+
+function Section({ sectioned, title, testId, children }: { sectioned: boolean; title: string; testId: string; children: React.ReactNode }) {
+  if (!sectioned) return <>{children}</>;
+  return (
+    <Card title={title} testId={testId}>
+      <div className="p-4 sm:p-5">{children}</div>
+    </Card>
   );
 }
 
