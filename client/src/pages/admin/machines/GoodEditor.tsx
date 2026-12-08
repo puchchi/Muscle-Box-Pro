@@ -202,6 +202,7 @@ export function GoodEditor({
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [sets, setSets] = useState<MaterialSet[]>([]);
+  const [setsLoaded, setSetsLoaded] = useState(false);
   const [setId, setSetId] = useState(() => recipeSetOf(good)?.setId ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -213,20 +214,32 @@ export function GoodEditor({
 
   useEffect(() => {
     if (!values.modelId) return;
+    let live = true;
+    setSetsLoaded(false);
     fetchMaterialSets(values.modelId).then((result) => {
+      if (!live) return;
       const items = result.ok ? result.data.items : [];
       setSets(items);
       if (items.length > 0 && !items.some((s) => s.isGlobal)) setSetId((current) => current || items[0]!.setId);
+      setSetsLoaded(true);
     });
+    return () => {
+      live = false;
+    };
   }, [values.modelId]);
 
   useEffect(() => {
-    if (!values.modelId) return;
+    if (!values.modelId || !setsLoaded) return;
+    let live = true;
     (setId ? fetchSetMaterials(setId) : fetchMaterials(values.modelId)).then((result) => {
+      if (!live) return;
       if (result.ok) setMaterials(result.data.items);
       else setProblem(problemOf(result));
     });
-  }, [values.modelId, setId]);
+    return () => {
+      live = false;
+    };
+  }, [values.modelId, setId, setsLoaded]);
 
   useEffect(() => {
     setLines((ls) =>

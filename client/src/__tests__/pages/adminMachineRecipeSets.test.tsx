@@ -123,6 +123,17 @@ describe("the recipe editor with material sets", () => {
     expect(screen.getByTestId("recipe-set")).toHaveTextContent("Acme blend");
   });
 
+  it("lists the partner's own set's materials, never the global ones, for a list with no global entry", async () => {
+    api.fetchMaterialSets.mockResolvedValue({
+      ok: true,
+      data: materialSetsSchema.parse({ items: [{ setId: "acme", name: "Acme blend", version: 2 }] }),
+    });
+    render(<GoodEditor good={null} models={models} onSubmit={vi.fn()} />);
+    expect(await screen.findByRole("option", { name: /Acme whey/ })).toBeInTheDocument();
+    expect(api.fetchMaterials).not.toHaveBeenCalled();
+    expect(screen.queryByRole("option", { name: /Powder 2/ })).not.toBeInTheDocument();
+  });
+
   it("shows which set a recipe uses, loads that set's materials, and re-converts when it changes", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue({ ok: true, data: { good: goodSchema.parse(baseGood) } });
