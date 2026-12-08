@@ -230,8 +230,11 @@ export async function deleteGood(goodsId: string): Promise<MachineCall<true>> {
   return result.ok ? { ok: true, data: true } : { ok: false, error: result.error, issues: [] };
 }
 
-export const setGoodListing = (goodsId: string, listed: boolean, dryRun: boolean) =>
-  call(listingResultSchema, "PUT", `/goods/${seg(goodsId)}/listing`, { listed, dryRun });
+export const setGoodListing = async (goodsId: string, listed: boolean, dryRun: boolean) => {
+  const result = await call(listingResultSchema, "PUT", `/goods/${seg(goodsId)}/listing`, { listed, dryRun });
+  if (result.ok || result.error.code !== "forbidden") return result;
+  return { ...result, error: { ...result.error, message: "Your account can't list goods on machines yet. Ask MBP to turn it on." } };
+};
 
 export const fetchOrders = (filters: OrderFilters, cursor: string | null, limit = 20) =>
   call(ordersSchema, "GET", `/orders${queryString({ ...filters, cursor, limit })}`);

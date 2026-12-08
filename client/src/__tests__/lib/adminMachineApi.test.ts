@@ -98,6 +98,13 @@ describe("request paths", () => {
     expect(result).toEqual({ ok: true, data: { machinesChanged: 3, dryRun: true } });
   });
 
+  it("explains a refused listing instead of the bare access message", async () => {
+    fails("forbidden", "You don't have access to this.");
+    const result = await setGoodListing("g1", true, true);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toMatch(/can't list goods/);
+  });
+
   it("sends restock rows with the level the admin saw", async () => {
     resolves({ changes: [], items: [slot] });
     await restock("SN01", [{ slotId: "s1", add: 600, seenResidueQty: 400 }]);
