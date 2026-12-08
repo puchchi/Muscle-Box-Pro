@@ -136,12 +136,14 @@ export function TextFilter({
   onChange,
   testId,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   testId: string;
   type?: "text" | "datetime-local" | "date" | "month";
+  placeholder?: string;
 }) {
   return (
     <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
@@ -149,6 +151,7 @@ export function TextFilter({
       <Input
         type={type}
         value={value}
+        placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         className={`${filterInputClass} ${type === "datetime-local" ? "w-56" : "w-40"}`}
         data-testid={testId}
@@ -251,11 +254,11 @@ export function Cell({
   );
 }
 
-export function NoData({ colSpan, loading }: { colSpan: number; loading: boolean }) {
+export function NoData({ colSpan, loading, message = "No Data" }: { colSpan: number; loading: boolean; message?: string }) {
   return (
     <tr>
       <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground" data-testid="no-data">
-        {loading ? "Loading…" : "No Data"}
+        {loading ? "Loading…" : message}
       </td>
     </tr>
   );

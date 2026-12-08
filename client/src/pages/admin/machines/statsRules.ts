@@ -12,7 +12,7 @@ const IST_MS = 5.5 * 3_600_000;
 
 export const istToday = (now: number): string => new Date(now + IST_MS).toISOString().slice(0, 10);
 
-const shiftDays = (date: string, days: number): string => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+export const shiftDays = (date: string, days: number): string => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
 export function defaultRange(period: StatPeriod, today: string): { from: string; to: string } {
   if (period === "day") return { from: shiftDays(today, -29), to: today };

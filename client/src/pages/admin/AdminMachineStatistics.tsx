@@ -37,6 +37,7 @@ import {
   csvName,
   defaultRange,
   istToday,
+  shiftDays,
   notReporting,
   orderStatsCsv,
   PERIOD_LABEL,
@@ -48,12 +49,14 @@ import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
 
 const REPORTS = [
-  { id: "orders", label: "Orders" },
+  { id: "orders", label: "Order totals" },
   { id: "sales", label: "Sales" },
   { id: "ads", label: "Ads" },
 ] as const;
 
 type ReportId = (typeof REPORTS)[number]["id"];
+
+const QUICK_DAYS = [7, 30, 90] as const;
 
 const reportOf = (raw: string | null): ReportId => (REPORTS.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
 
@@ -152,6 +155,13 @@ function Statistics({ session }: { session: MachineViewer }) {
     apply(next, nextDraft);
   }
 
+  function quickRange(days: number) {
+    const today = istToday(Date.now());
+    const next = { ...draft, from: shiftDays(today, -(days - 1)), to: today };
+    setDraft(next);
+    apply(period, next);
+  }
+
   function switchReport(next: ReportId) {
     setResult(null);
     router.replace(`${pathname}?report=${next}`);
@@ -175,17 +185,19 @@ function Statistics({ session }: { session: MachineViewer }) {
         title="Statistics"
         subtitle="Completed orders, drinks sold and ad plays, added up by day, month or year. Dates are IST."
         action={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={exportCsv}
-            disabled={!shown || shown.data.rows.length === 0}
-            className="rounded-xl cursor-pointer"
-            data-testid="button-export-stats"
-          >
-            <Download className="h-4 w-4" aria-hidden />
-            Export CSV
-          </Button>
+          <span title={!shown || shown.data.rows.length === 0 ? "Nothing to export yet" : undefined}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={exportCsv}
+              disabled={!shown || shown.data.rows.length === 0}
+              className="rounded-xl cursor-pointer"
+              data-testid="button-export-stats"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              Export CSV
+            </Button>
+          </span>
         }
       />
 
@@ -236,7 +248,7 @@ function Statistics({ session }: { session: MachineViewer }) {
           apply(period, next);
         }}
       >
-        <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" />
+        <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" placeholder="Machine serial" />
         {report !== "ads" && (
           <SelectFilter
             label="Payment Method"
@@ -258,6 +270,15 @@ function Statistics({ session }: { session: MachineViewer }) {
         <FilterRange>
           <TextFilter label="From" type="date" value={draft.from} onChange={set("from")} testId="filter-from" />
           <TextFilter label="To" type="date" value={draft.to} onChange={set("to")} testId="filter-to" />
+          {period === "day" && (
+            <div className="flex gap-1" role="group" aria-label="Quick ranges">
+              {QUICK_DAYS.map((days) => (
+                <Button key={days} type="button" size="sm" variant="ghost" onClick={() => quickRange(days)} className="h-9 rounded-lg px-2 text-xs cursor-pointer" data-testid={`range-${days}`}>
+                  Last {days} days
+                </Button>
+              ))}
+            </div>
+          )}
         </FilterRange>
       </FilterBar>
 
@@ -271,7 +292,7 @@ function Statistics({ session }: { session: MachineViewer }) {
 }
 
 function Totals({ children }: { children: React.ReactNode }) {
-  return <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">{children}</div>;
+  return <div className="mb-4 grid grid-cols-2 gap-3">{children}</div>;
 }
 
 const countText = (n: number | undefined) => (n === undefined ? "—" : n.toLocaleString("en-IN"));
@@ -293,7 +314,7 @@ function OrderReport({ stats, loading }: { stats: OrderStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={5} loading={loading} />
+            <NoData colSpan={5} loading={loading} message="No completed orders in this period. They appear here as your machines sell." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}`} className="hover:bg-secondary/40 transition-colors">
@@ -331,7 +352,7 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={6} loading={loading} />
+            <NoData colSpan={6} loading={loading} message="No drinks made in this period. Sales appear here as your machines sell." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.goodsId}`} className="hover:bg-secondary/40 transition-colors">
@@ -386,7 +407,7 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={7} loading={loading} />
+            <NoData colSpan={7} loading={loading} message="No ad plays in this period." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.adId}`} className="hover:bg-secondary/40 transition-colors">
