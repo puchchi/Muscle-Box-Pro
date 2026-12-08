@@ -122,12 +122,15 @@ export default function AdminMachineMaterials() {
 
 type Editing = { material: Material | null } | null;
 
+const defaultSetId = (sets: MaterialSet[]): string =>
+  sets.some((s) => s.isGlobal) ? "" : (sets.find((s) => !s.isGlobal)?.setId ?? "");
+
 function Materials({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[]>([]);
   const [modelId, setModelId] = useState("");
   const [rows, setRows] = useState<SetMaterial[]>([]);
   const [sets, setSets] = useState<MaterialSet[]>([]);
-  const [setId, setSetId] = useState("");
+  const [setId, setSetId] = useState<string | null>(null);
   const [setDialog, setSetDialog] = useState<{ renaming: MaterialSet | null } | null>(null);
   const [deleting, setDeleting] = useState<MaterialSet | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -135,6 +138,7 @@ function Materials({ session }: { session: MachineViewer }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
+  const isAdmin = session.role === "admin";
 
   useEffect(() => {
     fetchModels().then((result) => {
@@ -155,7 +159,8 @@ function Materials({ session }: { session: MachineViewer }) {
     const setsResult = await fetchMaterialSets(modelId);
     const nextSets = setsResult.ok ? setsResult.data.items : [];
     setSets(nextSets);
-    const open = nextSets.find((s) => s.setId === setId && !s.isGlobal);
+    const chosen = setId ?? defaultSetId(nextSets);
+    const open = nextSets.find((s) => s.setId === chosen && !s.isGlobal);
     const result = open ? await fetchSetMaterials(open.setId) : await fetchMaterials(modelId);
     setLoading(false);
     if (!result.ok) {
@@ -172,9 +177,8 @@ function Materials({ session }: { session: MachineViewer }) {
 
   const model = models.find((m) => m.id === modelId);
   const calibrated = backendKnowsGrams(rows);
-  const activeSet = sets.find((s) => s.setId === setId && !s.isGlobal) ?? null;
+  const activeSet = sets.find((s) => s.setId === (setId ?? defaultSetId(sets)) && !s.isGlobal) ?? null;
   const setsKnown = sets.length > 0;
-  const isAdmin = session.role === "admin";
   const canEditSets = session.can.has("materialSets.edit");
   const canEditRows = session.can.has("materials.edit") && (isAdmin || activeSet !== null);
   const canAdd = canEditRows && isAdmin && activeSet === null;
@@ -190,7 +194,7 @@ function Materials({ session }: { session: MachineViewer }) {
       return;
     }
     setNotice(`${deleting.name} deleted.`);
-    setSetId("");
+    setSetId(null);
   }
   const noModels = !loading && !problem && models.length === 0;
 
@@ -237,7 +241,7 @@ function Materials({ session }: { session: MachineViewer }) {
               value={modelId}
               onChange={(id) => {
                 setModelId(id);
-                setSetId("");
+                setSetId(null);
               }}
               options={models.map((m) => ({ value: m.id, label: m.name }))}
               testId="filter-model"

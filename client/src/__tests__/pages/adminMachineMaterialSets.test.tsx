@@ -120,6 +120,19 @@ describe("the Materials page with material sets", () => {
     expect(screen.queryByTestId("materials-error")).not.toBeInTheDocument();
   });
 
+  it("opens its own set for a partner whose list has no global entry, with Edit", async () => {
+    viewerRef.current = viewer(["materials.view", "materials.edit", "materialSets.view"], "partner");
+    api.fetchMaterialSets.mockResolvedValue({
+      ok: true,
+      data: materialSetsSchema.parse({ items: [{ setId: "acme", name: "Acme blend", machines: 3, goods: 2, version: 4 }] }),
+    });
+    render(<AdminMachineMaterials />);
+    await screen.findByText("Acme whey");
+    expect(api.fetchSetMaterials).toHaveBeenCalledWith("acme");
+    expect(api.fetchMaterials).not.toHaveBeenCalled();
+    expect(screen.getByTestId("edit-material-p2")).toBeInTheDocument();
+  });
+
   it("opens a set's own materials, says who uses it and which differ from global", async () => {
     const user = userEvent.setup();
     render(<AdminMachineMaterials />);
