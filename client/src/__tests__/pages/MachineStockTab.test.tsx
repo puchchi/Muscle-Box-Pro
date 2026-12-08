@@ -14,6 +14,8 @@ vi.mock("@/lib/adminMachineApi", () => ({
 }));
 
 import { MachineStockTab } from "@/pages/admin/machines/MachineStockTab";
+import { ViewerProvider } from "@/pages/admin/machines/viewer";
+import { adminViewer } from "@shared/admin/viewerSchema";
 
 const slot = {
   slotId: "s1",
@@ -43,6 +45,20 @@ describe("MachineStockTab", () => {
     await userEvent.click(screen.getByTestId("button-fill-100"));
     expect(screen.getByTestId("add-s1")).toHaveValue("600");
     expect(screen.getByTestId("new-level-s1")).toHaveTextContent("New level: 1000");
+  });
+
+  it("shows a partner no capacity and no fill shortcuts", async () => {
+    mockFetchStock.mockResolvedValue(stock(400));
+    render(
+      <ViewerProvider value={{ ...adminViewer("Acme", "p@x.in"), role: "partner" }}>
+        <MachineStockTab sn="SN01" />
+      </ViewerProvider>,
+    );
+    await screen.findByTestId("row-slot-s1");
+    expect(screen.queryByText("Capacity")).not.toBeInTheDocument();
+    expect(screen.queryByText("1000 g")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("button-fill-100")).not.toBeInTheDocument();
+    expect(screen.getByTestId("add-s1")).toBeInTheDocument();
   });
 
   it("on stale stock, shows the message, reloads levels and keeps what was typed", async () => {

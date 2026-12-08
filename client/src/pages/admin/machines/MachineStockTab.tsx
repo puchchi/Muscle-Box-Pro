@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetchRestockHistory, fetchStock, restock } from "@/lib/adminMachineApi";
-import { useCan } from "./viewer";
+import { useCan, useViewer } from "./viewer";
 import type { RestockLine } from "@shared/admin/machines";
 import type { RestockEvent, StockSlot } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
@@ -57,6 +57,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
   const can = useCan();
   const canRestock = can("stock.restock.edit");
   const canHistory = can("stock.history.view");
+  const showCapacity = useViewer().role !== "partner";
   const [slots, setSlots] = useState<StockSlot[]>([]);
   const [adds, setAdds] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -123,7 +124,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {canRestock && (
             <>
-              {FILLS.map((share) => (
+              {showCapacity && FILLS.map((share) => (
                 <Button
                   key={share}
                   type="button"
@@ -169,14 +170,14 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <Head>
           <Col className="hidden sm:table-cell">Position</Col>
           <Col>Material</Col>
-          <Col align="right" className="hidden sm:table-cell">Capacity</Col>
+          {showCapacity && <Col align="right" className="hidden sm:table-cell">Capacity</Col>}
           <Col align="right" className="hidden sm:table-cell">Warning</Col>
           <Col>Current</Col>
           {canRestock && <Col>Add</Col>}
         </Head>
         <tbody className="divide-y divide-border/70">
           {slots.length === 0 ? (
-            <NoData colSpan={canRestock ? 6 : 5} loading={loading} />
+            <NoData colSpan={(canRestock ? 6 : 5) - (showCapacity ? 0 : 1)} loading={loading} />
           ) : (
             slots.map((slot) => {
               const text = adds[slot.slotId] ?? "";
@@ -189,9 +190,11 @@ export function MachineStockTab({ sn }: { sn: string }) {
                   <Cell className="font-semibold">
                     {slot.name}
                   </Cell>
-                  <Cell align="right" className="hidden tabular-nums whitespace-nowrap sm:table-cell">
-                    {trim(slot.capacity)} {slot.unit}
-                  </Cell>
+                  {showCapacity && (
+                    <Cell align="right" className="hidden tabular-nums whitespace-nowrap sm:table-cell">
+                      {trim(slot.capacity)} {slot.unit}
+                    </Cell>
+                  )}
                   <Cell align="right" className="hidden tabular-nums sm:table-cell">{trim(slot.warnCapacity)}</Cell>
                   <Cell className="min-w-[5rem] sm:min-w-[10rem]">
                     <span
@@ -199,10 +202,12 @@ export function MachineStockTab({ sn }: { sn: string }) {
                       data-testid={`current-${slot.slotId}`}
                     >
                       {trim(slot.residueQty)}
-                      <span className="font-normal text-muted-foreground sm:hidden">
-                        {" "}
-                        of {trim(slot.capacity)} {slot.unit}
-                      </span>
+                      {showCapacity && (
+                        <span className="font-normal text-muted-foreground sm:hidden">
+                          {" "}
+                          of {trim(slot.capacity)} {slot.unit}
+                        </span>
+                      )}
                     </span>
                     <span className="mt-1 block h-1.5 w-full rounded-full bg-secondary" aria-hidden>
                       <span
@@ -245,7 +250,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <>
           <p className="mt-2 text-xs text-muted-foreground">
             A negative amount corrects a level down.
-            {can("materials.edit") && " Capacity and Warning are set per model in Materials."}
+            {showCapacity && can("materials.edit") && " Capacity and Warning are set per model in Materials."}
           </p>
 
           <div className="mt-4 flex gap-2">
