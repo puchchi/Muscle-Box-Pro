@@ -197,6 +197,12 @@ Lets an admin open what a partner sees, read only.
 - Also honoured on onboarding's partner-facing reads: `GET /partner/session` and `GET /partner/portal` (so the
   portal figures a gym sees can be shown), for partners with `hasOnboarding`; others answer `404 no_portal`.
 - Unknown or out-of-scope `partnerId`: `404`.
+- **A franchise can be viewed too (open, sandbox returns 404 today).** `partnerId` of a franchise is its `franchiseId`.
+  When `GYM#<id>` is absent, look for `FRANCHISE#<id>` in the franchises table. If it is there and `status` is
+  `active`, answer as `{role: "franchise", franchiseId: <id>, name: tradeName, ...}` built by the same code sign-in uses
+  for a franchise user, so `can` and the machine scope are the franchise's own. A franchise that is not `active`, or a
+  draft (`PARTNERDRAFT#`), is a `404`. Same read-only rule, same `VIEWAS#<id>` audit row. The portal reads
+  (`/franchise/...`) are not needed: the dashboard views a franchise through the machine console only.
 - Audit: write one `VIEWAS#<partnerId>` row per admin per hour of use, `{adminEmail, partnerId, firstAt,
   lastAt, requests}`. Show nothing in the partner's own history.
 - CORS: allow the header.
