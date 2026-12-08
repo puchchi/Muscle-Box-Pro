@@ -333,5 +333,7 @@
   background-repeat: no-repeat;
   background-position: right 0.875rem center;
   background-size: 1rem;
+  padding-left: 0.75rem;
   padding-right: 2.5rem;
+  font-weight: 400;
 }
