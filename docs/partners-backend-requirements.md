@@ -203,6 +203,10 @@ cover, which the dashboard is built to use once they exist. Rule for all of them
   non-admin viewer every email falls back to `FALLBACK_ADMIN_NAME`. Store the actor ref on create and update (as
   `machineGoods.ts` already does), return it in `goodDto`, and pass it to `shownBy` for `createdBy` and `updatedBy`.
   Rows written before the fix keep showing "MBP admin" until they are next saved.
+- **Names follow the dashboard.** The console renamed Goods library to Drinks, Materials to Ingredients, Material set to
+  Ingredient set and New products to New badges. Change the same words in the feature catalog (`label` and `description`
+  of `goods`, `materials`, `newProducts`, in `machine/.../partnerFeatures.ts` and `onboarding/.../partner.ts`) and in the
+  messages "No such material set." and "Manage it from Shop orders." (now "Website orders"). Keys do not change.
 - Turning a feature off keeps the rows and makes them read only to the partner (A5). The admin, as always, can edit them.
 - `GET /me` returns the enabled `features` and the full `can`, so the dashboard shows only what the partner can use.
 - Admin view-as (A7) shows these controls exactly as the partner sees them, all refused as writes.
