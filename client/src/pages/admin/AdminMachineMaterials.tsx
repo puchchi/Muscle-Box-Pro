@@ -202,7 +202,7 @@ function Materials({ session }: { session: MachineViewer }) {
     <MachinesShell session={session} section="materials">
       <MachinesHeader
         title="Materials"
-        subtitle="The canisters of each model. Recipes and stock slots are made from these."
+        subtitle={isAdmin ? "The canisters of each model. Recipes and stock slots are made from these." : undefined}
         action={
           !noModels && canAdd && (
             <Button
@@ -236,16 +236,18 @@ function Materials({ session }: { session: MachineViewer }) {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-end gap-4">
-            <SelectFilter
-              label="Model"
-              value={modelId}
-              onChange={(id) => {
-                setModelId(id);
-                setSetId(null);
-              }}
-              options={models.map((m) => ({ value: m.id, label: m.name }))}
-              testId="filter-model"
-            />
+            {models.length > 1 && (
+              <SelectFilter
+                label="Model"
+                value={modelId}
+                onChange={(id) => {
+                  setModelId(id);
+                  setSetId(null);
+                }}
+                options={models.map((m) => ({ value: m.id, label: m.name }))}
+                testId="filter-model"
+              />
+            )}
             {setsKnown && (
               <SelectFilter
                 label="Material set"
@@ -280,47 +282,44 @@ function Materials({ session }: { session: MachineViewer }) {
                 )}
               </div>
             )}
-            {model && (
+            {isAdmin && model && (
               <p className="pb-2 text-xs text-muted-foreground">
                 Protocol {model.protocol || "—"}. Hardware {model.versions || "—"}.
               </p>
             )}
           </div>
 
-          {setsKnown && <SetUse set={activeSet} global={sets.find((s) => s.isGlobal) ?? null} />}
+          {setsKnown && <SetUse set={activeSet} global={sets.find((s) => s.isGlobal) ?? null} brief={!isAdmin} />}
 
           <DataTable testId="materials-table">
             <Head>
               <Col>Position</Col>
               <Col>Name</Col>
               <Col>Type</Col>
-              <Col>Unit</Col>
               <Col align="right">Capacity</Col>
               <Col align="right">Warning</Col>
               {calibrated && <Col align="right">Calibration (g/unit)</Col>}
               <Col>Enabled</Col>
               <Col>Updated</Col>
-              <Col>Operate</Col>
+              <Col>
+                <span className="sr-only">Actions</span>
+              </Col>
             </Head>
             <tbody className="divide-y divide-border/70">
               {rows.length === 0 ? (
-                <NoData colSpan={calibrated ? 10 : 9} loading={loading} />
+                <NoData colSpan={calibrated ? 9 : 8} loading={loading} />
               ) : (
                 rows.map((m) => (
                   <tr key={m.materialId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-material-${m.materialId}`}>
                     <Cell className="tabular-nums">{m.position}</Cell>
-                    <Cell className="font-semibold">
-                      {m.name}
-                      {activeSet && differsFromGlobal(m) && (
-                        <span className="block text-xs font-normal text-sky-200" data-testid={`changed-${m.materialId}`}>
-                          Differs from global
-                        </span>
-                      )}
-                    </Cell>
+                    <Cell className="font-semibold">{m.name}</Cell>
                     <Cell className="text-muted-foreground">{m.rawType}</Cell>
-                    <Cell className="text-muted-foreground">{m.unit}</Cell>
-                    <Cell align="right" className="tabular-nums">{m.capacity}</Cell>
-                    <Cell align="right" className="tabular-nums">{m.warnCapacity}</Cell>
+                    <Cell align="right" className="whitespace-nowrap tabular-nums">
+                      {m.capacity} <span className="text-muted-foreground">{m.unit}</span>
+                    </Cell>
+                    <Cell align="right" className="whitespace-nowrap tabular-nums">
+                      {m.warnCapacity} <span className="text-muted-foreground">{m.unit}</span>
+                    </Cell>
                     {calibrated && (
                       <Cell align="right" className="tabular-nums" data-testid={`rate-${m.materialId}`}>
                         {m.gramsPerUnit != null ? formatConstant(m.gramsPerUnit) : "—"}
@@ -333,7 +332,7 @@ function Materials({ session }: { session: MachineViewer }) {
                     </Cell>
                     <Cell className="whitespace-nowrap text-xs text-muted-foreground">
                       {formatIstStamp(m.updatedAt)}
-                      {m.updatedBy && <span className="block">{m.updatedBy}</span>}
+                      {isAdmin && m.updatedBy && <span className="block">{m.updatedBy}</span>}
                     </Cell>
                     <Cell>
                       {canEditRows && (
@@ -343,7 +342,7 @@ function Materials({ session }: { session: MachineViewer }) {
                             setNotice(null);
                             setEditing({ material: m });
                           }}
-                          className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer pointer-coarse:min-h-11"
                           data-testid={`edit-material-${m.materialId}`}
                         >
                           Edit
@@ -355,10 +354,12 @@ function Materials({ session }: { session: MachineViewer }) {
               )}
             </tbody>
           </DataTable>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Position is the physical canister slot and decides which motor runs. Adding a material makes an empty stock slot on
-            every machine of the model.
-          </p>
+          {canAdd && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Position is the physical canister slot and decides which motor runs. Adding a material makes an empty stock slot on
+              every machine of the model.
+            </p>
+          )}
         </>
       )}
 
@@ -408,16 +409,16 @@ function Materials({ session }: { session: MachineViewer }) {
   );
 }
 
-const differsFromGlobal = (m: SetMaterial): boolean =>
-  m.sameAsGlobal !== undefined &&
-  (m.name !== m.sameAsGlobal.name ||
-    m.capacity !== m.sameAsGlobal.capacity ||
-    m.warnCapacity !== m.sameAsGlobal.warnCapacity ||
-    (m.gramsPerUnit ?? null) !== (m.sameAsGlobal.gramsPerUnit ?? null));
-
-function SetUse({ set, global }: { set: MaterialSet | null; global: MaterialSet | null }) {
+function SetUse({ set, global, brief }: { set: MaterialSet | null; global: MaterialSet | null; brief: boolean }) {
   const shown = set ?? global;
   if (!shown) return null;
+  const uncalibrated =
+    shown.uncalibrated > 0 ? (
+      <span className="text-amber-200" data-testid="set-uncalibrated">
+        {shown.uncalibrated} powder{shown.uncalibrated === 1 ? " is" : "s are"} not calibrated.
+      </span>
+    ) : null;
+  if (brief) return uncalibrated && <p className="mb-3 text-xs">{uncalibrated}</p>;
   const partners = shown.partners.map((p) => p.name || p.partnerId);
   return (
     <p className="mb-3 text-xs text-muted-foreground" data-testid="set-use">
@@ -426,13 +427,7 @@ function SetUse({ set, global }: { set: MaterialSet | null; global: MaterialSet 
         : partners.length > 0
           ? `Used by ${partners.join(", ")}.`
           : "Not assigned to any partner yet."}{" "}
-      {shown.machines} machine{shown.machines === 1 ? "" : "s"}, {shown.goods} recipe{shown.goods === 1 ? "" : "s"}.
-      {shown.uncalibrated > 0 && (
-        <span className="text-amber-200" data-testid="set-uncalibrated">
-          {" "}
-          {shown.uncalibrated} powder{shown.uncalibrated === 1 ? " is" : "s are"} not calibrated.
-        </span>
-      )}
+      {shown.machines} machine{shown.machines === 1 ? "" : "s"}, {shown.goods} recipe{shown.goods === 1 ? "" : "s"}. {uncalibrated}
     </p>
   );
 }

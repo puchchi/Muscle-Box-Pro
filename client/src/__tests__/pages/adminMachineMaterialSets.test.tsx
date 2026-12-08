@@ -144,7 +144,7 @@ describe("the Materials page with material sets", () => {
     expect(api.fetchSetMaterials).toHaveBeenCalledWith("acme");
     expect(screen.getByTestId("set-use")).toHaveTextContent("Used by Acme HQ.");
     expect(screen.getByTestId("set-uncalibrated")).toHaveTextContent("1 powder is not calibrated");
-    expect(screen.getByTestId("changed-p2")).toHaveTextContent("Differs from global");
+    expect(screen.queryByText("Differs from global")).not.toBeInTheDocument();
     expect(screen.queryByTestId("button-add-material")).not.toBeInTheDocument();
   });
 
