@@ -283,7 +283,9 @@ export default function GymDashboard({ viewAs = false }: { viewAs?: boolean } = 
     );
   }
 
-  if (isCheckingSession || signedOut || sessionGone || consoleOnly) {
+  if (consoleOnly) return <div className="dark theme-console min-h-screen bg-background" data-testid="portal-redirecting" />;
+
+  if (isCheckingSession || signedOut || sessionGone) {
     return (
       <PortalChrome email={null}>
         <PortalLoading />

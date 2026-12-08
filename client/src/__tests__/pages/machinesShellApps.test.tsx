@@ -89,6 +89,22 @@ describe("The console on a small screen", () => {
     expect(await screen.findByTestId("menu-account")).toHaveAttribute("href", "/partner/dashboard/console/account");
   });
 
+  it("names the console beside the logo, except for the MBP team", () => {
+    const { unmount } = render(
+      <MachinesShell session={viewer("partner", ["machines.list.view"])} section="machines">
+        x
+      </MachinesShell>,
+    );
+    expect(screen.getAllByTestId("shell-brand-role")[0]).toHaveTextContent("Partner");
+    unmount();
+    render(
+      <MachinesShell session={viewer("admin", ["machines.list.view"])} section="machines">
+        x
+      </MachinesShell>,
+    );
+    expect(screen.queryByTestId("shell-brand-role")).not.toBeInTheDocument();
+  });
+
   it("routes /account", () => {
     expect(matchConsoleRoute(["account"])?.route.id).toBe("account");
   });

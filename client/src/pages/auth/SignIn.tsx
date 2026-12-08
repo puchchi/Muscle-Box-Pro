@@ -20,6 +20,7 @@ import { partnerPortals, rememberPartner, type PartnerRole } from "@/lib/partner
 import { FRANCHISE_SESSION_QUERY_KEY } from "@/lib/franchiseSession";
 import { GYM_SESSION_QUERY_KEY } from "@/lib/gymSession";
 import { OPERATOR_ID_PATTERN } from "@shared/admin/operatorsSchema";
+import type { PartnerType } from "@shared/admin/partnerTypes";
 import { forgetVerifiedViewer, resolveViewer } from "../admin/machines/viewer";
 import { FORGOT_PASSWORD_PAGE, SIGN_IN_PAGE, signedInHome } from "../admin/machines/consolePaths";
 import { FormNotice } from "@/components/auth/FormNotice";
@@ -99,6 +100,8 @@ function cacheSession(role: PortalRole, session: unknown) {
   if (key && session != null) queryClient.setQueryData(key, session);
 }
 
+const typeOf = (session: unknown): PartnerType | null => (session as { partnerType?: PartnerType | null } | null)?.partnerType ?? null;
+
 export function SignIn() {
   const router = useRouter();
   const [login, setLogin] = useState("");
@@ -125,7 +128,13 @@ export function SignIn() {
       if (!found) return;
       cacheSession(found.role, found.session);
       if (isPartner(found.role)) {
-        rememberPartner(found.role, (found.session as { expiresAt?: string | null } | null)?.expiresAt, Date.now(), partnerPortals());
+        rememberPartner(
+          found.role,
+          (found.session as { expiresAt?: string | null } | null)?.expiresAt,
+          Date.now(),
+          partnerPortals(),
+          found.role === "partner" ? typeOf(found.session) : undefined,
+        );
       }
       router.replace(signedInHome(found.role));
     });
@@ -174,7 +183,9 @@ export function SignIn() {
       });
       return;
     }
-    if (isPartner(portal.role)) rememberPartner(portal.role, portal.expiresAt, Date.now(), all.map((p) => p.role).filter(isPartner));
+    if (isPartner(portal.role)) {
+      rememberPartner(portal.role, portal.expiresAt, Date.now(), all.map((p) => p.role).filter(isPartner), portal.role === "partner" ? typeOf(portal.session) : undefined);
+    }
     router.push(signedInHome(portal.role));
   }
 

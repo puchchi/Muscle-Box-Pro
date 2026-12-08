@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { apiBaseUrl } from "@/lib/apiClient";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { adminViewer, roleLabelOf, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
+import { ROLE_LABEL, adminViewer, roleLabelOf, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
 import { useNewFeedbackCount } from "./newFeedbackCount";
 import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
@@ -104,6 +104,23 @@ const GROUPS = [
     ],
   },
 ] as const satisfies ReadonlyArray<{ label: string; items: ReadonlyArray<NavItem> }>;
+
+function ShellBrand({ role }: { role: ViewerRole }) {
+  const label = role === "admin" ? null : ROLE_LABEL[role];
+  return (
+    <>
+      <ShellLogo />
+      {label && (
+        <>
+          <span aria-hidden="true" className="h-5 w-px bg-border" />
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground" data-testid="shell-brand-role">
+            {label}
+          </span>
+        </>
+      )}
+    </>
+  );
+}
 
 const shopConfigured = apiBaseUrl("shopAdmin") !== null;
 
@@ -310,8 +327,8 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
       >
         <Menu className="h-5 w-5" aria-hidden />
       </button>
-      <Link href="/" className="inline-flex min-h-11 items-center" data-testid="link-site-home">
-        <ShellLogo />
+      <Link href="/" className="inline-flex min-h-11 items-center gap-3" data-testid="link-site-home">
+        <ShellBrand role={session.role} />
       </Link>
     </>
   );
@@ -331,10 +348,10 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
           <div className="flex h-16 flex-shrink-0 items-center border-b border-border px-5">
             <Link
               href="/"
-              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="link-site-home"
             >
-              <ShellLogo />
+              <ShellBrand role={session.role} />
             </Link>
           </div>
 

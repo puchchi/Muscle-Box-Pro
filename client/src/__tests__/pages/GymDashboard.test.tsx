@@ -239,6 +239,7 @@ describe("GymDashboard", () => {
     mockFetchSession.mockResolvedValue({ ...signedIn, partnerType });
     renderPortal();
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/partner/dashboard/console"));
+    expect(screen.queryByTestId("portal-loading")).not.toBeInTheDocument();
     expect(screen.queryByTestId("card-payout")).not.toBeInTheDocument();
   });
 
