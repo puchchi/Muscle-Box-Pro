@@ -12,6 +12,7 @@ import { GoodsPicture, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } fro
 import { checkDetails, detailsDraftOf, draftErrorsOf, PayScreenDetails, type DetailsDraft } from "./PayScreenDetails";
 import { ComingSoonField } from "./ComingSoonField";
 import { GoodsGallery, MAX_GALLERY } from "./GoodsGallery";
+import { useCropper } from "./ImageCropDialog";
 import { ServeTempField } from "./ServeTempField";
 import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, needsConstant, recipeSetOf, unitsFromGrams } from "./calibration";
 
@@ -208,6 +209,7 @@ export function GoodEditor({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const cropper = useCropper(MIN_PICTURE_PX);
 
   useEffect(() => {
     if (!values.modelId) return;
@@ -250,7 +252,13 @@ export function GoodEditor({
       return next;
     });
 
-  async function pickPicture(file: File | undefined) {
+  async function pickPicture(picked: File | undefined) {
+    if (!picked) return;
+    if (picked.type !== "image/png" && picked.type !== "image/jpeg") {
+      setErrors((e) => ({ ...e, image: "PNG or JPG only." }));
+      return;
+    }
+    const file = await cropper.crop(picked);
     if (!file) return;
     const local = URL.createObjectURL(file);
     const refusal = checkPicture(file, await readDimensions(local));
@@ -408,6 +416,7 @@ export function GoodEditor({
       </div>
 
       <GoodsGallery items={media} onChange={setMedia} onUploadingChange={setGalleryUploading} error={errors.media} />
+      {cropper.dialog}
 
       <PayScreenDetails draft={details} onChange={setDetails} errors={errors} />
 

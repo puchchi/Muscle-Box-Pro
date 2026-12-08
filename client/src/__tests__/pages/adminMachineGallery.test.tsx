@@ -23,6 +23,7 @@ vi.mock("@/lib/adminMachineApi", async (importOriginal) => {
     setGoodListing: vi.fn(),
   };
 });
+vi.mock("@/pages/admin/machines/ImageCropDialog", () => ({ useCropper: () => ({ crop: async (file: File) => file, dialog: null }) }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => {
   const { adminViewer } = await import("@shared/admin/viewerSchema");
   return {
