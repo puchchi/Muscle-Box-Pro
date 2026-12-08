@@ -253,10 +253,11 @@ describe("the recipe editor", () => {
     await waitFor(() => expect((document.getElementById("recipe-0-amount") as HTMLInputElement).value).toBe("40.2"));
   });
 
-  it("stays in board units and says why when a powder has no constant yet", async () => {
+  it("stays in board units when a powder has no constant yet", async () => {
     mockFetchMaterials.mockResolvedValue({ ok: true, data: { items: [material({ gramsPerUnit: null })] } });
     render(<GoodEditor good={good} models={models} onSubmit={vi.fn()} />);
-    expect(await screen.findByTestId("recipe-0-uncalibrated")).toHaveTextContent("Set grams per unit on Materials");
+    await waitFor(() => expect(mockFetchMaterials).toHaveBeenCalled());
+    expect(screen.queryByTestId("recipe-0-uncalibrated")).not.toBeInTheDocument();
     expect((document.getElementById("recipe-0-amount") as HTMLInputElement).value).toBe("75");
   });
 

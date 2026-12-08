@@ -474,16 +474,12 @@ export function GoodEditor({
                         value={line.amount}
                         onChange={(amount) => setLine(line.key, { amount, saved: undefined })}
                         inputMode="decimal"
+                        placeholder={field === "qty" ? "in gms" : undefined}
                       />
                       {amountError && <span className="mt-0.5 block text-xs text-rose-300">{amountError}</span>}
                       {perUnit !== null && typed !== null && !Number.isNaN(typed) && typed > 0 && (
                         <span className="mt-0.5 block text-xs text-muted-foreground" data-testid={`recipe-${i}-units`}>
                           = {unitsFromGrams(typed, perUnit)} units on the machine
-                        </span>
-                      )}
-                      {field === "qty" && gramsKnown && material && perUnit === null && (
-                        <span className="mt-0.5 block text-xs text-amber-300" data-testid={`recipe-${i}-uncalibrated`}>
-                          Set grams per unit on Materials to enter grams.
                         </span>
                       )}
                     </td>
