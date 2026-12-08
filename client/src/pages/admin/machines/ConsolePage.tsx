@@ -20,6 +20,7 @@ const PromotionDetail = page(() => import("../AdminMachinePromotionDetail"));
 const ENTRIES: Record<string, Entry> = {
   machines: { Component: page(() => import("../AdminMachines")) },
   "machine-new": { Component: page(() => import("../AdminMachineNew")) },
+  account: { Component: page(() => import("../AdminAccount")) },
   apps: { Component: page(() => import("../AdminMachineApps")) },
   ads: { Component: page(() => import("../AdminMachineAds")) },
   ad: { Component: page(() => import("../AdminMachineAdDetail")), props: (p) => ({ adId: p.adId }) },

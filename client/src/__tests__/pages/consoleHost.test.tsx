@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 
 vi.mock("next/link", () => ({
@@ -132,7 +133,7 @@ describe("The console layout", () => {
     expect(screen.getByTestId("machines-tab-machines")).toBeInTheDocument();
   });
 
-  it("signs out with the page's own handler", () => {
+  it("signs out with the page's own handler", async () => {
     const onSignOut = vi.fn();
     render(
       <ConsoleHost>
@@ -141,7 +142,8 @@ describe("The console layout", () => {
         </MachinesShell>
       </ConsoleHost>,
     );
-    screen.getByTestId("button-signout").click();
+    await userEvent.setup().click(screen.getByTestId("button-account-menu"));
+    await userEvent.setup().click(await screen.findByTestId("button-signout"));
     expect(onSignOut).toHaveBeenCalled();
   });
 });

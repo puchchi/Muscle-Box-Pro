@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, ChevronRight, LogOut } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeftRight, ChevronDown, ChevronRight, LogOut, UserRound } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { switchPartnerPortal } from "@/lib/machineConsoleSignIn";
 import { partnerPortals, type PartnerRole } from "@/lib/partnerHint";
 import { signedInHome } from "./machines/consolePaths";
@@ -65,6 +67,53 @@ export function SignOutButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+export type AccountMenuOptions = { accountHref?: string; email?: string | null };
+
+export function AccountMenu({
+  name,
+  role,
+  nameTestId,
+  email,
+  accountHref,
+  onSignOut,
+}: AccountMenuOptions & { name: string; role?: string | null; nameTestId?: string; onSignOut: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Account menu for ${name}`}
+          className="flex min-h-9 cursor-pointer items-center gap-1 rounded-xl px-1.5 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary pointer-coarse:min-h-11"
+          data-testid="button-account-menu"
+        >
+          <AccountChip name={name} role={role} testId={nameTestId} />
+          <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="dark theme-console w-60 border-border bg-card text-foreground">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
+          {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
+          {role && <span className="block text-xs text-muted-foreground">{role}</span>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {accountHref && (
+          <DropdownMenuItem asChild className="min-h-10 cursor-pointer pointer-coarse:min-h-11">
+            <Link href={accountHref} data-testid="menu-account">
+              <UserRound aria-hidden />
+              Account details
+            </Link>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={onSignOut} className="min-h-10 cursor-pointer pointer-coarse:min-h-11" data-testid="button-signout">
+          <LogOut aria-hidden />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 // Only for an email that opened both a gym and a franchise account; every other visitor sees nothing.
 export function SwitchPortalButton({ current }: { current: PartnerRole }) {
   const [other, setOther] = useState<PartnerRole | null>(null);
@@ -104,6 +153,7 @@ export function ShellTopBar({
   leading,
   crumb,
   current,
+  accountMenu,
   className = "",
 }: {
   onSignOut: () => void;
@@ -113,6 +163,7 @@ export function ShellTopBar({
   leading?: ReactNode;
   crumb?: ReactNode;
   current?: PartnerRole;
+  accountMenu?: AccountMenuOptions;
   className?: string;
 }) {
   return (
@@ -122,8 +173,14 @@ export function ShellTopBar({
         {crumb && <div className="hidden min-w-0 lg:block">{crumb}</div>}
         <div className="ml-auto flex min-w-0 items-center gap-3">
           {current && <SwitchPortalButton current={current} />}
-          {name && <AccountChip name={name} role={role} testId={nameTestId} />}
-          <SignOutButton onClick={onSignOut} />
+          {accountMenu && name ? (
+            <AccountMenu name={name} role={role} nameTestId={nameTestId} onSignOut={onSignOut} {...accountMenu} />
+          ) : (
+            <>
+              {name && <AccountChip name={name} role={role} testId={nameTestId} />}
+              <SignOutButton onClick={onSignOut} />
+            </>
+          )}
         </div>
       </div>
     </div>

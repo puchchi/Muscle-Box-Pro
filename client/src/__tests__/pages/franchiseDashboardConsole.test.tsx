@@ -87,7 +87,9 @@ describe("Franchise dashboard in the console", () => {
   it("signs out of the franchise portal and returns to its sign-in", async () => {
     api.fetchViewer.mockResolvedValue({ ok: false, error: { code: "invalid_token" } });
     renderDashboard();
-    await userEvent.setup().click(await screen.findByTestId("button-signout"));
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("button-account-menu"));
+    await user.click(await screen.findByTestId("button-signout"));
     expect(mockSignOut).toHaveBeenCalledWith("franchise");
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/login"));
   });

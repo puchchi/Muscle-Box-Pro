@@ -264,6 +264,8 @@ rename in the same release.
 - **Stays gym-named** because it is gym-specific: the agreement and onboarding routes, the deposit, the
   payout account and offboarding (`/gym/onboarding`, `/gym/deposit-return`, `/admin/gyms/...`). They take the
   same `partnerId`.
+- `GET/PUT/DELETE /gym/payout-account` must work for a session of **any** `partnerType`, not only a gym with
+  onboarding: the console's Account page (every partner type) reads and writes it.
 - `franchise` and `operator` roles and cookies are unchanged.
 - `partnerType` rides beside the role everywhere it is returned, so the dashboard words things by type
   ("your office") and never by role.

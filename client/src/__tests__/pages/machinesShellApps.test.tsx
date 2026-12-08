@@ -65,15 +65,32 @@ describe("App versions in the console", () => {
 });
 
 describe("The console on a small screen", () => {
-  it("has one Sign out, whatever the width, and shows who is signed in", () => {
+  it("keeps Sign out under the account menu and shows who is signed in", async () => {
     render(
       <MachinesShell session={viewer("franchise", ["machines.list.view"])} section="machines">
         x
       </MachinesShell>,
     );
-    expect(screen.getAllByTestId("button-signout")).toHaveLength(1);
+    expect(screen.queryByTestId("button-signout")).not.toBeInTheDocument();
     expect(screen.getByTestId("shell-admin")).toHaveTextContent("A");
     expect(screen.getByTestId("shell-admin")).toHaveTextContent("Franchise");
+    await userEvent.setup().click(screen.getByTestId("button-account-menu"));
+    expect(await screen.findAllByTestId("button-signout")).toHaveLength(1);
+    expect(screen.queryByTestId("menu-account")).not.toBeInTheDocument();
+  });
+
+  it("offers a partner its account details from the same menu", async () => {
+    render(
+      <MachinesShell session={{ ...viewer("partner", ["machines.list.view"]), partnerType: "office" }} section="machines">
+        x
+      </MachinesShell>,
+    );
+    await userEvent.setup().click(screen.getByTestId("button-account-menu"));
+    expect(await screen.findByTestId("menu-account")).toHaveAttribute("href", "/partner/dashboard/console/account");
+  });
+
+  it("routes /account", () => {
+    expect(matchConsoleRoute(["account"])?.route.id).toBe("account");
   });
 
   it("opens the menu in a drawer with every page, and closes it on choosing one", async () => {

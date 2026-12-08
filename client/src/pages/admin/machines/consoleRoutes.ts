@@ -4,6 +4,7 @@ export type ConsoleRoute = { id: string; path: string; title: string };
 export const CONSOLE_ROUTES: readonly ConsoleRoute[] = [
   { id: "machines", path: "", title: "Machines" },
   { id: "machine-new", path: "new", title: "Add machine" },
+  { id: "account", path: "account", title: "Account" },
   { id: "apps", path: "apps", title: "App versions" },
   { id: "ads", path: "ads", title: "Ads" },
   { id: "ad", path: "ads/:adId", title: "Ad" },

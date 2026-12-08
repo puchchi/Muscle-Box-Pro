@@ -43,7 +43,7 @@ import { useMachineSignOut, ViewerProvider } from "./viewer";
 
 type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true };
 
-export type PortalSection = "overview" | "record";
+export type PortalSection = "overview" | "record" | "account";
 
 const PORTAL_GROUPS: Partial<Record<ViewerRole, { label: string; items: ReadonlyArray<NavItem & { id: PortalSection }> }>> = {
   franchise: {
@@ -359,7 +359,14 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
             nameTestId="shell-admin"
             leading={menuButton}
             current={session.role === "partner" || session.role === "franchise" ? session.role : undefined}
-            crumb={crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />}
+            accountMenu={{ email: session.email, accountHref: session.role === "partner" && !viewing ? consoleHref("partner", "/account") : undefined }}
+            crumb={
+              section === "account" ? (
+                <Crumb group="Your account" label="Details" />
+              ) : (
+                crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />
+              )
+            }
           />
         )}
         <main
