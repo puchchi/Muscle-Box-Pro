@@ -86,7 +86,8 @@ export function ProblemPanel({ problem, testId }: { problem: Problem | null; tes
   );
 }
 
-const filterInputClass = "bg-card border-border h-9 rounded-lg text-sm";
+const filterInputClass =
+  "bg-background border-foreground/25 hover:border-foreground/40 transition-colors h-9 pointer-coarse:h-11 rounded-lg text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function FilterBar({
   onSearch,
@@ -108,7 +109,7 @@ export function FilterBar({
     >
       {children}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" className="rounded-lg cursor-pointer" data-testid="button-search">
+        <Button type="submit" size="sm" className="h-9 pointer-coarse:h-11 rounded-lg cursor-pointer" data-testid="button-search">
           Search
         </Button>
         <Button
@@ -116,7 +117,7 @@ export function FilterBar({
           size="sm"
           variant="outline"
           onClick={onReset}
-          className="rounded-lg cursor-pointer"
+          className="h-9 pointer-coarse:h-11 rounded-lg cursor-pointer"
           data-testid="button-reset"
         >
           Reset
@@ -179,7 +180,7 @@ export function SelectFilter({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`${filterInputClass} w-36 border px-2 text-foreground cursor-pointer`}
+        className={`${filterInputClass} min-w-36 max-w-64 border px-3 text-foreground cursor-pointer`}
         data-testid={testId}
       >
         {options.map((option) => (

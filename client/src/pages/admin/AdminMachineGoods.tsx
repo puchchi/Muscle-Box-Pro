@@ -188,7 +188,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           setPage(1);
         }}
       >
-        <TextFilter label="Name" value={name} onChange={setName} testId="filter-name" />
+        <TextFilter label="Name" value={name} onChange={setName} testId="filter-name" placeholder="Search by name" />
         <SelectFilter
           label="Model"
           value={modelId}
