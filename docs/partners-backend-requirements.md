@@ -170,6 +170,37 @@ frontend renders the switches from it, so a new feature needs no frontend releas
   catalog.
 - Turning a feature off removes access at once. Rows the partner created stay and become read-only to it.
 
+### A5a. Extra grants each feature needs beyond A5 (open)
+
+A5 lists what a feature turns on in the permission set. These are the writes and reads a partner needs that A5 does not
+cover, which the dashboard is built to use once they exist. Rule for all of them: a partner creates rows it owns
+(`ownerPartnerId`), edits only those, and sees MBP's rows read only. The role base and A6 apply.
+
+| Feature | Extra the partner must be able to do | Rules |
+| --- | --- | --- |
+| `goods` | **Create and edit its own goods** (name, number, price, image, recipe, details, served, sort) and enable or disable them. Add `goodsLibrary.edit` to the feature's grants, scoped to owned rows. | The recipe may use only materials of the partner's own material set (B5). The goods number is allocated by the server so partners never collide. The image upload route accepts a partner for its own goods only. Library list and get return MBP goods, plus the partner's own, never another partner's. A partner's goods can be listed only on its own machines. A cap per partner (default 100) answers `409 limit_reached`. |
+| `materials` | **Change its own set's materials**: name, capacity, warning level, stock-item link and calibration tests (`materials.edit`), and read the set (`materials.view`, `materialSets.view`) for its own set only. | Position, jar number, type and unit stay locked, as on any non-global set. No access to the Global set or to other sets, no set create, rename, delete or assignment. `GET /models/{id}/material-sets` and the set's materials answer only the partner's set. |
+| `ads` | **Create, schedule, edit and delete its own ads** and upload their media (`ads.view`, `ads.edit`), and read their plays and clicks (`stats.view` ads report, own ads only). | A6 applies: targets are its own machines only, "all machines" is refused, no MBP revenue reporting. The upload route accepts a partner for its own ads, with the same size and type limits as admin. MBP's ads that run on its machines show read only. A cap per partner (default 20). |
+| `discounts` | **Create and edit its own discount rules** for its own machines. | A6 applies. Rules never reach another partner's machines. |
+| `newProducts` | **Create and edit its own new-product promotions**, including the "coming soon" flag, on its own machines. | A6 applies. |
+| `redeemCodes` | **Create, list and void its own redeem codes** and see their use. | Codes are unique across the system. A partner's codes redeem only on its own machines. |
+| `stock` | **Restock its own machines** and read the history (`stock.restock.edit`, `stock.history.view`), and set the low-stock note it sees. | Own machines only. Inventory, cost of drinks and machine assets stay admin only. |
+| `remote` | Send **clean, door, lock, unlock, water, reload, restart** to its own machines and read live status and the two logs. | Own machines only. MQTT pairing, upload log and factory PIN are never granted (A5). |
+| `operators` | **Create, edit, disable and reset the password of operators it created**, and assign them to its own machines only. | An operator it created can sign in to the operator app for those machines and nothing else. A cap per partner (default 10). |
+| `feedback` | Read and change the state of feedback on its own machines. | Own machines only. |
+| `voices` (new) | **Edit machine voice prompts** on its own machines (`machineVoices.view`, `machineVoices.edit`), read the defaults (`voiceDefaults.view`). | Own machines only. Add `voices` to the catalog (A5). |
+
+**Cross-cutting, for every row a partner can see:**
+
+- Every list and get row carries `ownerPartnerId: string | null` and `editable: boolean`. The dashboard shows edit
+  controls only where `editable` is true, so an MBP row never offers a button that ends in a 403.
+- A refused write answers `403` with `{code: "not_yours", message: "This belongs to MBP.", fieldErrors?}`; a
+  target outside the partner's machines answers `403` with `fieldErrors: {machines: "You can only choose your own machines."}`.
+- `createdByEmail` and `createdAt` on every owned row, so the admin can see who made what.
+- Turning a feature off keeps the rows and makes them read only to the partner (A5). The admin, as always, can edit them.
+- `GET /me` returns the enabled `features` and the full `can`, so the dashboard shows only what the partner can use.
+- Admin view-as (A7) shows these controls exactly as the partner sees them, all refused as writes.
+
 ### A6. Scoped edit on rows that are global today
 
 Discounts, new-product promotions, ads, redeem codes and voice prompts are fleet-wide rows with no owner.
