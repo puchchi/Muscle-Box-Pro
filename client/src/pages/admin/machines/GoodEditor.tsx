@@ -313,10 +313,10 @@ export function GoodEditor({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <Card title="Goods" testId="card-good-fields">
           <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
-            <FormRow label="Goods Number" htmlFor="no" error={errors.no} hint="Unique. Up to 20 characters.">
+            <FormRow label="Goods Number" htmlFor="no" error={errors.no} hint="Unique, up to 20 characters.">
               <TextInput id="no" value={values.no} onChange={set("no")} mono />
             </FormRow>
-            <FormRow label="Model" htmlFor="modelId" error={errors.modelId} hint={creating ? "Decides which materials the recipe can use. It can't be changed later." : undefined}>
+            <FormRow label="Model" htmlFor="modelId" error={errors.modelId} hint={creating ? "Can't be changed later." : undefined}>
               <NativeSelect
                 id="modelId"
                 value={values.modelId}
@@ -333,7 +333,7 @@ export function GoodEditor({
               <FormRow
                 label="Material set"
                 htmlFor="materialSetId"
-                hint="Which powders and calibrations this recipe uses. It can be listed only on machines whose partner uses the same set."
+                hint="Decides the powders and calibrations the recipe uses."
               >
                 <NativeSelect
                   id="materialSetId"
@@ -350,17 +350,17 @@ export function GoodEditor({
               label="English name"
               htmlFor="nameEn"
               error={errors.nameEn}
-              hint="The machine shows it next to Name. For an English-only menu, leave it empty."
+              hint="Shown next to Name on the machine."
             >
               <TextInput id="nameEn" value={values.nameEn} onChange={set("nameEn")} />
             </FormRow>
-            <FormRow label="Specification" htmlFor="spec" error={errors.spec} hint="For example 300 ml. Not shown on the machine.">
-              <TextInput id="spec" value={values.spec} onChange={set("spec")} />
+            <FormRow label="Specification" htmlFor="spec" error={errors.spec} hint="Internal, not shown on the machine.">
+              <TextInput id="spec" value={values.spec} onChange={set("spec")} placeholder="300 ml" />
             </FormRow>
             <FormRow label="Price (₹)" htmlFor="priceInr" error={errors.priceInr} hint="0 makes it free.">
               <TextInput id="priceInr" value={values.price} onChange={set("price")} inputMode="decimal" />
             </FormRow>
-            <FormRow label="Sort" htmlFor="sort" error={errors.sort} hint="Lower comes first.">
+            <FormRow label="Sort order" htmlFor="sort" error={errors.sort} hint="Lower shows first.">
               <TextInput id="sort" value={values.sort} onChange={set("sort")} inputMode="numeric" />
             </FormRow>
             <ServeTempField value={serveTemp} onChange={setServeTemp} error={errors.serveTemp} />
@@ -368,7 +368,7 @@ export function GoodEditor({
           </div>
         </Card>
 
-        <Card title="Picture" note="PNG or JPG, square, at least 420×420 px, up to 2 MB." testId="card-good-picture">
+        <Card title="Picture" note="Square PNG or JPG, 420 px or more, up to 2 MB." testId="card-good-picture">
           <div className="space-y-3 p-4 sm:p-5">
             <GoodsPicture key={preview ?? image ?? "none"} url={preview ?? image} alt="Goods picture" size={160} />
             <input
@@ -410,8 +410,8 @@ export function GoodEditor({
         title="Recipe"
         note={
           inGrams
-            ? "Powder is in grams and is converted to machine units with each material's grams per unit. Water and ice are board units: pump time and a count."
-            : "Amounts are board units: motor and pump time on the machine. Machine calibration scales them."
+            ? "Powder in grams. Water and ice use pump time and a count."
+            : "Amounts are board units, scaled by machine calibration."
         }
         testId="card-recipe"
       >
@@ -421,7 +421,6 @@ export function GoodEditor({
             <span className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 font-semibold text-foreground">
               {sets.find((s) => s.setId === setId)?.name ?? "Global (shared)"}
             </span>
-            . Powder grams convert with this set&apos;s calibrations.
           </p>
         )}
         <div className="overflow-x-auto">
@@ -519,8 +518,7 @@ export function GoodEditor({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3 sm:px-5">
           <p className="text-xs text-muted-foreground" data-testid="recipe-water-hint">
-            The first line is {firstWater}, so a {firstWater.toLowerCase()} water fault makes this drink sold out. Cups are added
-            automatically.
+            Cups are added automatically. A {firstWater.toLowerCase()} water fault sells this drink out.
           </p>
           <Button
             type="button"
@@ -542,7 +540,7 @@ export function GoodEditor({
         )}
       </Card>
 
-      <FormActions>
+      <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-xl shadow-black/30 backdrop-blur">
         <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
           {saving ? "Saving…" : creating ? "Create goods" : "Save"}
         </Button>

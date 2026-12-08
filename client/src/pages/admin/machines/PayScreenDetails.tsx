@@ -213,7 +213,7 @@ export function PayScreenDetails({
   return (
     <Card
       title="Pay screen details"
-      note="Shown on the machine's pay screen before the customer orders. All optional."
+      note="Optional. Shown on the pay screen before the customer orders."
       testId="card-pay-screen-details"
     >
       <div className="grid gap-6 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -222,7 +222,7 @@ export function PayScreenDetails({
             label="Tagline"
             htmlFor="tagline"
             error={errors.tagline}
-            hint={`${draft.tagline.trim().length}/${DETAIL_LIMITS.tagline} characters`}
+            hint={`${draft.tagline.trim().length}/${DETAIL_LIMITS.tagline}`}
           >
             <TextInput
               id="tagline"
@@ -237,7 +237,6 @@ export function PayScreenDetails({
             <h3 id="nutrition-heading" className="text-sm font-semibold text-muted-foreground">
               Nutrition (per serving)
             </h3>
-            <p className="mb-2 text-xs text-muted-foreground">Rows without a value are left out when you save.</p>
             <ul className="space-y-2">
               {draft.nutrition.map((row, i) => (
                 <li
@@ -263,7 +262,7 @@ export function PayScreenDetails({
                       id={`nutrition-${i}-value`}
                       value={row.value}
                       onChange={(value) => setNutrition((rows) => rows.map((r) => (r.key === row.key ? { ...r, value } : r)))}
-                      placeholder="with its unit, for example 21 g"
+                      placeholder="21 g"
                       aria-label={`${row.name || `Nutrition row ${i + 1}`} value`}
                       maxLength={DETAIL_LIMITS.nutritionValue}
                     />
@@ -299,7 +298,7 @@ export function PayScreenDetails({
             <h3 id="ingredients-heading" className="text-sm font-semibold text-muted-foreground">
               Ingredients
             </h3>
-            <p className="mb-2 text-xs text-muted-foreground">In order. Paste a comma-separated list to add several at once.</p>
+            <p className="mb-2 text-xs text-muted-foreground">Paste a comma-separated list to add several.</p>
             <ul className="space-y-2">
               {draft.ingredients.map((item, i) => (
                 <li
@@ -361,7 +360,7 @@ function DetailsPreview({ draft }: { draft: DetailsDraft }) {
       <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</span>
       <div className="rounded-xl border border-border bg-black/40 p-4 text-sm text-foreground">
         {empty ? (
-          <p className="text-xs text-muted-foreground">Nothing to show. The machine keeps its usual pay screen.</p>
+          <p className="text-xs text-muted-foreground">Nothing to preview yet.</p>
         ) : (
           <div className="space-y-3">
             {details.tagline && <p className="italic text-foreground/90">{details.tagline}</p>}

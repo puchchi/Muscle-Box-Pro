@@ -11,8 +11,7 @@ import { ACCEPT, precheckMedia } from "./mediaBits";
 import { GoodsPicture } from "./MachinesUi";
 
 export const MAX_GALLERY = 7;
-export const GALLERY_HELP =
-  "Shown in turn on the machine's pay screen, after the main picture. Pictures stay 3.5 seconds; videos play without sound. Square PNG or JPG up to 2 MB, or MP4 up to 20 MB and 60 seconds. Up to 7.";
+export const GALLERY_HELP = "Shown after the main picture on the pay screen. Up to 7: PNG or JPG up to 2 MB, MP4 up to 20 MB and 60 seconds.";
 const TOO_MANY = "Up to 7 more pictures and videos.";
 const THUMB_PX = 96;
 
@@ -100,7 +99,7 @@ export function GoodsGallery({
           </ol>
         ) : (
           <p className="text-sm text-muted-foreground" data-testid="gallery-empty">
-            None yet. The pay screen shows only the main picture.
+            None yet.
           </p>
         )}
 
