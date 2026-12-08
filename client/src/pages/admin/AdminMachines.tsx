@@ -238,7 +238,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
       <ProblemPanel problem={problem} testId="machines-error" />
 
       {solo && rows[0] ? (
-        <MachineHero row={rows[0]} summary={summary} showSales={showSales} />
+        <MachineHero row={rows[0]} summary={summary} showSales={showSales} can={can} />
       ) : fleetEmpty ? (
         <EmptyFleet action={addButton} admin={session.role === "admin"} />
       ) : (
@@ -632,9 +632,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function MachineHero({ row, summary, showSales }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean }) {
+function MachineHero({ row, summary, showSales, can }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean; can: (p: Permission) => boolean }) {
   const href = `/${encodeURIComponent(row.sn)}`;
   const low = row.stockStatus === "lack";
+  const quick = [
+    can("stock.restock.edit") && { id: "restock", label: "Restock", href: `${href}?tab=stock`, primary: low },
+    can("machineGoods.view") && { id: "goods", label: "Goods and prices", href: `${href}?tab=goods`, primary: false },
+  ].filter(Boolean) as { id: string; label: string; href: string; primary: boolean }[];
   return (
     <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-5 sm:p-6" data-testid="machine-hero">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -655,6 +659,17 @@ function MachineHero({ row, summary, showSales }: { row: MachineRow; summary: Ma
           </ConsoleLink>
         </Button>
       </div>
+      {quick.length > 0 && (
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick actions">
+          {quick.map((action) => (
+            <Button key={action.id} asChild size="sm" variant={action.primary ? "default" : "outline"} className="rounded-lg">
+              <ConsoleLink href={action.href} data-testid={`button-${action.id}`}>
+                {action.label}
+              </ConsoleLink>
+            </Button>
+          ))}
+        </div>
+      )}
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Fact label="Last seen">
           <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>

@@ -67,6 +67,19 @@ describe("a single machine", () => {
     expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
   });
 
+  it("offers restock and goods straight from the card, for a partner who may use them", async () => {
+    open(partner(["machines.list.view", "stock.restock.edit", "machineGoods.view"]), 1);
+    expect(await screen.findByTestId("button-restock")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02\?tab=stock$/));
+    expect(screen.getByTestId("button-goods")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02\?tab=goods$/));
+  });
+
+  it("offers nothing extra to a partner without those permissions", async () => {
+    open(partner(["machines.list.view"]), 1);
+    await screen.findByTestId("machine-hero");
+    expect(screen.queryByTestId("button-restock")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("button-goods")).not.toBeInTheDocument();
+  });
+
   it("shows a skeleton, not the fleet layout, until it knows how many machines there are", async () => {
     api.viewer.current = partner(["machines.list.view"]);
     api.fetchMachineSummary.mockReturnValue(new Promise(() => {}));
