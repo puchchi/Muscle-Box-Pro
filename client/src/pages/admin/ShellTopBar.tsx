@@ -67,6 +67,9 @@ export function SignOutButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+const MENU_ITEM =
+  "min-h-10 cursor-pointer gap-2.5 rounded-lg px-3 text-foreground focus:bg-secondary focus:text-foreground [&>svg]:text-muted-foreground focus:[&>svg]:text-foreground pointer-coarse:min-h-11";
+
 export type AccountMenuOptions = { accountHref?: string; email?: string | null };
 
 export function AccountMenu({
@@ -90,22 +93,22 @@ export function AccountMenu({
           <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="dark theme-console w-60 border-border bg-card text-foreground">
-        <DropdownMenuLabel className="font-normal">
+      <DropdownMenuContent align="end" className="dark theme-console w-64 rounded-xl border-border bg-card p-1.5 text-foreground shadow-xl shadow-black/40">
+        <DropdownMenuLabel className="px-3 py-2 font-normal">
           <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
           {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
           {role && <span className="block text-xs text-muted-foreground">{role}</span>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {accountHref && (
-          <DropdownMenuItem asChild className="min-h-10 cursor-pointer pointer-coarse:min-h-11">
+          <DropdownMenuItem asChild className={MENU_ITEM}>
             <Link href={accountHref} data-testid="menu-account">
               <UserRound aria-hidden />
               Account details
             </Link>
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={onSignOut} className="min-h-10 cursor-pointer pointer-coarse:min-h-11" data-testid="button-signout">
+        <DropdownMenuItem onSelect={onSignOut} className={MENU_ITEM} data-testid="button-signout">
           <LogOut aria-hidden />
           Sign out
         </DropdownMenuItem>
