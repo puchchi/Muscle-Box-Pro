@@ -7,6 +7,7 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchMachines: api.fetchMachines,
   fetchMachineSummary: api.fetchMachineSummary,
   fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  fetchMachine: vi.fn(async () => ({ ok: true, data: { machine: { sn: "GS805TEST02", name: "Protein Shake machine", lastSeenAt: null } } })),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
@@ -15,6 +16,8 @@ vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
 }));
 vi.mock("@/pages/admin/machines/MachinesShell", () => ({ MachinesShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("@/pages/admin/machines/MachineStockTab", () => ({ MachineStockTab: () => <div data-testid="stock-tab" /> }));
+vi.mock("@/pages/admin/machines/MachineSettingsTab", () => ({ MachineSettingsTab: () => <div data-testid="settings-tab" /> }));
+vi.mock("@/pages/admin/machines/MachineOwnerTab", () => ({ MachineOwnerTab: () => <div data-testid="owner-tab" /> }));
 vi.mock("@/pages/admin/machines/MachineGoodsTab", () => ({ MachineGoodsTab: () => <div data-testid="goods-tab" /> }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
@@ -64,7 +67,7 @@ describe("a single machine", () => {
     expect(screen.getByTestId("hero-stock")).toHaveTextContent("Low");
     expect(screen.getByTestId("hero-orders")).toHaveTextContent("4");
     expect(screen.getByTestId("hero-sales")).toHaveTextContent("₹1,200");
-    expect(screen.getByTestId("button-open-machine")).toHaveAttribute("href", expect.stringMatching(/\/GS805TEST02$/));
+    expect(screen.queryByTestId("button-open-machine")).not.toBeInTheDocument();
     expect(screen.queryByTestId("filter-search")).not.toBeInTheDocument();
     expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
   });
@@ -75,6 +78,17 @@ describe("a single machine", () => {
     expect(screen.queryByTestId("goods-tab")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("workspace-tab-goods"));
     expect(screen.getByTestId("goods-tab")).toBeInTheDocument();
+  });
+
+  it("puts settings and owner beside stock and goods, in that order", async () => {
+    open(partner(["machines.list.view", "stock.view", "machineGoods.view", "settings.facts.view", "owner.view"]), 1);
+    await screen.findByTestId("stock-tab");
+    const labels = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(labels).toEqual(["Stock", "Goods and prices", "Settings", "Owner"]);
+    fireEvent.click(screen.getByTestId("workspace-tab-settings"));
+    expect(await screen.findByTestId("settings-tab")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("workspace-tab-owner"));
+    expect(await screen.findByTestId("owner-tab")).toBeInTheDocument();
   });
 
   it("shows only what the partner may see, without a switcher for one", async () => {

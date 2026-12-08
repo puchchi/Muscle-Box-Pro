@@ -1,0 +1,84 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { fetchMachine, fetchModels } from "@/lib/adminMachineApi";
+import type { Machine, MachineModel } from "@shared/admin/machinesSchema";
+import type { MachineViewer } from "@shared/admin/viewerSchema";
+import { ONLINE_WINDOW_MS, visibleTabs } from "../AdminMachineDetail";
+import { MachineGoodsTab } from "./MachineGoodsTab";
+import { MachineOwnerTab } from "./MachineOwnerTab";
+import { MachinePinTab } from "./MachinePinTab";
+import { MachineRemoteTab } from "./MachineRemoteTab";
+import { MachineSettingsTab } from "./MachineSettingsTab";
+import { MachineStockTab } from "./MachineStockTab";
+import { MachineVoicesTab } from "./MachineVoicesTab";
+import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+
+const ORDER = ["stock", "goods", "settings", "owner", "voices", "pin", "remote"];
+const LABEL: Record<string, string> = { goods: "Goods and prices" };
+
+export function MachineWorkspace({ sn, session }: { sn: string; session: MachineViewer }) {
+  const tabs = [...visibleTabs(session)].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const [picked, setPicked] = useState<string | null>(null);
+  const [machine, setMachine] = useState<Machine | null>(null);
+  const [models, setModels] = useState<MachineModel[]>([]);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const tab = tabs.find((t) => t.id === picked) ?? tabs[0];
+  const hasTabs = tab !== undefined;
+
+  const reload = useCallback(async () => {
+    const result = await fetchMachine(sn);
+    if (!result.ok) {
+      setProblem(problemOf(result));
+      return null;
+    }
+    setProblem(null);
+    setMachine(result.data.machine);
+    return result.data.machine;
+  }, [sn]);
+
+  useEffect(() => {
+    if (!hasTabs) return;
+    void reload();
+    fetchModels().then((result) => {
+      if (result.ok) setModels(result.data.items);
+    });
+  }, [reload, hasTabs]);
+
+  const keepMqtt = useCallback((saved: Machine) => setMachine((was) => ({ ...saved, mqtt: saved.mqtt ?? was?.mqtt ?? null })), []);
+
+  if (!tab) return null;
+  const online = machine?.lastSeenAt ? Date.now() - new Date(machine.lastSeenAt).getTime() < ONLINE_WINDOW_MS : false;
+
+  return (
+    <div className="mt-6 border-t border-border pt-5" data-testid="machine-workspace">
+      {tabs.length > 1 && (
+        <div className="mb-4 flex flex-wrap gap-1" role="tablist" aria-label="Machine">
+          {tabs.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={entry.id === tab.id}
+              onClick={() => setPicked(entry.id)}
+              className={`min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                entry.id === tab.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+              }`}
+              data-testid={`workspace-tab-${entry.id}`}
+            >
+              {LABEL[entry.id] ?? entry.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <ProblemPanel problem={problem} testId="workspace-error" />
+      {tab.id === "stock" && <MachineStockTab sn={sn} />}
+      {tab.id === "goods" && <MachineGoodsTab sn={sn} />}
+      {tab.id === "voices" && <MachineVoicesTab sn={sn} onSaved={() => void reload()} />}
+      {machine && tab.id === "settings" && <MachineSettingsTab machine={machine} models={models} online={online} onReload={reload} onSaved={keepMqtt} />}
+      {machine && tab.id === "owner" && <MachineOwnerTab machine={machine} onChanged={() => void reload()} />}
+      {machine && tab.id === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
+      {machine && tab.id === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
+    </div>
+  );
+}

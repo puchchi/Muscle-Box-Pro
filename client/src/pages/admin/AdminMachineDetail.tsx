@@ -50,7 +50,7 @@ export const visibleTabs = (viewer: MachineViewer) =>
     (t) => (t.id !== "remote" || machineIotConfigured()) && t.needs.some((p: Permission) => viewer.can.has(p)),
   );
 
-const ONLINE_WINDOW_MS = 3 * 60 * 1000;
+export const ONLINE_WINDOW_MS = 3 * 60 * 1000;
 
 function tabOf(raw: string | null, tabs: ReadonlyArray<{ id: TabId }>): TabId {
   return tabs.some((t) => t.id === raw) ? (raw as TabId) : (tabs[0]?.id ?? "settings");
