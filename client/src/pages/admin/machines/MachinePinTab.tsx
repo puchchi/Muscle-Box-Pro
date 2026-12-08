@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { setFactoryPin, setMachinePin, type MachineCall } from "@/lib/adminMachineApi";
 import type { Machine } from "@shared/admin/machinesSchema";
-import { Card, Field, Fields, SuccessPanel } from "../AdminUi";
+import { Card, Field, Fields, FormActions, SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "./formBits";
 import { formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
 import { useCan } from "./viewer";
@@ -114,9 +114,11 @@ function PinCard({ id, title, note, savedNote, unsetNote, isSet, canChange, chan
             <FormRow label="Confirm PIN" htmlFor={`${id}-confirm`} error={errors.confirmPin}>
               <TextInput id={`${id}-confirm`} type="password" value={confirmPin} onChange={setConfirmPin} inputMode="numeric" />
             </FormRow>
-            <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid={`button-save-${id}`}>
-              {saving ? "Saving…" : "Change PIN"}
-            </Button>
+            <FormActions>
+              <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid={`button-save-${id}`}>
+                {saving ? "Saving…" : "Change PIN"}
+              </Button>
+            </FormActions>
           </form>
         </Card>
       )}

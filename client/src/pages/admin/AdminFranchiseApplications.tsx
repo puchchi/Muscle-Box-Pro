@@ -15,7 +15,7 @@ import {
   type FranchiseTriageStatus,
 } from "@shared/admin/franchiseApplications";
 import { fetchFranchiseApplications, triageFranchiseApplication } from "@/lib/adminFranchiseApi";
-import { Chip, ErrorPanel, Notice, Pill, StatCard, SuccessPanel } from "./AdminUi";
+import { Chip, ErrorPanel, FormActions, Notice, Pill, StatCard, SuccessPanel } from "./AdminUi";
 import { AreaField } from "./adminFields";
 import { formatIstDateTime } from "./adminFormat";
 import {
@@ -550,14 +550,16 @@ function TriageForm({
           }${row.triage ? " This starts from the last note, and replaces it." : ""}`}
         />
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="min-h-11 px-5 rounded-xl font-semibold text-sm cursor-pointer"
-          data-testid={`button-triage-${row.applicationId}`}
-        >
-          {isSubmitting ? "Saving…" : `Mark ${FRANCHISE_TRIAGE_LABEL[status].toLowerCase()}`}
-        </Button>
+        <FormActions>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="min-h-11 px-5 rounded-xl font-semibold text-sm cursor-pointer"
+            data-testid={`button-triage-${row.applicationId}`}
+          >
+            {isSubmitting ? "Saving…" : `Mark ${FRANCHISE_TRIAGE_LABEL[status].toLowerCase()}`}
+          </Button>
+        </FormActions>
       </form>
     </Form>
   );

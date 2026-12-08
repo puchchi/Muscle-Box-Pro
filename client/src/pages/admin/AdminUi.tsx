@@ -467,3 +467,7 @@ export function Pill({
     </span>
   );
 }
+
+export function FormActions({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`flex flex-wrap items-center justify-end gap-3 ${className}`.trim()}>{children}</div>;
+}

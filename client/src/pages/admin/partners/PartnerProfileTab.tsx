@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { updatePartner } from "@/lib/partnersApi";
 import { checkPartnerFields, type Partner, type PartnerFields } from "@shared/admin/partners";
 import { PARTNER_NAME_HINT, partnerNameLabel } from "@shared/admin/partnerTypes";
-import { Card, ErrorPanel, SuccessPanel } from "../AdminUi";
+import { Card, ErrorPanel, FormActions, SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "../machines/formBits";
 
 export const EMAIL_CHANGE_NOTE = "Changing the email signs them out. A link to set a password goes to the new address.";
@@ -82,9 +82,11 @@ export function PartnerProfileTab({ partner, onSaved, onReload }: { partner: Par
           </FormRow>
         </div>
       </Card>
-      <Button type="submit" disabled={saving || keys.length === 0} className="rounded-xl cursor-pointer" data-testid="button-save-partner">
-        {saving ? "Saving…" : "Save"}
-      </Button>
+      <FormActions>
+        <Button type="submit" disabled={saving || keys.length === 0} className="rounded-xl cursor-pointer" data-testid="button-save-partner">
+          {saving ? "Saving…" : "Save"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

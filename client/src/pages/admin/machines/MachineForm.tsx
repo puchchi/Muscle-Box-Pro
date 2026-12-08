@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "../AdminUi";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -375,7 +376,7 @@ export function MachineForm({
       />
 
       {canSave && (
-        <div className="flex gap-2">
+        <FormActions>
           <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-machine">
             {saving ? "Saving…" : submitLabel}
           </Button>
@@ -384,7 +385,7 @@ export function MachineForm({
               Cancel
             </Button>
           )}
-        </div>
+        </FormActions>
       )}
     </form>
   );

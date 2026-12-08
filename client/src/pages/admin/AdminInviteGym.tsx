@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "./AdminUi";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -395,7 +396,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
             />
           </Section>
 
-          <div className="flex items-center gap-3 pt-2">
+          <FormActions className="pt-2">
             <Button
               type="submit"
               disabled={isSubmitting}
@@ -413,7 +414,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
             >
               Cancel
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Form>
     </div>

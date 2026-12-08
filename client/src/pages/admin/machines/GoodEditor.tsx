@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { fetchMaterials, fetchMaterialSets, fetchSetMaterials, uploadGoodsPicture, type MachineCall } from "@/lib/adminMachineApi";
 import type { GoodInput, RecipeLineInput, ServeTemp } from "@shared/admin/machines";
 import type { Good, GoodMedia, MachineModel, Material, MaterialSet } from "@shared/admin/machinesSchema";
-import { Card, SuccessPanel } from "../AdminUi";
+import { Card, FormActions, SuccessPanel } from "../AdminUi";
 import { FormRow, hasTwoDecimalsAtMost, IconButton, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { GoodsPicture, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } from "./MachinesUi";
 import { checkDetails, detailsDraftOf, draftErrorsOf, PayScreenDetails, type DetailsDraft } from "./PayScreenDetails";
@@ -542,9 +542,11 @@ export function GoodEditor({
         )}
       </Card>
 
-      <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
-        {saving ? "Saving…" : creating ? "Create goods" : "Save"}
-      </Button>
+      <FormActions>
+        <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
+          {saving ? "Saving…" : creating ? "Create goods" : "Save"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

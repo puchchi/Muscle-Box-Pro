@@ -13,7 +13,7 @@ import {
 } from "@shared/admin/writes";
 import type { AdminGymView } from "@shared/admin/gyms";
 import { patchGymTerms } from "@/lib/adminApi";
-import { Card, ErrorPanel, Field, Fields, SuccessPanel } from "./AdminUi";
+import { Card, ErrorPanel, Field, Fields, FormActions, SuccessPanel } from "./AdminUi";
 import { NumberField } from "./adminFields";
 import { formatInr } from "./adminFormat";
 
@@ -295,7 +295,7 @@ function TermsForm({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-1">
+        <FormActions className="pt-1">
           <Button
             type="submit"
             disabled={isSaving}
@@ -313,7 +313,7 @@ function TermsForm({
           >
             Cancel
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Form>
   );

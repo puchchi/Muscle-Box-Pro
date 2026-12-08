@@ -10,7 +10,7 @@ import { PARTNER_NAME_EXAMPLE, PARTNER_NAME_HINT, PARTNER_TYPES, PARTNER_TYPE_LA
 import { checkPartnerFields } from "@shared/admin/partners";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
-import { Card, ErrorPanel } from "./AdminUi";
+import { Card, ErrorPanel, FormActions } from "./AdminUi";
 import { FormRow, TextInput } from "./machines/formBits";
 
 const isType = (value: string | null): value is PartnerType => PARTNER_TYPES.some((t) => t === value);
@@ -125,14 +125,14 @@ export default function AdminPartnerNew() {
             )}
           </div>
         </Card>
-        <div className="flex gap-2">
+        <FormActions>
           <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-create-partner">
             {saving ? "Adding…" : "Add partner"}
           </Button>
           <Button asChild variant="outline" className="rounded-xl cursor-pointer">
             <Link href="/admin/partners">Cancel</Link>
           </Button>
-        </div>
+        </FormActions>
       </form>
     </AdminShell>
   );

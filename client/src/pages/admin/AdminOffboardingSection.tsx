@@ -40,7 +40,7 @@ import {
   recordOffboardingSettlement,
   terminateGym,
 } from "@/lib/adminApi";
-import { Card, Empty, ErrorPanel, Field, Fields, Pill, SuccessPanel } from "./AdminUi";
+import { Card, Empty, ErrorPanel, Field, Fields, FormActions, Pill, SuccessPanel } from "./AdminUi";
 import { AreaField, DateField, NumberField, SelectField, TextField } from "./adminFields";
 import {
   DEDUCTION_KIND_LABEL,
@@ -370,7 +370,7 @@ function FormFrame({
       <p className="text-xs text-amber-200 bg-amber-400/10 border border-amber-400/25 rounded-xl px-4 py-3 leading-relaxed">
         {warning}
       </p>
-      <div className="flex items-center gap-3">
+      <FormActions>
         <Button
           type="submit"
           disabled={isSaving}
@@ -388,7 +388,7 @@ function FormFrame({
         >
           Cancel
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

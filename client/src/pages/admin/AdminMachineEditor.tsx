@@ -15,7 +15,7 @@ import {
 import { isPendingDeviceNo, type AdminGymView } from "@shared/admin/gyms";
 import { putGymMachine } from "@/lib/adminApi";
 import { ownershipProblem, plainOwnershipMessage } from "./machines/ownerRules";
-import { Card, Empty, ErrorPanel, Field, Fields, SuccessPanel } from "./AdminUi";
+import { Card, Empty, ErrorPanel, Field, Fields, FormActions, SuccessPanel } from "./AdminUi";
 import { AreaField, DateField, NumberField, SelectField, TextField } from "./adminFields";
 import {
   MACHINE_STATUS_LABEL,
@@ -297,7 +297,7 @@ function MachineForm({
           placeholder="Cup dispenser, water filter, base cabinet"
         />
 
-        <div className="flex items-center gap-3 pt-1">
+        <FormActions className="pt-1">
           <Button
             type="submit"
             disabled={isSaving}
@@ -315,7 +315,7 @@ function MachineForm({
           >
             Cancel
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Form>
   );
