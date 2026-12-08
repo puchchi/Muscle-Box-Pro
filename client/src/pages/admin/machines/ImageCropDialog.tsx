@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "./formBits";
 import { MachineDialog } from "./MachinesUi";
 
 export const CROP_VIEW_PX = 288;
+const VIEW_MAX_PX = 360;
 const MAX_OUTPUT_PX = 1600;
 const MAX_BYTES = 2 * 1024 * 1024;
 const KEY_STEP_PX = 12;
@@ -83,6 +86,7 @@ export function ImageCropDialog({
   onCancel: () => void;
   onCropped: (file: File) => void;
 }) {
+  const [view] = useState(() => Math.max(240, Math.min(VIEW_MAX_PX, window.innerWidth - 96)));
   const [src, setSrc] = useState<string | null>(null);
   const [natural, setNatural] = useState<Size | null>(null);
   const [failed, setFailed] = useState(false);
@@ -101,31 +105,39 @@ export function ImageCropDialog({
 
   const tooSmall = natural !== null && Math.min(natural.width, natural.height) < minSide;
   const maxZoom = natural ? maxZoomFor(natural, minSide) : 1;
-  const scale = natural ? coverScale(natural) * zoom : 1;
+  const scale = natural ? coverScale(natural, view) * zoom : 1;
+  const outputPx = natural ? Math.min(Math.round(view / scale), MAX_OUTPUT_PX) : 0;
 
   function onLoad(event: React.SyntheticEvent<HTMLImageElement>) {
     const size = { width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight };
     setNatural(size);
-    setOffset(centred(size, coverScale(size)));
+    setOffset(centred(size, coverScale(size, view), view));
   }
 
-  function changeZoom(next: number) {
+  function changeZoom(requested: number) {
     if (!natural) return;
-    const nextScale = coverScale(natural) * next;
-    const centre = { x: (CROP_VIEW_PX / 2 - offset.x) / scale, y: (CROP_VIEW_PX / 2 - offset.y) / scale };
+    const next = Math.min(maxZoom, Math.max(1, requested));
+    const nextScale = coverScale(natural, view) * next;
+    const centre = { x: (view / 2 - offset.x) / scale, y: (view / 2 - offset.y) / scale };
     setZoom(next);
-    setOffset(clampOffset({ x: CROP_VIEW_PX / 2 - centre.x * nextScale, y: CROP_VIEW_PX / 2 - centre.y * nextScale }, natural, nextScale));
+    setOffset(clampOffset({ x: view / 2 - centre.x * nextScale, y: view / 2 - centre.y * nextScale }, natural, nextScale, view));
   }
 
   function moveBy(dx: number, dy: number) {
-    if (natural) setOffset((o) => clampOffset({ x: o.x + dx, y: o.y + dy }, natural, scale));
+    if (natural) setOffset((o) => clampOffset({ x: o.x + dx, y: o.y + dy }, natural, scale, view));
+  }
+
+  function reset() {
+    if (!natural) return;
+    setZoom(1);
+    setOffset(centred(natural, coverScale(natural, view), view));
   }
 
   async function confirm() {
     if (!natural || !image.current) return;
     setBusy(true);
     setProblem(null);
-    const cropped = await encodeCrop(image.current, cropRegion(offset, scale), file, minSide);
+    const cropped = await encodeCrop(image.current, cropRegion(offset, scale, view), file, minSide);
     setBusy(false);
     if (!cropped) {
       setProblem("The picture could not be cropped. Try another one.");
@@ -134,23 +146,25 @@ export function ImageCropDialog({
     onCropped(cropped);
   }
 
+  const canZoom = natural !== null && maxZoom > 1;
+
   return (
     <MachineDialog
       open
       onClose={onCancel}
       title="Crop picture"
-      description="Drag the picture into place and zoom to fit. It is saved as a square."
+      description="Drag to position, zoom to fit. Saved as a square."
       testId="crop-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl cursor-pointer" data-testid="button-crop-cancel">
+          <Button type="button" variant="outline" onClick={onCancel} className="h-10 rounded-xl cursor-pointer pointer-coarse:h-11" data-testid="button-crop-cancel">
             Cancel
           </Button>
           <Button
             type="button"
             onClick={confirm}
             disabled={!natural || tooSmall || busy || failed}
-            className="rounded-xl cursor-pointer"
+            className="h-10 rounded-xl cursor-pointer pointer-coarse:h-11"
             data-testid="button-crop-confirm"
           >
             {busy ? "Cropping…" : "Use picture"}
@@ -162,9 +176,9 @@ export function ImageCropDialog({
         <div
           role="group"
           tabIndex={0}
-          aria-label="Crop area. Drag the picture, or use the arrow keys, to move it."
-          className="relative touch-none select-none overflow-hidden rounded-xl border border-border bg-black cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          style={{ width: CROP_VIEW_PX, height: CROP_VIEW_PX }}
+          aria-label="Crop area. Drag the picture, or use the arrow keys, to move it. Plus and minus zoom."
+          className="relative touch-none select-none overflow-hidden rounded-lg border border-border bg-black cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ width: view, height: view }}
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
             drag.current = { from: { x: event.clientX, y: event.clientY }, start: offset };
@@ -172,11 +186,13 @@ export function ImageCropDialog({
           onPointerMove={(event) => {
             const d = drag.current;
             if (!d || !natural) return;
-            setOffset(clampOffset({ x: d.start.x + event.clientX - d.from.x, y: d.start.y + event.clientY - d.from.y }, natural, scale));
+            setOffset(clampOffset({ x: d.start.x + event.clientX - d.from.x, y: d.start.y + event.clientY - d.from.y }, natural, scale, view));
           }}
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
           onKeyDown={(event) => {
+            if (event.key === "+" || event.key === "=") return void (event.preventDefault(), changeZoom(zoom + 0.25));
+            if (event.key === "-") return void (event.preventDefault(), changeZoom(zoom - 0.25));
             const step = { ArrowLeft: [KEY_STEP_PX, 0], ArrowRight: [-KEY_STEP_PX, 0], ArrowUp: [0, KEY_STEP_PX], ArrowDown: [0, -KEY_STEP_PX] }[event.key];
             if (!step) return;
             event.preventDefault();
@@ -202,27 +218,50 @@ export function ImageCropDialog({
               data-testid="crop-image"
             />
           )}
-          <div aria-hidden className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
-            {Array.from({ length: 9 }, (_, i) => (
-              <span key={i} className="border border-white/25" />
-            ))}
+          {!natural && !failed && <span className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Loading…</span>}
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <span className="absolute inset-y-0 left-1/3 w-px bg-white/30" />
+            <span className="absolute inset-y-0 left-2/3 w-px bg-white/30" />
+            <span className="absolute inset-x-0 top-1/3 h-px bg-white/30" />
+            <span className="absolute inset-x-0 top-2/3 h-px bg-white/30" />
           </div>
         </div>
 
-        <label className="flex w-full max-w-xs items-center gap-3 text-sm text-muted-foreground">
-          Zoom
+        <div className="flex w-full items-center gap-1" style={{ maxWidth: view }}>
+          <IconButton label="Zoom out" disabled={!canZoom || zoom <= 1} onClick={() => changeZoom(zoom - 0.25)} testId="crop-zoom-out">
+            <ZoomOut className="h-4 w-4" />
+          </IconButton>
           <input
             type="range"
             min={1}
             max={maxZoom}
             step={0.01}
             value={zoom}
-            disabled={!natural || maxZoom === 1}
+            aria-label="Zoom"
+            disabled={!canZoom}
             onChange={(event) => changeZoom(Number(event.target.value))}
-            className="h-2 flex-1 cursor-pointer accent-primary [color-scheme:dark]"
+            className="h-6 min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-not-allowed [color-scheme:dark]"
             data-testid="crop-zoom"
           />
-        </label>
+          <IconButton label="Zoom in" disabled={!canZoom || zoom >= maxZoom} onClick={() => changeZoom(zoom + 0.25)} testId="crop-zoom-in">
+            <ZoomIn className="h-4 w-4" />
+          </IconButton>
+        </div>
+
+        <div className="flex w-full items-center justify-between text-xs text-muted-foreground" style={{ maxWidth: view }}>
+          <span aria-live="polite" data-testid="crop-output">
+            {natural && !tooSmall ? `Saved at ${outputPx} × ${outputPx} px` : "\u00a0"}
+          </span>
+          <button
+            type="button"
+            onClick={reset}
+            disabled={!natural}
+            className="rounded-md px-2 py-1.5 font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11"
+            data-testid="crop-reset"
+          >
+            Reset
+          </button>
+        </div>
 
         {failed && (
           <p className="text-sm text-rose-300" role="alert">

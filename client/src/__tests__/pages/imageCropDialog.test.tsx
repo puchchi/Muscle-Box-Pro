@@ -75,7 +75,7 @@ describe("ImageCropDialog", () => {
     fireEvent.keyDown(screen.getByTestId("crop-area"), { key: "ArrowDown" });
     await userEvent.setup().click(screen.getByTestId("button-crop-confirm"));
     await waitFor(() => expect(onCropped).toHaveBeenCalled());
-    expect(drawImage.mock.calls[0]![2]).toBeCloseTo(200);
+    expect(drawImage.mock.calls[0]![2]).toBeCloseTo(192);
   });
 
   it("zooms in on the centre", async () => {
@@ -87,6 +87,20 @@ describe("ImageCropDialog", () => {
     expect(sw).toBeCloseTo(480);
     expect(sx).toBeCloseTo(240);
     expect(sy).toBeCloseTo(240);
+  });
+
+  it("zooms with the buttons, says what size it will save, and resets", async () => {
+    const user = userEvent.setup();
+    const { onCropped } = await open(960, 960);
+    expect(screen.getByTestId("crop-output")).toHaveTextContent("Saved at 960 × 960 px");
+    await user.click(screen.getByTestId("crop-zoom-in"));
+    await user.click(screen.getByTestId("crop-zoom-in"));
+    expect(screen.getByTestId("crop-output")).toHaveTextContent("Saved at 640 × 640 px");
+    await user.click(screen.getByTestId("crop-reset"));
+    expect(screen.getByTestId("crop-output")).toHaveTextContent("Saved at 960 × 960 px");
+    expect(screen.getByTestId("crop-zoom-out")).toBeDisabled();
+    await user.click(screen.getByTestId("button-crop-confirm"));
+    await waitFor(() => expect(onCropped).toHaveBeenCalled());
   });
 
   it("refuses a picture smaller than the minimum and cannot be confirmed", async () => {
