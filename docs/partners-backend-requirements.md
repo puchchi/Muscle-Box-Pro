@@ -197,6 +197,12 @@ cover, which the dashboard is built to use once they exist. Rule for all of them
 - A refused write answers `403` with `{code: "not_yours", message: "This belongs to MBP.", fieldErrors?}`; a
   target outside the partner's machines answers `403` with `fieldErrors: {machines: "You can only choose your own machines."}`.
 - `createdByEmail` and `createdAt` on every owned row, so the admin can see who made what.
+- **Author names are the author's, not "MBP admin".** The Goods library "Updated" column shows "MBP admin" under a
+  partner's own good. Cause: `goods.ts` create and update store only `createdBy`/`updatedBy` (the email), never
+  `createdByActor`/`updatedByActor`, and `goodForViewer` calls `shownBy(viewer, dto.createdBy)` without a ref, so for a
+  non-admin viewer every email falls back to `FALLBACK_ADMIN_NAME`. Store the actor ref on create and update (as
+  `machineGoods.ts` already does), return it in `goodDto`, and pass it to `shownBy` for `createdBy` and `updatedBy`.
+  Rows written before the fix keep showing "MBP admin" until they are next saved.
 - Turning a feature off keeps the rows and makes them read only to the partner (A5). The admin, as always, can edit them.
 - `GET /me` returns the enabled `features` and the full `can`, so the dashboard shows only what the partner can use.
 - Admin view-as (A7) shows these controls exactly as the partner sees them, all refused as writes.
