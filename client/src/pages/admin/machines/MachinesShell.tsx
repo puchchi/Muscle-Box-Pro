@@ -381,7 +381,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
               section === "account" ? (
                 <Crumb group="Your account" label="Details" />
               ) : (
-                crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} />
+                crumbGroup && crumbItem && <Crumb group={crumbGroup.label} label={crumbItem.label} href={crumbGroup.items[0]?.href} />
               )
             }
           />

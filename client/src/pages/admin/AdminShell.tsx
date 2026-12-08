@@ -117,7 +117,7 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
 
       <div className={session ? "min-w-0 flex-1" : "contents"}>
         {session && (
-          <ShellTopBar onSignOut={handleSignOut} crumb={current && <Crumb group="Admin" label={current.label} />} />
+          <ShellTopBar onSignOut={handleSignOut} crumb={current && <Crumb group="Admin" label={current.label} href="/admin" />} />
         )}
         <main
           id="main-content"

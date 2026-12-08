@@ -12,10 +12,20 @@ import { forgetVerifiedViewer } from "./machines/viewer";
 
 const PORTAL_NAME: Record<PartnerRole, string> = { partner: "Partner", franchise: "Franchise" };
 
-export function Crumb({ group, label }: { group: string; label: string }) {
+export function Crumb({ group, label, href }: { group: string; label: string; href?: string }) {
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm" data-testid="shell-crumb">
-      <span className="text-muted-foreground">{group}</span>
+      {href ? (
+        <Link
+          href={href}
+          className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:py-2.5"
+          data-testid="shell-crumb-group"
+        >
+          {group}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground">{group}</span>
+      )}
       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
       <span className="truncate font-medium text-foreground" aria-current="page">
         {label}
