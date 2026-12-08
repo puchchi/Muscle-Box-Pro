@@ -54,6 +54,15 @@ export const RAW_TYPES = ["water", "cup", "powder", "sugar", "ice"] as const;
 const UNITS = ["g", "ml", "pcs"] as const;
 export const POSITION_WARNING = "The machine will dispense this material from the new slot.";
 
+const inLitres = (rawType: string, unit: string) => rawType.toLowerCase() === "water" && (unit === "g" || unit === "ml");
+
+const litres = (amount: number) => Number((amount / 1000).toFixed(3));
+
+const millilitres = (text: string) => {
+  const n = parseNumber(text);
+  return n === null || Number.isNaN(n) ? text : String(Math.round(n * 1000));
+};
+
 type Values = {
   name: string;
   position: string;
@@ -315,10 +324,12 @@ function Materials({ session }: { session: MachineViewer }) {
                     <Cell className="font-semibold">{m.name}</Cell>
                     <Cell className="text-muted-foreground">{m.rawType}</Cell>
                     <Cell align="right" className="whitespace-nowrap tabular-nums">
-                      {m.capacity} <span className="text-muted-foreground">{m.unit}</span>
+                      {inLitres(m.rawType, m.unit) ? litres(m.capacity) : m.capacity}{" "}
+                      <span className="text-muted-foreground">{inLitres(m.rawType, m.unit) ? "L" : m.unit}</span>
                     </Cell>
                     <Cell align="right" className="whitespace-nowrap tabular-nums">
-                      {m.warnCapacity} <span className="text-muted-foreground">{m.unit}</span>
+                      {inLitres(m.rawType, m.unit) ? litres(m.warnCapacity) : m.warnCapacity}{" "}
+                      <span className="text-muted-foreground">{inLitres(m.rawType, m.unit) ? "L" : m.unit}</span>
                     </Cell>
                     {calibrated && (
                       <Cell align="right" className="tabular-nums" data-testid={`rate-${m.materialId}`}>
@@ -462,8 +473,8 @@ function MaterialDialog({
     position: material?.position ?? "",
     rawType: material?.rawType ?? "powder",
     unit: material?.unit ?? "g",
-    capacity: material ? String(material.capacity) : "",
-    warnCapacity: material ? String(material.warnCapacity) : "",
+    capacity: material ? String(inLitres(material.rawType, material.unit) ? litres(material.capacity) : material.capacity) : "",
+    warnCapacity: material ? String(inLitres(material.rawType, material.unit) ? litres(material.warnCapacity) : material.warnCapacity) : "",
     expendRate: material ? String(material.expendRate) : "1",
     tests: emptyTests(),
     enabled: material?.enabled ?? true,
@@ -478,8 +489,14 @@ function MaterialDialog({
     setValues((v) => ({ ...v, [key]: value }));
   };
 
+  const litreInput = inLitres(values.rawType, values.unit);
+
   async function save() {
-    const checked = validateMaterial(values, calibrated, material?.gramsPerUnit != null);
+    const checked = validateMaterial(
+      litreInput ? { ...values, capacity: millilitres(values.capacity), warnCapacity: millilitres(values.warnCapacity) } : values,
+      calibrated,
+      material?.gramsPerUnit != null,
+    );
     setErrors(checked.errors);
     if (!checked.input) return;
     if (material && checked.input.position !== material.position && !confirmMove) {
@@ -547,18 +564,20 @@ function MaterialDialog({
           <NativeSelect id="unit" value={values.unit} onChange={set("unit")} options={UNITS.map((u) => ({ value: u, label: u }))} disabled={inSet !== null} />
         </FormRow>
         <FormRow
-          label={`Capacity (${values.unit})`}
+          label={`Capacity (${litreInput ? "L" : values.unit})`}
           htmlFor="capacity"
           error={errors.capacity}
           hint={
             calibrated && needsConstant(values.rawType)
               ? "A full jar in grams, not litres. A 4 L jar holds about 1.8 to 2.4 kg of most protein powders; weigh a full one."
-              : "A full canister."
+              : litreInput
+                ? "A full water tank."
+                : "A full canister."
           }
         >
           <TextInput id="capacity" value={values.capacity} onChange={set("capacity")} inputMode="decimal" />
         </FormRow>
-        <FormRow label="Warning" htmlFor="warnCapacity" error={errors.warnCapacity} hint="Below this, stock shows Lack.">
+        <FormRow label={litreInput ? "Warning (L)" : "Warning"} htmlFor="warnCapacity" error={errors.warnCapacity} hint="Below this, stock shows Lack.">
           <TextInput id="warnCapacity" value={values.warnCapacity} onChange={set("warnCapacity")} inputMode="decimal" />
         </FormRow>
       </div>

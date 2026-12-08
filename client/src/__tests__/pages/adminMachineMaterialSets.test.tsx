@@ -148,6 +148,27 @@ describe("the Materials page with material sets", () => {
     expect(screen.queryByTestId("button-add-material")).not.toBeInTheDocument();
   });
 
+  it("shows and edits water in litres, saving millilitres", async () => {
+    const user = userEvent.setup();
+    const water = material({ materialId: "w1", name: "Water", rawType: "water", capacity: 5000, warnCapacity: 200, gramsPerUnit: null });
+    api.fetchMaterials.mockResolvedValue({ ok: true, data: materialsSchema.parse({ items: [water] }) });
+    api.updateMaterial.mockResolvedValue({ ok: true, data: { material: water, machinesUpdated: 1 } });
+    render(<AdminMachineMaterials />);
+    const row = await screen.findByTestId("row-material-w1");
+    expect(row).toHaveTextContent("5 L");
+    expect(row).toHaveTextContent("0.2 L");
+
+    await user.click(screen.getByTestId("edit-material-w1"));
+    const dialog = await screen.findByTestId("material-dialog");
+    expect(within(dialog).getByTestId("input-capacity")).toHaveValue("5");
+    await user.clear(within(dialog).getByTestId("input-capacity"));
+    await user.type(within(dialog).getByTestId("input-capacity"), "6");
+    await user.click(within(dialog).getByTestId("button-save-material"));
+
+    await waitFor(() => expect(api.updateMaterial).toHaveBeenCalled());
+    expect(api.updateMaterial.mock.calls[0]![2]).toMatchObject({ capacity: 6000, warnCapacity: 200 });
+  });
+
   it("saves a set's material by its set, with the tests and without moving the slot", async () => {
     const user = userEvent.setup();
     api.updateSetMaterial.mockResolvedValue({
