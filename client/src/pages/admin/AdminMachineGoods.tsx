@@ -307,7 +307,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       <span className="inline-flex items-center gap-1">
                         <ConsoleLink
                           href={editHref}
-                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                           data-testid={`edit-${good.goodsId}`}
                         >
                           Edit
@@ -414,7 +414,7 @@ function RowMenu({
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={`More actions for ${good.name}`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-testid={`more-${good.goodsId}`}
       >
         <MoreHorizontal className="h-4 w-4" aria-hidden />

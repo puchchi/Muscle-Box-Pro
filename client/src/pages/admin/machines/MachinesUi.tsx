@@ -295,7 +295,7 @@ export function Pager({
       <select
         value={pageSize}
         onChange={(event) => onPageSize(Number(event.target.value))}
-        className="h-8 pointer-coarse:h-11 rounded-lg border border-border bg-card px-2 text-foreground cursor-pointer"
+        className="h-8 pointer-coarse:h-11 rounded-lg border border-foreground/25 bg-background px-2 text-foreground cursor-pointer transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Rows per page"
         data-testid="pager-size"
       >
@@ -306,7 +306,7 @@ export function Pager({
         ))}
       </select>
       <div className="flex items-center gap-1">
-        <PageButton disabled={page <= 1} onClick={() => onPage(page - 1)} testId="pager-prev">
+        <PageButton disabled={page <= 1} onClick={() => onPage(page - 1)} label="Previous page" testId="pager-prev">
           ‹
         </PageButton>
         {numbers.map((n, i) =>
@@ -315,12 +315,12 @@ export function Pager({
               …
             </span>
           ) : (
-            <PageButton key={n} active={n === page} onClick={() => onPage(n)} testId={`pager-page-${n}`}>
+            <PageButton key={n} active={n === page} onClick={() => onPage(n)} label={`Page ${n}`} testId={`pager-page-${n}`}>
               {n}
             </PageButton>
           ),
         )}
-        <PageButton disabled={page >= pages} onClick={() => onPage(page + 1)} testId="pager-next">
+        <PageButton disabled={page >= pages} onClick={() => onPage(page + 1)} label="Next page" testId="pager-next">
           ›
         </PageButton>
       </div>
@@ -334,7 +334,7 @@ export function Pager({
           }}
           onBlur={() => goTo && jump()}
           inputMode="numeric"
-          className="h-8 w-14 pointer-coarse:h-11 rounded-lg bg-card border-border text-center"
+          className="h-8 w-14 pointer-coarse:h-11 rounded-lg bg-background border-foreground/25 hover:border-foreground/40 transition-colors text-center focus-visible:ring-2"
           data-testid="pager-goto"
         />
       </label>
@@ -359,12 +359,14 @@ function PageButton({
   onClick,
   disabled,
   active,
+  label,
   testId,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
   active?: boolean;
+  label: string;
   testId: string;
 }) {
   return (
@@ -372,8 +374,9 @@ function PageButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`h-8 min-w-8 pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-lg px-2 text-sm tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`h-8 min-w-8 pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-lg px-2 text-sm tabular-nums cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${
         active ? "bg-primary text-primary-foreground font-semibold" : "hover:bg-secondary text-foreground"
       }`}
       data-testid={testId}
