@@ -42,11 +42,11 @@ function EditGood({ session, goodsId }: { session: MachineViewer; goodsId: strin
   return (
     <MachinesShell session={session} section="goods" needs="goodsLibrary.edit">
       <MachinesHeader
-        title={good ? good.name : "Goods"}
+        title={good ? good.name : "Drink"}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/goods" className="text-primary hover:underline">
-              Goods library
+              Drinks
             </ConsoleLink>
             {good && (
               <span className="text-xs">

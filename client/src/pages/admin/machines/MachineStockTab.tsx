@@ -262,7 +262,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <>
           <p className="mt-2 text-xs text-muted-foreground">
             A negative amount corrects a level down.
-            {showCapacity && can("materials.edit") && " Capacity and Warning are set per model in Materials."}
+            {showCapacity && can("materials.edit") && " Capacity and Warning are set per model in Ingredients."}
           </p>
 
           <div className="mt-4 flex justify-end gap-2">

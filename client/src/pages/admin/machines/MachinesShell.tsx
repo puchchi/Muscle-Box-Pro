@@ -62,37 +62,37 @@ const GROUPS = [
     label: "Fleet",
     items: [
       { href: "/", label: "Machines", id: "machines", icon: CupSoda, needs: "machines.list.view" },
-      { href: "/statistics", label: "Statistics", id: "statistics", icon: BarChart3, needs: "stats.view" },
-      { href: "/logs", label: "Logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
+      { href: "/statistics", label: "Reports", id: "statistics", icon: BarChart3, needs: "stats.view" },
+      { href: "/logs", label: "Machine logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
       { href: "/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
-      { href: "/apps", label: "App versions", id: "apps", icon: Smartphone, needs: "apps.view" },
+      { href: "/apps", label: "App updates", id: "apps", icon: Smartphone, needs: "apps.view" },
     ],
   },
   {
     label: "Sales",
     items: [
-      { href: "/orders", label: "Orders", id: "orders", icon: ClipboardList, needs: "orders.view" },
-      { href: "/shop-orders", label: "Shop orders", id: "shopOrders", icon: ShoppingBag, needs: "shopOrders.view", shop: true },
-      { href: "/customers", label: "Customers", id: "customers", icon: Users, needs: "customers.view", shop: true },
+      { href: "/orders", label: "Machine orders", id: "orders", icon: ClipboardList, needs: "orders.view" },
+      { href: "/shop-orders", label: "Website orders", id: "shopOrders", icon: ShoppingBag, needs: "shopOrders.view", shop: true },
+      { href: "/customers", label: "Website customers", id: "customers", icon: Users, needs: "customers.view", shop: true },
       { href: "/redeem-codes", label: "Redeem codes", id: "redeemCodes", icon: Ticket, needs: "redeemCodes.view" },
-      { href: "/feedback", label: "Feedback", id: "feedback", icon: MessageSquare, needs: "feedback.view" },
+      { href: "/feedback", label: "Customer feedback", id: "feedback", icon: MessageSquare, needs: "feedback.view" },
     ],
   },
   {
     label: "Inventory",
     items: [
       { href: "/inventory", label: "Stock", id: "inventory", icon: Warehouse, needs: "inventory.view" },
-      { href: "/inventory/costs", label: "Cost of drinks", id: "costs", icon: IndianRupee, needs: "inventory.view" },
+      { href: "/inventory/costs", label: "Drink costs", id: "costs", icon: IndianRupee, needs: "inventory.view" },
       { href: "/assets", label: "Machine assets", id: "assets", icon: Container, needs: "assets.view" },
     ],
   },
   {
     label: "Menu",
     items: [
-      { href: "/goods", label: "Goods library", id: "goods", icon: Package, needs: "goodsLibrary.view" },
-      { href: "/materials", label: "Materials", id: "materials", icon: Boxes, needs: "materials.view" },
+      { href: "/goods", label: "Drinks", id: "goods", icon: Package, needs: "goodsLibrary.view" },
+      { href: "/materials", label: "Ingredients", id: "materials", icon: Boxes, needs: "materials.view" },
       { href: "/discounts", label: "Discounts", id: "discounts", icon: Percent, needs: "discounts.view" },
-      { href: "/new-products", label: "New products", id: "newProducts", icon: Sparkles, needs: "newProducts.view" },
+      { href: "/new-products", label: "New badges", id: "newProducts", icon: Sparkles, needs: "newProducts.view" },
     ],
   },
   {

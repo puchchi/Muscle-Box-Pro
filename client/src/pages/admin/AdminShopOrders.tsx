@@ -104,7 +104,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="shopOrders">
-      <MachinesHeader title="Shop orders" subtitle="Drinks bought on the website, newest first. Times are IST." />
+      <MachinesHeader title="Website orders" subtitle="Drinks bought on the website, newest first. Times are IST." />
       {!configured ? (
         <ShopNotConfigured />
       ) : (

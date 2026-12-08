@@ -34,10 +34,10 @@ function NewGood({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="goods" needs="goodsLibrary.edit">
       <MachinesHeader
-        title="New goods"
+        title="New drink"
         subtitle={
           <ConsoleLink href="/goods" className="text-primary hover:underline">
-            Back to the goods library
+            Back to drinks
           </ConsoleLink>
         }
       />

@@ -150,14 +150,14 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="goods">
       <MachinesHeader
-        title="Goods library"
+        title="Drinks"
         subtitle="Every drink and its recipe, before it is put on machines."
         action={
           canEdit && (
             <Button asChild className="rounded-xl" data-testid="button-new-good">
               <ConsoleLink href="/goods/new">
                 <Plus className="h-4 w-4" aria-hidden />
-                New goods
+                New drink
               </ConsoleLink>
             </Button>
           )

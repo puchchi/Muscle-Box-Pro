@@ -118,7 +118,7 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="feedback">
       <MachinesHeader
-        title="Feedback"
+        title="Customer feedback"
         subtitle="Messages customers send from a machine's Contact us button, newest first. Times are IST."
       />
       <ProblemPanel problem={problem} testId="feedback-error" />

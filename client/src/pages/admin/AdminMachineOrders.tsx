@@ -127,7 +127,7 @@ function Orders({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="orders">
       <MachinesHeader
-        title="Orders"
+        title="Machine orders"
         subtitle="Every drink ordered on a machine, newest first. Times are IST."
         action={
           <Button

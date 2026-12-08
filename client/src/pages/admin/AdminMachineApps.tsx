@@ -143,7 +143,7 @@ function Apps({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="apps">
       <MachinesHeader
-        title="App versions"
+        title="App updates"
         subtitle="Publish a version of the machine app and offer it to machines, a few at a time."
         action={
           canEdit && (

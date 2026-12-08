@@ -56,7 +56,7 @@ function Logs({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="logs">
-      <MachinesHeader title="Logs" subtitle="What the machines reported. Times are IST." />
+      <MachinesHeader title="Machine logs" subtitle="What the machines reported. Times are IST." />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex gap-1" role="tablist" aria-label="Log">

@@ -54,7 +54,7 @@ function Costs({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="costs">
       <MachinesHeader
-        title="Cost of drinks"
+        title="Drink costs"
         subtitle="What the protein, powders and cups in each drink cost us, against what the drinks sold for. Before GST."
         action={
           <SelectFilter

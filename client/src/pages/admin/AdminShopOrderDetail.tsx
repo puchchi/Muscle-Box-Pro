@@ -64,11 +64,11 @@ function ShopOrderPage({ session, orderId }: { session: MachineViewer; orderId: 
   return (
     <MachinesShell session={session} section="shopOrders">
       <MachinesHeader
-        title="Shop order"
+        title="Website order"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/shop-orders" className="text-primary hover:underline">
-              Shop orders
+              Website orders
             </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{orderId}</span>

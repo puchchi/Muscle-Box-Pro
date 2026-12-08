@@ -182,7 +182,7 @@ function Statistics({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="statistics">
       <MachinesHeader
-        title="Statistics"
+        title="Reports"
         subtitle="Completed orders, drinks sold and ad plays, added up by day, month or year. Dates are IST."
         action={
           <span title={!shown || shown.data.rows.length === 0 ? "Nothing to export yet" : undefined}>

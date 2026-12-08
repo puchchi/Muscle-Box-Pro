@@ -96,7 +96,7 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
           <p className="text-xs text-muted-foreground">
             Make or edit sets in{" "}
             <Link href={consoleHref("admin", "/materials")} className="font-semibold text-primary hover:underline" data-testid="link-materials">
-              Materials
+              Ingredients
             </Link>
             .
           </p>

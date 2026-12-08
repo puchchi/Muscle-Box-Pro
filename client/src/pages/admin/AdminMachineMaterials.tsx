@@ -214,7 +214,7 @@ function Materials({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="materials">
       <MachinesHeader
-        title="Materials"
+        title="Ingredients"
         subtitle={isAdmin ? "The canisters of each model. Recipes and stock slots are made from these." : undefined}
         action={
           !noModels && canAdd && (

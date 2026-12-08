@@ -56,7 +56,7 @@ function Customers({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="customers">
-      <MachinesHeader title="Customers" subtitle="Everyone who has signed up on the website, newest first." />
+      <MachinesHeader title="Website customers" subtitle="Everyone who has signed up on the website, newest first." />
       {!configured ? (
         <ShopNotConfigured />
       ) : (
