@@ -67,6 +67,16 @@ describe("a single machine", () => {
     expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
   });
 
+  it("shows a skeleton, not the fleet layout, until it knows how many machines there are", async () => {
+    api.viewer.current = partner(["machines.list.view"]);
+    api.fetchMachineSummary.mockReturnValue(new Promise(() => {}));
+    api.fetchMachines.mockResolvedValue({ ok: true, data: { items: [machine], total: 1, page: 1, pageSize: 20 } });
+    render(<AdminMachines />);
+    expect(await screen.findByTestId("machines-skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("filter-search")).not.toBeInTheDocument();
+  });
+
   it("is still a list for a partner with several machines", async () => {
     open(partner(["machines.list.view"]), 3);
     expect(await screen.findByTestId("row-machine-GS805TEST02")).toBeInTheDocument();

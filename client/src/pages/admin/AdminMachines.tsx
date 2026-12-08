@@ -198,6 +198,15 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   ) : null;
   const showSales = can("machines.salesToday.view");
   const solo = session.role !== "admin" && !filtered && summary?.machines === 1;
+  const pending = session.role !== "admin" && !filtered && !problem && (summary === null || (solo && !rows[0]));
+
+  if (pending) {
+    return (
+      <MachinesShell session={session} section="machines">
+        <MachinesSkeleton />
+      </MachinesShell>
+    );
+  }
 
   return (
     <MachinesShell session={session} section="machines">
@@ -228,12 +237,8 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
 
       <ProblemPanel problem={problem} testId="machines-error" />
 
-      {solo ? (
-        rows[0] ? (
-          <MachineHero row={rows[0]} summary={summary} showSales={showSales} />
-        ) : (
-          <p className="text-sm text-muted-foreground">{loading ? "Loading…" : null}</p>
-        )
+      {solo && rows[0] ? (
+        <MachineHero row={rows[0]} summary={summary} showSales={showSales} />
       ) : fleetEmpty ? (
         <EmptyFleet action={addButton} admin={session.role === "admin"} />
       ) : (
@@ -583,6 +588,38 @@ function AppStrip({
         </button>
       )}
     </section>
+  );
+}
+
+function MachinesSkeleton() {
+  const bar = "rounded-lg bg-secondary motion-safe:animate-pulse";
+  return (
+    <div role="status" aria-label="Loading machines" data-testid="machines-skeleton">
+      <div className={`${bar} h-8 w-48`} />
+      <div className={`${bar} mt-3 h-4 w-80 max-w-full bg-secondary/60`} />
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-3">
+            <div className={`${bar} h-6 w-56`} />
+            <div className={`${bar} h-3 w-40 bg-secondary/60`} />
+            <div className="flex gap-2">
+              <div className={`${bar} h-5 w-16 rounded-full`} />
+              <div className={`${bar} h-5 w-24 rounded-full`} />
+            </div>
+          </div>
+          <div className={`${bar} h-9 w-32 rounded-xl`} />
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="rounded-xl border border-border bg-secondary/30 px-4 py-3">
+              <div className={`${bar} h-3 w-16 bg-secondary/60`} />
+              <div className={`${bar} mt-2 h-6 w-20`} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <span className="sr-only">Loading…</span>
+    </div>
   );
 }
 
