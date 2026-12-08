@@ -320,7 +320,10 @@ export async function uploadMachineFile(kind: UploadKind, file: File): Promise<M
     contentType: contentTypeOf(file),
     size: file.size,
   });
-  if (!started.ok) return started;
+  if (!started.ok) {
+    if (started.error.code !== "forbidden") return started;
+    return { ...started, error: { ...started.error, message: "Your account can't upload this yet. Ask MBP to turn it on." } };
+  }
 
   try {
     // No cookies: S3 refuses a credentialed cross-origin PUT, and the signature is the authorisation.
