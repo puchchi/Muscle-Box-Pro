@@ -48,7 +48,7 @@ function NewGood({ session }: { session: MachineViewer }) {
           models={models}
           onSubmit={async (input) => {
             const result = await createGood(input);
-            if (result.ok) router.push(consoleHref(session.role, `/goods/${encodeURIComponent(result.data.good.goodsId)}`));
+            if (result.ok) router.push(consoleHref(session.role, "/goods"));
             return result;
           }}
         />

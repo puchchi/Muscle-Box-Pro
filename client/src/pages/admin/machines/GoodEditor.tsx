@@ -435,11 +435,7 @@ export function GoodEditor({
 
       <Card
         title="Recipe"
-        note={
-          inGrams
-            ? "Powder in grams. Water and ice use pump time and a count."
-            : "Amounts are board units, scaled by machine calibration."
-        }
+        note={inGrams ? undefined : "Amounts are board units, scaled by machine calibration."}
         testId="card-recipe"
       >
         {sets.length > 0 && (
@@ -473,7 +469,13 @@ export function GoodEditor({
                 ];
                 const amountError = errors[`recipe.${i}.${field}`];
                 const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
-                const label = perUnit !== null ? "Powder (g)" : field === "qty" && gramsKnown && material ? "Powder (board units)" : AMOUNT_LABEL[field];
+                const inSet = sets.length > 0 && setId !== "";
+                const label =
+                  perUnit !== null || (field === "qty" && gramsKnown && material && inSet)
+                    ? "Powder (g)"
+                    : field === "qty" && gramsKnown && material
+                      ? "Powder (board units)"
+                      : AMOUNT_LABEL[field];
                 return (
                   <tr key={line.key} data-testid={`recipe-line-${i}`}>
                     <td className="py-3 pl-4 pr-3 align-top tabular-nums text-muted-foreground sm:pl-5">

@@ -19,7 +19,6 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { ComingSoonPill } from "./machines/ComingSoonField";
 import { RatingLink } from "./machines/RatingLink";
 import { recipeSetOf } from "./machines/calibration";
-import { SERVE_TEMP_LABEL } from "./machines/ServeTempField";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import {
@@ -227,13 +226,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         <Head>
           <Col align="right" className="w-12">Sort</Col>
           <Col>Goods</Col>
-          <Col>Number</Col>
           <Col align="right">Price</Col>
           <Col>Model</Col>
           {showSet && <Col>Material set</Col>}
           <Col align="right">Listed on</Col>
-          <Col>Details</Col>
-          <Col>Served</Col>
           <Col>Rating</Col>
           <Col>Updated</Col>
           <Col align="right">
@@ -242,7 +238,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={showSet ? 12 : 11} loading={loading} />
+            <NoData colSpan={showSet ? 9 : 8} loading={loading} />
           ) : (
             rows.map((good) => {
               const editHref = `/goods/${encodeURIComponent(good.goodsId)}`;
@@ -280,7 +276,6 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       </span>
                     </span>
                   </Cell>
-                  <Cell className="font-mono text-xs text-muted-foreground">{good.no}</Cell>
                   <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(good.priceInr)}</Cell>
                   <Cell className="whitespace-nowrap">{modelName(good.modelId)}</Cell>
                   {showSet && (
@@ -291,12 +286,6 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                   <Cell align="right" className="whitespace-nowrap tabular-nums">
                     <span data-testid={`listed-count-${good.goodsId}`}>{good.machinesListed}</span>
                     <span className="text-muted-foreground"> {good.machinesListed === 1 ? "machine" : "machines"}</span>
-                  </Cell>
-                  <Cell className="whitespace-nowrap text-muted-foreground">
-                    <span data-testid={`details-${good.goodsId}`}>{hasPayScreenDetails(good) ? "Yes" : "No"}</span>
-                  </Cell>
-                  <Cell className="whitespace-nowrap text-muted-foreground">
-                    <span data-testid={`serve-temp-${good.goodsId}`}>{good.serveTemp ? SERVE_TEMP_LABEL[good.serveTemp] : "—"}</span>
                   </Cell>
                   <Cell>
                     <RatingLink rating={good.rating} testId={`rating-${good.goodsId}`} />

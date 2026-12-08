@@ -123,6 +123,19 @@ describe("the recipe editor with material sets", () => {
     expect(screen.getByTestId("recipe-set")).toHaveTextContent("Acme blend");
   });
 
+  it("labels every powder in grams on a set's recipe, calibrated or not", async () => {
+    api.fetchMaterialSets.mockResolvedValue({
+      ok: true,
+      data: materialSetsSchema.parse({ items: [{ setId: "acme", name: "Acme blend", version: 2 }] }),
+    });
+    api.fetchSetMaterials.mockResolvedValue({ ok: true, data: { items: [material({ name: "Acme whey", gramsPerUnit: null })] } });
+    render(<GoodEditor good={null} models={models} onSubmit={vi.fn()} />);
+    await screen.findByRole("option", { name: /Acme whey/ });
+    await userEvent.setup().selectOptions(screen.getByTestId("input-recipe-0-material"), "p2");
+    expect(await screen.findByText("Powder (g)")).toBeInTheDocument();
+    expect(screen.queryByText("Powder (board units)")).not.toBeInTheDocument();
+  });
+
   it("lists the partner's own set's materials, never the global ones, for a list with no global entry", async () => {
     api.fetchMaterialSets.mockResolvedValue({
       ok: true,
