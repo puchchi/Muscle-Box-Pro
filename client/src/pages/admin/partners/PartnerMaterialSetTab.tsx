@@ -65,9 +65,9 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
 
   if (sets !== null && sets.length === 0) {
     return (
-      <Card title="Material set" testId="card-partner-set">
+      <Card title="Ingredient set" testId="card-partner-set">
         <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5" data-testid="partner-set-unsupported">
-          Material sets are not available yet. Every machine uses the global set.
+          Ingredient sets are not available yet. Every machine uses the global set.
         </p>
       </Card>
     );
@@ -77,7 +77,7 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
     <div className="max-w-2xl space-y-4">
       {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-set-error" />}
       {notice && <SuccessPanel testId="partner-set-notice">{notice}</SuccessPanel>}
-      <Card title="Material set" note="The powders, jar sizes and calibrations this partner's machines use." testId="card-partner-set">
+      <Card title="Ingredient set" note="The powders, jar sizes and calibrations this partner's machines use." testId="card-partner-set">
         <div className="space-y-4 p-4 sm:p-5">
           {models.length > 1 && (
             <FormRow label="Model" htmlFor="set-model">

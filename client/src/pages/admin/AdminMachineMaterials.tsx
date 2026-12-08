@@ -51,7 +51,7 @@ import {
 
 export const RAW_TYPES = ["water", "cup", "powder", "sugar", "ice"] as const;
 const UNITS = ["g", "ml", "pcs"] as const;
-export const POSITION_WARNING = "The machine will dispense this material from the new slot.";
+export const POSITION_WARNING = "The machine will dispense this ingredient from the new slot.";
 
 const inLitres = (rawType: string, unit: string) => rawType.toLowerCase() === "water" && (unit === "g" || unit === "ml");
 
@@ -229,7 +229,7 @@ function Materials({ session }: { session: MachineViewer }) {
               data-testid="button-add-material"
             >
               <Plus className="h-4 w-4" aria-hidden />
-              Add material
+              Add ingredient
             </Button>
           )
         }
@@ -244,7 +244,7 @@ function Materials({ session }: { session: MachineViewer }) {
 
       {noModels ? (
         <p className="rounded-2xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground" data-testid="materials-no-models">
-          There are no machine models yet. A model is added when its first machine is set up, and its materials can be edited here after that.
+          There are no machine models yet. A model is added when its first machine is set up, and its ingredients can be edited here after that.
         </p>
       ) : (
         <>
@@ -263,7 +263,7 @@ function Materials({ session }: { session: MachineViewer }) {
             )}
             {setsKnown && (
               <SelectFilter
-                label="Material set"
+                label="Ingredient set"
                 value={activeSet?.setId ?? ""}
                 onChange={setSetId}
                 options={sets.map((s) => ({ value: s.isGlobal ? "" : s.setId, label: s.isGlobal ? "Global (shared)" : s.name }))}
@@ -371,7 +371,7 @@ function Materials({ session }: { session: MachineViewer }) {
           </DataTable>
           {canAdd && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Position is the physical canister slot and decides which motor runs. Adding a material makes an empty stock slot on
+              Position is the physical canister slot and decides which motor runs. Adding an ingredient makes an empty stock slot on
               every machine of the model.
             </p>
           )}
@@ -529,7 +529,7 @@ function MaterialDialog({
     <MachineDialog
       open
       onClose={onClose}
-      title={material ? `Edit ${material.name}` : "Add material"}
+      title={material ? `Edit ${material.name}` : "Add ingredient"}
       testId="material-dialog"
       footer={
         <>

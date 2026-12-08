@@ -3,11 +3,11 @@
 The **Fleet** and **Sales** groups in the menu are where you track what your machines are selling.
 Everything is limited to your own machines, and all times and dates are India Standard Time (IST).
 
-## Statistics
+## Reports
 
-![Statistics: orders](images/12-statistics-orders.png)
+![Reports: orders](images/12-statistics-orders.png)
 
-Statistics add up your machines' results by **day, month or year**, with three views:
+Reports add up your machines' results by **day, month or year**, with three views:
 
 | View | What it counts |
 | --- | --- |
@@ -15,7 +15,7 @@ Statistics add up your machines' results by **day, month or year**, with three v
 | **Sales** | Drinks made and the money for each drink, per machine |
 | **Ads** | How many times each advertisement played and was touched |
 
-![Statistics: sales by drink](images/13-statistics-sales.png)
+![Reports: sales by drink](images/13-statistics-sales.png)
 
 Narrow the figures by **machine**, **payment method** (free, redeem code or QR payment), **gym**,
 **drink** and **date range**. The total for your selection is shown above the table, and **Export
@@ -28,9 +28,9 @@ Useful questions this answers:
 - How did this month compare with last month?
 - How many drinks were given free or by redeem code?
 
-## Orders
+## Machine orders
 
-![Orders](images/14-orders.png)
+![Machine orders](images/14-orders.png)
 
 Every drink ordered on any of your machines, newest first.
 
@@ -49,9 +49,9 @@ downloads the list.
 A failed order with a payment is the one to follow up quickly: it tells you which machine had the
 problem and what went wrong, such as *cup not detected*.
 
-## Shop orders
+## Website orders
 
-![Shop orders](images/15-shop-orders.png)
+![Website orders](images/15-shop-orders.png)
 
 Customers can also buy a drink on the MuscleBoxPro website and collect it at a machine with a
 code. This page lists those website orders for your machines.
@@ -68,9 +68,9 @@ Filter by month, status or machine. Customer contact details are not shown to yo
 refunds and re-issuing codes are handled by MBP, because the money belongs to the customer and is
 handled centrally.
 
-## Feedback
+## Customer feedback
 
-![Feedback](images/16-feedback.png)
+![Customer feedback](images/16-feedback.png)
 
 Customers can write from a machine's **Contact us** button. Their messages come to you, newest
 first.

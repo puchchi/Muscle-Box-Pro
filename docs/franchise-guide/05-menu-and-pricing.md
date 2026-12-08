@@ -3,9 +3,9 @@
 MuscleBoxPro keeps one shared menu of drinks and the standard pricing framework, so every machine
 tastes and works the same way. You decide which of those drinks each of your machines offers.
 
-## The goods library
+## Drinks
 
-![Goods library](images/20-goods-library.png)
+![Drinks](images/20-goods-library.png)
 
 Every drink MBP has approved, before it is put on any machine. For each one you can see:
 
@@ -32,12 +32,12 @@ discount price on its menu.
 
 ## What you control on your own machines
 
-On each machine's **Goods** tab (see [Machines](03-machines.md#goods)) you can:
+On each machine's **Drinks** tab (see [Machines](03-machines.md#drinks)) you can:
 
 | Action | Effect |
 | --- | --- |
 | **List / Unlist** | Show or hide a drink on that machine |
-| **Add goods** | Add another approved drink from the library to that machine |
+| **Add drinks** | Add another approved drink from the library to that machine |
 | **Machine price** | Override the library price on that machine only |
 | **Sort** | Choose the order of drinks on the machine's screen |
 

@@ -15,7 +15,7 @@ import { MachineVoicesTab } from "./MachineVoicesTab";
 import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
 
 const ORDER = ["stock", "goods", "settings", "owner", "voices", "pin", "remote"];
-const LABEL: Record<string, string> = { goods: "Goods and prices" };
+const LABEL: Record<string, string> = { goods: "Drinks and prices" };
 
 export function MachineWorkspace({ sn, session }: { sn: string; session: MachineViewer }) {
   const tabs = [...visibleTabs(session)].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

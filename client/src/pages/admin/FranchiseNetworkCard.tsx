@@ -39,10 +39,10 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
       action={
         <span className="flex gap-3 text-sm">
           <ConsoleLink href={`/orders?${query}`} className="text-primary hover:underline" data-testid="franchise-orders-link">
-            Orders
+            Machine orders
           </ConsoleLink>
           <ConsoleLink href={`/statistics?${query}`} className="text-primary hover:underline" data-testid="franchise-stats-link">
-            Statistics
+            Reports
           </ConsoleLink>
         </span>
       }

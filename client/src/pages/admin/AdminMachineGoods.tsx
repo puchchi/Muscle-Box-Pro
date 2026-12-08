@@ -225,10 +225,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
       <DataTable testId="goods-table">
         <Head>
           <Col align="right" className="w-12">Sort</Col>
-          <Col>Goods</Col>
+          <Col>Drink</Col>
           <Col align="right">Price</Col>
           <Col>Model</Col>
-          {showSet && <Col>Material set</Col>}
+          {showSet && <Col>Ingredient set</Col>}
           <Col align="right">Listed on</Col>
           <Col>Rating</Col>
           <Col>Updated</Col>

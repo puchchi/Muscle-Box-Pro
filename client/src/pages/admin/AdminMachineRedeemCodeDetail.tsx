@@ -219,7 +219,7 @@ function ShopCodeCard({ code }: { code: RedeemCode }) {
       <Fields>
         <Field label="Source" value={CODE_SOURCE_LABEL[code.source].text} testId="shop-code-source" />
         <Field label="Shop order" value={code.shopOrderId} mono testId="shop-code-order" />
-        <Field label="Goods" value={code.goods.map((g) => g.name).join(", ")} />
+        <Field label="Drinks" value={code.goods.map((g) => g.name).join(", ")} />
         <Field label="Machines" value={code.allMachines ? "All machines" : code.sns.join(", ")} mono={!code.allMachines} />
         <Field label="Valid" value={validWindow(code, formatIstStamp)} />
       </Fields>
@@ -232,7 +232,7 @@ function CodeSummaryCard({ code }: { code: RedeemCode }) {
     <Card title="Code" testId="card-code-summary">
       <Fields>
         <Field label="Theme" value={code.theme || "None"} />
-        <Field label="Goods" value={code.goods.map((g) => g.name).join(", ")} />
+        <Field label="Drinks" value={code.goods.map((g) => g.name).join(", ")} />
         <Field label="Machines" value={code.allMachines ? "All machines" : code.sns.join(", ")} mono={!code.allMachines} />
         <Field label="Valid" value={validWindow(code, formatIstStamp)} />
       </Fields>

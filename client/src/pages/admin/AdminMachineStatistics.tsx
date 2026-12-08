@@ -265,7 +265,7 @@ function Statistics({ session }: { session: MachineViewer }) {
           onFranchise={set("franchiseId")}
           onPartner={set("partnerId")}
         />
-        {report === "sales" && <TextFilter label="Goods" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
+        {report === "sales" && <TextFilter label="Drink" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
         {report === "ads" && <TextFilter label="Program" value={draft.ad} onChange={set("ad")} testId="filter-ad" />}
         <FilterRange>
           <TextFilter label="From" type="date" value={draft.from} onChange={set("from")} testId="filter-from" />
@@ -344,7 +344,7 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
       <DataTable testId="stats-table">
         <Head>
           <Col>Period</Col>
-          <Col>Goods</Col>
+          <Col>Drink</Col>
           <Col>Machine</Col>
           <Col>Machine Name</Col>
           <Col align="right">Drinks made</Col>

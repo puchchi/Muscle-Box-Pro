@@ -65,7 +65,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/orders" className="text-primary hover:underline">
-              Orders
+              Machine orders
             </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{orderId}</span>
@@ -97,7 +97,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                   )}
                 </dd>
               </div>
-              <Field label="Goods name" value={order.goodsName} />
+              <Field label="Drink name" value={order.goodsName} />
               <Field label="Amount" value={formatRupees(order.amountInr)} />
               <Field label="Payment method" value={PAY_METHOD_LABEL[order.payMethod]} />
               {order.redeemCode && <Field label="Redeem code" value={order.redeemCode} mono />}
@@ -128,7 +128,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               </ol>
             </Card>
 
-            <Card title="Materials used" note="As the machine reported them, in board units." testId="card-materials">
+            <Card title="Ingredients used" note="As the machine reported them, in board units." testId="card-materials">
               {order.materials.length === 0 ? (
                 <Empty testId="materials-empty">The machine hasn't reported what it used.</Empty>
               ) : (

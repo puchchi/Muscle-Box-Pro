@@ -125,7 +125,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         subtitle={
           kind === "discount"
             ? "Lower prices for a set time. Machines show the discount price on the menu while it is active."
-            : "Put the New badge on goods for a set time."
+            : "Put the New badge on drinks for a set time."
         }
         action={
           canEdit && (
@@ -176,7 +176,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         <Head>
           <Col>Number</Col>
           <Col>Name</Col>
-          <Col>Goods</Col>
+          <Col>Drinks</Col>
           <Col>When</Col>
           <Col>Where</Col>
           <Col>Status</Col>

@@ -58,7 +58,7 @@ export function MaterialSetDialog({
     <MachineDialog
       open
       onClose={onClose}
-      title={renaming ? `Rename ${renaming.name}` : "New material set"}
+      title={renaming ? `Rename ${renaming.name}` : "New ingredient set"}
       description={
         renaming
           ? undefined
@@ -81,7 +81,7 @@ export function MaterialSetDialog({
         <TextInput id="set-name" value={name} onChange={setName} placeholder="Acme blend" maxLength={SET_NAME_MAX} />
       </FormRow>
       {!renaming && (
-        <FormRow label="Start from" htmlFor="set-copy" hint="Every material is copied from this set, then edited on its own.">
+        <FormRow label="Start from" htmlFor="set-copy" hint="Every ingredient is copied from this set, then edited on its own.">
           <NativeSelect
             id="set-copy"
             value={copyFrom}

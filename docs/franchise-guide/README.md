@@ -27,14 +27,14 @@ the agreement, to running machines remotely, to tracking sales.
 | Watch a machine live: temperatures, door, faults | Machine, Remote control | [Machines](03-machines.md) |
 | Choose which drinks a machine sells, and in what order | Machine, Goods | [Machines](03-machines.md), [Menu and pricing](05-menu-and-pricing.md) |
 | Set the operator PIN for a machine | Machine, PINs | [Machines](03-machines.md) |
-| See sales by day, month or year, by drink and by machine | Statistics | [Sales and reports](04-sales-and-reports.md) |
-| See every drink ordered, with payment and dispensing status | Orders | [Sales and reports](04-sales-and-reports.md) |
-| See drinks bought on the website for your machines | Shop orders | [Sales and reports](04-sales-and-reports.md) |
-| Read and answer customer feedback | Feedback | [Sales and reports](04-sales-and-reports.md) |
+| See sales by day, month or year, by drink and by machine | Reports | [Sales and reports](04-sales-and-reports.md) |
+| See every drink ordered, with payment and dispensing status | Machine orders | [Sales and reports](04-sales-and-reports.md) |
+| See drinks bought on the website for your machines | Website orders | [Sales and reports](04-sales-and-reports.md) |
+| Read and answer customer feedback | Customer feedback | [Sales and reports](04-sales-and-reports.md) |
 | See free-drink codes that work on your machines | Redeem codes | [Sales and reports](04-sales-and-reports.md) |
-| See the drinks library and running discounts | Goods library, Discounts | [Menu and pricing](05-menu-and-pricing.md) |
+| See the drinks library and running discounts | Drinks, Discounts | [Menu and pricing](05-menu-and-pricing.md) |
 | Give your restocking team their own logins | Operators | [Your team](06-team.md) |
-| Review faults and what happened on a machine | Logs | [Machines](03-machines.md#logs) |
+| Review faults and what happened on a machine | Machine logs | [Machines](03-machines.md#machine-logs) |
 | Know what is coming next (profit, payouts, statements) | Overview | [What is coming](07-coming-soon.md) |
 | Know exactly what you can and cannot change | | [What you can change](08-what-you-can-change.md) |
 
@@ -45,9 +45,9 @@ You sign in once and get a single console with a menu on the left.
 | Menu group | Pages |
 | --- | --- |
 | **Your franchise** | Overview, Your record |
-| **Fleet** | Machines, Statistics, Logs, Operators |
-| **Sales** | Orders, Shop orders, Redeem codes, Feedback |
-| **Menu** | Goods library, Discounts |
+| **Fleet** | Machines, Reports, Machine logs, Operators |
+| **Sales** | Machine orders, Website orders, Redeem codes, Customer feedback |
+| **Menu** | Drinks, Discounts |
 
 You only ever see your own machines: the ones at your gyms and any you hold that are not yet placed.
 Other franchises, and MBP's own machines, are never visible to you.

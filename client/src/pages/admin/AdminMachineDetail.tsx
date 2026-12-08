@@ -36,7 +36,7 @@ const REMOTE_PERMISSIONS: Permission[] = [
 const TABS = [
   { id: "settings", label: "Settings", needs: ["settings.facts.view"] },
   { id: "owner", label: "Owner", needs: ["owner.view"] },
-  { id: "goods", label: "Goods", needs: ["machineGoods.view"] },
+  { id: "goods", label: "Drinks", needs: ["machineGoods.view"] },
   { id: "stock", label: "Stock", needs: ["stock.view"] },
   { id: "voices", label: "Voice prompts", needs: ["machineVoices.view"] },
   { id: "pin", label: "PINs", needs: ["pins.operator.view", "pins.factory.view"] },
@@ -144,7 +144,7 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
                   className="text-sm font-semibold text-primary hover:underline"
                   data-testid="link-machine-logs"
                 >
-                  Logs
+                  Machine logs
                 </ConsoleLink>
               )}
               {showFiles && (

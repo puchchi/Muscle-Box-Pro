@@ -337,9 +337,9 @@ export function GoodEditor({
       {saved && <SuccessPanel testId="good-saved">{saved}</SuccessPanel>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <Card title="Goods" testId="card-good-fields">
+        <Card title="Drink details" testId="card-good-fields">
           <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
-            <FormRow label="Goods Number" htmlFor="no" error={errors.no} hint="Unique, up to 20 characters.">
+            <FormRow label="Drink number" htmlFor="no" error={errors.no} hint="Unique, up to 20 characters.">
               <TextInput id="no" value={values.no} onChange={set("no")} mono />
             </FormRow>
             <FormRow label="Model" htmlFor="modelId" error={errors.modelId} hint={creating ? "Can't be changed later." : undefined}>
@@ -357,7 +357,7 @@ export function GoodEditor({
             </FormRow>
             {sets.length > 0 && (
               <FormRow
-                label="Material set"
+                label="Ingredient set"
                 htmlFor="materialSetId"
                 hint="Decides the powders and calibrations the recipe uses."
               >
@@ -396,7 +396,7 @@ export function GoodEditor({
 
         <Card title="Picture" note="Square PNG or JPG, 420 px or more, up to 2 MB." testId="card-good-picture">
           <div className="space-y-3 p-4 sm:p-5">
-            <GoodsPicture key={preview ?? image ?? "none"} url={preview ?? image} alt="Goods picture" size={160} />
+            <GoodsPicture key={preview ?? image ?? "none"} url={preview ?? image} alt="Drink picture" size={160} />
             <input
               ref={fileInput}
               type="file"
@@ -440,7 +440,7 @@ export function GoodEditor({
       >
         {sets.length > 0 && (
           <p className="flex items-center gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-5" data-testid="recipe-set">
-            Material set{" "}
+            Ingredient set{" "}
             <span className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 font-semibold text-foreground">
               {sets.find((s) => s.setId === setId)?.name ?? "Global (shared)"}
             </span>
@@ -572,7 +572,7 @@ export function GoodEditor({
 
       <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_-16px_24px_-8px_hsl(var(--background))]">
         <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
-          {saving ? "Saving…" : creating ? "Create goods" : "Save"}
+          {saving ? "Saving…" : creating ? "Create drink" : "Save"}
         </Button>
       </FormActions>
     </form>

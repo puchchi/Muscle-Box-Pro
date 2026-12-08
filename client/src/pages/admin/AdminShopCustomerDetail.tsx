@@ -116,7 +116,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/customers" className="text-primary hover:underline">
-              Customers
+              Website customers
             </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{customerId}</span>
@@ -191,7 +191,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
 
           <div className="lg:col-span-2">
             <Card
-              title="Orders"
+              title="Website orders"
               testId="card-customer-orders"
               action={
                 <ConsoleLink href={`/shop-orders?customerId=${encodeURIComponent(c.customerId)}`} className="text-sm text-primary hover:underline">

@@ -161,7 +161,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
           <Col>Serial</Col>
           <Col>Theme</Col>
           <Col>Code</Col>
-          <Col>Goods</Col>
+          <Col>Drinks</Col>
           <Col align="right">Uses</Col>
           <Col>Valid</Col>
           <Col>Status</Col>

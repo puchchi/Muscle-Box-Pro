@@ -119,7 +119,7 @@ export function PartnerMachinesTab({ partner, onChanged }: { partner: Partner; o
           onClose={() => setAssigning(false)}
           onAssigned={async (sn, unlisted) => {
             setAssigning(false);
-            setNotice(`${sn} assigned.${unlisted > 0 ? ` ${unlisted} recipe${unlisted === 1 ? " was" : "s were"} unlisted because they use another material set.` : ""}`);
+            setNotice(`${sn} assigned.${unlisted > 0 ? ` ${unlisted} recipe${unlisted === 1 ? " was" : "s were"} unlisted because they use another ingredient set.` : ""}`);
             await load();
             onChanged();
           }}

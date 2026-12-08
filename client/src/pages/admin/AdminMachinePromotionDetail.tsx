@@ -199,7 +199,7 @@ function PromotionSummary({ promotion }: { promotion: Promotion }) {
       <Fields>
         <Field label="Starts" value={promotion.startAt ? formatIstStamp(promotion.startAt) : "No start limit"} />
         <Field label="Ends" value={promotion.endAt ? formatIstStamp(promotion.endAt) : "No end limit"} />
-        <Field label="Goods" value={items.join(", ")} />
+        <Field label="Drinks" value={items.join(", ")} />
         <Field label="Machines" value={promotion.allMachines ? "All machines" : promotion.sns.join(", ")} mono={!promotion.allMachines} />
       </Fields>
     </Card>

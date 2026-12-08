@@ -27,7 +27,7 @@ export function tabsFor(partner: Pick<Partner, "partnerType">): { id: PartnerTab
     { id: "profile", label: "Profile" },
     { id: "machines", label: "Machines" },
     ...(isHostType(partner.partnerType) ? [{ id: "features" as const, label: "Features" }] : []),
-    { id: "material-set", label: "Material set" },
+    { id: "material-set", label: "Ingredient set" },
     ...(hasOnboarding(partner.partnerType) ? [{ id: "onboarding" as const, label: "Onboarding" }] : []),
     { id: "login", label: "Login" },
   ];

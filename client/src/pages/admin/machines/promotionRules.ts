@@ -55,7 +55,7 @@ export function validatePromotion(kind: PromotionKind, v: PromotionValues): { er
   else if (v.start && v.start >= v.end) errors.end = "Must be after the start.";
   if (!v.allMachines && v.sns.length === 0) errors.sns = "Choose at least one machine, or all machines.";
   if (v.items.length === 0) errors.items = "Add at least one good.";
-  else if (v.items.length > MAX_PROMOTION_ITEMS) errors.items = `Up to ${MAX_PROMOTION_ITEMS} goods.`;
+  else if (v.items.length > MAX_PROMOTION_ITEMS) errors.items = `Up to ${MAX_PROMOTION_ITEMS} drinks.`;
 
   const seen = new Set<string>();
   const items = v.items.map((row, i): PromotionInput["items"][number] => {
@@ -81,7 +81,7 @@ export function whereLabel(p: Pick<Promotion, "allMachines" | "sns">): string {
 export function overlapWarning(overlaps: { name: string }[]): string | null {
   if (overlaps.length === 0) return null;
   const names = overlaps.map((o) => o.name).join(", ");
-  return `This overlaps with ${names} on some goods and machines. Where both apply, the lower price wins.`;
+  return `This overlaps with ${names} on some drinks and machines. Where both apply, the lower price wins.`;
 }
 
 export function savedNotice(p: Pick<Promotion, "status">, lead: string, wasActive = false): string {

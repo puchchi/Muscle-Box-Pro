@@ -159,7 +159,7 @@ function Orders({ session }: { session: MachineViewer }) {
       >
         <TextFilter label="Order number" value={draft.orderId} onChange={set("orderId")} testId="filter-order" />
         <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" />
-        <TextFilter label="Goods name" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />
+        <TextFilter label="Drink name" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />
         <SelectFilter
           label="Payment method"
           value={draft.payMethod}
@@ -193,7 +193,7 @@ function Orders({ session }: { session: MachineViewer }) {
           <Col>Order</Col>
           <Col>Machine</Col>
           <Col>Owner</Col>
-          <Col>Goods</Col>
+          <Col>Drink</Col>
           <Col align="right">Amount</Col>
           <Col>Payment</Col>
           <Col>Status</Col>

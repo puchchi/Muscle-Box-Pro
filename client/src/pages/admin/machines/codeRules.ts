@@ -66,7 +66,7 @@ export function validateCode(
   if (!theme) errors.theme = "Required.";
   else if (theme.length > THEME_MAX) errors.theme = `Up to ${THEME_MAX} characters.`;
   if (v.goodsIds.length === 0) errors.goodsIds = "Choose at least one good.";
-  else if (v.goodsIds.length > MAX_CODE_GOODS) errors.goodsIds = `Up to ${MAX_CODE_GOODS} goods.`;
+  else if (v.goodsIds.length > MAX_CODE_GOODS) errors.goodsIds = `Up to ${MAX_CODE_GOODS} drinks.`;
 
   const uses = Number(v.usesAllowed.trim());
   if (v.usesAllowed.trim() === "" || !Number.isInteger(uses) || uses < 1 || uses > MAX_USES) {

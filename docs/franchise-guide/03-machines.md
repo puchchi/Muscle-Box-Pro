@@ -29,7 +29,7 @@ A machine's detail page has these tabs:
 | --- | --- |
 | [Settings](#settings) | Name, location, service phone, water temperatures, on/off |
 | [Owner](#owner) | Which gym it is at and since when |
-| [Goods](#goods) | What the machine sells, its price and order on screen |
+| [Drinks](#drinks) | What the machine sells, its price and order on screen |
 | [Stock](#stock) | Canister levels, restocking and restock history |
 | [Voice prompts](#voice-prompts) | The machine's spoken prompts |
 | [PINs](#pins) | The operator PIN |
@@ -65,7 +65,7 @@ Shows which gym the machine is at, which franchise owns it, and since when. Orde
 the owner at the time of the order. Moving a machine between gyms is done with MBP, so that
 ownership and settlement stay correct.
 
-## Goods
+## Drinks
 
 ![Machine goods](images/06-machine-goods.png)
 
@@ -76,7 +76,7 @@ customer rating.
 You can:
 
 - **List or unlist** a drink on this machine.
-- **Add goods** from MBP's goods library.
+- **Add drinks** from MBP's drinks library.
 - Set a **machine price** that overrides the library price on this machine only.
 - Change the **sort** order on the machine's screen.
 
@@ -145,11 +145,11 @@ seconds:
 - Door open or closed, and whether a cup is in place
 - The time of the last drink, the app version and the network
 
-## Logs
+## Machine logs
 
 ![Equipment log](images/18-logs-equipment.png)
 
-The **Logs** page in the menu has two views, across all your machines:
+The **Machine logs** page in the menu has two views, across all your machines:
 
 - **Equipment log**: faults over time. Each entry has the machine, status (Normal or Exception),
   the fault codes and the time. Filter by machine, status and dates.

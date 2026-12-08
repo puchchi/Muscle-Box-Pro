@@ -134,7 +134,7 @@ export default function AdminPartners() {
                 <Th className="hidden md:table-cell">Contact</Th>
                 <Th align="right">Machines</Th>
                 <Th className="hidden lg:table-cell">Features</Th>
-                <Th className="hidden lg:table-cell">Material set</Th>
+                <Th className="hidden lg:table-cell">Ingredient set</Th>
                 <Th align="right" className="hidden xl:table-cell">Added</Th>
               </tr>
             </thead>

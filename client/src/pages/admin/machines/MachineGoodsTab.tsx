@@ -156,7 +156,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
           setFilters({});
         }}
       >
-        <TextFilter label="Goods Name" value={name} onChange={setName} testId="filter-goods-name" />
+        <TextFilter label="Drink name" value={name} onChange={setName} testId="filter-goods-name" />
         <SelectFilter
           label="Listed"
           value={listed}
@@ -175,7 +175,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
           {canAdd && (
             <Button type="button" size="sm" onClick={() => setPicking(true)} className="rounded-lg cursor-pointer" data-testid="button-add-goods">
               <Plus className="h-4 w-4" aria-hidden />
-              Add goods
+              Add drinks
             </Button>
           )}
           {canList && (
@@ -250,8 +250,8 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
           )}
           {showSort && <Col>Sort</Col>}
           <Col>Picture</Col>
-          <Col>Goods Number</Col>
-          <Col>Goods Name</Col>
+          <Col>Drink number</Col>
+          <Col>Drink name</Col>
           <Col>Specification</Col>
           {showPrice && (
             <>
@@ -491,8 +491,8 @@ function GoodsPicker({
       open={open}
       onClose={onClose}
       wide
-      title="Add goods"
-      description="Library goods made for this machine's model that it doesn't sell yet. They are added as listed."
+      title="Add drinks"
+      description="Library drinks for this machine's model that it doesn't sell yet. They are added as listed."
       testId="goods-picker"
       footer={
         <>
@@ -514,15 +514,15 @@ function GoodsPicker({
       <ProblemPanel problem={problem} testId="goods-picker-error" />
       {hidden > 0 && (
         <p className="text-xs text-muted-foreground" data-testid="goods-picker-hidden">
-          {hidden} recipe{hidden === 1 ? " is" : "s are"} not shown because {hidden === 1 ? "it uses" : "they use"} a different material set from this machine&apos;s.
+          {hidden} recipe{hidden === 1 ? " is" : "s are"} not shown because {hidden === 1 ? "it uses" : "they use"} a different ingredient set from this machine&apos;s.
         </p>
       )}
       <DataTable testId="goods-picker-table">
         <Head>
           <Col />
           <Col>Picture</Col>
-          <Col>Goods Number</Col>
-          <Col>Goods Name</Col>
+          <Col>Drink number</Col>
+          <Col>Drink name</Col>
           <Col>Specification</Col>
           <Col align="right">Price</Col>
         </Head>

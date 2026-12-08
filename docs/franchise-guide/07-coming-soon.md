@@ -10,10 +10,10 @@ back up.
 | Program promise | Where |
 | --- | --- |
 | Your terms, territory, instalments and signed agreement | Overview, Your record |
-| Machine-wise sales, shake volume and gross revenue | Statistics, Orders |
-| Machine status | Machines, Remote control, Logs |
+| Machine-wise sales, shake volume and gross revenue | Reports, Machine orders |
+| Machine status | Machines, Remote control, Machine logs |
 | Stock levels and restocking | Machine, Stock |
-| Customer feedback | Feedback |
+| Customer feedback | Customer feedback |
 
 ## Coming
 
@@ -36,7 +36,7 @@ None of these changes what your agreement entitles you to. They make it visible.
 ## Availability on your account
 
 The Overview and Your record are available to every active franchise. The machine pages (Machines,
-Statistics, Orders, Logs, Feedback and the rest) and operator logins are switched on for each
+Reports, Machine orders, Machine logs, Customer feedback and the rest) and operator logins are switched on for each
 franchise by MBP as they are rolled out, so you may not see every page yet. If a page described in
 this guide is missing from your menu, ask the MuscleBoxPro franchise team.
 

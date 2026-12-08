@@ -109,11 +109,11 @@ export function PromotionForm({
       </Card>
 
       <Card
-        title="Goods"
+        title="Drinks"
         note={
           kind === "discount"
             ? "Each discount price must be below the price in force on every machine it covers."
-            : "These goods show the New badge on the menu while the promotion is active."
+            : "These drinks show the New badge on the menu while the promotion is active."
         }
         testId="card-promotion-goods"
       >
