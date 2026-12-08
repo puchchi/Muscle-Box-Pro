@@ -48,7 +48,7 @@
  * and nothing else.
  */
 
-import { isViewAsReadOnly, viewAsHeaders, viewAsReadOnlyMessage } from "./viewAs";
+import { currentViewAs, isViewAsReadOnly, viewAsHeaders, viewAsReadOnlyMessage } from "./viewAs";
 import { ONBOARDING_STEPS } from "@shared/onboarding/types";
 import type {
   OnboardingError,
@@ -499,7 +499,8 @@ async function rawRequest(
   // the tab's life and keeps `hasBearerSession()` truthful, which is what the sandbox's
   // "am I signed in?" check reads. Narrow on purpose: only when *this* request was
   // authenticated by the token, so a 401 about an onboarding handle leaves it alone.
-  if (response.status === 401 && usesBearerSession) forgetBearerSession();
+  // While viewing as a partner the admin's token is not what a 401 is about; the next admin page re-checks it.
+  if (response.status === 401 && usesBearerSession && !currentViewAs()) forgetBearerSession();
 
   const retryAfter = response.status === 429 ? Number(response.headers.get("Retry-After")) : NaN;
   // A write refused while viewing as a partner is said in those words, not as a missing permission.

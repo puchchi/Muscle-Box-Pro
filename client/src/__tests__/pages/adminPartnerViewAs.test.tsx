@@ -64,6 +64,25 @@ describe("the view-as state", () => {
     expect(fetchMock.mock.calls[2]![1].headers).not.toHaveProperty(VIEW_AS_HEADER);
   });
 
+  it("keeps the admin's sign-in when a request made while viewing is refused with 401", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_MBP_API_URL", "https://sandbox.example.test/sandbox");
+    const client = await import("@/lib/apiClient");
+    const views = await import("@/lib/viewAs");
+    client.rememberBearerSession("v1.token");
+    expect(client.hasBearerSession()).toBe(true);
+    respond(401, { code: "invalid_token" });
+
+    views.setViewAs(view);
+    await client.apiRequest("GET", "/partner/portal");
+    expect(client.hasBearerSession()).toBe(true);
+
+    views.setViewAs(null);
+    await client.apiRequest("GET", "/admin/me");
+    expect(client.hasBearerSession()).toBe(false);
+    vi.unstubAllEnvs();
+  });
+
   it("says a refused write in the partner's words, not as a missing permission", async () => {
     setViewAs(view);
     respond(403, { code: "view_as_read_only", message: "Read only." });
