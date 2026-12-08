@@ -117,6 +117,7 @@ export type MachineViewer = {
   partnerId: string | null;
   partnerType: PartnerType | null;
   partnerName: string | null;
+  materialSetId?: string | null;
   can: ReadonlySet<Permission>;
 };
 
@@ -130,6 +131,7 @@ export const viewerSchema = z
     partnerId: z.string().nullable().catch(null),
     partnerType: partnerTypeSchema.nullable().optional().catch(null).transform((v) => v ?? null),
     partnerName: z.string().nullable().optional().catch(null).transform((v) => v ?? null),
+    materialSetId: z.string().nullable().optional().catch(undefined),
     can: z.array(z.string()),
   })
   .transform(

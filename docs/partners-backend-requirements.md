@@ -376,6 +376,9 @@ Every place that reads a material for a machine uses it:
   - `POST machines/{sn}/goods` with a non-matching good: `409 set_mismatch` with the two set names.
   - `GET machines/{sn}/goods/available` returns only matching goods.
   - A machine's products view is built from matching goods only.
+  - `GET /goods` for a partner session returns only goods whose set equals the partner's effective set (plus its
+    own goods, A5a), with `total` counting only those. `GET /me` for a partner returns `materialSetId`
+    (`null` = global); the dashboard also hides mismatches it receives, so a missing filter shows as a short page.
 - **When the effective set of a machine changes** (a partner's `materialSetId` changes, or the machine is
   assigned, moved or unassigned):
   1. re-point the machine's stock rows to the new set (name, capacity, warning level, item); keep `remaining`

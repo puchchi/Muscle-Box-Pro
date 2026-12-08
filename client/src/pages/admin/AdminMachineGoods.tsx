@@ -57,6 +57,7 @@ type Pending =
 
 function GoodsLibrary({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("goodsLibrary.edit");
+  const scopeSet = session.role === "partner" ? session.materialSetId : undefined;
   const [models, setModels] = useState<MachineModel[]>([]);
   const [rows, setRows] = useState<Good[]>([]);
   const showSet = rows.some((good) => recipeSetOf(good) !== null);
@@ -89,9 +90,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
       return;
     }
     const wanted = filters.comingSoon;
-    setRows(wanted ? result.data.items.filter((g) => g.comingSoon === (wanted === "yes")) : result.data.items);
-    setTotal(result.data.total);
-  }, [filters, page, pageSize]);
+    const byStatus = wanted ? result.data.items.filter((g) => g.comingSoon === (wanted === "yes")) : result.data.items;
+    const mine = scopeSet === undefined ? byStatus : byStatus.filter((g) => (recipeSetOf(g)?.setId ?? null) === scopeSet);
+    setRows(mine);
+    setTotal(result.data.total - (byStatus.length - mine.length));
+  }, [filters, page, pageSize, scopeSet]);
 
   useEffect(() => {
     void load();
