@@ -41,7 +41,7 @@ export function amountFieldOf(rawType: string | undefined): AmountField {
   return "qty";
 }
 
-const AMOUNT_LABEL: Record<AmountField, string> = { qty: "Powder amount", waterQty: "Water amount", kqty: "Ice amount" };
+const AMOUNT_LABEL: Record<AmountField, string> = { qty: "Powder amount", waterQty: "Water (ml)", kqty: "Ice amount" };
 
 const isCup = (m: Material) => m.rawType.toLowerCase().includes("cup");
 
@@ -451,7 +451,6 @@ export function GoodEditor({
                 ];
                 const amountError = errors[`recipe.${i}.${field}`];
                 const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
-                const typed = parseNumber(line.amount);
                 const label = perUnit !== null ? "Powder (g)" : field === "qty" && gramsKnown && material ? "Powder (board units)" : AMOUNT_LABEL[field];
                 return (
                   <tr key={line.key} data-testid={`recipe-line-${i}`}>
@@ -478,14 +477,9 @@ export function GoodEditor({
                         value={line.amount}
                         onChange={(amount) => setLine(line.key, { amount, saved: undefined })}
                         inputMode="decimal"
-                        placeholder={field === "qty" ? "in gms" : undefined}
+                        placeholder={field === "qty" ? "in gms" : field === "waterQty" ? "in ml" : undefined}
                       />
                       {amountError && <span className="mt-0.5 block text-xs text-rose-300">{amountError}</span>}
-                      {perUnit !== null && typed !== null && !Number.isNaN(typed) && typed > 0 && (
-                        <span className="mt-0.5 block text-xs text-muted-foreground" data-testid={`recipe-${i}-units`}>
-                          = {unitsFromGrams(typed, perUnit)} units on the machine
-                        </span>
-                      )}
                     </td>
                     <td className="px-3 py-3 align-top min-w-[7rem]">
                       {field !== "qty" && (

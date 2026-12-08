@@ -131,16 +131,17 @@ describe("the recipe editor with material sets", () => {
     await waitFor(() => expect(api.fetchSetMaterials).toHaveBeenCalledWith("acme"));
     expect(await screen.findByTestId("recipe-set")).toHaveTextContent("Acme blend");
     expect(screen.getByTestId("input-materialSetId")).toHaveValue("acme");
-    expect(await screen.findByTestId("recipe-0-units")).toHaveTextContent("= 98 units on the machine");
+    expect(await screen.findByRole("option", { name: /Acme whey/ })).toBeInTheDocument();
 
     await user.selectOptions(screen.getByTestId("input-materialSetId"), "");
     expect(api.fetchMaterials).toHaveBeenCalled();
     expect(screen.getByTestId("recipe-set")).toHaveTextContent("Global (shared)");
-    await waitFor(() => expect(screen.getByTestId("recipe-0-units")).toHaveTextContent("= 80 units on the machine"));
+    expect(await screen.findByRole("option", { name: /Powder 2/ })).toBeInTheDocument();
 
     await user.click(screen.getByTestId("button-save-good"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0]![0]).toMatchObject({ materialSetId: null });
+    expect(onSubmit.mock.calls[0]![0].recipe[0]).toMatchObject({ qty: 80, grams: 40 });
   });
 });
 

@@ -238,12 +238,11 @@ describe("the recipe editor", () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it("shows a saved powder amount in grams, and what it comes to on the machine", async () => {
+  it("shows a saved powder amount in grams", async () => {
     mockFetchMaterials.mockResolvedValue({ ok: true, data: { items: [material({ gramsPerUnit: 40 / 75 })] } });
     render(<GoodEditor good={good} models={models} onSubmit={vi.fn()} />);
     await waitFor(() => expect((document.getElementById("recipe-0-amount") as HTMLInputElement).value).toBe("40"));
     expect(screen.getByText("Powder (g)")).toBeInTheDocument();
-    expect(screen.getByTestId("recipe-0-units")).toHaveTextContent("= 75 units on the machine");
   });
 
   it("keeps the stored grams when the library has them, rather than working them back from units", async () => {
