@@ -10,6 +10,7 @@ import type { MachineCall } from "@/lib/adminMachineApi";
 import type { Permission } from "@shared/admin/viewerSchema";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
+import { useViewer } from "./viewer";
 
 type Values = {
   sn: string;
@@ -199,6 +200,8 @@ export function MachineForm({
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmFreeVend, setConfirmFreeVend] = useState(false);
+  const [freeVendConfirmed, setFreeVendConfirmed] = useState(false);
+  const viewer = useViewer();
 
   const set = (key: keyof Values) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
@@ -209,6 +212,7 @@ export function MachineForm({
     if (!checked.input) return;
     setSaving(true);
     const { sn: _sn, modelId: _modelId, ...edit } = checked.input as Partial<MachineCreateInput>;
+    if (!adding && viewer.role !== "admin" && edit.freeVend && freeVendConfirmed) edit.confirmFreeVend = true;
     const result = await onSubmit(adding ? checked.input : edit);
     setSaving(false);
     if (result.ok) {
@@ -344,7 +348,10 @@ export function MachineForm({
                 checked={values.freeVend}
                 onChange={(checked) => {
                   if (checked) setConfirmFreeVend(true);
-                  else setValues((v) => ({ ...v, freeVend: false }));
+                  else {
+                    setValues((v) => ({ ...v, freeVend: false }));
+                    setFreeVendConfirmed(false);
+                  }
                 }}
                 label="Free vend"
                 help="Drinks are free and recorded as free orders."
@@ -374,6 +381,7 @@ export function MachineForm({
         confirmLabel="Turn on"
         onConfirm={() => {
           setValues((v) => ({ ...v, freeVend: true }));
+          setFreeVendConfirmed(true);
           setConfirmFreeVend(false);
         }}
         onClose={() => setConfirmFreeVend(false)}

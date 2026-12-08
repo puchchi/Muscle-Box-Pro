@@ -59,6 +59,7 @@ export type MachineEditInput = {
   enabled: boolean;
   qrPay: boolean;
   freeVend: boolean;
+  confirmFreeVend?: boolean;
 };
 
 export type MachineCreateInput = MachineEditInput & { sn: string; modelId: string };
