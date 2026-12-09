@@ -61,7 +61,7 @@ export function OfferDialog({
       onClose={onClose}
       wide
       title={`Send ${release.versionName} to machines`}
-      description="Choose the machines that should get this version. Nothing is sent until a second admin approves."
+      description="Pick the machines to update. A second admin must approve before anything is sent."
       testId="offer-dialog"
       footer={
         <>
@@ -113,8 +113,7 @@ export function OfferDialog({
       {silent.length > 0 && (
         <div className="rounded-xl border border-dashed border-border px-3 py-2" data-testid="offer-silent">
           <p className="text-xs font-semibold text-muted-foreground">
-            Can&apos;t be sent to yet ({silent.length}). These machines still run app 0.3.0 or the vendor&apos;s app, which don&apos;t
-            report a version. Install the new app on one of them by hand first; it then shows up in the list above.
+            Can&apos;t be sent to yet ({silent.length}). They don&apos;t report an app version. Install the new app on one by hand first.
           </p>
           <p className="mt-1 break-words text-xs text-muted-foreground" data-testid="offer-silent-list">
             {silent.map((row) => row.deviceExtNo || row.sn).join(", ")}
@@ -122,8 +121,7 @@ export function OfferDialog({
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        You can&apos;t pick “all machines”. One request covers up to {MAX_OFFER_MACHINES}. Until one machine has run this version for 10 minutes
-        without making a drink, you can send it to at most 3 machines, so try it on a few first.
+        Start with up to 3 machines. Once one has run this version for 10 minutes without a sale, send up to {MAX_OFFER_MACHINES} at a time.
       </p>
       <label className="block space-y-1.5">
         <span className="block text-sm font-semibold text-muted-foreground">Note</span>
