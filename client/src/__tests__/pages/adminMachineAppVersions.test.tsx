@@ -151,7 +151,7 @@ describe("App versions page", () => {
   it("lists releases with the counts the server sent", async () => {
     render(<AdminMachineApps />);
     const row = await screen.findByTestId("row-release-4");
-    expect(within(row).getByText("0.4.1")).toBeInTheDocument();
+    expect(within(row).getByText("0.4.1 (4)")).toBeInTheDocument();
     expect(within(row).getByText("Signed by MuscleBoxPro")).toBeInTheDocument();
     expect(within(row).getByText("12.0 MB")).toBeInTheDocument();
     expect(row.textContent).toMatch(/3.*5.*1.*2.*1/);
@@ -168,6 +168,7 @@ describe("App versions page", () => {
   it("lists the audit trail", async () => {
     render(<AdminMachineApps />);
     expect(await screen.findByText("Offer requested")).toBeInTheDocument();
+    expect(within(screen.getByTestId("row-audit")).getByText("0.4.1 (4)")).toBeInTheDocument();
   });
 
   it("offers a view-only admin no way to change anything", async () => {
@@ -319,11 +320,11 @@ describe("Offer dialog", () => {
   it("filters by name, and counts the ticked machines in the summary", async () => {
     const user = userEvent.setup();
     open();
-    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 to 0 machines");
+    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 (4) to 0 machines");
     await user.type(await screen.findByTestId("offer-search"), "pune");
     expect(screen.queryByTestId("offer-pick-SN1")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("offer-pick-SN3"));
-    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 to 1 machine");
+    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 (4) to 1 machine");
   });
 
   it("asks for a machine before sending anything", async () => {

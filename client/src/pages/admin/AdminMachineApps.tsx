@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +20,7 @@ import { Pill, SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { ConsoleLink } from "./machines/ConsoleLink";
-import { appVersionLabel, gsAppLabel, isStaleReport, seesApp, UPDATE_STATE_LABEL } from "./machines/appRules";
+import { appVersionLabel, gsAppLabel, isStaleReport, releaseNames, seesApp, UPDATE_STATE_LABEL, versionByCode } from "./machines/appRules";
 import { auditActionLabel, formatSize } from "./machines/appsRules";
 import { OfferDialog } from "./machines/OfferDialog";
 import { ReleaseDialog } from "./machines/ReleaseDialog";
@@ -90,7 +90,7 @@ function Apps({ session }: { session: MachineViewer }) {
   const [offering, setOffering] = useState<Release | null>(null);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [busy, setBusy] = useState<string | null>(null);
-
+  const names = useMemo(() => releaseNames(releases), [releases]);
   const load = useCallback(async () => {
     setLoading(true);
     const [r, p, a, f, log] = await Promise.all([
@@ -135,7 +135,7 @@ function Apps({ session }: { session: MachineViewer }) {
     setBusy(null);
     setConfirming(null);
     if (!result.ok) return setProblem({ message: result.error.fieldErrors?.approver ?? result.error.message, issues: result.issues });
-    const version = offer.versionName ?? offer.versionCode;
+    const version = appVersionLabel(offer.versionName, offer.versionCode);
     const done = {
       approve: `Approved. ${version} is now being sent to the machines.`,
       reject: `Rejected. ${version} was not sent.`,
@@ -192,8 +192,7 @@ function Apps({ session }: { session: MachineViewer }) {
               releases.map((release) => (
                 <tr key={release.versionCode} className="hover:bg-secondary/40 transition-colors" data-testid={`row-release-${release.versionCode}`}>
                   <Cell>
-                    <span className="font-semibold">{release.versionName}</span>
-                    <span className="ml-1 text-xs text-muted-foreground">({release.versionCode})</span>
+                    <span className="font-semibold">{appVersionLabel(release.versionName, release.versionCode)}</span>
                   </Cell>
                   <Cell align="right" className="tabular-nums">{formatSize(release.size)}</Cell>
                   <Cell className="whitespace-nowrap text-xs text-muted-foreground">
@@ -251,7 +250,7 @@ function Apps({ session }: { session: MachineViewer }) {
               pending.map((offer) => {
                 return (
                   <tr key={offer.id} data-testid={`row-pending-${offer.id}`}>
-                    <Cell className="font-semibold">{offer.versionName ?? offer.versionCode}</Cell>
+                    <Cell className="font-semibold">{appVersionLabel(offer.versionName, offer.versionCode)}</Cell>
                     <Cell className="text-xs" >{offer.serials.join(", ")}</Cell>
                     <Cell className="text-muted-foreground">{offer.note || "—"}</Cell>
                     <Cell className="whitespace-nowrap text-xs text-muted-foreground">
@@ -309,7 +308,7 @@ function Apps({ session }: { session: MachineViewer }) {
             ) : (
               active.map((offer) => (
                 <tr key={offer.id} data-testid={`row-active-${offer.id}`}>
-                  <Cell className="font-semibold">{offer.versionName ?? offer.versionCode}</Cell>
+                  <Cell className="font-semibold">{appVersionLabel(offer.versionName, offer.versionCode)}</Cell>
                   <Cell className="text-xs">{offer.serials.join(", ")}</Cell>
                   <Counts counts={offer.counts} />
                   {canEdit && (
@@ -349,7 +348,7 @@ function Apps({ session }: { session: MachineViewer }) {
             {fleet.length === 0 ? (
               <NoData colSpan={6} loading={loading} />
             ) : (
-              fleet.map((row) => <FleetRow key={row.sn} row={row} />)
+              fleet.map((row) => <FleetRow key={row.sn} row={row} names={names} />)
             )}
           </tbody>
         </DataTable>
@@ -374,7 +373,7 @@ function Apps({ session }: { session: MachineViewer }) {
                   <Cell className="whitespace-nowrap text-xs text-muted-foreground">{formatIstStamp(row.at)}</Cell>
                   <Cell>{row.by ?? "—"}</Cell>
                   <Cell className="font-semibold">{auditActionLabel(row.action)}</Cell>
-                  <Cell className="tabular-nums">{row.versionCode ?? "—"}</Cell>
+                  <Cell>{row.versionCode != null ? versionByCode(row.versionCode, names) : "—"}</Cell>
                   <Cell className="text-xs">{row.serials.length > 0 ? row.serials.join(", ") : "—"}</Cell>
                   <Cell className="text-muted-foreground">{row.note || "—"}</Cell>
                 </tr>
@@ -400,7 +399,7 @@ function Apps({ session }: { session: MachineViewer }) {
           fleet={fleet}
           onClose={() => setOffering(null)}
           onRequested={() => {
-            setNotice(`Request to send ${offering.versionName} saved. It goes out once it is approved.`);
+            setNotice(`Request to send ${appVersionLabel(offering.versionName, offering.versionCode)} saved. It goes out once it is approved.`);
             setOffering(null);
             void load();
           }}
@@ -421,7 +420,7 @@ function Apps({ session }: { session: MachineViewer }) {
   );
 }
 
-function FleetRow({ row }: { row: MachineRow }) {
+function FleetRow({ row, names }: { row: MachineRow; names: ReadonlyMap<number, string> }) {
   const reported = seesApp(row) && row.appVersionCode !== null;
   const state = row.updateState ? UPDATE_STATE_LABEL[row.updateState] : null;
   const stale = !row.online && isStaleReport(row.appReportedAt);
@@ -434,7 +433,7 @@ function FleetRow({ row }: { row: MachineRow }) {
         </ConsoleLink>
       </Cell>
       <Cell>{reported ? appVersionLabel(row.appVersionName, row.appVersionCode) : "—"}</Cell>
-      <Cell>{row.offeredVersionCode != null ? row.offeredVersionCode : "—"}</Cell>
+      <Cell>{row.offeredVersionCode != null ? versionByCode(row.offeredVersionCode, names) : "—"}</Cell>
       <Cell>
         {reported && state ? (
           <Pill className={stale ? "bg-secondary text-muted-foreground" : state.className}>{state.text}</Pill>

@@ -52,3 +52,8 @@ export const gsAppLabel = (packageName: string): string => GS_APP_LABEL[packageN
 
 export const appVersionLabel = (name: string | null | undefined, code: number | null | undefined): string =>
   name ? `${name} (${code ?? "?"})` : code != null ? String(code) : "—";
+
+export const releaseNames = (releases: ReadonlyArray<{ versionCode: number; versionName: string }>): ReadonlyMap<number, string> =>
+  new Map(releases.map((r) => [r.versionCode, r.versionName]));
+
+export const versionByCode = (code: number, names: ReadonlyMap<number, string>): string => appVersionLabel(names.get(code), code);

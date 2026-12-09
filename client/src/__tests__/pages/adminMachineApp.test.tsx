@@ -13,6 +13,9 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchUnregisteredMachines: vi.fn(async () => ({ ok: true, data: { items: [], total: 0 } })),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/lib/appsApi", () => ({
+  fetchReleases: vi.fn(async () => ({ ok: true, data: { items: [{ versionCode: 5, versionName: "0.4.2" }] } })),
+}));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
   useMachineGuard: () => ({ state: "ready", session: viewerRef.current }),
@@ -158,12 +161,12 @@ describe("App panel on the machine page", () => {
     expect(screen.getByTestId("app-version")).toHaveTextContent("Not reported yet");
   });
 
-  it("shows version, build, update state and the vendor apps by their friendly names", () => {
+  it("shows version, build, update state and the vendor apps by their friendly names", async () => {
     render(<AppPanel machine={fullMachine(appRow("SN1", { offeredVersionCode: 5 }))} online />);
     expect(screen.getByTestId("app-version")).toHaveTextContent("0.4.1 (4)");
     expect(screen.getByTestId("app-build")).toHaveTextContent("release_28f664f");
     expect(screen.getByTestId("app-update-state")).toHaveTextContent("Up to date");
-    expect(screen.getByTestId("app-offered")).toHaveTextContent("5");
+    await waitFor(() => expect(screen.getByTestId("app-offered")).toHaveTextContent("0.4.2 (5)"));
     expect(screen.getByTestId("gs-com.yj.coffeemachines")).toHaveTextContent("Vendor vending app");
     expect(screen.getByTestId("gs-com.gs.operation")).toHaveTextContent("Vendor support tool");
     expect(screen.queryByTestId("app-gs-enabled")).not.toBeInTheDocument();
@@ -238,8 +241,8 @@ describe("App columns on the machines list", () => {
     });
     render(<AdminMachines />);
     const chip = await screen.findByTestId("app-version-4");
-    expect(chip).toHaveTextContent("0.4.1 · 2 machines");
-    expect(screen.getByTestId("app-version-3")).toHaveTextContent("0.4.0 · 1 machine");
+    expect(chip).toHaveTextContent("0.4.1 (4) · 2 machines");
+    expect(screen.getByTestId("app-version-3")).toHaveTextContent("0.4.0 (3) · 1 machine");
 
     fireEvent.click(chip);
     await waitFor(() => expect(mockFetchMachines.mock.calls.at(-1)![0]).toMatchObject({ appVersion: 4 }));

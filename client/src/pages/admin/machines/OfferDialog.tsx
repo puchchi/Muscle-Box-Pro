@@ -32,6 +32,7 @@ export function OfferDialog({
   const shown = useMemo(() => reported.filter((row) => matchesMachine(row, search)), [reported, search]);
   const silent = useMemo(() => fleet.filter((row) => !hasReported(row) && matchesMachine(row, search)), [fleet, search]);
   const serials = [...picked];
+  const versionLabel = appVersionLabel(release.versionName, release.versionCode);
 
   const toggle = (sn: string) =>
     setPicked((current) => {
@@ -60,7 +61,7 @@ export function OfferDialog({
       open
       onClose={onClose}
       wide
-      title={`Send ${release.versionName} to machines`}
+      title={`Send ${versionLabel} to machines`}
       description="Pick the machines to update. Nothing is sent until the request is approved."
       testId="offer-dialog"
       footer={
@@ -139,7 +140,7 @@ export function OfferDialog({
         </p>
       )}
       <p className="text-sm font-semibold text-foreground" data-testid="offer-summary">
-        {offerSummary(release.versionName, serials.length)}
+        {offerSummary(versionLabel, serials.length)}
       </p>
     </MachineDialog>
   );

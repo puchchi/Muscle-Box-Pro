@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { Machine } from "@shared/admin/machinesSchema";
+import { fetchReleases } from "@/lib/appsApi";
 import { Card, Field, Fields, Pill } from "../AdminUi";
 import { formatIstStamp } from "./MachinesUi";
 import {
@@ -8,9 +10,22 @@ import {
   gsAppLabel,
   GS_STATE_LABEL,
   isStaleReport,
+  releaseNames,
   seesApp,
   UPDATE_STATE_LABEL,
+  versionByCode,
 } from "./appRules";
+
+function useReleaseNames(wanted: boolean): ReadonlyMap<number, string> {
+  const [names, setNames] = useState<ReadonlyMap<number, string>>(new Map());
+  useEffect(() => {
+    if (!wanted) return;
+    fetchReleases().then((result) => {
+      if (result.ok) setNames(releaseNames(result.data.items));
+    });
+  }, [wanted]);
+  return names;
+}
 
 function Row({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
   return (
@@ -24,6 +39,7 @@ function Row({ label, children, testId }: { label: string; children: React.React
 }
 
 export function AppPanel({ machine, online }: { machine: Machine; online: boolean }) {
+  const names = useReleaseNames(seesApp(machine) && (machine.offeredVersionCode != null || Boolean(machine.updateTarget)));
   if (!seesApp(machine)) return null;
 
   if (machine.appVersionCode === null) {
@@ -60,7 +76,7 @@ export function AppPanel({ machine, online }: { machine: Machine; online: boolea
                 {state.text}
               </Pill>
               {machine.updateState !== "idle" && machine.updateTarget ? (
-                <span className="ml-2 text-xs text-muted-foreground">to {machine.updateTarget}</span>
+                <span className="ml-2 text-xs text-muted-foreground">to {versionByCode(machine.updateTarget, names)}</span>
               ) : null}
               {stale && machine.appReportedAt && (
                 <span className="ml-2 text-xs text-muted-foreground" data-testid="app-update-stale">
@@ -79,7 +95,7 @@ export function AppPanel({ machine, online }: { machine: Machine; online: boolea
         </Row>
         <Field
           label="Offered version"
-          value={machine.offeredVersionCode != null ? String(machine.offeredVersionCode) : null}
+          value={machine.offeredVersionCode != null ? versionByCode(machine.offeredVersionCode, names) : null}
           testId="app-offered"
         />
       </Fields>

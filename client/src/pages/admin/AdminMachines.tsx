@@ -583,7 +583,7 @@ function AppStrip({
           className={`${chip} ${active === v.versionCode ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:border-muted-foreground/40"}`}
           data-testid={`app-version-${v.versionCode}`}
         >
-          {v.versionName ?? v.versionCode} · {v.machines} {v.machines === 1 ? "machine" : "machines"}
+          {appVersionLabel(v.versionName, v.versionCode)} · {v.machines} {v.machines === 1 ? "machine" : "machines"}
         </button>
       ))}
       {flags.gs > 0 && (
