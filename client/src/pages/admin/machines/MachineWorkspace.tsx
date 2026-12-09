@@ -51,9 +51,9 @@ export function MachineWorkspace({ sn, session }: { sn: string; session: Machine
   const online = machine?.lastSeenAt ? Date.now() - new Date(machine.lastSeenAt).getTime() < ONLINE_WINDOW_MS : false;
 
   return (
-    <div className="mt-4 border-t border-border pt-4" data-testid="machine-workspace">
+    <div className="mt-3 border-t border-border pt-3" data-testid="machine-workspace">
       {tabs.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-1" role="tablist" aria-label="Machine">
+        <div className="mb-3 flex flex-wrap gap-1" role="tablist" aria-label="Machine">
           {tabs.map((entry) => (
             <button
               key={entry.id}

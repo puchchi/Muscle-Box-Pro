@@ -626,9 +626,9 @@ function MachinesSkeleton() {
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-secondary/30 px-4 py-3">
+    <div className="rounded-xl border border-border bg-secondary/30 px-3 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-lg font-display font-black tabular-nums text-foreground">{children}</dd>
+      <dd className="text-lg font-display font-black tabular-nums text-foreground">{children}</dd>
     </div>
   );
 }
@@ -644,12 +644,12 @@ function MachineHero({ row, summary, showSales, session }: { row: MachineRow; su
             {row.sn}
             {row.modelName ? ` · ${row.modelName}` : ""}
           </p>
-          <div className="mt-3">
+          <div className="mt-2">
             <StatusPills row={row} />
           </div>
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Fact label="Last seen">
           <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>
             {timeAgo(row.lastSeenAt)}
