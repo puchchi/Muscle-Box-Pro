@@ -30,6 +30,7 @@ export function OfferDialog({
 
   const reported = useMemo(() => fleet.filter(hasReported), [fleet]);
   const shown = useMemo(() => reported.filter((row) => matchesMachine(row, search)), [reported, search]);
+  const silent = useMemo(() => fleet.filter((row) => !hasReported(row) && matchesMachine(row, search)), [fleet, search]);
   const serials = [...picked];
 
   const toggle = (sn: string) =>
@@ -85,7 +86,7 @@ export function OfferDialog({
       <div className="max-h-64 overflow-y-auto rounded-xl border border-border" data-testid="offer-machines">
         {shown.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-muted-foreground" data-testid="offer-no-machines">
-            {reported.length === 0 ? "No machine has reported its app yet." : "No machine matches."}
+            {reported.length === 0 ? "No machine can be offered this yet." : "No machine matches."}
           </p>
         ) : (
           <ul className="divide-y divide-border/70">
@@ -109,6 +110,17 @@ export function OfferDialog({
           </ul>
         )}
       </div>
+      {silent.length > 0 && (
+        <div className="rounded-xl border border-dashed border-border px-3 py-2" data-testid="offer-silent">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Can&apos;t be offered yet ({silent.length}). They still run app 0.3.0 or the vendor app, which don&apos;t report a version.
+            Install the new app on one by hand first; it then appears above.
+          </p>
+          <p className="mt-1 break-words text-xs text-muted-foreground" data-testid="offer-silent-list">
+            {silent.map((row) => row.deviceExtNo || row.sn).join(", ")}
+          </p>
+        </div>
+      )}
       <p className="text-xs text-muted-foreground">
         There is no “all machines”. One offer holds up to {MAX_OFFER_MACHINES}. More than 3 machines are refused until one has run this version, idle, for 10 minutes.
       </p>

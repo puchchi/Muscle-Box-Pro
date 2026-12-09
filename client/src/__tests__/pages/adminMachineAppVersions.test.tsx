@@ -297,6 +297,18 @@ describe("Offer dialog", () => {
     expect(screen.queryByRole("button", { name: /all machines/i })).not.toBeInTheDocument();
   });
 
+  it("names the machines that cannot be offered yet instead of hiding them", async () => {
+    open();
+    expect(await screen.findByTestId("offer-silent")).toHaveTextContent("Can't be offered yet (1)");
+    expect(screen.getByTestId("offer-silent-list")).toHaveTextContent("SN2");
+  });
+
+  it("says why when no machine can be offered", async () => {
+    render(<OfferDialog release={release()} fleet={[machine("SN2", { appVersionCode: null })] as never[]} onClose={vi.fn()} onRequested={vi.fn()} />);
+    expect(await screen.findByTestId("offer-no-machines")).toHaveTextContent("No machine can be offered this yet.");
+    expect(screen.getByTestId("offer-silent")).toBeInTheDocument();
+  });
+
   it("filters by name, and counts the ticked machines in the summary", async () => {
     const user = userEvent.setup();
     open();
