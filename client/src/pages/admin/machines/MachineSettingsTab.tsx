@@ -11,7 +11,6 @@ import { useCan } from "./viewer";
 import { formatIstStamp, REFRESH_NOTE } from "./MachinesUi";
 import { skipPaymentOn } from "./backupRules";
 import { AppPanel } from "./AppPanel";
-import { appVersionLabel, seesApp } from "./appRules";
 
 async function skipPaymentBackupAt(sn: string): Promise<string | null> {
   const list = await fetchBackups(sn, 1, 1);
@@ -104,13 +103,6 @@ export function MachineSettingsTab({
           <Field label="Model" value={machine.modelName} />
           <Field label="Protocol" value={machine.protocol} />
           <Field label="Hardware version" value={machine.hardwareVersion} />
-          {seesApp(machine) && (
-            <Field
-              label="App version"
-              value={machine.appVersionCode === null ? "Not reported yet" : appVersionLabel(machine.appVersionName, machine.appVersionCode)}
-              testId="fact-app-version"
-            />
-          )}
           <Field label="First seen" value={formatIstStamp(machine.firstSeenAt)} />
           <Field label="Last seen" value={formatIstStamp(machine.lastSeenAt)} testId="fact-last-seen" />
           <Field label="Last app start" value={formatIstStamp(machine.lastBootAt)} />
