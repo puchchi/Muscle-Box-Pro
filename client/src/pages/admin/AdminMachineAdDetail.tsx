@@ -10,7 +10,7 @@ import type { Ad, MachineRow } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
-import { useMachineGuard } from "./machines/viewer";
+import { useMachineGuard, useViewer } from "./machines/viewer";
 import { Card, Pill, SuccessPanel } from "./AdminUi";
 import { AdForm } from "./machines/AdForm";
 import { inputClass } from "./machines/formBits";
@@ -95,12 +95,12 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
 
       {ad && (
         <div className="space-y-5">
-          <Card title="Ad" testId="card-ad">
+          <Card title="Ad details" testId="card-ad">
             <div className="p-4 sm:p-5">
               <AdForm
                 key={`form-${loadCount}`}
                 ad={ad}
-                submitLabel="Save"
+                submitLabel="Save ad"
                 onSubmit={(input) => updateAd(ad.adId, input, ad.version)}
                 onReload={() => void load()}
                 onSaved={(saved, restartPending) => {
@@ -152,6 +152,7 @@ function ScheduleCard({
   const [stale, setStale] = useState(false);
   const [saving, setSaving] = useState(false);
   const now = Date.now();
+  const isAdmin = useViewer().role === "admin";
 
   const update = (key: string, patch: Partial<ScheduleRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -184,7 +185,7 @@ function ScheduleCard({
     <Card
       id="where-shown"
       title="Where shown"
-      note="Each row says which machines play this ad, and when. A machine can be in one row per ad. Times are India time."
+      note="Each row picks the machines that play this ad and the dates it plays. A machine can be in only one row. Times are India time (IST)."
       testId="card-where-shown"
     >
       <div className="space-y-4 p-4 sm:p-5">
@@ -220,7 +221,7 @@ function ScheduleCard({
                 <button
                   type="button"
                   onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-400/10 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer pointer-coarse:min-h-11"
                   data-testid={`remove-row-${i}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden />
@@ -241,7 +242,7 @@ function ScheduleCard({
                         className="h-4 w-4 accent-primary"
                         data-testid={`all-machines-${i}`}
                       />
-                      All machines
+                      {isAdmin ? "All machines" : "All your machines"}
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -265,7 +266,7 @@ function ScheduleCard({
                   <TimeField label="Start" value={row.start} onChange={(start) => update(row.key, { start })} error={errors[`${at}.start`]} testId={`start-${i}`} />
                   <EndField start={row.start} value={row.end} onChange={(end) => update(row.key, { end })} error={errors[`${at}.end`]} testId={`end-${i}`} />
                   <label className="space-y-1.5">
-                    <span className="block text-sm font-semibold text-muted-foreground">Order</span>
+                    <span className="block text-sm font-semibold text-muted-foreground">Play order</span>
                     <Input
                       value={row.sort}
                       onChange={(event) => update(row.key, { sort: event.target.value })}
@@ -295,7 +296,7 @@ function ScheduleCard({
             Add row
           </Button>
           <div className="flex items-center gap-3">
-            <p className="hidden text-xs text-muted-foreground sm:block">Lower order plays first.</p>
+            <p className="hidden text-xs text-muted-foreground sm:block">Lower play order plays first.</p>
             <Button type="button" onClick={() => void save()} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-schedules">
               {saving ? "Saving…" : "Save where shown"}
             </Button>

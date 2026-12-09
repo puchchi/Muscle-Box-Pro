@@ -148,7 +148,7 @@ export function AdForm({
           <FormRow label="Name" htmlFor="ad-name" error={errors.name}>
             <TextInput id="ad-name" value={values.name} onChange={(name) => setValues((v) => ({ ...v, name }))} placeholder="Monsoon whey offer" />
           </FormRow>
-          <FormRow label="Description" htmlFor="ad-description" error={errors.description} hint="Optional. Only shown here.">
+          <FormRow label="Description" htmlFor="ad-description" error={errors.description} hint="Optional. A note for your team. It isn't shown on the machine.">
             <textarea
               id="ad-description"
               value={values.description}
@@ -161,8 +161,8 @@ export function AdForm({
           </FormRow>
           <div>
             <p className="text-xs text-muted-foreground">
-              A picture (JPG or PNG, 1080×1920 px upright, up to 5 MB) shows for 10 seconds. A video (MP4 H.264, up to 100 MB)
-              plays to the end.
+              Pictures: JPG or PNG, up to 5 MB, shown for 10 seconds. One that isn&apos;t 1080×1920 px upright is cropped to fit
+              when you upload it. Videos: MP4 (H.264), up to 100 MB, played to the end.
             </p>
             {errors.file && (
               <p className="mt-1 text-xs text-rose-300" role="alert" data-testid="error-ad-file">
