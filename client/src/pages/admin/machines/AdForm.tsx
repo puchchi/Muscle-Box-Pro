@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { contentTypeOf, uploadMachineFile, type MachineCall } from "@/lib/adminMachineApi";
 import type { Ad, UploadedFile } from "@shared/admin/machinesSchema";
 import { FormRow, TextInput, inputClass } from "./formBits";
-import { ACCEPT, FileButton, formatBytes, precheckMedia } from "./mediaBits";
+import { ACCEPT, AD_PICTURE, FileButton, formatBytes, isPictureType, pictureSizeOf, precheckMedia } from "./mediaBits";
+import { useCropper } from "./ImageCropDialog";
 import { AD_DESCRIPTION_MAX, validateAdFields } from "./adRules";
 import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
 
@@ -66,12 +67,22 @@ export function AdForm({
   const [stale, setStale] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const cropper = useCropper(AD_PICTURE.width / 2, AD_PICTURE);
 
   useEffect(() => () => {
     if (preview?.url.startsWith("blob:")) URL.revokeObjectURL(preview.url);
   }, [preview]);
 
-  async function pick(picked: File) {
+  async function pick(original: File) {
+    let picked = original;
+    if (isPictureType(contentTypeOf(picked))) {
+      const size = await pictureSizeOf(picked);
+      if (size && (size.width !== AD_PICTURE.width || size.height !== AD_PICTURE.height)) {
+        const cropped = await cropper.crop(picked);
+        if (!cropped) return;
+        picked = cropped;
+      }
+    }
     const refusal = await precheckMedia("ad", picked);
     if (refusal) {
       setErrors((e) => ({ ...e, file: refusal }));
@@ -171,6 +182,7 @@ export function AdForm({
           {saving ? "Saving…" : submitLabel}
         </Button>
       </div>
+      {cropper.dialog}
     </form>
   );
 }

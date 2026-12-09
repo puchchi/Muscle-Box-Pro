@@ -31,6 +31,29 @@ describe("crop geometry", () => {
   });
 });
 
+describe("crop geometry for a tall target", () => {
+  const natural = { width: 1080, height: 1470 };
+
+  it("covers the whole crop area on both sides", () => {
+    expect(coverScale(natural, 252, 448)).toBeCloseTo(448 / 1470);
+    expect(coverScale({ width: 1080, height: 2400 }, 252, 448)).toBeCloseTo(252 / 1080);
+  });
+
+  it("keeps the picture from leaving a gap on the short side", () => {
+    const scale = coverScale(natural, 252, 448);
+    expect(clampOffset({ x: 40, y: 30 }, natural, scale, 252, 448)).toEqual({ x: 0, y: 0 });
+    expect(clampOffset({ x: -999, y: -999 }, natural, scale, 252, 448).x).toBeCloseTo(252 - 1080 * scale);
+  });
+
+  it("reads the crop back with its own height", () => {
+    expect(cropRegion({ x: 0, y: 0 }, 0.5, 250, 450)).toMatchObject({ size: 500, height: 900 });
+  });
+
+  it("limits zoom by the width the crop can have", () => {
+    expect(maxZoomFor(natural, 540, 9 / 16)).toBeCloseTo((1470 * 9) / 16 / 540);
+  });
+});
+
 describe("ImageCropDialog", () => {
   const drawImage = vi.fn();
   const file = new File(["x"], "shake.jpeg", { type: "image/jpeg" });
@@ -107,6 +130,45 @@ describe("ImageCropDialog", () => {
     await open(300, 300);
     expect(await screen.findByTestId("crop-too-small")).toHaveTextContent("at least 420×420 px. This one is 300×300 px");
     expect(screen.getByTestId("button-crop-confirm")).toBeDisabled();
+  });
+
+  describe("to a fixed size", () => {
+    const target = { width: 1080, height: 1920, maxBytes: 5 * 1024 * 1024 };
+
+    const openTarget = async (width: number, height: number, onCropped = vi.fn()) => {
+      render(<ImageCropDialog file={file} minSide={540} target={target} onCancel={vi.fn()} onCropped={onCropped} />);
+      const img = await screen.findByTestId("crop-image");
+      Object.defineProperty(img, "naturalWidth", { value: width });
+      Object.defineProperty(img, "naturalHeight", { value: height });
+      fireEvent.load(img);
+      return onCropped;
+    };
+
+    it("fills the whole height of a picture that is too short and saves it at the target size", async () => {
+      const onCropped = await openTarget(1080, 1470);
+      expect(screen.getByTestId("crop-output")).toHaveTextContent("Saved at 1080 × 1920 px, enlarged");
+      await userEvent.setup().click(screen.getByTestId("button-crop-confirm"));
+      await waitFor(() => expect(onCropped).toHaveBeenCalled());
+
+      const [, sx, sy, sw, sh, dx, dy, dw, dh] = drawImage.mock.calls[0]!;
+      expect(sy).toBeCloseTo(0);
+      expect(sh).toBeCloseTo(1470);
+      expect([dx, dy, dw, dh]).toEqual([0, 0, 1080, 1920]);
+      expect(sw / sh).toBeCloseTo(1080 / 1920);
+      expect(sx).toBeCloseTo((1080 - sw) / 2);
+    });
+
+    it("does not call a full-size crop enlarged", async () => {
+      await openTarget(1080, 2400);
+      expect(screen.getByTestId("crop-output")).toHaveTextContent("Saved at 1080 × 1920 px");
+      expect(screen.getByTestId("crop-output")).not.toHaveTextContent("enlarged");
+    });
+
+    it("refuses a picture too small to crop to the target", async () => {
+      await openTarget(400, 600);
+      expect(await screen.findByTestId("crop-too-small")).toHaveTextContent("too small to crop to 1080×1920 px. This one is 400×600 px");
+      expect(screen.getByTestId("button-crop-confirm")).toBeDisabled();
+    });
   });
 
   it("can be cancelled", async () => {

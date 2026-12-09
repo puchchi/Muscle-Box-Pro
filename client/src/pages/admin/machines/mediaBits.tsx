@@ -16,6 +16,8 @@ export function appStartNotice(restartPending: number, lead = "Saved."): string 
 
 const MB = 1024 * 1024;
 
+export const AD_PICTURE = { width: 1080, height: 1920, maxBytes: 5 * MB };
+
 type Size = { width: number; height: number };
 
 type MediaRule = {
@@ -45,7 +47,7 @@ const MEDIA_RULES: Record<MediaKind, MediaRule> = {
     maxBytes: { "image/png": 5 * MB, "image/jpeg": 5 * MB, "video/mp4": 100 * MB },
     typeHint: "JPG, PNG or MP4 only.",
     notPicture: "This isn't a PNG or JPG picture.",
-    picture: (w, h) => (w === 1080 && h === 1920 ? null : `Ad pictures must be 1080×1920 px, upright. This one is ${w}×${h} px.`),
+    picture: (w, h) => (w === AD_PICTURE.width && h === AD_PICTURE.height ? null : `Ad pictures must be 1080×1920 px, upright. This one is ${w}×${h} px.`),
   },
   voice: {
     maxBytes: { "audio/mpeg": MB, "audio/aac": MB, "audio/wav": MB, "audio/x-wav": MB, "audio/wave": MB },
@@ -108,6 +110,15 @@ export function readPictureSize(url: string): Promise<Size | null> {
     img.onerror = () => resolve(null);
     img.src = url;
   });
+}
+
+export async function pictureSizeOf(file: File): Promise<Size | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    return await readPictureSize(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 export function readVideoSeconds(url: string): Promise<number | null> {
