@@ -132,6 +132,7 @@ export function ReleaseDialog({ onClose, onCreated }: { onClose: () => void; onC
           </p>
           <Fields>
             <Field label="Version" value={`${step.release.versionName} (${step.release.versionCode})`} />
+            <Field label="App name" value={step.release.appName || null} />
             <Field label="Size" value={formatSize(step.release.size)} />
             <Field label="SHA-256" value={step.release.sha256 ?? null} mono />
             <Field label="Signed by" value={step.release.signedBy} />

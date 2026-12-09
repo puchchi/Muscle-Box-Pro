@@ -17,6 +17,9 @@ export const fetchReleases = () => machineCall(releasesSchema, "GET", "/apps/rel
 
 export const createRelease = (uploadId: string) => machineCall(releaseEnvelopeSchema, "POST", "/apps/releases", { uploadId });
 
+export const renameRelease = (versionCode: number, appName: string) =>
+  machineCall(releaseEnvelopeSchema, "PATCH", `/apps/releases/${versionCode}`, { appName });
+
 export const fetchOffers = (state: "pending" | "active" | "closed") =>
   machineCall(offersSchema, "GET", `/apps/offers${queryString({ state })}`);
 

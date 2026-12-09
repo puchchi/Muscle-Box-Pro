@@ -3,6 +3,7 @@ import type { MachineRow } from "@shared/admin/machinesSchema";
 export const APK_CONTENT_TYPE = "application/vnd.android.package-archive";
 export const APK_MAX_BYTES = 100 * 1024 * 1024;
 export const MAX_OFFER_MACHINES = 50;
+export const APP_NAME_MAX = 40;
 
 export function apkProblem(file: { name: string; size: number }): string | null {
   if (!file.name.toLowerCase().endsWith(".apk")) return "Pick the app's .apk file.";

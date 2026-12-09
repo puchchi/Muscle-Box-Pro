@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { Machine } from "@shared/admin/machinesSchema";
-import { fetchReleases } from "@/lib/appsApi";
 import { Card, Field, Fields, Pill } from "../AdminUi";
 import { formatIstStamp } from "./MachinesUi";
 import {
@@ -10,22 +8,11 @@ import {
   gsAppLabel,
   GS_STATE_LABEL,
   isStaleReport,
-  releaseNames,
   seesApp,
   UPDATE_STATE_LABEL,
   versionByCode,
 } from "./appRules";
-
-function useReleaseNames(wanted: boolean): ReadonlyMap<number, string> {
-  const [names, setNames] = useState<ReadonlyMap<number, string>>(new Map());
-  useEffect(() => {
-    if (!wanted) return;
-    fetchReleases().then((result) => {
-      if (result.ok) setNames(releaseNames(result.data.items));
-    });
-  }, [wanted]);
-  return names;
-}
+import { useReleaseInfo } from "./useReleaseInfo";
 
 function Row({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
   return (
@@ -39,7 +26,7 @@ function Row({ label, children, testId }: { label: string; children: React.React
 }
 
 export function AppPanel({ machine, online }: { machine: Machine; online: boolean }) {
-  const names = useReleaseNames(seesApp(machine) && (machine.offeredVersionCode != null || Boolean(machine.updateTarget)));
+  const { names, apps } = useReleaseInfo(seesApp(machine) && (machine.appVersionCode != null || machine.offeredVersionCode != null || Boolean(machine.updateTarget)));
   if (!seesApp(machine)) return null;
 
   if (machine.appVersionCode === null) {
@@ -62,6 +49,9 @@ export function AppPanel({ machine, online }: { machine: Machine; online: boolea
   return (
     <Card title="App" testId="card-machine-app">
       <Fields>
+        {machine.appVersionCode != null && apps.get(machine.appVersionCode) && (
+          <Field label="App name" value={apps.get(machine.appVersionCode)!} testId="app-name" />
+        )}
         <Field label="Version" value={appVersionLabel(machine.appVersionName, machine.appVersionCode)} testId="app-version" />
         <Field label="Build" value={machine.appBuild ?? null} mono testId="app-build" />
         <Field

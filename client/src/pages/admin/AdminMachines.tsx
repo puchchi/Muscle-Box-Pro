@@ -20,6 +20,7 @@ import { Pill } from "./AdminUi";
 import { OwnerCellText } from "./machines/ownerBits";
 import { OWNER_STATE_LABEL } from "./machines/ownerRules";
 import { appVersionLabel, UPDATE_FILTER_OPTIONS } from "./machines/appRules";
+import { useReleaseInfo } from "./machines/useReleaseInfo";
 import {
   Cell,
   Col,
@@ -156,6 +157,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   }, [load]);
 
   const showApp = appVersions !== undefined;
+  const { apps: appNames } = useReleaseInfo(showApp);
 
   useEffect(() => {
     if (!showApp) return;
@@ -508,7 +510,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                   </tr>
                 )
               ) : (
-                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} showApp={showApp} showModel={models.length > 1} />)
+                rows.map((row) => <MachineTableRow key={row.sn} row={row} showOwner={can("owner.view")} showApp={showApp} showModel={models.length > 1} appNames={appNames} />)
               )}
             </tbody>
           </DataTable>
@@ -761,7 +763,7 @@ function HealthTile({
   );
 }
 
-function MachineTableRow({ row, showOwner, showApp, showModel }: { row: MachineRow; showOwner: boolean; showApp: boolean; showModel: boolean }) {
+function MachineTableRow({ row, showOwner, showApp, showModel, appNames }: { row: MachineRow; showOwner: boolean; showApp: boolean; showModel: boolean; appNames: ReadonlyMap<number, string> }) {
   const router = useRouter();
   const toConsole = useConsoleHref();
   const href = `/${encodeURIComponent(row.sn)}`;
@@ -824,6 +826,11 @@ function MachineTableRow({ row, showOwner, showApp, showModel }: { row: MachineR
             <span title={row.appBuild ?? undefined} data-testid={`app-${row.sn}`}>
               <span className="text-foreground">{row.appVersionName ?? row.appVersionCode}</span>
               <span className="ml-1 text-muted-foreground">({row.appVersionCode})</span>
+              {appNames.get(row.appVersionCode) && (
+                <span className="block text-muted-foreground" data-testid={`app-name-${row.sn}`}>
+                  {appNames.get(row.appVersionCode)}
+                </span>
+              )}
             </span>
           )}
         </Cell>

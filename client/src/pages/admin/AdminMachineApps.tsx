@@ -20,9 +20,10 @@ import { Pill, SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { ConsoleLink } from "./machines/ConsoleLink";
-import { appVersionLabel, gsAppLabel, isStaleReport, releaseNames, seesApp, UPDATE_STATE_LABEL, versionByCode } from "./machines/appRules";
+import { appVersionLabel, gsAppLabel, isStaleReport, releaseApps, releaseNames, seesApp, UPDATE_STATE_LABEL, versionByCode } from "./machines/appRules";
 import { auditActionLabel, formatSize } from "./machines/appsRules";
 import { OfferDialog } from "./machines/OfferDialog";
+import { AppNameDialog } from "./machines/AppNameDialog";
 import { ReleaseDialog } from "./machines/ReleaseDialog";
 import {
   Cell,
@@ -50,6 +51,10 @@ const STOP_EXPLANATION =
   "Stopping only prevents new downloads. A machine that has already installed the version keeps it, because a machine can't go back to an older version. To go back, upload the old build again with a higher version number.";
 
 type Confirming = { kind: "reject" | "stop"; offer: Offer } | null;
+
+function AppName({ name }: { name: string | null | undefined }) {
+  return name ? <span className="block text-xs font-normal text-muted-foreground" data-testid="app-name">{name}</span> : null;
+}
 
 function Section({ title, note, children, testId }: { title: string; note?: React.ReactNode; children: React.ReactNode; testId: string }) {
   return (
@@ -88,9 +93,11 @@ function Apps({ session }: { session: MachineViewer }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [offering, setOffering] = useState<Release | null>(null);
+  const [renaming, setRenaming] = useState<Release | null>(null);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const names = useMemo(() => releaseNames(releases), [releases]);
+  const apps = useMemo(() => releaseApps(releases), [releases]);
   const load = useCallback(async () => {
     setLoading(true);
     const [r, p, a, f, log] = await Promise.all([
@@ -193,6 +200,7 @@ function Apps({ session }: { session: MachineViewer }) {
                 <tr key={release.versionCode} className="hover:bg-secondary/40 transition-colors" data-testid={`row-release-${release.versionCode}`}>
                   <Cell>
                     <span className="font-semibold">{appVersionLabel(release.versionName, release.versionCode)}</span>
+                    <AppName name={release.appName} />
                   </Cell>
                   <Cell align="right" className="tabular-nums">{formatSize(release.size)}</Cell>
                   <Cell className="whitespace-nowrap text-xs text-muted-foreground">
@@ -220,6 +228,14 @@ function Apps({ session }: { session: MachineViewer }) {
                         data-testid={`offer-release-${release.versionCode}`}
                       >
                         Send to machines
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRenaming(release)}
+                        className="ml-3 whitespace-nowrap text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                        data-testid={`rename-release-${release.versionCode}`}
+                      >
+                        App name
                       </button>
                     </Cell>
                   )}
@@ -250,7 +266,10 @@ function Apps({ session }: { session: MachineViewer }) {
               pending.map((offer) => {
                 return (
                   <tr key={offer.id} data-testid={`row-pending-${offer.id}`}>
-                    <Cell className="font-semibold">{appVersionLabel(offer.versionName, offer.versionCode)}</Cell>
+                    <Cell className="font-semibold">
+                      {appVersionLabel(offer.versionName, offer.versionCode)}
+                      <AppName name={apps.get(offer.versionCode)} />
+                    </Cell>
                     <Cell className="text-xs" >{offer.serials.join(", ")}</Cell>
                     <Cell className="text-muted-foreground">{offer.note || "—"}</Cell>
                     <Cell className="whitespace-nowrap text-xs text-muted-foreground">
@@ -308,7 +327,10 @@ function Apps({ session }: { session: MachineViewer }) {
             ) : (
               active.map((offer) => (
                 <tr key={offer.id} data-testid={`row-active-${offer.id}`}>
-                  <Cell className="font-semibold">{appVersionLabel(offer.versionName, offer.versionCode)}</Cell>
+                  <Cell className="font-semibold">
+                    {appVersionLabel(offer.versionName, offer.versionCode)}
+                    <AppName name={apps.get(offer.versionCode)} />
+                  </Cell>
                   <Cell className="text-xs">{offer.serials.join(", ")}</Cell>
                   <Counts counts={offer.counts} />
                   {canEdit && (
@@ -348,7 +370,7 @@ function Apps({ session }: { session: MachineViewer }) {
             {fleet.length === 0 ? (
               <NoData colSpan={6} loading={loading} />
             ) : (
-              fleet.map((row) => <FleetRow key={row.sn} row={row} names={names} />)
+              fleet.map((row) => <FleetRow key={row.sn} row={row} names={names} apps={apps} />)
             )}
           </tbody>
         </DataTable>
@@ -393,6 +415,17 @@ function Apps({ session }: { session: MachineViewer }) {
           }}
         />
       )}
+      {renaming && (
+        <AppNameDialog
+          release={renaming}
+          onClose={() => setRenaming(null)}
+          onSaved={(release) => {
+            setNotice(`App name for ${appVersionLabel(release.versionName, release.versionCode)} saved.`);
+            setRenaming(null);
+            void load();
+          }}
+        />
+      )}
       {offering && (
         <OfferDialog
           release={offering}
@@ -420,7 +453,7 @@ function Apps({ session }: { session: MachineViewer }) {
   );
 }
 
-function FleetRow({ row, names }: { row: MachineRow; names: ReadonlyMap<number, string> }) {
+function FleetRow({ row, names, apps }: { row: MachineRow; names: ReadonlyMap<number, string>; apps: ReadonlyMap<number, string> }) {
   const reported = seesApp(row) && row.appVersionCode !== null;
   const state = row.updateState ? UPDATE_STATE_LABEL[row.updateState] : null;
   const stale = !row.online && isStaleReport(row.appReportedAt);
@@ -432,8 +465,14 @@ function FleetRow({ row, names }: { row: MachineRow; names: ReadonlyMap<number, 
           <MachineLabel deviceExtNo={row.deviceExtNo ?? ""} sn={row.sn} />
         </ConsoleLink>
       </Cell>
-      <Cell>{reported ? appVersionLabel(row.appVersionName, row.appVersionCode) : "—"}</Cell>
-      <Cell>{row.offeredVersionCode != null ? versionByCode(row.offeredVersionCode, names) : "—"}</Cell>
+      <Cell>
+        {reported ? appVersionLabel(row.appVersionName, row.appVersionCode) : "—"}
+        {reported && row.appVersionCode != null && <AppName name={apps.get(row.appVersionCode)} />}
+      </Cell>
+      <Cell>
+        {row.offeredVersionCode != null ? versionByCode(row.offeredVersionCode, names) : "—"}
+        {row.offeredVersionCode != null && <AppName name={apps.get(row.offeredVersionCode)} />}
+      </Cell>
       <Cell>
         {reported && state ? (
           <Pill className={stale ? "bg-secondary text-muted-foreground" : state.className}>{state.text}</Pill>

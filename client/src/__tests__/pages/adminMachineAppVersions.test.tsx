@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   rejectOffer: vi.fn(),
   stopOffer: vi.fn(),
   requestOffer: vi.fn(),
+  renameRelease: vi.fn(),
   createRelease: vi.fn(),
   uploadApk: vi.fn(),
   fetchAllMachines: vi.fn(),
@@ -358,7 +359,70 @@ describe("Offer dialog", () => {
   });
 });
 
+describe("App names", () => {
+  beforeEach(() => {
+    api.fetchReleases.mockResolvedValue(ok({ items: [release({ appName: "Acme Gym" })] }));
+    api.fetchAllMachines.mockResolvedValue(ok([machine("SN1", { appVersionCode: 4, appVersionName: "0.4.1" })]));
+  });
+
+  it("shows the name under its version in the versions, waiting and machines tables", async () => {
+    render(<AdminMachineApps />);
+    const versions = await screen.findByTestId("row-release-4");
+    expect(within(versions).getByTestId("app-name")).toHaveTextContent("Acme Gym");
+    expect(within(await screen.findByTestId("row-pending-o1")).getByTestId("app-name")).toHaveTextContent("Acme Gym");
+    expect(within(await screen.findByTestId("row-fleet-SN1")).getByTestId("app-name")).toHaveTextContent("Acme Gym");
+  });
+
+  it("shows nothing extra for a release without a name", async () => {
+    api.fetchReleases.mockResolvedValue(ok({ items: [release()] }));
+    render(<AdminMachineApps />);
+    await screen.findByTestId("row-release-4");
+    expect(screen.queryByTestId("app-name")).not.toBeInTheDocument();
+  });
+
+  it("names the app in the send dialog", async () => {
+    render(<OfferDialog release={release({ appName: "Acme Gym" })} fleet={[]} onClose={vi.fn()} onRequested={vi.fn()} />);
+    expect(await screen.findByText("Send Acme Gym 0.4.1 (4) to machines")).toBeInTheDocument();
+  });
+
+  it("changes the name from the versions table, starting from the current one", async () => {
+    api.renameRelease.mockResolvedValue(ok({ release: release({ appName: "Beta Club" }) }));
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("rename-release-4"));
+    const field = await screen.findByTestId("input-app-name");
+    expect(field).toHaveValue("Acme Gym");
+    await user.clear(field);
+    await user.type(field, "  Beta Club ");
+    await user.click(screen.getByTestId("button-save-app-name"));
+    await waitFor(() => expect(api.renameRelease).toHaveBeenCalledWith(4, "Beta Club"));
+    expect(await screen.findByTestId("apps-notice")).toHaveTextContent("App name for 0.4.1 (4) saved.");
+    expect(api.fetchReleases).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the server's sentence when the name is refused", async () => {
+    api.renameRelease.mockResolvedValue(refused("Refused.", { appName: "That name is already used." }));
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("rename-release-4"));
+    await user.click(await screen.findByTestId("button-save-app-name"));
+    expect(await screen.findByTestId("app-name-error")).toHaveTextContent("That name is already used.");
+  });
+
+  it("offers no way to rename to a view-only admin", async () => {
+    api.viewer.current = viewer(VIEW);
+    render(<AdminMachineApps />);
+    await screen.findByTestId("row-release-4");
+    expect(screen.queryByTestId("rename-release-4")).not.toBeInTheDocument();
+  });
+});
+
 describe("App versions schemas", () => {
+  it("reads a missing app name as empty", () => {
+    expect(releaseSchema.parse({ versionCode: 1, versionName: "0.1", size: 1 }).appName).toBe("");
+    expect(releaseSchema.parse({ versionCode: 1, versionName: "0.1", size: 1, appName: "Acme" }).appName).toBe("Acme");
+  });
+
   it("fills missing counts with zero", () => {
     expect(releaseSchema.parse({ versionCode: 1, versionName: "0.1", size: 1 }).counts).toEqual({ onIt: 0, offered: 0, downloading: 0, waiting: 0, failed: 0 });
   });

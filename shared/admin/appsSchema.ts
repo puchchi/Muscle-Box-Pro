@@ -17,6 +17,7 @@ const emptyCounts = { onIt: 0, offered: 0, downloading: 0, waiting: 0, failed: 0
 export const releaseSchema = z.object({
   versionCode: z.number().int(),
   versionName: z.string(),
+  appName: z.string().nullable().optional().transform((v) => v ?? ""),
   sha256: z.string().optional(),
   size: z.number().min(0).catch(0),
   signedBy: z.string().nullable().optional().transform((v) => v ?? null),

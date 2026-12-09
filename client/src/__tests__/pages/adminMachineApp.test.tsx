@@ -14,7 +14,10 @@ vi.mock("@/lib/adminMachineApi", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/appsApi", () => ({
-  fetchReleases: vi.fn(async () => ({ ok: true, data: { items: [{ versionCode: 5, versionName: "0.4.2" }] } })),
+  fetchReleases: vi.fn(async () => ({
+    ok: true,
+    data: { items: [{ versionCode: 5, versionName: "0.4.2" }, { versionCode: 4, versionName: "0.4.1", appName: "Acme Gym" }] },
+  })),
 }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
@@ -167,6 +170,7 @@ describe("App panel on the machine page", () => {
     expect(screen.getByTestId("app-build")).toHaveTextContent("release_28f664f");
     expect(screen.getByTestId("app-update-state")).toHaveTextContent("Up to date");
     await waitFor(() => expect(screen.getByTestId("app-offered")).toHaveTextContent("0.4.2 (5)"));
+    expect(screen.getByTestId("app-name")).toHaveTextContent("Acme Gym");
     expect(screen.getByTestId("gs-com.yj.coffeemachines")).toHaveTextContent("Vendor vending app");
     expect(screen.getByTestId("gs-com.gs.operation")).toHaveTextContent("Vendor support tool");
     expect(screen.queryByTestId("app-gs-enabled")).not.toBeInTheDocument();
@@ -223,6 +227,8 @@ describe("App columns on the machines list", () => {
     expect(screen.getByTestId("app-A")).toHaveTextContent("0.4.1(4)");
     expect(screen.getByTestId("app-A")).toHaveAttribute("title", "release_28f664f");
     expect(screen.getByTestId("app-B")).toHaveTextContent("—");
+    await waitFor(() => expect(screen.getByTestId("app-name-A")).toHaveTextContent("Acme Gym"));
+    expect(screen.queryByTestId("app-name-B")).not.toBeInTheDocument();
     expect(screen.queryByTestId("gs-A")).not.toBeInTheDocument();
     expect(screen.getByTestId("gs-C")).toHaveTextContent("Enabled");
   });

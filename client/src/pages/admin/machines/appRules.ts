@@ -56,4 +56,7 @@ export const appVersionLabel = (name: string | null | undefined, code: number | 
 export const releaseNames = (releases: ReadonlyArray<{ versionCode: number; versionName: string }>): ReadonlyMap<number, string> =>
   new Map(releases.map((r) => [r.versionCode, r.versionName]));
 
+export const releaseApps = (releases: ReadonlyArray<{ versionCode: number; appName?: string | null }>): ReadonlyMap<number, string> =>
+  new Map(releases.flatMap((r) => (r.appName ? [[r.versionCode, r.appName] as const] : [])));
+
 export const versionByCode = (code: number, names: ReadonlyMap<number, string>): string => appVersionLabel(names.get(code), code);

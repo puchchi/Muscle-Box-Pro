@@ -32,7 +32,7 @@ export function OfferDialog({
   const shown = useMemo(() => reported.filter((row) => matchesMachine(row, search)), [reported, search]);
   const silent = useMemo(() => fleet.filter((row) => !hasReported(row) && matchesMachine(row, search)), [fleet, search]);
   const serials = [...picked];
-  const versionLabel = appVersionLabel(release.versionName, release.versionCode);
+  const versionLabel = [release.appName, appVersionLabel(release.versionName, release.versionCode)].filter(Boolean).join(" ");
 
   const toggle = (sn: string) =>
     setPicked((current) => {
