@@ -1,6 +1,4 @@
-import type { Offer } from "@shared/admin/appsSchema";
 import type { MachineRow } from "@shared/admin/machinesSchema";
-import type { MachineViewer } from "@shared/admin/viewerSchema";
 
 export const APK_CONTENT_TYPE = "application/vnd.android.package-archive";
 export const APK_MAX_BYTES = 100 * 1024 * 1024;
@@ -26,14 +24,6 @@ export function offerProblem(serials: readonly string[]): string | null {
 
 export function offerSummary(versionName: string, machines: number): string {
   return `Send ${versionName} to ${machines} ${machines === 1 ? "machine" : "machines"}`;
-}
-
-// The backend enforces this; the page only explains why the button is off.
-export function approveBlock(offer: Pick<Offer, "requestedBy">, viewer: Pick<MachineViewer, "email" | "name">): string | null {
-  const requester = offer.requestedBy?.trim().toLowerCase();
-  if (!requester) return null;
-  const mine = [viewer.email, viewer.name].some((v) => v && v.trim().toLowerCase() === requester);
-  return mine ? "Another admin must approve this" : null;
 }
 
 export const hasReported = (row: Pick<MachineRow, "appVersionCode">): boolean => row.appVersionCode != null;

@@ -21,7 +21,7 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { appVersionLabel, gsAppLabel, isStaleReport, seesApp, UPDATE_STATE_LABEL } from "./machines/appRules";
-import { approveBlock, auditActionLabel, formatSize } from "./machines/appsRules";
+import { auditActionLabel, formatSize } from "./machines/appsRules";
 import { OfferDialog } from "./machines/OfferDialog";
 import { ReleaseDialog } from "./machines/ReleaseDialog";
 import {
@@ -134,7 +134,7 @@ function Apps({ session }: { session: MachineViewer }) {
     const result = await run(offer.id);
     setBusy(null);
     setConfirming(null);
-    if (!result.ok) return setProblem(problemOf(result));
+    if (!result.ok) return setProblem({ message: result.error.fieldErrors?.approver ?? result.error.message, issues: result.issues });
     const version = offer.versionName ?? offer.versionCode;
     const done = {
       approve: `Approved. ${version} is now being sent to the machines.`,
@@ -149,7 +149,7 @@ function Apps({ session }: { session: MachineViewer }) {
     <MachinesShell session={session} section="apps">
       <MachinesHeader
         title="App updates"
-        subtitle="Send a new version of the machine app to your machines. Upload it, send it to a few machines first, and a second admin approves before anything is sent."
+        subtitle="Send a new version of the machine app to your machines. Upload it, send it to a few machines first, then approve it."
         action={
           canEdit && (
             <Button type="button" onClick={() => setCreating(true)} className="rounded-xl cursor-pointer" data-testid="button-new-release">
@@ -233,7 +233,7 @@ function Apps({ session }: { session: MachineViewer }) {
 
       <Section
         title="Waiting for approval"
-        note="Another admin has to approve these before any machine gets the update. You can't approve a request you made yourself."
+        note="Nothing is sent to a machine until its request is approved."
         testId="apps-pending"
       >
         <DataTable testId="pending-table">
@@ -249,7 +249,6 @@ function Apps({ session }: { session: MachineViewer }) {
               <NoData colSpan={5} loading={loading} />
             ) : (
               pending.map((offer) => {
-                const blocked = approveBlock(offer, session);
                 return (
                   <tr key={offer.id} data-testid={`row-pending-${offer.id}`}>
                     <Cell className="font-semibold">{offer.versionName ?? offer.versionCode}</Cell>
@@ -265,18 +264,13 @@ function Apps({ session }: { session: MachineViewer }) {
                           <Button
                             type="button"
                             size="sm"
-                            disabled={blocked !== null || busy === offer.id}
+                            disabled={busy === offer.id}
                             onClick={() => decide("approve", offer)}
                             className="rounded-lg cursor-pointer"
                             data-testid={`approve-${offer.id}`}
                           >
                             Approve and send
                           </Button>
-                        )}
-                        {canApprove && blocked && (
-                          <span className="text-xs text-muted-foreground" data-testid={`approve-block-${offer.id}`}>
-                            {blocked}
-                          </span>
                         )}
                         {canEdit && (
                           <button
@@ -406,7 +400,7 @@ function Apps({ session }: { session: MachineViewer }) {
           fleet={fleet}
           onClose={() => setOffering(null)}
           onRequested={() => {
-            setNotice(`Request to send ${offering.versionName} saved. Another admin has to approve it before any machine gets it.`);
+            setNotice(`Request to send ${offering.versionName} saved. It goes out once it is approved.`);
             setOffering(null);
             void load();
           }}

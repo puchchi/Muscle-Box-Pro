@@ -35,7 +35,6 @@ import { OfferDialog } from "@/pages/admin/machines/OfferDialog";
 import { ReleaseDialog } from "@/pages/admin/machines/ReleaseDialog";
 import {
   apkProblem,
-  approveBlock,
   auditActionLabel,
   formatSize,
   matchesMachine,
@@ -137,15 +136,12 @@ describe("app version rules", () => {
     expect(offerProblem(Array.from({ length: 51 }, (_, i) => String(i)))).toMatch(/50/);
   });
 
-  it("words the summary, the size, the audit action and the second-admin rule", () => {
+  it("words the summary, the size and the audit action", () => {
     expect(offerSummary("0.4.1", 1)).toBe("Send 0.4.1 to 1 machine");
     expect(offerSummary("0.4.1", 2)).toBe("Send 0.4.1 to 2 machines");
     expect(formatSize(12 * 1024 * 1024)).toBe("12.0 MB");
     expect(formatSize(300)).toBe("1 KB");
     expect(auditActionLabel("offer.requested")).toBe("Offer requested");
-    expect(approveBlock({ requestedBy: "Asha@x.in" }, { name: "Asha", email: "asha@x.in" })).toBe("Another admin must approve this");
-    expect(approveBlock({ requestedBy: "ravi@x.in" }, { name: "Asha", email: "asha@x.in" })).toBeNull();
-    expect(approveBlock({ requestedBy: null }, { name: "Asha", email: "asha@x.in" })).toBeNull();
     expect(matchesMachine({ sn: "SN9", name: "Gym A", deviceExtNo: "D-9" }, "gym")).toBe(true);
     expect(matchesMachine({ sn: "SN9", name: "Gym A", deviceExtNo: "D-9" }, "zzz")).toBe(false);
   });
@@ -184,11 +180,22 @@ describe("App versions page", () => {
     expect(screen.queryByTestId("reject-o1")).not.toBeInTheDocument();
   });
 
-  it("disables Approve for the admin who asked, saying why", async () => {
+  it("lets the admin who asked approve it too", async () => {
     api.fetchOffers.mockImplementation(async (state: string) => ok({ items: state === "pending" ? [offer({ requestedBy: "asha@x.in" })] : [] }));
     render(<AdminMachineApps />);
-    expect(await screen.findByTestId("approve-o1")).toBeDisabled();
-    expect(screen.getByTestId("approve-block-o1")).toHaveTextContent("Another admin must approve this");
+    expect(await screen.findByTestId("approve-o1")).toBeEnabled();
+  });
+
+  it("shows the server's sentence when it refuses an approval", async () => {
+    api.approveOffer.mockResolvedValue({
+      ok: false,
+      error: { code: "forbidden", message: "Not allowed.", fieldErrors: { approver: "Another admin has to approve this offer." } },
+      issues: [],
+    });
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("approve-o1"));
+    expect(await screen.findByTestId("apps-error")).toHaveTextContent("Another admin has to approve this offer.");
   });
 
   it("lets a second admin approve and reloads", async () => {

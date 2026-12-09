@@ -61,7 +61,7 @@ export function OfferDialog({
       onClose={onClose}
       wide
       title={`Send ${release.versionName} to machines`}
-      description="Pick the machines to update. A second admin must approve before anything is sent."
+      description="Pick the machines to update. Nothing is sent until the request is approved."
       testId="offer-dialog"
       footer={
         <>
