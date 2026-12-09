@@ -60,8 +60,8 @@ export function OfferDialog({
       open
       onClose={onClose}
       wide
-      title={`Offer ${release.versionName} to machines`}
-      description="This only asks for the offer. A second admin approves it before anything is sent."
+      title={`Send ${release.versionName} to machines`}
+      description="Choose the machines that should get this version. Nothing is sent until a second admin approves."
       testId="offer-dialog"
       footer={
         <>
@@ -69,7 +69,7 @@ export function OfferDialog({
             Cancel
           </Button>
           <Button type="button" onClick={request} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-request-offer">
-            {saving ? "Requesting…" : "Request offer"}
+            {saving ? "Saving…" : "Ask for approval"}
           </Button>
         </>
       }
@@ -86,7 +86,7 @@ export function OfferDialog({
       <div className="max-h-64 overflow-y-auto rounded-xl border border-border" data-testid="offer-machines">
         {shown.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-muted-foreground" data-testid="offer-no-machines">
-            {reported.length === 0 ? "No machine can be offered this yet." : "No machine matches."}
+            {reported.length === 0 ? "No machine is ready for an update yet." : "No machine matches."}
           </p>
         ) : (
           <ul className="divide-y divide-border/70">
@@ -113,8 +113,8 @@ export function OfferDialog({
       {silent.length > 0 && (
         <div className="rounded-xl border border-dashed border-border px-3 py-2" data-testid="offer-silent">
           <p className="text-xs font-semibold text-muted-foreground">
-            Can&apos;t be offered yet ({silent.length}). They still run app 0.3.0 or the vendor app, which don&apos;t report a version.
-            Install the new app on one by hand first; it then appears above.
+            Can&apos;t be sent to yet ({silent.length}). These machines still run app 0.3.0 or the vendor&apos;s app, which don&apos;t
+            report a version. Install the new app on one of them by hand first; it then shows up in the list above.
           </p>
           <p className="mt-1 break-words text-xs text-muted-foreground" data-testid="offer-silent-list">
             {silent.map((row) => row.deviceExtNo || row.sn).join(", ")}
@@ -122,14 +122,15 @@ export function OfferDialog({
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        There is no “all machines”. One offer holds up to {MAX_OFFER_MACHINES}. More than 3 machines are refused until one has run this version, idle, for 10 minutes.
+        You can&apos;t pick “all machines”. One request covers up to {MAX_OFFER_MACHINES}. Until one machine has run this version for 10 minutes
+        without making a drink, you can send it to at most 3 machines, so try it on a few first.
       </p>
       <label className="block space-y-1.5">
         <span className="block text-sm font-semibold text-muted-foreground">Note</span>
         <Input
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="Why, or which group this is"
+          placeholder="Optional, for example: first test machines"
           className="h-10 rounded-xl bg-secondary/50 border-border"
           data-testid="offer-note"
         />

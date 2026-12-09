@@ -20,12 +20,12 @@ export function formatSize(bytes: number): string {
 
 export function offerProblem(serials: readonly string[]): string | null {
   if (serials.length === 0) return "Tick at least one machine.";
-  if (serials.length > MAX_OFFER_MACHINES) return `One offer holds up to ${MAX_OFFER_MACHINES} machines.`;
+  if (serials.length > MAX_OFFER_MACHINES) return `One request covers up to ${MAX_OFFER_MACHINES} machines.`;
   return null;
 }
 
 export function offerSummary(versionName: string, machines: number): string {
-  return `Offer ${versionName} to ${machines} ${machines === 1 ? "machine" : "machines"}`;
+  return `Send ${versionName} to ${machines} ${machines === 1 ? "machine" : "machines"}`;
 }
 
 // The backend enforces this; the page only explains why the button is off.
@@ -33,7 +33,7 @@ export function approveBlock(offer: Pick<Offer, "requestedBy">, viewer: Pick<Mac
   const requester = offer.requestedBy?.trim().toLowerCase();
   if (!requester) return null;
   const mine = [viewer.email, viewer.name].some((v) => v && v.trim().toLowerCase() === requester);
-  return mine ? "Needs a second admin" : null;
+  return mine ? "Another admin must approve this" : null;
 }
 
 export const hasReported = (row: Pick<MachineRow, "appVersionCode">): boolean => row.appVersionCode != null;

@@ -47,7 +47,7 @@ export default function AdminMachineApps() {
 }
 
 const STOP_EXPLANATION =
-  "A machine that already installed stays on the new version. Versions cannot go down, so going back means publishing the old build again with a higher version code.";
+  "Stopping only prevents new downloads. A machine that has already installed the version keeps it, because a machine can't go back to an older version. To go back, upload the old build again with a higher version number.";
 
 type Confirming = { kind: "reject" | "stop"; offer: Offer } | null;
 
@@ -135,8 +135,13 @@ function Apps({ session }: { session: MachineViewer }) {
     setBusy(null);
     setConfirming(null);
     if (!result.ok) return setProblem(problemOf(result));
-    const done = { approve: "approved and sent", reject: "rejected", stop: "stopped" }[kind];
-    setNotice(`Offer of ${offer.versionName ?? offer.versionCode} ${done}.`);
+    const version = offer.versionName ?? offer.versionCode;
+    const done = {
+      approve: `Approved. ${version} is now being sent to the machines.`,
+      reject: `Rejected. ${version} was not sent.`,
+      stop: `Stopped. ${version} is no longer being sent.`,
+    }[kind];
+    setNotice(done);
     await load();
   }
 
@@ -144,7 +149,7 @@ function Apps({ session }: { session: MachineViewer }) {
     <MachinesShell session={session} section="apps">
       <MachinesHeader
         title="App updates"
-        subtitle="Publish a version of the machine app and offer it to machines, a few at a time."
+        subtitle="Send a new version of the machine app to your machines. Upload it, send it to a few machines first, and a second admin approves before anything is sent."
         action={
           canEdit && (
             <Button type="button" onClick={() => setCreating(true)} className="rounded-xl cursor-pointer" data-testid="button-new-release">
@@ -162,17 +167,21 @@ function Apps({ session }: { session: MachineViewer }) {
         </div>
       )}
 
-      <Section title="Releases" testId="apps-releases">
+      <Section
+        title="Versions"
+        note="Each row is a version of the machine app you have uploaded. The numbers show how many machines run it, have been offered it, are downloading it, are waiting to install it, or failed."
+        testId="apps-releases"
+      >
         <DataTable testId="releases-table">
           <Head>
             <Col>Version</Col>
             <Col align="right">Size</Col>
             <Col>Uploaded</Col>
             <Col>Signature</Col>
-            <Col align="right">On it</Col>
+            <Col align="right">Running it</Col>
             <Col align="right">Offered</Col>
             <Col align="right">Downloading</Col>
-            <Col align="right">Waiting</Col>
+            <Col align="right">Waiting to install</Col>
             <Col align="right">Failed</Col>
             {canEdit && <Col>Operate</Col>}
           </Head>
@@ -211,7 +220,7 @@ function Apps({ session }: { session: MachineViewer }) {
                         className="whitespace-nowrap text-xs font-semibold text-primary hover:underline cursor-pointer"
                         data-testid={`offer-release-${release.versionCode}`}
                       >
-                        Offer to machines
+                        Send to machines
                       </button>
                     </Cell>
                   )}
@@ -222,7 +231,11 @@ function Apps({ session }: { session: MachineViewer }) {
         </DataTable>
       </Section>
 
-      <Section title="Waiting for approval" testId="apps-pending">
+      <Section
+        title="Waiting for approval"
+        note="Another admin has to approve these before any machine gets the update. You can't approve a request you made yourself."
+        testId="apps-pending"
+      >
         <DataTable testId="pending-table">
           <Head>
             <Col>Release</Col>
@@ -285,14 +298,14 @@ function Apps({ session }: { session: MachineViewer }) {
         </DataTable>
       </Section>
 
-      <Section title="Active offers" note={STOP_EXPLANATION} testId="apps-active">
+      <Section title="Being sent now" note={STOP_EXPLANATION} testId="apps-active">
         <DataTable testId="active-table">
           <Head>
             <Col>Release</Col>
             <Col>Machines</Col>
-            <Col align="right">On it</Col>
+            <Col align="right">Running it</Col>
             <Col align="right">Downloading</Col>
-            <Col align="right">Waiting</Col>
+            <Col align="right">Waiting to install</Col>
             <Col align="right">Failed</Col>
             {canEdit && <Col>Operate</Col>}
           </Head>
@@ -313,7 +326,7 @@ function Apps({ session }: { session: MachineViewer }) {
                         className="whitespace-nowrap text-xs font-semibold text-rose-300 hover:underline cursor-pointer"
                         data-testid={`stop-${offer.id}`}
                       >
-                        Stop offer
+                        Stop sending
                       </button>
                     </Cell>
                   )}
@@ -324,13 +337,17 @@ function Apps({ session }: { session: MachineViewer }) {
         </DataTable>
       </Section>
 
-      <Section title="Machines" testId="apps-fleet">
+      <Section
+        title="Machines"
+        note="What each machine runs right now. A dash means it hasn't reported its app version yet, so it can't be sent an update. Vendor apps are the maker's own apps that are switched on."
+        testId="apps-fleet"
+      >
         <DataTable testId="fleet-table">
           <Head>
             <Col>Machine</Col>
-            <Col>App</Col>
-            <Col>Offered</Col>
-            <Col>Update</Col>
+            <Col>App version</Col>
+            <Col>Offered version</Col>
+            <Col>Update status</Col>
             <Col>Last seen</Col>
             <Col>Vendor apps</Col>
           </Head>
@@ -344,7 +361,7 @@ function Apps({ session }: { session: MachineViewer }) {
         </DataTable>
       </Section>
 
-      <Section title="Audit" testId="apps-audit">
+      <Section title="History" note="Who did what, newest first." testId="apps-audit">
         <DataTable testId="audit-table">
           <Head>
             <Col>When</Col>
@@ -389,7 +406,7 @@ function Apps({ session }: { session: MachineViewer }) {
           fleet={fleet}
           onClose={() => setOffering(null)}
           onRequested={() => {
-            setNotice(`Offer of ${offering.versionName} requested. A second admin has to approve it before anything is sent.`);
+            setNotice(`Request to send ${offering.versionName} saved. Another admin has to approve it before any machine gets it.`);
             setOffering(null);
             void load();
           }}
@@ -397,9 +414,9 @@ function Apps({ session }: { session: MachineViewer }) {
       )}
       <ConfirmDialog
         open={confirming !== null}
-        title={confirming?.kind === "stop" ? "Stop this offer?" : "Reject this offer?"}
-        message={confirming?.kind === "stop" ? STOP_EXPLANATION : "Nothing is sent to the machines."}
-        confirmLabel={confirming?.kind === "stop" ? "Stop offer" : "Reject"}
+        title={confirming?.kind === "stop" ? "Stop sending this version?" : "Reject this request?"}
+        message={confirming?.kind === "stop" ? STOP_EXPLANATION : "Nothing will be sent. You can ask again later."}
+        confirmLabel={confirming?.kind === "stop" ? "Stop sending" : "Reject"}
         danger
         busy={busy !== null}
         onConfirm={() => confirming && decide(confirming.kind, confirming.offer)}

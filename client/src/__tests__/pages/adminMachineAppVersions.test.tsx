@@ -138,12 +138,12 @@ describe("app version rules", () => {
   });
 
   it("words the summary, the size, the audit action and the second-admin rule", () => {
-    expect(offerSummary("0.4.1", 1)).toBe("Offer 0.4.1 to 1 machine");
-    expect(offerSummary("0.4.1", 2)).toBe("Offer 0.4.1 to 2 machines");
+    expect(offerSummary("0.4.1", 1)).toBe("Send 0.4.1 to 1 machine");
+    expect(offerSummary("0.4.1", 2)).toBe("Send 0.4.1 to 2 machines");
     expect(formatSize(12 * 1024 * 1024)).toBe("12.0 MB");
     expect(formatSize(300)).toBe("1 KB");
     expect(auditActionLabel("offer.requested")).toBe("Offer requested");
-    expect(approveBlock({ requestedBy: "Asha@x.in" }, { name: "Asha", email: "asha@x.in" })).toBe("Needs a second admin");
+    expect(approveBlock({ requestedBy: "Asha@x.in" }, { name: "Asha", email: "asha@x.in" })).toBe("Another admin must approve this");
     expect(approveBlock({ requestedBy: "ravi@x.in" }, { name: "Asha", email: "asha@x.in" })).toBeNull();
     expect(approveBlock({ requestedBy: null }, { name: "Asha", email: "asha@x.in" })).toBeNull();
     expect(matchesMachine({ sn: "SN9", name: "Gym A", deviceExtNo: "D-9" }, "gym")).toBe(true);
@@ -188,7 +188,7 @@ describe("App versions page", () => {
     api.fetchOffers.mockImplementation(async (state: string) => ok({ items: state === "pending" ? [offer({ requestedBy: "asha@x.in" })] : [] }));
     render(<AdminMachineApps />);
     expect(await screen.findByTestId("approve-o1")).toBeDisabled();
-    expect(screen.getByTestId("approve-block-o1")).toHaveTextContent("Needs a second admin");
+    expect(screen.getByTestId("approve-block-o1")).toHaveTextContent("Another admin must approve this");
   });
 
   it("lets a second admin approve and reloads", async () => {
@@ -199,7 +199,7 @@ describe("App versions page", () => {
     expect(approve).toBeEnabled();
     await user.click(approve);
     await waitFor(() => expect(api.approveOffer).toHaveBeenCalledWith("o1"));
-    expect(await screen.findByTestId("apps-notice")).toHaveTextContent("approved and sent");
+    expect(await screen.findByTestId("apps-notice")).toHaveTextContent("now being sent");
     expect(api.fetchReleases).toHaveBeenCalledTimes(2);
   });
 
@@ -218,7 +218,7 @@ describe("App versions page", () => {
     api.stopOffer.mockResolvedValue(ok({}));
     const user = userEvent.setup();
     render(<AdminMachineApps />);
-    expect(await screen.findByText(/versions cannot go down/i)).toBeInTheDocument();
+    expect(await screen.findByText(/can't go back to an older version/i)).toBeInTheDocument();
     await user.click(await screen.findByTestId("stop-o2"));
     await user.click(await screen.findByTestId("apps-confirm-confirm"));
     await waitFor(() => expect(api.stopOffer).toHaveBeenCalledWith("o2"));
@@ -299,24 +299,24 @@ describe("Offer dialog", () => {
 
   it("names the machines that cannot be offered yet instead of hiding them", async () => {
     open();
-    expect(await screen.findByTestId("offer-silent")).toHaveTextContent("Can't be offered yet (1)");
+    expect(await screen.findByTestId("offer-silent")).toHaveTextContent("Can't be sent to yet (1)");
     expect(screen.getByTestId("offer-silent-list")).toHaveTextContent("SN2");
   });
 
   it("says why when no machine can be offered", async () => {
     render(<OfferDialog release={release()} fleet={[machine("SN2", { appVersionCode: null })] as never[]} onClose={vi.fn()} onRequested={vi.fn()} />);
-    expect(await screen.findByTestId("offer-no-machines")).toHaveTextContent("No machine can be offered this yet.");
+    expect(await screen.findByTestId("offer-no-machines")).toHaveTextContent("No machine is ready for an update yet.");
     expect(screen.getByTestId("offer-silent")).toBeInTheDocument();
   });
 
   it("filters by name, and counts the ticked machines in the summary", async () => {
     const user = userEvent.setup();
     open();
-    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Offer 0.4.1 to 0 machines");
+    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 to 0 machines");
     await user.type(await screen.findByTestId("offer-search"), "pune");
     expect(screen.queryByTestId("offer-pick-SN1")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("offer-pick-SN3"));
-    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Offer 0.4.1 to 1 machine");
+    expect(screen.getByTestId("offer-summary")).toHaveTextContent("Send 0.4.1 to 1 machine");
   });
 
   it("asks for a machine before sending anything", async () => {

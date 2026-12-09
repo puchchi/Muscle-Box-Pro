@@ -58,7 +58,7 @@ export function ReleaseDialog({ onClose, onCreated }: { onClose: () => void; onC
       open
       onClose={() => !busy && onClose()}
       title="New release"
-      description="Pick the app's .apk. The server reads it and tells you what it found."
+      description="Choose the app file (.apk). We check it and show you the version we found."
       testId="release-dialog"
       footer={
         step.name === "created" ? (
@@ -77,7 +77,7 @@ export function ReleaseDialog({ onClose, onCreated }: { onClose: () => void; onC
               className="rounded-xl cursor-pointer"
               data-testid="button-create-release"
             >
-              {step.name === "creating" ? "Checking the file…" : "Create release"}
+              {step.name === "creating" ? "Checking the file…" : "Add this version"}
             </Button>
           </>
         )
@@ -101,7 +101,7 @@ export function ReleaseDialog({ onClose, onCreated }: { onClose: () => void; onC
           />
           {step.name === "uploaded" && (
             <p className="text-sm text-emerald-200" data-testid="release-uploaded">
-              {step.fileName} uploaded. Press Create release to have it checked.
+              {step.fileName} uploaded. Press Add this version to check it.
             </p>
           )}
         </div>
@@ -128,7 +128,7 @@ export function ReleaseDialog({ onClose, onCreated }: { onClose: () => void; onC
       {step.name === "created" && (
         <div data-testid="release-found">
           <p className="mb-2 text-sm font-semibold text-emerald-200">
-            Release {step.release.versionName} ({step.release.versionCode}) created.
+            Version {step.release.versionName} ({step.release.versionCode}) added.
           </p>
           <Fields>
             <Field label="Version" value={`${step.release.versionName} (${step.release.versionCode})`} />
