@@ -41,6 +41,7 @@ import {
   orderStatsSchema,
   salesStatsSchema,
   deletedSchema,
+  dismissedSchema,
   equipmentLogSchema,
   goodEnvelopeSchema,
   goodsListSchema,
@@ -74,6 +75,7 @@ import {
   restockResultSchema,
   stockSchema,
   summarySchema,
+  unregisteredMachinesSchema,
   uploadCompleteSchema,
   uploadStartSchema,
   voiceDefaultsSaveSchema,
@@ -137,6 +139,10 @@ export async function fetchAllMachines(): Promise<MachineCall<MachineRow[]>> {
     if (result.data.items.length === 0 || rows.length >= result.data.total) return { ok: true, data: rows };
   }
 }
+
+export const fetchUnregisteredMachines = () => call(unregisteredMachinesSchema, "GET", "/machines/unregistered");
+
+export const dismissUnregisteredMachine = (sn: string) => call(dismissedSchema, "DELETE", `/machines/unregistered/${seg(sn)}`);
 
 export const fetchMachine = (sn: string) => call(machineEnvelopeSchema, "GET", `/machines/${seg(sn)}`);
 

@@ -55,6 +55,7 @@ const ENTRIES: Record<string, Entry> = {
   "shop-order": { Component: page(() => import("../AdminShopOrderDetail")), props: (p) => ({ orderId: p.orderId }) },
   statistics: { Component: page(() => import("../AdminMachineStatistics")) },
   voices: { Component: page(() => import("../AdminMachineVoices")) },
+  unregistered: { Component: page(() => import("../AdminMachinesUnregistered")) },
   machine: { Component: page(() => import("../AdminMachineDetail")), props: (p) => ({ sn: p.sn }) },
   "machine-files": { Component: page(() => import("../AdminMachineFiles")), props: (p) => ({ sn: p.sn }) },
 };

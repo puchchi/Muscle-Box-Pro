@@ -39,6 +39,7 @@ export const CONSOLE_ROUTES: readonly ConsoleRoute[] = [
   { id: "shop-order", path: "shop-orders/:orderId", title: "Website order" },
   { id: "statistics", path: "statistics", title: "Reports" },
   { id: "voices", path: "voices", title: "Voice prompts" },
+  { id: "unregistered", path: "unregistered", title: "Unregistered machines" },
   { id: "machine", path: ":sn", title: "Machine" },
   { id: "machine-files", path: ":sn/files", title: "Machine files" },
 ];

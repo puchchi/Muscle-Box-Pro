@@ -228,6 +228,24 @@ export const modelsSchema = z.object({
   items: z.array(z.object({ id: z.string().min(1), name: z.string(), protocol: z.string(), versions: z.string() })),
 });
 
+const optionalText = z.string().nullable().optional().transform((v) => v ?? "");
+
+export const unregisteredMachineSchema = z.object({
+  sn: z.string().min(1),
+  firstSeenAt: instant,
+  lastSeenAt: instant,
+  sightings: count,
+  lastRoute: optionalText,
+  sourceIp: optionalText,
+  userAgent: optionalText,
+});
+
+export const unregisteredMachinesSchema = z.object({ items: z.array(unregisteredMachineSchema), total: count });
+
+export const dismissedSchema = z.object({ dismissed: z.literal(true) });
+
+export type UnregisteredMachine = z.infer<typeof unregisteredMachineSchema>;
+
 export const materialSchema = z.object({
   materialId: z.string().min(1),
   no: z.string(),

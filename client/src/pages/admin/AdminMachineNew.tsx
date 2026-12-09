@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createMachine, fetchModels } from "@/lib/adminMachineApi";
 import type { MachineCreateInput } from "@shared/admin/machines";
 import type { MachineModel } from "@shared/admin/machinesSchema";
@@ -28,6 +28,7 @@ export default function AdminMachineNew() {
 
 function NewMachine({ session }: { session: MachineViewer }) {
   const router = useRouter();
+  const fixedSn = useSearchParams()?.get("sn")?.trim() || undefined;
   const [models, setModels] = useState<MachineModel[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
 
@@ -62,6 +63,7 @@ function NewMachine({ session }: { session: MachineViewer }) {
               machine={null}
               models={models}
               submitLabel="Add machine"
+              fixedSn={fixedSn}
               onCancel={() => router.push(consoleHref(session.role))}
               onSubmit={async (input) => {
                 const result = await createMachine(input as MachineCreateInput);

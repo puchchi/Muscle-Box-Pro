@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, CupSoda, KeyRound, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { fetchMachines, fetchMachineSummary, fetchModels } from "@/lib/adminMachineApi";
+import { fetchMachines, fetchMachineSummary, fetchModels, fetchUnregisteredMachines } from "@/lib/adminMachineApi";
 import type { MachineListFilters } from "@shared/admin/machines";
 import type { OwnerState } from "@shared/admin/ownership";
 import type { AppVersionCount, MachineModel, MachineRow, MachineSummary, UpdateState } from "@shared/admin/machinesSchema";
@@ -228,6 +228,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
                 Set factory PIN
               </Button>
             )}
+            {session.role === "admin" && <UnregisteredLink />}
             {addButton}
           </span>
         }
@@ -527,6 +528,25 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
         </>
       )}
     </MachinesShell>
+  );
+}
+
+function UnregisteredLink() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    fetchUnregisteredMachines().then((result) => setCount(result.ok ? result.data.total : null));
+  }, []);
+  return (
+    <Button asChild variant="outline" className="rounded-xl" data-testid="link-unregistered">
+      <ConsoleLink href="/unregistered">
+        Unregistered
+        {count ? (
+          <span className="rounded-full bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-primary" data-testid="unregistered-count">
+            {count}
+          </span>
+        ) : null}
+      </ConsoleLink>
+    </Button>
   );
 }
 

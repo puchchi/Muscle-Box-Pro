@@ -61,10 +61,10 @@ export function settingAccess(can: (p: Permission) => boolean): SettingAccess {
 
 const groupOf = (field: string) => GROUPS.find((g) => (SETTING_FIELDS[g] as ReadonlyArray<string>).includes(field));
 
-function valuesOf(machine: Machine | null, models: MachineModel[]): Values {
+function valuesOf(machine: Machine | null, models: MachineModel[], sn = ""): Values {
   if (!machine) {
     return {
-      sn: "",
+      sn,
       modelId: models[0]?.id ?? "",
       deviceExtNo: "",
       name: "",
@@ -184,8 +184,10 @@ export function MachineForm({
   skipPaymentBackupAt = null,
   access = FULL_ACCESS,
   sectioned = false,
+  fixedSn,
 }: {
   sectioned?: boolean;
+  fixedSn?: string;
   machine: Machine | null;
   models: MachineModel[];
   skipPaymentBackupAt?: string | null;
@@ -195,7 +197,7 @@ export function MachineForm({
   submitLabel: string;
 }) {
   const adding = machine === null;
-  const [values, setValues] = useState<Values>(() => valuesOf(machine, models));
+  const [values, setValues] = useState<Values>(() => valuesOf(machine, models, fixedSn));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -241,9 +243,9 @@ export function MachineForm({
           label="Machine ID (SN)"
           htmlFor="sn"
           error={errors.sn}
-          hint={adding ? "As shown on the machine. Can't be changed later." : undefined}
+          hint={adding ? (fixedSn ? "From the unregistered list. Can't be changed." : "As shown on the machine. Can't be changed later.") : undefined}
         >
-          <TextInput id="sn" value={values.sn} onChange={set("sn")} disabled={!adding} mono />
+          <TextInput id="sn" value={values.sn} onChange={set("sn")} disabled={!adding || Boolean(fixedSn)} mono />
         </FormRow>
         <FormRow
           label="Model"

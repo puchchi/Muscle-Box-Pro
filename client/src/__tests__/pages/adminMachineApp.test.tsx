@@ -10,6 +10,7 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchMachines: mockFetchMachines,
   fetchMachineSummary: vi.fn(async () => ({ ok: true, data: { machines: 3, online: 2, offline: 1, faulty: 0, lowStock: 0, restartPending: 0 } })),
   fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  fetchUnregisteredMachines: vi.fn(async () => ({ ok: true, data: { items: [], total: 0 } })),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({

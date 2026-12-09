@@ -2,11 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { adminViewer, type MachineViewer, type Permission } from "@shared/admin/viewerSchema";
 
-const api = vi.hoisted(() => ({ fetchMachines: vi.fn(), fetchMachineSummary: vi.fn(), viewer: { current: null as MachineViewer | null } }));
+const api = vi.hoisted(() => ({
+  fetchMachines: vi.fn(),
+  fetchMachineSummary: vi.fn(),
+  fetchUnregisteredMachines: vi.fn(),
+  viewer: { current: null as MachineViewer | null },
+}));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchMachines: api.fetchMachines,
   fetchMachineSummary: api.fetchMachineSummary,
   fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  fetchUnregisteredMachines: api.fetchUnregisteredMachines,
   fetchMachine: vi.fn(async () => ({ ok: true, data: { machine: { sn: "GS805TEST02", name: "Protein Shake machine", lastSeenAt: null } } })),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -56,7 +62,10 @@ const open = (viewer: MachineViewer, machines: number) => {
   return render(<AdminMachines />);
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.fetchUnregisteredMachines.mockResolvedValue({ ok: true, data: { items: [], total: 0 } });
+});
 
 describe("a single machine", () => {
   it("is shown to a partner as a card with its status, stock and today's sales", async () => {
@@ -123,5 +132,25 @@ describe("a single machine", () => {
     open(adminViewer("Ops", "o@x.in"), 1);
     expect(await screen.findByTestId("row-machine-GS805TEST02")).toBeInTheDocument();
     expect(screen.queryByTestId("machine-hero")).not.toBeInTheDocument();
+  });
+
+  it("links an admin to the unregistered machines, with how many there are", async () => {
+    api.fetchUnregisteredMachines.mockResolvedValue({ ok: true, data: { items: [], total: 2 } });
+    open(adminViewer("Ops", "o@x.in"), 1);
+    expect(await screen.findByTestId("unregistered-count")).toHaveTextContent("2");
+    expect(screen.getByTestId("link-unregistered")).toHaveAttribute("href", "/admin-machines-dashboard/unregistered");
+  });
+
+  it("shows no count when none are waiting", async () => {
+    open(adminViewer("Ops", "o@x.in"), 1);
+    await screen.findByTestId("link-unregistered");
+    expect(screen.queryByTestId("unregistered-count")).not.toBeInTheDocument();
+  });
+
+  it("does not ask a partner for them", async () => {
+    open(partner(["machines.list.view"]), 1);
+    await screen.findByTestId("machine-hero");
+    expect(screen.queryByTestId("link-unregistered")).not.toBeInTheDocument();
+    expect(api.fetchUnregisteredMachines).not.toHaveBeenCalled();
   });
 });
