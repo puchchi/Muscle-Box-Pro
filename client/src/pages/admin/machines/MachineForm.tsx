@@ -261,7 +261,7 @@ export function MachineForm({
         </FormRow>
         {shown("machineNumber") && (
           <FormRow label="Machine Number" htmlFor="deviceExtNo" error={errors.deviceExtNo}>
-            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} placeholder="E01904" disabled={locked("machineNumber")} />
+            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} placeholder="MBP-000-00" disabled={locked("machineNumber")} />
           </FormRow>
         )}
         {shown("name") && (
