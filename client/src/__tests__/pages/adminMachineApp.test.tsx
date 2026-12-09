@@ -10,6 +10,9 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchMachines: mockFetchMachines,
   fetchMachineSummary: vi.fn(async () => ({ ok: true, data: { machines: 3, online: 2, offline: 1, faulty: 0, lowStock: 0, restartPending: 0 } })),
   fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  fetchBackups: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  fetchBackup: vi.fn(),
+  updateMachine: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
@@ -30,6 +33,7 @@ vi.mock("next/link", () => ({
 import { machineListSchema, machineSchema } from "@shared/admin/machinesSchema";
 import AdminMachines from "@/pages/admin/AdminMachines";
 import { AppPanel } from "@/pages/admin/machines/AppPanel";
+import { MachineSettingsTab } from "@/pages/admin/machines/MachineSettingsTab";
 import { appVersionLabel, isStaleReport, seesApp } from "@/pages/admin/machines/appRules";
 
 const viewer = (role: MachineViewer["role"], can: Permission[]): MachineViewer => ({
@@ -142,6 +146,26 @@ describe("app rules", () => {
     expect(isStaleReport("2026-12-05T09:58:00Z", now)).toBe(false);
     expect(isStaleReport("2026-12-05T09:50:00Z", now)).toBe(true);
     expect(isStaleReport(null, now)).toBe(true);
+  });
+});
+
+describe("App version in the machine's settings", () => {
+  const settings = (machine: ReturnType<typeof fullMachine>) =>
+    render(<MachineSettingsTab machine={machine} models={[]} online onReload={async () => machine} onSaved={() => undefined} />);
+
+  it("shows the version among the machine facts", () => {
+    settings(fullMachine(appRow("SN1")));
+    expect(screen.getByTestId("fact-app-version")).toHaveTextContent("0.4.1 (4)");
+  });
+
+  it("says when the machine has not reported one", () => {
+    settings(fullMachine(unreported("SN1")));
+    expect(screen.getByTestId("fact-app-version")).toHaveTextContent("Not reported yet");
+  });
+
+  it("shows nothing about the app to a caller who is not an admin", () => {
+    settings(fullMachine({}));
+    expect(screen.queryByTestId("fact-app-version")).not.toBeInTheDocument();
   });
 });
 
