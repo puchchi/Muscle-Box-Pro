@@ -22,7 +22,7 @@ export const operatorSchema = z.object({
   franchiseName: z.string().nullable().optional().transform((v) => v ?? null),
   machines: z.array(z.string()).optional().transform((v) => v ?? []),
   createdBy: z
-    .object({ kind: z.enum(["admin", "franchise"]), email: z.string().optional() })
+    .object({ kind: z.enum(["admin", "franchise", "partner"]), email: z.string().optional() })
     .nullable()
     .optional()
     .transform((v) => v ?? null),
