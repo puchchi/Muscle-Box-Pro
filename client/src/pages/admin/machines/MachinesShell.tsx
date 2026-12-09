@@ -389,12 +389,12 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
         <main
           id="main-content"
           tabIndex={-1}
-          className={bare ? "contents" : "focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"}
+          className={bare ? "contents" : "focus:outline-none mx-auto max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"}
         >
           {allowed ? children : <NoAccess />}
         </main>
         {!bare && (
-          <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+          <footer className="mx-auto max-w-[90rem] px-4 pb-8 sm:px-6 lg:px-8">
             {session.role === "admin" && (
               <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
                 API: {apiBaseUrl("machineAdmin") ?? "not configured"}

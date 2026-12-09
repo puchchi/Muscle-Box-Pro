@@ -636,7 +636,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function MachineHero({ row, summary, showSales, session }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean; session: MachineViewer }) {
   const low = row.stockStatus === "lack";
   return (
-    <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-5 sm:p-6" data-testid="machine-hero">
+    <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid="machine-hero">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-display text-xl font-black tracking-tight text-foreground">{row.name || row.deviceExtNo || row.sn}</h2>
@@ -649,7 +649,7 @@ function MachineHero({ row, summary, showSales, session }: { row: MachineRow; su
           </div>
         </div>
       </div>
-      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Fact label="Last seen">
           <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>
             {timeAgo(row.lastSeenAt)}
