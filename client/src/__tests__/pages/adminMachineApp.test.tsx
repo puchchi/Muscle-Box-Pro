@@ -154,6 +154,7 @@ describe("App panel on the machine page", () => {
   it("says a machine that never reported has not", () => {
     render(<AppPanel machine={fullMachine(unreported("SN1"))} online />);
     expect(screen.getByTestId("app-not-reported")).toBeInTheDocument();
+    expect(screen.getByTestId("app-version")).toHaveTextContent("Not reported yet");
   });
 
   it("shows version, build, update state and the vendor apps by their friendly names", () => {

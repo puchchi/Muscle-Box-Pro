@@ -29,8 +29,11 @@ export function AppPanel({ machine, online }: { machine: Machine; online: boolea
   if (machine.appVersionCode === null) {
     return (
       <Card title="App" testId="card-machine-app">
-        <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5" data-testid="app-not-reported">
-          This machine has not reported its app yet. It still runs an older app or the vendor app.
+        <Fields>
+          <Field label="Version" value="Not reported yet" testId="app-version" />
+        </Fields>
+        <p className="border-t border-border/70 px-4 py-3 text-sm text-muted-foreground sm:px-5" data-testid="app-not-reported">
+          This machine still runs an older app or the vendor app, which don&apos;t report a version.
         </p>
       </Card>
     );
