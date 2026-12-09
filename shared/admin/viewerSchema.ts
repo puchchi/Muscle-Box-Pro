@@ -157,6 +157,12 @@ export const adminViewer = (name: string, email: string): MachineViewer => ({
 export const roleLabelOf = (viewer: Pick<MachineViewer, "role" | "partnerType">): string =>
   viewer.role === "partner" && viewer.partnerType ? PARTNER_TYPE_LABEL[viewer.partnerType] : ROLE_LABEL[viewer.role];
 
+// Under the name in the account menu, where a bare "Office" reads as a place rather than who you are.
+export const roleTitleOf = (viewer: Pick<MachineViewer, "role" | "partnerType">): string => {
+  if (viewer.role === "partner" && viewer.partnerType) return `${PARTNER_TYPE_LABEL[viewer.partnerType]} partner`;
+  return viewer.role === "franchise" ? "Franchise owner" : ROLE_LABEL[viewer.role];
+};
+
 export const ROLE_LABEL: Record<ViewerRole, string> = {
   admin: "MBP team",
   franchise: "Franchise",

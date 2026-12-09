@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { apiBaseUrl } from "@/lib/apiClient";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ROLE_LABEL, adminViewer, roleLabelOf, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
+import { ROLE_LABEL, adminViewer, roleLabelOf, roleTitleOf, type MachineViewer, type Permission, type ViewerRole } from "@shared/admin/viewerSchema";
 import { useNewFeedbackCount } from "./newFeedbackCount";
 import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
@@ -305,7 +305,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
   const [menuOpen, setMenuOpen] = useState(false);
   const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));
   const crumbItem = crumbGroup?.items.find((item) => item.id === section);
-  const roleLabel = session.role === "admin" ? null : roleLabelOf(session);
+  const roleLabel = session.role === "admin" ? null : roleTitleOf(session);
   const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${roleLabelOf(session)} console`;
 
   useEffect(() => {

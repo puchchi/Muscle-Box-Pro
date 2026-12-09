@@ -7,7 +7,7 @@ vi.mock("@/lib/partnersApi", () => api);
 
 import { PartnerFeaturesTab, featuresToSend, sameFeatures } from "@/pages/admin/partners/PartnerFeaturesTab";
 import { tabsFor } from "@/pages/admin/AdminPartnerDetail";
-import { adminViewer, roleLabelOf, viewerSchema } from "@shared/admin/viewerSchema";
+import { adminViewer, roleLabelOf, roleTitleOf, viewerSchema } from "@shared/admin/viewerSchema";
 import { partner } from "@/test/partnerFixture";
 
 const catalog = {
@@ -101,6 +101,10 @@ describe("wording by partner type", () => {
     expect(roleLabelOf({ role: "partner", partnerType: null })).toBe("Partner");
     expect(roleLabelOf({ role: "franchise", partnerType: null })).toBe("Franchise");
     expect(roleLabelOf(adminViewer("A", "a@x.in"))).toBe("MBP team");
+    expect(roleTitleOf({ role: "partner", partnerType: "office" })).toBe("Office partner");
+    expect(roleTitleOf({ role: "partner", partnerType: "wellness_center" })).toBe("Wellness center partner");
+    expect(roleTitleOf({ role: "partner", partnerType: null })).toBe("Partner");
+    expect(roleTitleOf({ role: "franchise", partnerType: null })).toBe("Franchise owner");
     expect(viewerSchema.parse({ ...base, role: "partner", partnerType: "mall", can: [] }).partnerType).toBe("mall");
     expect(viewerSchema.parse({ ...base, role: "partner", partnerType: "kiosk", can: [] }).partnerType).toBeNull();
   });
