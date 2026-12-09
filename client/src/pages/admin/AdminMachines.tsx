@@ -159,7 +159,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
 
   useEffect(() => {
     if (!showApp) return;
-    Promise.all([fetchMachines({ gsEnabled: "yes" }, 1, 1), fetchMachines({ updateState: "failed" }, 1, 1)]).then(([gs, failed]) => {
+    Promise.all([fetchMachines({ gsEnabled: "yes" }, 1, 10), fetchMachines({ updateState: "failed" }, 1, 10)]).then(([gs, failed]) => {
       setAppFlags({ gs: gs.ok ? gs.data.total : 0, failed: failed.ok ? failed.data.total : 0 });
     });
   }, [showApp]);

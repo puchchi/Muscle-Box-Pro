@@ -13,7 +13,7 @@ import { skipPaymentOn } from "./backupRules";
 import { AppPanel } from "./AppPanel";
 
 async function skipPaymentBackupAt(sn: string): Promise<string | null> {
-  const list = await fetchBackups(sn, 1, 1);
+  const list = await fetchBackups(sn, 1, 10);
   const latest = list.ok ? list.data.items[0] : undefined;
   if (!latest) return null;
   const backup = await fetchBackup(sn, latest.id);
