@@ -109,7 +109,7 @@ describe("Operators page", () => {
     expect(row).toHaveTextContent("Ravi");
     expect(row).toHaveTextContent("op_pune_01");
     expect(row).toHaveTextContent("ravi@x.in");
-    expect(row).toHaveTextContent("Never");
+    expect(row).toHaveTextContent("Not yet");
     expect(within(row).getByTestId("operator-status-op_pune_01")).toHaveTextContent("Active");
     expect(await within(row).findAllByText("101")).toHaveLength(2);
     expect(screen.queryByText("Franchise")).not.toBeInTheDocument();
@@ -121,6 +121,27 @@ describe("Operators page", () => {
     api.fetchOperators.mockResolvedValue({ ok: true, data: [{ ...ravi, email: null }] });
     render(<AdminMachineOperators />);
     expect(await screen.findByTestId("row-operator-op_pune_01")).toHaveTextContent("op_pune_01");
+  });
+
+  it("puts email and mobile on one line and says when they last signed in", async () => {
+    viewerRef.current = viewer("franchise", ["operators.view"]);
+    const lastLoginAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+    api.fetchOperators.mockResolvedValue({ ok: true, data: [{ ...ravi, phone: "98200 00000", lastLoginAt }] });
+    render(<AdminMachineOperators />);
+    const row = await screen.findByTestId("row-operator-op_pune_01");
+    expect(row).toHaveTextContent("ravi@x.in · 98200 00000");
+    expect(row).toHaveTextContent("3 h ago");
+  });
+
+  it("invites you to add the first operator, but only if you can", async () => {
+    viewerRef.current = viewer("franchise", ["operators.view", "operators.edit"]);
+    api.fetchOperators.mockResolvedValue({ ok: true, data: [] });
+    const { unmount } = render(<AdminMachineOperators />);
+    expect(await screen.findByText("No operators yet. Add one so someone can refill your machines.")).toBeInTheDocument();
+    unmount();
+    viewerRef.current = viewer("franchise", ["operators.view"]);
+    render(<AdminMachineOperators />);
+    expect(await screen.findByText("No operators yet.")).toBeInTheDocument();
   });
 
   it("hides every change for a viewer who may only look", async () => {
