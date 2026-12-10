@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   stopOffer: vi.fn(),
   requestOffer: vi.fn(),
   renameRelease: vi.fn(),
+  deleteRelease: vi.fn(),
   createRelease: vi.fn(),
   uploadApk: vi.fn(),
   fetchAllMachines: vi.fn(),
@@ -414,6 +415,49 @@ describe("App names", () => {
     render(<AdminMachineApps />);
     await screen.findByTestId("row-release-4");
     expect(screen.queryByTestId("rename-release-4")).not.toBeInTheDocument();
+  });
+});
+
+describe("Deleting a release", () => {
+  it("asks first, then deletes it and reloads", async () => {
+    api.deleteRelease.mockResolvedValue(ok({ deleted: true }));
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("delete-release-4"));
+    expect(api.deleteRelease).not.toHaveBeenCalled();
+    expect(await screen.findByText("Delete 0.4.1 (4)?")).toBeInTheDocument();
+    await user.click(screen.getByTestId("delete-confirm-confirm"));
+    await waitFor(() => expect(api.deleteRelease).toHaveBeenCalledWith(4));
+    expect(await screen.findByTestId("apps-notice")).toHaveTextContent("0.4.1 (4) deleted.");
+    expect(api.fetchReleases).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the server's sentence when it refuses", async () => {
+    api.deleteRelease.mockResolvedValue({
+      ok: false,
+      error: { code: "conflict", message: "Conflict.", fieldErrors: { release: "A machine is running this version, or is downloading or installing it." } },
+      issues: [],
+    });
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("delete-release-4"));
+    await user.click(await screen.findByTestId("delete-confirm-confirm"));
+    expect(await screen.findByTestId("apps-error")).toHaveTextContent("A machine is running this version");
+  });
+
+  it("does nothing when cancelled", async () => {
+    const user = userEvent.setup();
+    render(<AdminMachineApps />);
+    await user.click(await screen.findByTestId("delete-release-4"));
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(api.deleteRelease).not.toHaveBeenCalled();
+  });
+
+  it("is not offered to a view-only admin", async () => {
+    api.viewer.current = viewer(VIEW);
+    render(<AdminMachineApps />);
+    await screen.findByTestId("row-release-4");
+    expect(screen.queryByTestId("delete-release-4")).not.toBeInTheDocument();
   });
 });
 

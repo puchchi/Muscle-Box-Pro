@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { machineCall, queryString, type MachineCall } from "./adminMachineApi";
-import { uploadStartSchema } from "@shared/admin/machinesSchema";
+import { deletedSchema, uploadStartSchema } from "@shared/admin/machinesSchema";
 import {
   auditSchema,
   offerEnvelopeSchema,
@@ -19,6 +19,9 @@ export const createRelease = (uploadId: string) => machineCall(releaseEnvelopeSc
 
 export const renameRelease = (versionCode: number, appName: string) =>
   machineCall(releaseEnvelopeSchema, "PATCH", `/apps/releases/${versionCode}`, { appName });
+
+export const deleteRelease = (versionCode: number) =>
+  machineCall(deletedSchema, "DELETE", `/apps/releases/${versionCode}`);
 
 export const fetchOffers = (state: "pending" | "active" | "closed") =>
   machineCall(offersSchema, "GET", `/apps/offers${queryString({ state })}`);

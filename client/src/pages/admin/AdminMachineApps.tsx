@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   approveOffer,
+  deleteRelease,
   fetchAudit,
   fetchOffers,
   fetchReleases,
@@ -94,6 +95,7 @@ function Apps({ session }: { session: MachineViewer }) {
   const [creating, setCreating] = useState(false);
   const [offering, setOffering] = useState<Release | null>(null);
   const [renaming, setRenaming] = useState<Release | null>(null);
+  const [deleting, setDeleting] = useState<Release | null>(null);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const names = useMemo(() => releaseNames(releases), [releases]);
@@ -149,6 +151,19 @@ function Apps({ session }: { session: MachineViewer }) {
       stop: `Stopped. ${version} is no longer being sent.`,
     }[kind];
     setNotice(done);
+    await load();
+  }
+
+  async function removeRelease() {
+    if (!deleting) return;
+    setBusy(String(deleting.versionCode));
+    setNotice(null);
+    const result = await deleteRelease(deleting.versionCode);
+    setBusy(null);
+    const label = appVersionLabel(deleting.versionName, deleting.versionCode);
+    setDeleting(null);
+    if (!result.ok) return setProblem({ message: result.error.fieldErrors?.release ?? result.error.message, issues: result.issues });
+    setNotice(`${label} deleted.`);
     await load();
   }
 
@@ -236,6 +251,14 @@ function Apps({ session }: { session: MachineViewer }) {
                         data-testid={`rename-release-${release.versionCode}`}
                       >
                         App name
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(release)}
+                        className="ml-3 whitespace-nowrap text-xs font-semibold text-rose-300 hover:underline cursor-pointer"
+                        data-testid={`delete-release-${release.versionCode}`}
+                      >
+                        Delete
                       </button>
                     </Cell>
                   )}
@@ -415,6 +438,17 @@ function Apps({ session }: { session: MachineViewer }) {
           }}
         />
       )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting ? appVersionLabel(deleting.versionName, deleting.versionCode) : ""}?`}
+        message="The file is removed and can't be restored. Machines that already run it are not affected."
+        confirmLabel="Delete"
+        danger
+        busy={busy !== null}
+        onConfirm={() => void removeRelease()}
+        onClose={() => setDeleting(null)}
+        testId="delete-confirm"
+      />
       {renaming && (
         <AppNameDialog
           release={renaming}
