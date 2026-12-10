@@ -17,7 +17,8 @@ anything that touches payments, security, refunds, customer data or every machin
 | Settings | Hot and cold water limits | Change |
 | Settings | Enable or disable a machine | Change |
 | Settings | Machine number, model, hardware, first and last seen | View |
-| Settings | QR payment and free vend | View |
+| Settings | QR payment | View |
+| Settings | Free vend (you confirm before it is turned on) | Change |
 | Owner | Current owner and history | View |
 | Owner | Moving a machine to another gym or franchise | MBP |
 | Goods | List or unlist a drink, add goods, set machine price, sort order | Change |

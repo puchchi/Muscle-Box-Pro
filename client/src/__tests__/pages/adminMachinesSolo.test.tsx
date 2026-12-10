@@ -93,7 +93,7 @@ describe("a single machine", () => {
     open(partner(["machines.list.view", "stock.view", "machineGoods.view", "settings.facts.view", "owner.view"]), 1);
     await screen.findByTestId("stock-tab");
     const labels = screen.getAllByRole("tab").map((tab) => tab.textContent);
-    expect(labels).toEqual(["Stock", "Drinks and prices", "Settings", "Owner"]);
+    expect(labels).toEqual(["Stock", "Drinks", "Settings", "Owner"]);
     fireEvent.click(screen.getByTestId("workspace-tab-settings"));
     expect(await screen.findByTestId("settings-tab")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("workspace-tab-owner"));

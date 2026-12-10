@@ -14,7 +14,7 @@ only the machines you assign to them.
 
 | An operator can | An operator cannot |
 | --- | --- |
-| See their machines, status and stock | See sales, orders or statistics |
+| See their machines, status and stock | See sales, orders or reports |
 | Restock canisters and see restock history | See customer details or feedback |
 | Run cleaning, door, lock, water and restart commands | Change prices or the menu, apart from unlisting a drink that isn't working |
 | Watch a machine's live status | Change the operator PIN or payment settings |

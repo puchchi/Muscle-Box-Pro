@@ -63,7 +63,8 @@ export function MachineStockTab({ sn }: { sn: string }) {
   const can = useCan();
   const canRestock = can("stock.restock.edit");
   const canHistory = can("stock.history.view");
-  const showCapacity = useViewer().role !== "partner";
+  const role = useViewer().role;
+  const showCapacity = role !== "partner" && role !== "franchise";
   const [slots, setSlots] = useState<StockSlot[]>([]);
   const [adds, setAdds] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});

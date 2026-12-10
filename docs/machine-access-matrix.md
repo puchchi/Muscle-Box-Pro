@@ -58,11 +58,12 @@ franchises, or every machine at once.
 | Cold water max and min       | 1 to 25 °C                                  | x   |     | v   |
 | Enabled                      | A disabled machine refuses service          | x   |     | x   |
 | QR payment                   | UPI QR payment on the machine               | v   |     |     |
-| Free vend                    | Drinks are free, recorded as free orders    | v   |     |     |
+| Free vend                    | Drinks are free, recorded as free orders    | x   |     |     |
 
 
-Operators can turn a broken machine off. QR payment and free vend stay with admins, because
-they decide whether the machine takes money.
+Operators can turn a broken machine off. QR payment stays with admins, because it decides how the
+machine takes money. Franchises can turn free vend on and off, and confirm before it takes effect;
+gyms and operators cannot see it.
 
 ## Machine: Owner tab
 

@@ -47,10 +47,10 @@ describe("MachineStockTab", () => {
     expect(screen.getByTestId("new-level-s1")).toHaveTextContent("New level: 1000");
   });
 
-  it("shows a partner no capacity and no fill shortcuts", async () => {
+  it.each(["partner", "franchise"] as const)("shows a %s no capacity and no fill shortcuts", async (role) => {
     mockFetchStock.mockResolvedValue(stock(400));
     render(
-      <ViewerProvider value={{ ...adminViewer("Acme", "p@x.in"), role: "partner" }}>
+      <ViewerProvider value={{ ...adminViewer("Acme", "p@x.in"), role }}>
         <MachineStockTab sn="SN01" />
       </ViewerProvider>,
     );
@@ -61,7 +61,7 @@ describe("MachineStockTab", () => {
     expect(screen.getByTestId("add-s1")).toBeInTheDocument();
   });
 
-  it("scales a partner's level bars to 2500 for powder and 200 for cups", () => {
+  it("scales a partner or franchise owner's level bars to 2500 for powder and 200 for cups", () => {
     expect(barFull({ ...slot, rawType: "powder" } as never, true)).toBe(2500);
     expect(barFull({ ...slot, rawType: "cup", capacity: 500 } as never, true)).toBe(200);
     expect(barFull({ ...slot, rawType: "water" } as never, true)).toBe(1000);
