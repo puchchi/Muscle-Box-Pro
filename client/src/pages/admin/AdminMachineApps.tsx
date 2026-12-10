@@ -235,7 +235,11 @@ function Apps({ session }: { session: MachineViewer }) {
                   </Cell>
                   <Cell>
                     {release.signedBy ? (
-                      <Pill className="bg-emerald-400/15 text-emerald-200">Signed by {release.signedBy}</Pill>
+                      <span title={`Signed by ${release.signedBy}`}>
+                        <Pill className="bg-emerald-400/15 text-emerald-200">
+                          Signed<span className="sr-only"> by {release.signedBy}</span>
+                        </Pill>
+                      </span>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}

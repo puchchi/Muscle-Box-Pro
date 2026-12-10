@@ -154,7 +154,8 @@ describe("App versions page", () => {
     render(<AdminMachineApps />);
     const row = await screen.findByTestId("row-release-4");
     expect(within(row).getByText("0.4.1 (4)")).toBeInTheDocument();
-    expect(within(row).getByText("Signed by MuscleBoxPro")).toBeInTheDocument();
+    expect(within(row).getByText("Signed")).toBeInTheDocument();
+    expect(within(row).getByTitle("Signed by MuscleBoxPro")).toBeInTheDocument();
     expect(within(row).getByText("12.0 MB")).toBeInTheDocument();
     expect(row.textContent).toMatch(/3.*5.*1.*2.*1/);
   });
