@@ -54,7 +54,7 @@ const STOP_EXPLANATION =
 type Confirming = { kind: "reject" | "stop"; offer: Offer } | null;
 
 function AppName({ name }: { name: string | null | undefined }) {
-  return name ? <span className="block text-xs font-normal text-muted-foreground" data-testid="app-name">{name}</span> : null;
+  return name ? <span className="block break-words text-xs font-normal text-muted-foreground" data-testid="app-name">{name}</span> : null;
 }
 
 function Section({ title, note, children, testId }: { title: string; note?: React.ReactNode; children: React.ReactNode; testId: string }) {
@@ -68,16 +68,27 @@ function Section({ title, note, children, testId }: { title: string; note?: Reac
   );
 }
 
+function Num({ n, bad = false }: { n: number; bad?: boolean }) {
+  const tone = n === 0 ? "text-muted-foreground" : bad ? "font-semibold text-rose-300" : "";
+  return (
+    <Cell align="right" className={`tabular-nums ${tone}`}>
+      {n}
+    </Cell>
+  );
+}
+
 function Counts({ counts }: { counts: Offer["counts"] }) {
   return (
     <>
-      <Cell align="right" className="tabular-nums">{counts.onIt}</Cell>
-      <Cell align="right" className="tabular-nums">{counts.downloading}</Cell>
-      <Cell align="right" className="tabular-nums">{counts.waiting}</Cell>
-      <Cell align="right" className={`tabular-nums ${counts.failed > 0 ? "font-semibold text-rose-300" : ""}`}>{counts.failed}</Cell>
+      <Num n={counts.onIt} />
+      <Num n={counts.downloading} />
+      <Num n={counts.waiting} />
+      <Num n={counts.failed} bad />
     </>
   );
 }
+
+const ACTION = "rounded text-xs font-semibold cursor-pointer whitespace-nowrap hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Apps({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("apps.edit");
@@ -213,11 +224,11 @@ function Apps({ session }: { session: MachineViewer }) {
             ) : (
               releases.map((release) => (
                 <tr key={release.versionCode} className="hover:bg-secondary/40 transition-colors" data-testid={`row-release-${release.versionCode}`}>
-                  <Cell>
+                  <Cell className="min-w-[11rem]">
                     <span className="font-semibold">{appVersionLabel(release.versionName, release.versionCode)}</span>
                     <AppName name={release.appName} />
                   </Cell>
-                  <Cell align="right" className="tabular-nums">{formatSize(release.size)}</Cell>
+                  <Cell align="right" className="whitespace-nowrap tabular-nums">{formatSize(release.size)}</Cell>
                   <Cell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatIstStamp(release.uploadedAt)}
                     {release.uploadedBy && <span className="block">{release.uploadedBy}</span>}
@@ -229,37 +240,39 @@ function Apps({ session }: { session: MachineViewer }) {
                       <span className="text-muted-foreground">—</span>
                     )}
                   </Cell>
-                  <Cell align="right" className="tabular-nums">{release.counts.onIt}</Cell>
-                  <Cell align="right" className="tabular-nums">{release.counts.offered}</Cell>
-                  <Cell align="right" className="tabular-nums">{release.counts.downloading}</Cell>
-                  <Cell align="right" className="tabular-nums">{release.counts.waiting}</Cell>
-                  <Cell align="right" className={`tabular-nums ${release.counts.failed > 0 ? "font-semibold text-rose-300" : ""}`}>{release.counts.failed}</Cell>
+                  <Num n={release.counts.onIt} />
+                  <Num n={release.counts.offered} />
+                  <Num n={release.counts.downloading} />
+                  <Num n={release.counts.waiting} />
+                  <Num n={release.counts.failed} bad />
                   {canEdit && (
                     <Cell>
-                      <button
-                        type="button"
-                        onClick={() => setOffering(release)}
-                        className="whitespace-nowrap text-xs font-semibold text-primary hover:underline cursor-pointer"
-                        data-testid={`offer-release-${release.versionCode}`}
-                      >
-                        Send to machines
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRenaming(release)}
-                        className="ml-3 whitespace-nowrap text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
-                        data-testid={`rename-release-${release.versionCode}`}
-                      >
-                        App name
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleting(release)}
-                        className="ml-3 whitespace-nowrap text-xs font-semibold text-rose-300 hover:underline cursor-pointer"
-                        data-testid={`delete-release-${release.versionCode}`}
-                      >
-                        Delete
-                      </button>
+                      <div className="flex flex-col items-start gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setOffering(release)}
+                          className={`${ACTION} text-primary`}
+                          data-testid={`offer-release-${release.versionCode}`}
+                        >
+                          Send to machines
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRenaming(release)}
+                          className={`${ACTION} text-muted-foreground hover:text-foreground`}
+                          data-testid={`rename-release-${release.versionCode}`}
+                        >
+                          App name
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleting(release)}
+                          className={`${ACTION} text-rose-300`}
+                          data-testid={`delete-release-${release.versionCode}`}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </Cell>
                   )}
                 </tr>
