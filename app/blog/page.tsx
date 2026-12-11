@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     title: "Blog | MuscleBoxPro",
     description:
       "Nutrition science, gym business insights, and fitness technology from the MuscleBoxPro team.",
+    images: [{ url: "https://www.muscleboxpro.com/og-image.jpg", width: 1200, height: 800, alt: "MuscleBoxPro blog" }],
   },
 };
 

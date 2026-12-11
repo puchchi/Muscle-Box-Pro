@@ -213,6 +213,7 @@ export function generateMetadata({
         url: `/protein-vending-machine-${citySlug}`,
         title: `Protein Vending Machine for Gyms in ${city.name} | MuscleBoxPro`,
         description: `Install a protein vending machine for gyms in ${city.name}. Automated fresh protein shakes in 60 seconds, zero upfront cost, passive revenue for fitness centres.`,
+        images: [{ url: "https://www.muscleboxpro.com/og-image.jpg", width: 1200, height: 800, alt: `Protein vending machine for gyms in ${city.name}` }],
       },
     };
   });
