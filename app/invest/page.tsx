@@ -4,7 +4,7 @@ import Invest from "@/pages/Invest";
 export const metadata: Metadata = {
   title: "Invest in MuscleBoxPro | BlendBox Innovations LLP",
   description:
-    "Join us in reshaping post-workout nutrition. MuscleBoxPro is India's first automated protein shake vending platform for gyms. Explore our investment opportunity.",
+    "Join us in reshaping post-workout nutrition. MuscleBoxPro is India's first automated protein shake vending platform for gyms. See the opportunity.",
   alternates: { canonical: "/invest" },
   openGraph: {
     type: "website",

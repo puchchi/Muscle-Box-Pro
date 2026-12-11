@@ -7,9 +7,9 @@ import VsProteinShakeBar from "@/pages/VsProteinShakeBar";
                        gym nutrition revenue india, protein vending machine india 2026
    ─────────────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: "Protein Shake Vending Machine vs. Protein Shake Bar (2026) | MuscleBoxPro",
+  title: "Vending Machine vs. Protein Shake Bar (2026) | MuscleBoxPro",
   description:
-    "Protein shake bar vs vending machine for your gym: a detailed 2026 comparison across upfront cost, staff, hygiene, 24/7 availability, and revenue. See which model wins for Indian gym owners.",
+    "Protein shake bar vs vending machine for your gym: a 2026 comparison of upfront cost, staff, hygiene, 24/7 availability and revenue for Indian gym owners.",
   alternates: { canonical: "/vs/protein-shake-bar" },
   openGraph: {
     type: "article",

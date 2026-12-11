@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BlogGymRetention from "@/pages/BlogGymRetention";
 
 export const metadata: Metadata = {
-  title: "Gym Member Retention: The Role of On-Site Nutrition | MuscleBoxPro",
+  title: "Gym Member Retention and On-Site Nutrition | MuscleBoxPro",
   description:
     "Discover how on-site protein nutrition reduces gym member churn in India. Data-backed strategies to improve retention through post-workout convenience.",
   alternates: { canonical: "/blog/gym-member-retention" },

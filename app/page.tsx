@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import Home from "@/pages/Home";
 
 export const metadata: Metadata = {
-  title:
-    "Protein Shake Vending Machine for Gyms | Automated Protein Shake Blend Machine | MuscleBoxPro",
+  title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
   description:
-    "MuscleBoxPro is a smart protein shake vending machine for gyms. Install a Muscle Box Pro at your fitness centre. Serve fresh protein blends in 60 seconds and generate passive revenue with zero staff or maintenance.",
+    "Smart protein shake vending machine for gyms. Serve fresh protein blends in 60 seconds and earn passive revenue with zero staff or maintenance.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
-    title:
-      "Protein Shake Vending Machine for Gyms | Automated Protein Shake Blend Machine | MuscleBoxPro",
+    title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
     description:
       "Discover MuscleBoxPro, the premium protein shake vending machine designed to boost gym revenue with zero maintenance and high-resolution advertising displays.",
     images: [
@@ -23,8 +21,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Protein Shake Vending Machine for Gyms | Automated Protein Shake Blend Machine | MuscleBoxPro",
+    title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
     description:
       "Serve fresh protein shakes automatically and create passive gym revenue with MuscleBoxPro.",
     images: ["/og-image.jpg"],

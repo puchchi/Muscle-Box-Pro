@@ -204,7 +204,7 @@ export function generateMetadata({
     }
     return {
       title: `Protein Vending Machine for Gyms in ${city.name} | MuscleBoxPro`,
-      description: `Install a protein vending machine for gyms in ${city.name}. Automated fresh protein shakes in 60 seconds, zero upfront cost, passive revenue for fitness centres across ${city.neighborhoods.slice(0, 3).join(", ")} and more.`,
+      description: `Protein vending machine for gyms in ${city.name}: fresh shakes in 60 seconds, zero upfront cost, passive revenue across ${city.neighborhoods.slice(0, 2).join(", ")} and more.`,
       alternates: {
         canonical: `/protein-vending-machine-${citySlug}`,
       },

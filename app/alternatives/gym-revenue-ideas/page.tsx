@@ -8,9 +8,9 @@ import GymRevenueIdeas from "@/pages/GymRevenueIdeas";
                        gym passive revenue ideas india
    ─────────────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: "7 Ways Indian Gyms Generate Passive Revenue, Ranked by ROI (2026) | MuscleBoxPro",
+  title: "7 Gym Passive Income Ideas in India (2026) | MuscleBoxPro",
   description:
-    "Gym passive income India: 7 revenue ideas for Indian gym owners ranked by ROI. Protein vending machines, merchandise, locker rentals, PT upsells, spa, parking, and sponsorships, with honest investment and monthly revenue estimates.",
+    "7 passive revenue ideas for Indian gym owners ranked by ROI: protein vending, locker rentals, PT upsells and more, with realistic monthly estimates.",
   alternates: { canonical: "/alternatives/gym-revenue-ideas" },
   openGraph: {
     type: "article",

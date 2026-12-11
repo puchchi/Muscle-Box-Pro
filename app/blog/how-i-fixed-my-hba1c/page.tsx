@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import BlogHba1c from "@/pages/BlogHba1c";
 
 export const metadata: Metadata = {
-  title: "How I Dropped My HbA1C from 6.1 to 5.2: A Real Data Story | MuscleBoxPro",
+  title: "How I Cut My HbA1C from 6.1 to 5.2 | MuscleBoxPro",
   description:
-    "A borderline pre-diabetic shares 18 months of real lab reports, 14 days of continuous glucose data, and 12 dietary findings that reversed early diabetes without medication.",
+    "A borderline pre-diabetic shares 18 months of lab reports, 14 days of continuous glucose data and 12 dietary findings that reversed early diabetes.",
   alternates: { canonical: "/blog/how-i-fixed-my-hba1c" },
   openGraph: {
     type: "article",

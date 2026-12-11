@@ -8,9 +8,9 @@ import VsSupplementCounter from "@/pages/VsSupplementCounter";
                        gym inventory management india
    ─────────────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: "Vending Machine vs. Supplement Counter: ROI Analysis for Gym Owners India (2026) | MuscleBoxPro",
+  title: "Vending Machine vs. Supplement Counter (2026) | MuscleBoxPro",
   description:
-    "Gym supplement counter vs vending machine India: honest ROI analysis. Compare capital required, inventory risk, theft, staff cost, and monthly net income for Indian gym owners in 2026.",
+    "Gym supplement counter vs vending machine in India: honest ROI analysis of capital, inventory risk, theft, staff cost and monthly net income in 2026.",
   alternates: { canonical: "/vs/supplement-counter" },
   openGraph: {
     type: "article",
