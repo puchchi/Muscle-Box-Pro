@@ -4,7 +4,7 @@ import RefundCancellation from "@/pages/RefundCancellation";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy | MuscleBoxPro",
   description:
-    "Understand MuscleBoxPro refund and cancellation terms, timelines, and support process.",
+    "MuscleBoxPro refund and cancellation policy: eligible cases, the 24-hour request window, verification and 3–5 business day processing.",
   alternates: { canonical: "/refund-cancellation" },
   openGraph: {
     type: "article",

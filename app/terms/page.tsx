@@ -4,7 +4,7 @@ import Terms from "@/pages/Terms";
 export const metadata: Metadata = {
   title: "Terms & Conditions | MuscleBoxPro",
   description:
-    "Read the official terms and conditions for using MuscleBoxPro services and platform features.",
+    "Terms and conditions for using MuscleBoxPro vending machines: payments, product preparation, allergies, service availability and governing law.",
   alternates: { canonical: "/terms" },
   openGraph: {
     type: "article",
