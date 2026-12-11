@@ -172,6 +172,18 @@ function contentSecurityPolicy({ razorpay = false } = {}) {
   ].join("; ");
 }
 
+// The plain-text copies listed in `shared/seo/llmsTxt.ts`. They are not in the sitemap, so the
+// canonical `Link` header is what keeps them from competing with the page they mirror.
+const MARKDOWN_MIRRORS = [
+  "/franchise",
+  "/gym-partnership",
+  "/blog/why-gyms-need-vending-machines",
+  "/blog/best-protein-shake-after-workout",
+  "/blog/protein-for-diabetes",
+  "/blog/gym-member-retention",
+  "/blog/how-i-fixed-my-hba1c",
+];
+
 const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
 
 /*
@@ -328,6 +340,10 @@ const nextConfig = {
         source: "/assets/docs/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      ...MARKDOWN_MIRRORS.map((page) => ({
+        source: `${page}.md`,
+        headers: [{ key: "Link", value: `<https://www.muscleboxpro.com${page}>; rel="canonical"` }],
+      })),
       // The routes that carry a live credential in the URL, so they get the strictest
       // referrer policy we have. The global `strict-origin-when-cross-origin` above already
       // strips the path — and therefore the handle — before it reaches Razorpay in step 4 of
