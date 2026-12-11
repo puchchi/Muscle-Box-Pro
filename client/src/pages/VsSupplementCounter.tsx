@@ -487,6 +487,7 @@ export default function VsSupplementCounter() {
                 { label: "7 Passive Revenue Ideas for Gyms", href: "/alternatives/gym-revenue-ideas" },
                 { label: "How Advertising on the Machine Works", href: "/advertise" },
                 { label: "Machine Specifications", href: "/specs" },
+                { label: "Gym Member Retention and On-Site Nutrition", href: "/blog/gym-member-retention" },
                 { label: "Protein Vending Machine in India", href: "/protein-vending-machine-india" },
               ].map((l, i) => (
                 <Link

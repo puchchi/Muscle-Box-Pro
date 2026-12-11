@@ -272,6 +272,14 @@ export default function BlogWhyGymVending() {
             </div>
           </div>
 
+          <p className="mt-8 text-sm text-muted-foreground">
+            Related:{" "}
+            <Link href="/blog/gym-member-retention" className="text-primary hover:underline">
+              how on-site nutrition helps gyms keep members
+            </Link>
+            .
+          </p>
+
           <PreferredSourceButton className="mt-8" />
 
         </article>

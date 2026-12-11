@@ -555,6 +555,7 @@ export default function GymRevenueIdeas() {
                 { label: "Supplement Counter vs Vending Machine", href: "/vs/supplement-counter" },
                 { label: "How MuscleBoxPro Works", href: "/protein-shake-vending-machine" },
                 { label: "Machine Specifications", href: "/specs" },
+                { label: "Gym Member Retention and On-Site Nutrition", href: "/blog/gym-member-retention" },
                 { label: "Request a demo", href: "/gym-demo" },
                 { label: "Protein Vending Machine: City Guide", href: "/protein-vending-machine-india" },
               ].map((l, i) => (
