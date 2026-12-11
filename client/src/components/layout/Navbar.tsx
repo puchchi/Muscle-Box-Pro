@@ -29,8 +29,9 @@ import { PARTNER_TYPE_LABEL, type PartnerType } from "@shared/admin/partnerTypes
  * page view would cost a request per visitor. So the bar reads a local hint left at sign-in
  * (`partnerHint`): with none it says "LOGIN"; with one it says "MY GYM" or "MY FRANCHISE" and checks the
  * session once in the background, dropping the hint if the server no longer knows it. `/login`
- * still forwards a live session to its dashboard. `nofollow` because robots.txt disallows `/login`
- * and this bar is on every indexable page.
+ * still forwards a live session to its dashboard. The links into the dashboards are `nofollow`
+ * because robots.txt disallows those paths and this bar is on every indexable page; `/login` is
+ * crawlable and followed.
  */
 const ROLE_NAME = (role: PartnerRole, type: PartnerType | null): string =>
   role === "franchise" ? "Franchise" : type ? PARTNER_TYPE_LABEL[type] : "Partner";
@@ -199,7 +200,7 @@ export default function Navbar() {
                 className="bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 font-bold cursor-pointer"
                 data-testid="button-login"
               >
-                <Link href="/login" rel="nofollow">
+                <Link href="/login">
                   LOGIN
                 </Link>
               </Button>
@@ -236,7 +237,7 @@ export default function Navbar() {
                         {account?.email && <span className="block truncate">{account.email}</span>}
                       </p>
                     )}
-                    <Link href={partner ? signedInHome(partner) : "/login"} rel="nofollow">
+                    <Link href={partner ? signedInHome(partner) : "/login"} rel={partner ? "nofollow" : undefined}>
                       <span
                         className="text-lg font-display tracking-wider text-primary transition-colors hover:text-primary/80 cursor-pointer block py-2.5"
                         onClick={() => setIsOpen(false)}

@@ -82,10 +82,10 @@ describe("Footer component", () => {
     expect(termsLink).toHaveAttribute("href", "/terms");
   });
 
-  it("shows one sign-in link, and keeps crawlers off it", () => {
+  it("shows one sign-in link that crawlers may follow", () => {
     render(<Footer />);
     const link = screen.getByRole("link", { name: /partner sign in/i });
     expect(link).toHaveAttribute("href", "/login");
-    expect(link).toHaveAttribute("rel", "nofollow");
+    expect(link).not.toHaveAttribute("rel");
   });
 });

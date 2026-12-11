@@ -1069,16 +1069,8 @@ export default function GymPartnership() {
             </div>
             <p className="text-white text-sm mt-7">
               Already a partner?{" "}
-              {/*
-                `nofollow` because robots.txt disallows `/gym/`. Without it this is the one
-                link on an indexable page pointing at a blocked path, which spends crawl
-                budget on a fetch that returns nothing and shows up in Search Console as a
-                "blocked by robots.txt" discovery. The same link in the navbar is on every
-                page and has the same problem.
-              */}
               <Link
                 href="/login"
-                rel="nofollow"
                 className="text-white font-semibold underline underline-offset-2 hover:text-white/80 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 Sign in to your dashboard

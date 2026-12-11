@@ -49,11 +49,11 @@ describe("Navbar", () => {
     expect(accountLink).toBeUndefined();
   });
 
-  it("offers one login, and keeps crawlers off it", () => {
+  it("offers one login that crawlers may follow", () => {
     render(<Navbar />);
     const link = screen.getByTestId("button-login");
     expect(link).toHaveAttribute("href", "/login");
-    expect(link).toHaveAttribute("rel", "nofollow");
+    expect(link).not.toHaveAttribute("rel");
   });
 
   it("marks the active route link with text-primary class", () => {

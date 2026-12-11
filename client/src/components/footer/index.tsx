@@ -75,7 +75,6 @@ export default function Footer() {
           </p>
           <Link
             href="/login"
-            rel="nofollow"
             className="inline-flex min-h-11 items-center text-sm font-semibold text-gray-600 underline underline-offset-2 hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Partner sign in
