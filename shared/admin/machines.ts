@@ -37,9 +37,13 @@ export type MachineListFilters = {
   freeVend?: "yes" | "no";
   factoryPin?: "none";
   ownerState?: OwnerState;
+  appVersion?: number;
+  updateState?: "idle" | "downloading" | "waiting" | "installing" | "failed";
+  gsEnabled?: "yes";
+  notLatest?: "yes";
 } & OwnerFilters;
 
-export type OwnerFilters = { gymId?: string; franchiseId?: string };
+export type OwnerFilters = { partnerId?: string; franchiseId?: string };
 
 export type MachineEditInput = {
   deviceExtNo: string;
@@ -55,6 +59,7 @@ export type MachineEditInput = {
   enabled: boolean;
   qrPay: boolean;
   freeVend: boolean;
+  confirmFreeVend?: boolean;
 };
 
 export type MachineCreateInput = MachineEditInput & { sn: string; modelId: string };
@@ -71,6 +76,7 @@ export type RestockLine = { slotId: string; add: number; seenResidueQty: number 
 export type RecipeLineInput = {
   materialId: string;
   qty: number;
+  grams?: number;
   waterQty: number;
   waterType: 1 | 2;
   kqty: number;
@@ -86,6 +92,7 @@ export type GoodInput = {
   modelId: string;
   image: { url: string } | null;
   recipe: RecipeLineInput[];
+  materialSetId?: string | null;
   tagline: string;
   nutrition: { name: string; value: string }[];
   ingredients: string[];
@@ -103,8 +110,11 @@ export type MaterialInput = {
   capacity: number;
   warnCapacity: number;
   expendRate: number;
+  calibration?: { tests: Array<{ units: number; grams: number }> };
   enabled: boolean;
 };
+
+export type SetMaterialInput = Partial<Pick<MaterialInput, "name" | "capacity" | "warnCapacity" | "enabled" | "calibration">>;
 
 export type OrderFilters = {
   orderId?: string;
@@ -134,7 +144,7 @@ export type OperationsLogFilters = {
   to?: string;
 };
 
-export type UploadKind = "goods" | "goodsMedia" | "ad" | "voice" | "logo" | "qr";
+export type UploadKind = "goods" | "goodsMedia" | "ad" | "voice" | "logo" | "qr" | "apk";
 
 export type FileRef = { url: string } | null;
 

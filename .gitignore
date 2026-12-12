@@ -12,6 +12,7 @@ client/.env
 client/.env.*
 !client/.env.example
 /.next
+/.next-mock
 /coverage
 /.claude/skills
 /supabase/.temp

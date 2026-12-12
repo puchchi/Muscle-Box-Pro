@@ -36,7 +36,7 @@ import type { StepViewProps } from "../types";
  * one is a calendar of things about to happen to them.
  *
  * **Creating the password no longer redirects to the dashboard.** It used to push
- * `/gym/dashboard`, which was the end of the flow when step 5 was the last step. Step 6
+ * `/partner/dashboard`, which was the end of the flow when step 5 was the last step. Step 6
  * is now where installation is tracked, and a redirect fired the moment the account
  * exists meant the one screen a gym has any reason to come back to was the one screen
  * they were never shown. The button sets the password and the wizard advances; step 6
@@ -195,7 +195,7 @@ export default function StepDone({
             asChild
             className="h-11 px-6 rounded-xl font-bold text-sm mt-4 w-full sm:w-auto cursor-pointer"
           >
-            <Link href="/gym/dashboard" data-testid="link-dashboard">
+            <Link href="/partner/dashboard" data-testid="link-dashboard">
               Open my dashboard
             </Link>
           </Button>
@@ -218,12 +218,9 @@ export default function StepDone({
               </p>
             </div>
             {/*
-              Revealable, and this field more than most. It is typed once with no confirm box,
-              and there is no self-service reset behind it: a mistyped password means a person
-              at our end mints a set-password link and someone relays it by hand, which
-              [GymForgotPassword](../../gym/GymForgotPassword.tsx) exists to explain. The
-              recovery screen has two password boxes; this one has one, so seeing it is the
-              only check available.
+              Revealable, and this field more than most: it is typed once with no confirm box,
+              so seeing it is the only check available. A mistyped one is recoverable through
+              the forgot-password page, whose set-password screen has two boxes.
             */}
             <div className="relative">
               <input

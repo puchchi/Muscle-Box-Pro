@@ -54,7 +54,7 @@ vi.mock("@/lib/queryClient", () => ({
 }));
 
 import AdminInviteFranchise from "@/pages/admin/AdminInviteFranchise";
-import { inviteHrefForApplication } from "@/pages/admin/franchiseInviteLink";
+import { inviteHrefForApplication, inviteHrefForPartner } from "@/pages/admin/franchiseInviteLink";
 import { franchiseApplicationPageFixture } from "@/test/franchiseApplicationsFixture";
 
 const SESSION = {
@@ -152,6 +152,19 @@ describe("AdminInviteFranchise, arriving from an enquiry", () => {
       ),
     );
     expect(await screen.findByTestId("franchise-invite-created")).toBeInTheDocument();
+  });
+
+  it("continues a draft partner: fills its contact details and sends its id", async () => {
+    mockSearchParams.current = inviteHrefForPartner({ partnerId: "p_fr_1", name: "Vikram Shetty", email: "vikram@shettyfitness.in", phone: "9812345678" }).split("?")[1];
+    render(<AdminInviteFranchise />);
+
+    expect(await screen.findByTestId("input-contactName")).toHaveValue("Vikram Shetty");
+    expect(screen.getByTestId("input-noticesEmail")).toHaveValue("vikram@shettyfitness.in");
+    expect(screen.queryByTestId("franchise-invite-source")).toBeNull();
+    await userEvent.type(screen.getByTestId("input-legalEntityName"), "Shetty Fitness Ventures LLP");
+    await userEvent.click(screen.getByTestId("button-create-franchise"));
+
+    await waitFor(() => expect(mockCreateFranchise).toHaveBeenCalledWith(expect.objectContaining({ partnerId: "p_fr_1", sourceApplicationId: null })));
   });
 
   it("creates the franchise with no legal entity name, since the franchisee names the entity", async () => {

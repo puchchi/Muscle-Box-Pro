@@ -17,6 +17,12 @@ describe("operator routes", () => {
     expect(apiRequest.mock.calls.map((c) => c[1])).toEqual(["/admin/operators/suggested-id?franchiseId=f%201", "/franchise/operators/suggested-id"]);
   });
 
+  it("sends a partner to its own operators route, not the franchise's", async () => {
+    apiRequest.mockResolvedValue({ ok: true, data: { operatorId: "op_x_01" } });
+    await fetchSuggestedOperatorId("partner", null);
+    expect(apiRequest.mock.calls[0]![1]).toBe("/partner/operators/suggested-id");
+  });
+
   it("gives up on the suggestion quietly when the server can't make one", async () => {
     apiRequest.mockResolvedValue({ ok: false, error: { code: "network", message: "x" } });
     expect(await fetchSuggestedOperatorId("franchise", null)).toBeNull();

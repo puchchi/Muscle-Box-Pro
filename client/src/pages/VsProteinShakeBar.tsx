@@ -169,7 +169,7 @@ export default function VsProteinShakeBar() {
           </nav>
 
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Comparison Guide · Q1 2026
             </span>
 
@@ -223,7 +223,7 @@ export default function VsProteinShakeBar() {
                 transition={{ delay: i * 0.07 }}
                 className="bg-gray-50 rounded-2xl border border-gray-100 p-5 text-center"
               >
-                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-3">{s.label}</p>
+                <p className="text-xs font-medium text-gray-400 mb-3">{s.label}</p>
                 <div className="flex gap-2 justify-center items-start">
                   <div className="flex-1 bg-primary/8 rounded-xl p-2">
                     <p className="text-[10px] text-primary font-semibold mb-0.5">MuscleBoxPro</p>
@@ -243,7 +243,7 @@ export default function VsProteinShakeBar() {
         <section className="py-20 px-4 bg-gray-50">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Feature by Feature</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Feature by Feature</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl md:text-3xl mb-3">
                 Head-to-Head Comparison
               </h2>
@@ -399,7 +399,7 @@ export default function VsProteinShakeBar() {
         <section className="py-20 px-4 bg-gray-50 border-t border-gray-100">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Our Verdict</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Our Verdict</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl md:text-3xl">
                 Which is right for your gym?
               </h2>
@@ -436,7 +436,7 @@ export default function VsProteinShakeBar() {
         <section className="py-20 px-4 bg-white border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
             <div className="mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">FAQ</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">FAQ</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl">
                 Frequently Asked Questions
               </h2>
@@ -467,7 +467,7 @@ export default function VsProteinShakeBar() {
         {/* ── Related Links ── */}
         <section className="py-10 px-4 bg-gray-50 border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Related Comparisons</p>
+            <p className="text-xs font-medium text-gray-400 mb-4">Related Comparisons</p>
             <div className="flex flex-wrap gap-3">
               {[
                 { label: "Vending Machine vs. Supplement Counter", href: "/vs/supplement-counter" },

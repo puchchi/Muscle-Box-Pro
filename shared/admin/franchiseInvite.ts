@@ -123,6 +123,8 @@ export type AdminFranchiseInviteBody = {
   noticesEmail: string;
   noticesPhone: string;
   sourceApplicationId: string | null;
+  /** The draft partner this onboarding continues, when it started from the Partners page. */
+  partnerId?: string;
 };
 
 export function toAdminFranchiseInviteBody(

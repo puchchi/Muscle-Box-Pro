@@ -90,7 +90,7 @@ function wholeNumber(min: number, max: number) {
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 /** `PHONE` in `domain/details.ts`. Deliberately permissive on separators. */
-const PHONE_RE = /^(\+?91[-\s]?)?[0-9][0-9\s-]{8,14}$/;
+export const PHONE_RE = /^(\+?91[-\s]?)?[0-9][0-9\s-]{8,14}$/;
 
 /**
  * A field that may be left for the gym to fill in later.
@@ -232,6 +232,8 @@ export type AdminInviteBody = {
     valueInr: number;
   };
   invitedByName?: string;
+  /** The draft partner this onboarding continues, when it started from the Partners page. */
+  partnerId?: string;
 };
 
 /**

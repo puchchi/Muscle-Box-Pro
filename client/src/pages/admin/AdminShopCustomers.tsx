@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { formatInr } from "@shared/shop/shopSchema";
 import type { ShopCustomerRow } from "@shared/admin/shopAdminSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -56,7 +56,7 @@ function Customers({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="customers">
-      <MachinesHeader title="Customers" subtitle="Everyone who has signed up on the website, newest first." />
+      <MachinesHeader title="Website customers" subtitle="Everyone who has signed up on the website, newest first." />
       {!configured ? (
         <ShopNotConfigured />
       ) : (
@@ -95,9 +95,9 @@ function Customers({ session }: { session: MachineViewer }) {
                 shown.map((c) => (
                   <tr key={c.customerId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-customer-${c.customerId}`}>
                     <Cell className="whitespace-nowrap">
-                      <Link href={customerHref(c.customerId)} className="text-primary hover:underline">
+                      <ConsoleLink href={customerHref(c.customerId)} className="text-primary hover:underline">
                         {c.deletedAt ? "Deleted account" : (c.email ?? c.customerId)}
-                      </Link>
+                      </ConsoleLink>
                       {c.deletedAt && (
                         <span className="ml-2">
                           <Pill testId={`deleted-${c.customerId}`}>Deleted</Pill>

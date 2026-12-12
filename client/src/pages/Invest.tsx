@@ -141,7 +141,7 @@ export default function Invest() {
 
           {/* Credibility badges */}
           <div className="flex items-center justify-center mb-6">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary-ink text-xs font-medium ">
               <Award className="w-3 h-3" />
               DPIIT Recognised
             </span>
@@ -216,7 +216,7 @@ export default function Invest() {
         <section className="py-20 px-4 bg-gray-50 border-b border-gray-100">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Traction</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Traction</span>
               <h2 className="font-display font-black text-foreground uppercase mb-3" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)" }}>
                 Real machines.{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
@@ -252,7 +252,7 @@ export default function Invest() {
         <section className="py-20 px-4 bg-white border-b border-gray-100">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Business Model</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Business Model</span>
               <h2 className="font-display font-black text-foreground uppercase mb-3" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)" }}>
                 Two revenue streams per machine
               </h2>
@@ -297,7 +297,7 @@ export default function Invest() {
           <div className="absolute top-0 right-0 w-[500px] h-[400px] bg-gradient-to-bl from-primary/15 to-accent/10 blur-[120px] pointer-events-none" />
           <div className="max-w-4xl mx-auto relative z-10">
             <div className="mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Timing</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Timing</span>
               <h2 className="font-display font-black text-white uppercase" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)" }}>
                 Why the window is{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">now</span>
@@ -334,7 +334,7 @@ export default function Invest() {
                 <div className="bg-gray-950 p-10 lg:p-14 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary/20 to-accent/10 blur-[80px] pointer-events-none" />
                   <div className="relative z-10">
-                    <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-4 block">Connect With Us</span>
+                    <span className="text-xs font-medium text-primary-ink mb-4 block">Connect With Us</span>
                     <h2 className="font-display font-black text-white uppercase leading-tight mb-4" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
                       Request the pitch deck
                     </h2>
@@ -416,7 +416,7 @@ export default function Invest() {
                       </motion.div>
                     ) : (
                       <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                        <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Get Started</span>
+                        <span className="text-xs font-medium text-primary-ink mb-3 block">Get Started</span>
                         <h3 className="font-display font-black text-foreground uppercase mb-6" style={{ fontSize: "clamp(1.4rem, 2.5vw, 1.8rem)" }}>
                           Investor Inquiry
                         </h3>

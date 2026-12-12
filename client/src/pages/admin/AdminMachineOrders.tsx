@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,10 +52,10 @@ type Draft = {
   from: string;
   to: string;
   franchiseId: string;
-  gymId: string;
+  partnerId: string;
 };
 
-const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", from: "", to: "", franchiseId: "", gymId: "" };
+const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", from: "", to: "", franchiseId: "", partnerId: "" };
 
 function toFilters(d: Draft): OrderFilters {
   return {
@@ -67,7 +67,7 @@ function toFilters(d: Draft): OrderFilters {
     from: d.from || undefined,
     to: d.to || undefined,
     franchiseId: d.franchiseId || undefined,
-    gymId: d.gymId || undefined,
+    partnerId: d.partnerId || undefined,
   };
 }
 
@@ -76,7 +76,7 @@ function Orders({ session }: { session: MachineViewer }) {
   const [draft, setDraft] = useState<Draft>(() => ({
     ...EMPTY,
     franchiseId: search?.get("franchiseId") ?? "",
-    gymId: search?.get("gymId") ?? "",
+    partnerId: search?.get("partnerId") ?? "",
   }));
   const [filters, setFilters] = useState<OrderFilters>(() => toFilters(draft));
   const choices = useOwnerChoices();
@@ -127,7 +127,7 @@ function Orders({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="orders">
       <MachinesHeader
-        title="Orders"
+        title="Machine orders"
         subtitle="Every drink ordered on a machine, newest first. Times are IST."
         action={
           <Button
@@ -159,7 +159,7 @@ function Orders({ session }: { session: MachineViewer }) {
       >
         <TextFilter label="Order number" value={draft.orderId} onChange={set("orderId")} testId="filter-order" />
         <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" />
-        <TextFilter label="Goods name" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />
+        <TextFilter label="Drink name" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />
         <SelectFilter
           label="Payment method"
           value={draft.payMethod}
@@ -177,9 +177,9 @@ function Orders({ session }: { session: MachineViewer }) {
         <OwnerSelectFilters
           choices={choices}
           franchiseId={draft.franchiseId}
-          gymId={draft.gymId}
+          partnerId={draft.partnerId}
           onFranchise={set("franchiseId")}
-          onGym={set("gymId")}
+          onPartner={set("partnerId")}
         />
         <FilterRange>
           <TextFilter label="From" type="datetime-local" value={draft.from} onChange={set("from")} testId="filter-from" />
@@ -193,7 +193,7 @@ function Orders({ session }: { session: MachineViewer }) {
           <Col>Order</Col>
           <Col>Machine</Col>
           <Col>Owner</Col>
-          <Col>Goods</Col>
+          <Col>Drink</Col>
           <Col align="right">Amount</Col>
           <Col>Payment</Col>
           <Col>Status</Col>
@@ -206,9 +206,9 @@ function Orders({ session }: { session: MachineViewer }) {
               <tr key={order.orderId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-order-${order.orderId}`}>
                 <Cell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatIstStamp(order.createdAt)}</Cell>
                 <Cell className="whitespace-nowrap font-mono text-xs">
-                  <Link href={`/machines/orders/${encodeURIComponent(order.orderId)}`} className="text-primary hover:underline">
+                  <ConsoleLink href={`/orders/${encodeURIComponent(order.orderId)}`} className="text-primary hover:underline">
                     {order.orderId}
-                  </Link>
+                  </ConsoleLink>
                 </Cell>
                 <Cell className="whitespace-nowrap">
                   <span className="block font-semibold text-foreground">{order.machineName || order.deviceExtNo || order.sn}</span>
@@ -225,7 +225,7 @@ function Orders({ session }: { session: MachineViewer }) {
                 <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(order.amountInr)}</Cell>
                 <Cell className="whitespace-nowrap">
                   {PAY_METHOD_LABEL[order.payMethod]}
-                  {order.redeemCode && <span className="block font-mono text-[11px] text-muted-foreground">{order.redeemCode}</span>}
+                  {order.redeemCode && <span className="block font-mono text-xs text-muted-foreground">{order.redeemCode}</span>}
                 </Cell>
                 <Cell className="max-w-[16rem]">
                   <span title={order.status === "unknown" ? UNKNOWN_HINT : undefined}>

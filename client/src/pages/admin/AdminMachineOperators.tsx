@@ -29,11 +29,12 @@ import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { Pill, SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
+import { SIGN_IN_PAGE } from "./machines/consolePaths";
 import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
 import { FieldError, MachinePicker } from "./machines/scopeBits";
 import { useOwnerChoices } from "./machines/ownerBits";
-import { Cell, Col, DataTable, formatIstStamp, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { Cell, Col, DataTable, formatIstStamp, MachineDialog, MachinesHeader, NoData, ProblemPanel, timeAgo, type Problem } from "./machines/MachinesUi";
 
 export default function AdminMachineOperators() {
   const guard = useMachineGuard();
@@ -52,7 +53,7 @@ type Editing = { kind: "add" } | { kind: "edit"; operator: Operator } | { kind: 
 type Credentials = { name: string; operatorId: string; password: string; isNew: boolean };
 
 function OperatorsPage({ session }: { session: MachineViewer }) {
-  const as: OperatorManager = session.role === "admin" ? "admin" : "franchise";
+  const as: OperatorManager = session.role === "admin" ? "admin" : session.role === "partner" ? "partner" : "franchise";
   const canEdit = session.can.has("operators.edit");
   const [operators, setOperators] = useState<Operator[]>([]);
   const [machines, setMachines] = useState<MachineRow[]>([]);
@@ -108,7 +109,7 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
     <MachinesShell session={session} section="operators">
       <MachinesHeader
         title="Operators"
-        subtitle="People who restock and test machines. Each one sees only the machines you give them."
+        subtitle="Operators are the people who refill and test your machines. Each one only sees the machines you give them."
         action={
           canEdit && (
             <Button type="button" onClick={() => open({ kind: "add" })} className="rounded-xl cursor-pointer" data-testid="button-add-operator">
@@ -131,7 +132,11 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
         <Head as={as} />
         <tbody className="divide-y divide-border/70">
           {operators.length === 0 ? (
-            <NoData colSpan={as === "admin" ? 6 : 5} loading={loading} />
+            <NoData
+              colSpan={as === "admin" ? 6 : 5}
+              loading={loading}
+              message={canEdit ? "No operators yet. Add one so someone can refill your machines." : "No operators yet."}
+            />
           ) : (
             operators.map((o) => {
               const status = OPERATOR_STATUS_LABEL[o.status];
@@ -140,9 +145,12 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
                 <tr key={id} className="hover:bg-secondary/40 transition-colors" data-testid={`row-operator-${id}`}>
                   <Cell>
                     <span className="block font-semibold text-foreground">{o.name}</span>
-                    <span className="block font-mono text-xs text-foreground/80">{id}</span>
-                    {o.email && <span className="block text-xs text-muted-foreground">{o.email}</span>}
-                    {o.phone && <span className="block text-xs text-muted-foreground">{o.phone}</span>}
+                    <span className="block text-xs text-muted-foreground">
+                      ID <span className="font-mono text-foreground/80">{id}</span>
+                    </span>
+                    {(o.email || o.phone) && (
+                      <span className="block text-xs text-muted-foreground">{[o.email, o.phone].filter(Boolean).join(" · ")}</span>
+                    )}
                     <span className="mt-1.5 block lg:hidden">
                       <MachineList sns={o.machines} label={label} />
                     </span>
@@ -159,16 +167,16 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
                       <span className="mt-1 block max-w-[14rem] whitespace-normal text-xs text-muted-foreground">{o.disabledReason}</span>
                     )}
                   </Cell>
-                  <Cell className="min-w-[5.5rem] text-xs text-muted-foreground">
-                    {o.lastLoginAt ? formatIstStamp(o.lastLoginAt) : "Never"}
+                  <Cell className="min-w-[8rem] whitespace-nowrap text-xs text-muted-foreground">
+                    {o.lastLoginAt ? <span title={formatIstStamp(o.lastLoginAt)}>{timeAgo(o.lastLoginAt)}</span> : "Not yet"}
                   </Cell>
                   <Cell align="right">
                     {canEdit && (
-                      <span className="flex flex-col items-end gap-1.5 whitespace-nowrap lg:flex-row lg:gap-3">
+                      <span className="flex flex-col items-end gap-1.5 whitespace-nowrap lg:flex-row lg:items-center lg:gap-4">
                         <ActionLink onClick={() => open({ kind: "edit", operator: o })} testId={`edit-operator-${id}`}>
                           Edit
                         </ActionLink>
-                        <ActionLink onClick={() => open({ kind: "password", operator: o })} testId={`password-operator-${id}`}>
+                        <ActionLink onClick={() => open({ kind: "password", operator: o })} muted testId={`password-operator-${id}`}>
                           Change password
                         </ActionLink>
                         {o.status === "disabled" ? (
@@ -252,7 +260,7 @@ function Head({ as }: { as: OperatorManager }) {
         {as === "admin" && <Col>Franchise</Col>}
         <Col className="hidden lg:table-cell">Machines</Col>
         <Col>Status</Col>
-        <Col>Last signed in</Col>
+        <Col>Last sign-in</Col>
         <Col align="right">
           <span className="sr-only">Actions</span>
         </Col>
@@ -262,7 +270,7 @@ function Head({ as }: { as: OperatorManager }) {
 }
 
 function MachineList({ sns, label }: { sns: string[]; label: ReadonlyMap<string, string> }) {
-  if (sns.length === 0) return <span className="text-muted-foreground">None yet</span>;
+  if (sns.length === 0) return <span className="text-muted-foreground">No machines yet</span>;
   const shown = sns.slice(0, 3).map((sn) => label.get(sn) ?? sn);
   return (
     <span className="text-sm">
@@ -281,21 +289,24 @@ function ActionLink({
   onClick,
   disabled,
   danger,
+  muted,
   testId,
   children,
 }: {
   onClick: () => void;
   disabled?: boolean;
   danger?: boolean;
+  muted?: boolean;
   testId: string;
   children: React.ReactNode;
 }) {
+  const tone = danger ? "text-rose-300" : muted ? "text-muted-foreground hover:text-foreground" : "text-primary";
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`text-xs font-semibold hover:underline cursor-pointer disabled:opacity-60 ${danger ? "text-rose-300" : "text-primary"}`}
+      className={`rounded text-xs font-semibold hover:underline cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tone}`}
       data-testid={testId}
     >
       {children}
@@ -303,7 +314,7 @@ function ActionLink({
   );
 }
 
-const SIGN_IN_PATH = "/machines/sign-in";
+const SIGN_IN_PATH = SIGN_IN_PAGE;
 
 function CredentialsPanel({ credentials, onDone }: { credentials: Credentials; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -522,7 +533,7 @@ function OperatorDialog({
       title={adding ? "Add operator" : `Edit ${operator.name}`}
       description={
         adding
-          ? "They sign in with the operator ID and password you set here. Nothing is emailed to them. They see only the machines you tick."
+          ? "They'll sign in with the operator ID and password below. Nothing is emailed, so pass the details on yourself. They only see the machines you tick."
           : `Operator ID ${operator.operatorId}. The ID can't be changed.`
       }
       testId="operator-dialog"
@@ -639,7 +650,7 @@ function PasswordDialog({
       open
       onClose={onClose}
       title={`New password for ${operator.name}`}
-      description="They are signed out on every device and sign in again with the new password."
+      description="They'll be signed out everywhere and need the new password to get back in."
       testId="operator-password-dialog"
       footer={
         <>
@@ -709,7 +720,7 @@ function DisableDialog({
       open
       onClose={onClose}
       title={`Turn off ${operator.name}?`}
-      description="They are signed out at once and can't sign in until you turn them on again. Their machines stay as they are."
+      description="They're signed out straight away and can't sign in until you turn them back on. The machines assigned to them stay as they are."
       testId="operator-disable-dialog"
       footer={
         <>

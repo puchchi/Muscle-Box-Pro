@@ -168,7 +168,7 @@ export default function StepInstallation({ state, goToStep }: StepViewProps) {
             asChild
             className="h-11 px-6 rounded-xl font-bold text-sm mt-4 w-full sm:w-auto cursor-pointer"
           >
-            <Link href="/gym/dashboard" data-testid="link-dashboard">
+            <Link href="/partner/dashboard" data-testid="link-dashboard">
               Open my dashboard
             </Link>
           </Button>

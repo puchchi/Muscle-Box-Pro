@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Blog from "@/pages/Blog";
 
 export const metadata: Metadata = {
-  title: "Blog | Nutrition Science, Gym Business & Fitness Tech | MuscleBoxPro",
+  title: "Blog: Nutrition, Gym Business & Fitness Tech | MuscleBoxPro",
   description:
     "Explore articles on protein nutrition, gym revenue strategies, and fitness technology from the MuscleBoxPro team.",
   alternates: { canonical: "/blog" },
@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     title: "Blog | MuscleBoxPro",
     description:
       "Nutrition science, gym business insights, and fitness technology from the MuscleBoxPro team.",
+    images: [{ url: "https://www.muscleboxpro.com/og-image.jpg", width: 1200, height: 800, alt: "MuscleBoxPro blog" }],
   },
 };
 

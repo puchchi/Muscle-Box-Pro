@@ -118,7 +118,7 @@ export function CodeForm({
         </div>
       </Card>
 
-      <Card title="Goods" note={`The drinks this code can get. ${values.goodsIds.length} chosen.`} testId="card-code-goods">
+      <Card title="Drinks" note={`The drinks this code can get. ${values.goodsIds.length} chosen.`} testId="card-code-goods">
         <div className="space-y-2 p-4 sm:p-5">
           <GoodsPicker goods={pickable} chosen={values.goodsIds} onChange={(ids) => set("goodsIds", ids)} testId="code-goods" />
           <FieldError error={errors.goodsIds} testId="error-goodsIds" />

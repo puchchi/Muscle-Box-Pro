@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CupSoda, type Cpu } from "lucide-react";
+import { consoleHref } from "../admin/machines/consolePaths";
 
 /**
  * The card shell the portal is built out of, and the two-column rows inside it.
@@ -65,7 +66,7 @@ export function Row({ label, value }: { label: string; value: string }) {
 export function MachineConsoleLink({ body }: { body: string }) {
   return (
     <Link
-      href="/machines"
+      href={consoleHref("partner")}
       className="mt-6 flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
       data-testid="link-machine-console"
     >

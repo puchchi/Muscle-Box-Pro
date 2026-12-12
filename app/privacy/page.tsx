@@ -4,7 +4,7 @@ import Privacy from "@/pages/Privacy";
 export const metadata: Metadata = {
   title: "Privacy Policy | MuscleBoxPro",
   description:
-    "Review how MuscleBoxPro collects, uses, and protects your personal information.",
+    "How MuscleBoxPro collects, uses and protects your personal information, including payment security, data sharing, retention and your rights.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     type: "article",

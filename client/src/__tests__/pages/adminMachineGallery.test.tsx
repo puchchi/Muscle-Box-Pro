@@ -13,6 +13,8 @@ vi.mock("@/lib/adminMachineApi", async (importOriginal) => {
   return {
     contentTypeOf: actual.contentTypeOf,
     fetchMaterials: mockFetchMaterials,
+    fetchMaterialSets: vi.fn(async () => ({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] })),
+    fetchSetMaterials: vi.fn(),
     uploadGoodsPicture: vi.fn(),
     uploadMachineFile: mockUpload,
     fetchGoods: mockFetchGoods,
@@ -21,6 +23,7 @@ vi.mock("@/lib/adminMachineApi", async (importOriginal) => {
     setGoodListing: vi.fn(),
   };
 });
+vi.mock("@/pages/admin/machines/ImageCropDialog", () => ({ useCropper: () => ({ crop: async (file: File) => file, dialog: null }) }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => {
   const { adminViewer } = await import("@shared/admin/viewerSchema");
   return {

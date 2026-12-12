@@ -11,8 +11,8 @@ vi.mock("@/lib/adminSession", () => ({ fetchAdminSession: mockAdmin }));
 vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mockReplace }) }));
 
-import { forgetVerifiedViewer, SIGN_IN_PAGE, useMachineGuard } from "@/pages/admin/machines/viewer";
-import { PERMISSIONS, viewerSchema } from "@shared/admin/viewerSchema";
+import { forgetVerifiedViewer, SIGN_IN_PAGE, useMachineGuard, useMachineSignOut, ViewerProvider } from "@/pages/admin/machines/viewer";
+import { adminViewer, PERMISSIONS, viewerSchema } from "@shared/admin/viewerSchema";
 
 beforeEach(() => {
   forgetVerifiedViewer();
@@ -21,11 +21,11 @@ beforeEach(() => {
 
 describe("useMachineGuard", () => {
   it("uses /me when the server has it", async () => {
-    const me = viewerSchema.parse({ role: "gym", name: "Gym", email: "g@x.in", franchiseId: null, gymId: "g1", can: ["machines.list.view"] });
+    const me = viewerSchema.parse({ role: "partner", name: "Gym", email: "g@x.in", franchiseId: null, partnerId: "g1", can: ["machines.list.view"] });
     mockViewer.mockResolvedValue({ ok: true, data: me });
     const { result } = renderHook(() => useMachineGuard());
     await waitFor(() => expect(result.current.state).toBe("ready"));
-    expect(result.current.session?.role).toBe("gym");
+    expect(result.current.session?.role).toBe("partner");
     expect(mockAdmin).not.toHaveBeenCalled();
   });
 
@@ -37,11 +37,37 @@ describe("useMachineGuard", () => {
     expect(result.current.session?.can.size).toBe(PERMISSIONS.length);
   });
 
+  it("sends an admin console visitor without a session to the admin sign-in, not the partner one", async () => {
+    window.history.pushState({}, "", "/admin-machines-dashboard/orders");
+    mockViewer.mockResolvedValue({ ok: false, error: { code: "invalid_token", message: "" } });
+    mockAdmin.mockResolvedValue(null);
+    renderHook(() => useMachineGuard());
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin/login"));
+    window.history.pushState({}, "", "/");
+  });
+
   it("sends anyone without a session to the sign-in page", async () => {
     mockViewer.mockResolvedValue({ ok: false, error: { code: "invalid_token", message: "" } });
     mockAdmin.mockResolvedValue(null);
     renderHook(() => useMachineGuard());
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(SIGN_IN_PAGE));
+  });
+});
+
+describe("useMachineSignOut", () => {
+  const signOutAs = async (viewer: ReturnType<typeof adminViewer>) => {
+    const { result } = renderHook(() => useMachineSignOut(), { wrapper: ({ children }) => <ViewerProvider value={viewer}>{children}</ViewerProvider> });
+    await result.current();
+  };
+
+  it("returns an admin to the admin sign-in", async () => {
+    await signOutAs(adminViewer("A", "a@x.in"));
+    expect(mockReplace).toHaveBeenCalledWith("/admin/login");
+  });
+
+  it.each(["partner", "franchise", "operator"] as const)("returns a %s to the shared sign-in", async (role) => {
+    await signOutAs({ ...adminViewer("P", "p@x.in"), role });
+    expect(mockReplace).toHaveBeenCalledWith(SIGN_IN_PAGE);
   });
 });
 

@@ -82,7 +82,7 @@ describe("promotion notices", () => {
   it("warns about overlaps by name", () => {
     expect(overlapWarning([])).toBeNull();
     expect(overlapWarning([{ name: "Diwali" }, { name: "Weekend" }])).toBe(
-      "This overlaps with Diwali, Weekend on some goods and machines. Where both apply, the lower price wins.",
+      "This overlaps with Diwali, Weekend on some drinks and machines. Where both apply, the lower price wins.",
     );
   });
 

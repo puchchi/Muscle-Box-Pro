@@ -26,7 +26,7 @@
  * runs on cookies, which are per-name and do not collide.
  */
 
-import { forgetBearerSession, franchiseApiRequest, rememberBearerSession } from "./apiClient";
+import { franchiseApiRequest } from "./apiClient";
 import type { FranchiseOnboardingResult } from "@shared/franchise/onboarding/types";
 
 /**
@@ -36,7 +36,7 @@ import type { FranchiseOnboardingResult } from "@shared/franchise/onboarding/typ
  * from the server's `status` happens at the boundary below for that reason.
  *
  * **Nothing should branch on it.** `GET /franchise/session` sends it and `POST
- * /franchise/login` does not, so it is null for exactly as long as the cache holds the login
+ * /login` does not, so it is null for exactly as long as the cache holds the login
  * response and non-null afterwards. The status worth rendering is `onboardingStatus` on the
  * portal snapshot, which is read from the record every time it is asked for.
  */
@@ -91,11 +91,11 @@ type FranchiseSessionResponse = {
 export async function fetchFranchiseSession(): Promise<FranchiseSession | null> {
   const result = await franchiseApiRequest<FranchiseSessionResponse>("GET", "/franchise/session");
   if (!result.ok || typeof result.data?.email !== "string") return null;
-  return asSession(result.data, result.data.email);
+  return asFranchiseSession(result.data, result.data.email);
 }
 
 /** The six fields we are willing to take from a session body, with the rename explained above. */
-function asSession(
+export function asFranchiseSession(
   body: FranchiseSessionResponse | undefined,
   fallbackEmail: string,
 ): FranchiseSession {
@@ -108,66 +108,6 @@ function asSession(
     franchiseStatus: typeof body?.status === "string" ? body.status : null,
     expiresAt: typeof body?.expiresAt === "string" ? body.expiresAt : null,
   };
-}
-
-/**
- * Sign in.
- *
- * One message for every failure, and it names neither the email nor the password. The server
- * already refuses to distinguish them — `franchiseLogin.ts` answers a single generic
- * `validation` for "no such account", "wrong password" and "disabled" alike, and 429 with the
- * same code when a caller is throttled — so there is nothing here to tell apart and nothing to
- * be gained by inventing a difference. A franchise list is a shorter and more valuable one to
- * enumerate than the gym list.
- *
- * `SIGN_IN_FAILED` rather than `result.error.message` for the same reason it exists on the gym
- * side: the server's own generic sentence is fine, but a future refusal that arrived with a
- * more specific one would then be rendered verbatim without anyone deciding it should be.
- */
-export async function signInToFranchisePortal(
-  email: string,
-  password: string,
-): Promise<FranchiseOnboardingResult<FranchiseSession>> {
-  const result = await franchiseApiRequest<FranchiseSessionResponse>("POST", "/franchise/login", {
-    body: { email, password },
-  });
-  if (!result.ok) {
-    // The network case is worth telling apart, and only here: "check your connection" is
-    // actionable, and "incorrect email or password" is actively misleading when the request
-    // never arrived — a franchisee retypes a correct password until they give up.
-    return { ok: false, error: result.error.code === "network" ? result.error : SIGN_IN_FAILED };
-  }
-
-  // Before anything else. In sandbox this is the credential every later request runs on: the
-  // cookie the route also sets cannot come back from an `execute-api` host, so dropping the
-  // token here signs the franchisee straight back out — a 200 from this route, then a 401 from
-  // `GET /franchise/session`, then the dashboard bouncing to the login page that sent them.
-  rememberBearerSession(result.data?.sessionToken);
-
-  return { ok: true, data: asSession(result.data, email) };
-}
-
-const SIGN_IN_FAILED = {
-  code: "validation" as const,
-  message: "Incorrect email or password. Please try again.",
-};
-
-/**
- * Sign out.
- *
- * A round trip, not a `sessionStorage` delete, because **only the server can expire an
- * `HttpOnly` cookie.** Clearing state on this side alone would leave the session live for its
- * full term on a machine whose user believes they have signed out.
- *
- * Never throws and never reports failure: the caller's next act is to leave the dashboard, and
- * a franchisee stuck on a screen they are trying to leave is worse than a cookie that outlives
- * the redirect by a moment.
- */
-export async function signOutOfFranchisePortal(): Promise<void> {
-  await franchiseApiRequest("POST", "/franchise/logout");
-  // The sandbox half of the same act. The route above expires the cookie; this drops the
-  // bearer copy, which is the only credential a `localhost` tab actually had.
-  forgetBearerSession();
 }
 
 /**
@@ -197,28 +137,5 @@ export async function setFranchisePortalPassword(
   // The body is deliberately ignored, and the route deliberately opens no session: the
   // franchisee signs in afterwards like anyone else, which is also the only check that the new
   // password is the one they think they typed.
-  return { ok: true, data: undefined };
-}
-
-/**
- * Ask for a set-password link by email.
- *
- * **A success here means the request was accepted, not that an account exists.** The route
- * answers `202 { requested: true }` for every outcome it has — unknown address, disabled
- * account, missing profile, throttled, mailed — and this function must not gain a signal that
- * tells them apart, or the caller becomes an oracle for who holds a MuscleBoxPro franchise.
- *
- * **A throttled caller therefore gets a success too.** A 429 would tell a script exactly which
- * addresses it had already spent, which is the same list by a slower route. So the only
- * failures reachable here are a malformed address, which `validation` carries in
- * `fieldErrors.email`, and a request that never arrived.
- */
-export async function requestFranchisePasswordReset(
-  email: string,
-): Promise<FranchiseOnboardingResult<void>> {
-  const result = await franchiseApiRequest<unknown>("POST", "/franchise/password-reset", {
-    body: { email },
-  });
-  if (!result.ok) return result;
   return { ok: true, data: undefined };
 }

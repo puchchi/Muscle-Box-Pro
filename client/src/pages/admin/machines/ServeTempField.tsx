@@ -47,7 +47,7 @@ export function ServeTempField({
           {error}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">Shows a Chilled or Hot sticker on the drink on the machine. Normal shows none.</p>
+        <p className="text-xs text-muted-foreground">Sticker on the drink. Normal shows none.</p>
       )}
     </div>
   );

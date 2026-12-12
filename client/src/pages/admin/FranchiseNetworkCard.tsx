@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { fetchFranchiseNetwork } from "@/lib/adminOwnershipApi";
 import type { FranchiseNetwork } from "@shared/admin/ownership";
 import type { OffboardingState } from "@shared/admin/gyms";
 import type { OnboardingStatus } from "@shared/onboarding/types";
 import { Card, Empty, ErrorPanel, Pill } from "./AdminUi";
 import { formatIstStamp } from "./machines/MachinesUi";
-import { GymLink } from "./machines/ownerBits";
+import { PartnerLink } from "./machines/ownerBits";
 import { WarningPanel } from "./machines/WarningPanel";
 import { OFFBOARDING_STATE_LABEL, STATUS_CLASS, STATUS_LABEL } from "./adminFormat";
 
@@ -38,12 +38,12 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
       testId="card-franchise-network"
       action={
         <span className="flex gap-3 text-sm">
-          <Link href={`/machines/orders?${query}`} className="text-primary hover:underline" data-testid="franchise-orders-link">
-            Orders
-          </Link>
-          <Link href={`/machines/statistics?${query}`} className="text-primary hover:underline" data-testid="franchise-stats-link">
-            Statistics
-          </Link>
+          <ConsoleLink href={`/orders?${query}`} className="text-primary hover:underline" data-testid="franchise-orders-link">
+            Machine orders
+          </ConsoleLink>
+          <ConsoleLink href={`/statistics?${query}`} className="text-primary hover:underline" data-testid="franchise-stats-link">
+            Reports
+          </ConsoleLink>
         </span>
       }
     >
@@ -80,7 +80,7 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
                   {network.gyms.map((gym) => (
                     <tr key={gym.gymId} data-testid={`network-gym-${gym.gymId}`}>
                       <td className="px-4 py-2.5 sm:px-5">
-                        <GymLink gymId={gym.gymId} name={gym.gymName} className="font-medium text-foreground" />
+                        <PartnerLink partnerId={gym.gymId} name={gym.gymName} className="font-medium text-foreground" />
                       </td>
                       <td className="px-4 py-2.5">
                         <GymStatus status={gym.status} lifecycle={gym.lifecycle} />
@@ -125,9 +125,9 @@ function countNote(network: FranchiseNetwork): string {
 
 function MachineLink({ sn }: { sn: string }) {
   return (
-    <Link href={`/machines/${encodeURIComponent(sn)}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
+    <ConsoleLink href={`/${encodeURIComponent(sn)}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
       {sn}
-    </Link>
+    </ConsoleLink>
   );
 }
 

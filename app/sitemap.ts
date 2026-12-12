@@ -18,7 +18,7 @@ import { CITY_SLUGS } from "./protein-vending-machine/[city]/page";
  * rewrite in `next.config.mjs`. Listing the route would put a URL in the sitemap that
  * every city page's own canonical tag points away from.
  *
- * No `changefreq` and no `priority`. Google ignores both, and inventing values for 37
+ * No `changefreq` and no `priority`. Google ignores both, and inventing values for 39
  * URLs invites treating them as a ranking control.
  */
 const BASE_URL = "https://www.muscleboxpro.com";

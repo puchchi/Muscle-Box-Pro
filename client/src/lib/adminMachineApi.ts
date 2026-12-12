@@ -11,6 +11,7 @@ import type {
   MachineGoodsPatch,
   MachineListFilters,
   MaterialInput,
+  SetMaterialInput,
   OperationsLogFilters,
   OrderFilters,
   PromotionFilters,
@@ -40,6 +41,7 @@ import {
   orderStatsSchema,
   salesStatsSchema,
   deletedSchema,
+  dismissedSchema,
   equipmentLogSchema,
   goodEnvelopeSchema,
   goodsListSchema,
@@ -49,7 +51,11 @@ import {
   machineListSchema,
   machineVoicesSchema,
   materialSaveSchema,
+  materialSetEnvelopeSchema,
+  materialSetsSchema,
   materialsSchema,
+  setMaterialSaveSchema,
+  setMaterialsSchema,
   modelsSchema,
   operationsLogSchema,
   orderDetailSchema,
@@ -69,6 +75,7 @@ import {
   restockResultSchema,
   stockSchema,
   summarySchema,
+  unregisteredMachinesSchema,
   uploadCompleteSchema,
   uploadStartSchema,
   voiceDefaultsSaveSchema,
@@ -133,6 +140,10 @@ export async function fetchAllMachines(): Promise<MachineCall<MachineRow[]>> {
   }
 }
 
+export const fetchUnregisteredMachines = () => call(unregisteredMachinesSchema, "GET", "/machines/unregistered");
+
+export const dismissUnregisteredMachine = (sn: string) => call(dismissedSchema, "DELETE", `/machines/unregistered/${seg(sn)}`);
+
 export const fetchMachine = (sn: string) => call(machineEnvelopeSchema, "GET", `/machines/${seg(sn)}`);
 
 export const createMachine = (input: MachineCreateInput) =>
@@ -189,6 +200,24 @@ export const updateMaterial = (
     expectedVersion,
   });
 
+export const fetchMaterialSets = (modelId: string) => call(materialSetsSchema, "GET", `/models/${seg(modelId)}/material-sets`);
+
+export const createMaterialSet = (modelId: string, input: { name: string; copyFromSetId?: string }) =>
+  call(materialSetEnvelopeSchema, "POST", `/models/${seg(modelId)}/material-sets`, input);
+
+export const renameMaterialSet = (setId: string, name: string, expectedVersion: number) =>
+  call(materialSetEnvelopeSchema, "PATCH", `/material-sets/${seg(setId)}`, { name, expectedVersion });
+
+export async function deleteMaterialSet(setId: string): Promise<MachineCall<true>> {
+  const result = await machineApiRequest<unknown>("DELETE", `/material-sets/${seg(setId)}`);
+  return result.ok ? { ok: true, data: true } : { ok: false, error: result.error, issues: [] };
+}
+
+export const fetchSetMaterials = (setId: string) => call(setMaterialsSchema, "GET", `/material-sets/${seg(setId)}/materials`);
+
+export const updateSetMaterial = (setId: string, materialId: string, input: SetMaterialInput, expectedVersion: number) =>
+  call(setMaterialSaveSchema, "PATCH", `/material-sets/${seg(setId)}/materials/${seg(materialId)}`, { ...input, expectedVersion });
+
 export const fetchGoods = (
   filters: { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no" },
   page: number,
@@ -207,8 +236,11 @@ export async function deleteGood(goodsId: string): Promise<MachineCall<true>> {
   return result.ok ? { ok: true, data: true } : { ok: false, error: result.error, issues: [] };
 }
 
-export const setGoodListing = (goodsId: string, listed: boolean, dryRun: boolean) =>
-  call(listingResultSchema, "PUT", `/goods/${seg(goodsId)}/listing`, { listed, dryRun });
+export const setGoodListing = async (goodsId: string, listed: boolean, dryRun: boolean) => {
+  const result = await call(listingResultSchema, "PUT", `/goods/${seg(goodsId)}/listing`, { listed, dryRun });
+  if (result.ok || result.error.code !== "forbidden") return result;
+  return { ...result, error: { ...result.error, message: "Your account can't list goods on machines yet. Ask MBP to turn it on." } };
+};
 
 export const fetchOrders = (filters: OrderFilters, cursor: string | null, limit = 20) =>
   call(ordersSchema, "GET", `/orders${queryString({ ...filters, cursor, limit })}`);
@@ -297,7 +329,10 @@ export async function uploadMachineFile(kind: UploadKind, file: File): Promise<M
     contentType: contentTypeOf(file),
     size: file.size,
   });
-  if (!started.ok) return started;
+  if (!started.ok) {
+    if (started.error.code !== "forbidden") return started;
+    return { ...started, error: { ...started.error, message: "Your account can't upload this yet. Ask MBP to turn it on." } };
+  }
 
   try {
     // No cookies: S3 refuses a credentialed cross-origin PUT, and the signature is the authorisation.

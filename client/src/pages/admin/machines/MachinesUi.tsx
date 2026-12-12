@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
 import { ChevronLeft, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,14 +26,14 @@ export function MachinesHeader({
   return (
     <div className="mb-6">
       {back && (
-        <Link
+        <ConsoleLink
           href={back.href}
           className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
           data-testid="link-back"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
           {back.label}
-        </Link>
+        </ConsoleLink>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -71,6 +71,18 @@ export function formatIstStamp(iso: string | null): string {
   return `${part("year")}-${part("month")}-${part("day")} ${hour}:${part("minute")}:${part("second")}`;
 }
 
+export function timeAgo(iso: string | null): string {
+  if (!iso) return "Never";
+  const seconds = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (Number.isNaN(seconds)) return iso;
+  if (seconds < 60) return "Just now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return formatIstStamp(iso).slice(0, 10);
+}
+
 export function problemOf<T>(result: MachineCall<T>): Problem | null {
   return result.ok ? null : { message: result.error.message, issues: result.issues };
 }
@@ -86,7 +98,8 @@ export function ProblemPanel({ problem, testId }: { problem: Problem | null; tes
   );
 }
 
-const filterInputClass = "bg-card border-border h-9 rounded-lg text-sm";
+const filterInputClass =
+  "bg-background border-foreground/25 hover:border-foreground/40 transition-colors h-9 pointer-coarse:h-11 rounded-lg text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function FilterBar({
   onSearch,
@@ -108,7 +121,7 @@ export function FilterBar({
     >
       {children}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" className="rounded-lg cursor-pointer" data-testid="button-search">
+        <Button type="submit" size="sm" className="h-9 pointer-coarse:h-11 rounded-lg cursor-pointer" data-testid="button-search">
           Search
         </Button>
         <Button
@@ -116,7 +129,7 @@ export function FilterBar({
           size="sm"
           variant="outline"
           onClick={onReset}
-          className="rounded-lg cursor-pointer"
+          className="h-9 pointer-coarse:h-11 rounded-lg cursor-pointer"
           data-testid="button-reset"
         >
           Reset
@@ -136,12 +149,14 @@ export function TextFilter({
   onChange,
   testId,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   testId: string;
   type?: "text" | "datetime-local" | "date" | "month";
+  placeholder?: string;
 }) {
   return (
     <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
@@ -149,6 +164,7 @@ export function TextFilter({
       <Input
         type={type}
         value={value}
+        placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         className={`${filterInputClass} ${type === "datetime-local" ? "w-56" : "w-40"}`}
         data-testid={testId}
@@ -176,7 +192,7 @@ export function SelectFilter({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`${filterInputClass} w-36 border px-2 text-foreground cursor-pointer`}
+        className={`${filterInputClass} min-w-36 max-w-64 border px-3 text-foreground cursor-pointer`}
         data-testid={testId}
       >
         {options.map((option) => (
@@ -189,9 +205,19 @@ export function SelectFilter({
   );
 }
 
+// Edge shadows that appear only while there is more to scroll to; without them a clipped column looks like the end of the table.
+const SCROLL_HINT = {
+  backgroundImage:
+    "linear-gradient(to right, hsl(var(--card)) 30%, transparent), linear-gradient(to left, hsl(var(--card)) 30%, transparent), radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.45), transparent), radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.45), transparent)",
+  backgroundPosition: "0 0, 100% 0, 0 0, 100% 0",
+  backgroundSize: "40px 100%, 40px 100%, 14px 100%, 14px 100%",
+  backgroundRepeat: "no-repeat",
+  backgroundAttachment: "local, local, scroll, scroll",
+} as const;
+
 export function DataTable({ children, testId }: { children: React.ReactNode; testId: string }) {
   return (
-    <div className="relative rounded-2xl border border-border bg-card overflow-x-auto" data-testid={testId}>
+    <div className="relative rounded-2xl border border-border bg-card overflow-x-auto" style={SCROLL_HINT} data-testid={testId}>
       <table className="w-full text-sm">{children}</table>
     </div>
   );
@@ -241,11 +267,11 @@ export function Cell({
   );
 }
 
-export function NoData({ colSpan, loading }: { colSpan: number; loading: boolean }) {
+export function NoData({ colSpan, loading, message = "No Data" }: { colSpan: number; loading: boolean; message?: string }) {
   return (
     <tr>
       <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground" data-testid="no-data">
-        {loading ? "Loading…" : "No Data"}
+        {loading ? "Loading…" : message}
       </td>
     </tr>
   );
@@ -281,7 +307,7 @@ export function Pager({
       <select
         value={pageSize}
         onChange={(event) => onPageSize(Number(event.target.value))}
-        className="h-8 rounded-lg border border-border bg-card px-2 text-foreground cursor-pointer"
+        className="h-8 pointer-coarse:h-11 rounded-lg border border-foreground/25 bg-background px-2 text-foreground cursor-pointer transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Rows per page"
         data-testid="pager-size"
       >
@@ -292,7 +318,7 @@ export function Pager({
         ))}
       </select>
       <div className="flex items-center gap-1">
-        <PageButton disabled={page <= 1} onClick={() => onPage(page - 1)} testId="pager-prev">
+        <PageButton disabled={page <= 1} onClick={() => onPage(page - 1)} label="Previous page" testId="pager-prev">
           ‹
         </PageButton>
         {numbers.map((n, i) =>
@@ -301,12 +327,12 @@ export function Pager({
               …
             </span>
           ) : (
-            <PageButton key={n} active={n === page} onClick={() => onPage(n)} testId={`pager-page-${n}`}>
+            <PageButton key={n} active={n === page} onClick={() => onPage(n)} label={`Page ${n}`} testId={`pager-page-${n}`}>
               {n}
             </PageButton>
           ),
         )}
-        <PageButton disabled={page >= pages} onClick={() => onPage(page + 1)} testId="pager-next">
+        <PageButton disabled={page >= pages} onClick={() => onPage(page + 1)} label="Next page" testId="pager-next">
           ›
         </PageButton>
       </div>
@@ -320,7 +346,7 @@ export function Pager({
           }}
           onBlur={() => goTo && jump()}
           inputMode="numeric"
-          className="h-8 w-14 rounded-lg bg-card border-border text-center"
+          className="h-8 w-14 pointer-coarse:h-11 rounded-lg bg-background border-foreground/25 hover:border-foreground/40 transition-colors text-center focus-visible:ring-2"
           data-testid="pager-goto"
         />
       </label>
@@ -345,12 +371,14 @@ function PageButton({
   onClick,
   disabled,
   active,
+  label,
   testId,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
   active?: boolean;
+  label: string;
   testId: string;
 }) {
   return (
@@ -358,8 +386,9 @@ function PageButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`h-8 min-w-8 rounded-lg px-2 text-sm tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`h-8 min-w-8 pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-lg px-2 text-sm tabular-nums cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${
         active ? "bg-primary text-primary-foreground font-semibold" : "hover:bg-secondary text-foreground"
       }`}
       data-testid={testId}
@@ -414,7 +443,7 @@ export function MachineLabel({ deviceExtNo, sn }: { deviceExtNo: string; sn: str
   return (
     <span>
       <span className="font-semibold text-foreground">{deviceExtNo || "—"}</span>
-      <span className="block font-mono text-[11px] text-muted-foreground">{sn}</span>
+      <span className="block font-mono text-xs text-muted-foreground">{sn}</span>
     </span>
   );
 }

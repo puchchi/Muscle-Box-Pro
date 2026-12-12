@@ -13,7 +13,7 @@ export default function Menu() {
         {/* Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[280px] bg-gradient-to-r from-accent/25 to-primary/25 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-4xl mx-auto text-center relative z-10 hero-rise">
-          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
             Our Menu
           </span>
           <h1

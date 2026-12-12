@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "./AdminUi";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -119,7 +120,7 @@ function InviteCreated({ result }: { result: AdminInviteResult }) {
       </p>
 
       <div className="rounded-2xl border border-border bg-card p-4 mb-4">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-1.5">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1.5">
           Onboarding link
         </p>
         <div className="flex items-center gap-2">
@@ -250,7 +251,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
     setServerError(null);
     setIsSubmitting(true);
     try {
-      const response = await createGym(toAdminInviteBody(values));
+      const response = await createGym({ ...toAdminInviteBody(values), ...(prefill.partnerId ? { partnerId: prefill.partnerId } : {}) });
       if (!response.ok) {
         if (response.error.fieldErrors) {
           for (const [field, message] of Object.entries(response.error.fieldErrors)) {
@@ -395,7 +396,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
             />
           </Section>
 
-          <div className="flex items-center gap-3 pt-2">
+          <FormActions className="pt-2">
             <Button
               type="submit"
               disabled={isSubmitting}
@@ -413,7 +414,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
             >
               Cancel
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Form>
     </div>
@@ -427,7 +428,7 @@ function FromEnquiry({ source }: { source: GymInviteSource }) {
       className="rounded-xl border border-border bg-secondary/50 px-4 py-3"
       data-testid="gym-invite-source"
     >
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
         From a demo request
       </p>
       <dl className="mt-2 space-y-1 text-sm">
@@ -510,7 +511,7 @@ const inputClass =
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <fieldset className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
-      <legend className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground px-1">{title}</legend>
+      <legend className="text-xs font-bold uppercase tracking-wide text-muted-foreground px-1">{title}</legend>
       {note && <p className="text-xs text-muted-foreground -mt-2">{note}</p>}
       {children}
     </fieldset>

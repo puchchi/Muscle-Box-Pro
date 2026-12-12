@@ -62,7 +62,7 @@ export function EndField({
             key={months}
             type="button"
             onClick={() => onChange(quickEnd(start, months, Date.now()))}
-            className="min-h-8 rounded-full border border-border px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="min-h-8 pointer-coarse:min-h-11 rounded-full border border-border px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             aria-label={`End ${length} ${from}`}
             title={`End ${length} ${from}`}
             data-testid={`${testId}-plus-${months}`}
@@ -114,7 +114,7 @@ export function MachinePicker({
               <span className="min-w-0">
                 <span className="font-semibold text-foreground">{m.deviceExtNo || m.sn}</span>
                 <span className="text-muted-foreground"> · {m.name}</span>
-                <span className="block font-mono text-[11px] text-muted-foreground">{m.sn}</span>
+                <span className="block font-mono text-xs text-muted-foreground">{m.sn}</span>
               </span>
             </label>
           </li>
@@ -216,7 +216,7 @@ export function GoodsPicker({
               />
               <span className="min-w-0">
                 <span className="font-semibold text-foreground">{g.name}</span>
-                {g.no && <span className="block font-mono text-[11px] text-muted-foreground">{g.no}</span>}
+                {g.no && <span className="block font-mono text-xs text-muted-foreground">{g.no}</span>}
               </span>
             </label>
           </li>

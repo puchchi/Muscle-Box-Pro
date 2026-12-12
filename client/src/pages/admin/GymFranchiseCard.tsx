@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Button } from "@/components/ui/button";
 import {
   fetchActiveFranchises,
@@ -23,7 +23,7 @@ export function GymFranchiseCard({ gym, onChanged }: { gym: AdminGymView; onChan
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const offboarded = gym.offboarding ? OFFBOARDED_LIFECYCLES.has(gym.offboarding.state) : false;
-  const machinePath = gym.liveDeviceNo ? `/machines/${encodeURIComponent(gym.liveDeviceNo)}` : null;
+  const machinePath = gym.liveDeviceNo ? `/${encodeURIComponent(gym.liveDeviceNo)}` : null;
 
   function saved(result: GymFranchise) {
     setOpen(false);
@@ -71,25 +71,25 @@ export function GymFranchiseCard({ gym, onChanged }: { gym: AdminGymView; onChan
         </Row>
         <Row label="Machine" testId="gym-live-machine">
           {machinePath ? (
-            <Link href={`${machinePath}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
+            <ConsoleLink href={`${machinePath}?tab=owner`} className="font-mono text-xs text-foreground hover:text-primary hover:underline">
               {gym.liveDeviceNo}
-            </Link>
+            </ConsoleLink>
           ) : (
             <span className="text-muted-foreground">None placed. Place one from a machine&apos;s Owner tab.</span>
           )}
         </Row>
         <Row label="Sales">
           <span className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href={`/machines/orders?gymId=${encodeURIComponent(gym.gymId)}`} className="text-primary hover:underline" data-testid="gym-orders-link">
-              Orders
-            </Link>
-            <Link
-              href={`/machines/statistics?gymId=${encodeURIComponent(gym.gymId)}`}
+            <ConsoleLink href={`/orders?partnerId=${encodeURIComponent(gym.gymId)}`} className="text-primary hover:underline" data-testid="gym-orders-link">
+              Machine orders
+            </ConsoleLink>
+            <ConsoleLink
+              href={`/statistics?partnerId=${encodeURIComponent(gym.gymId)}`}
               className="text-primary hover:underline"
               data-testid="gym-stats-link"
             >
-              Statistics
-            </Link>
+              Reports
+            </ConsoleLink>
           </span>
         </Row>
       </dl>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { ClipboardCheck, PackagePlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchExpiringBatches, fetchItems, fetchStockBalances, fetchWarehouses } from "@/lib/inventoryApi";
@@ -115,8 +115,8 @@ function Stock({ session }: { session: MachineViewer }) {
         <div className="mb-5 rounded-2xl border border-border bg-card px-5 py-5 text-sm" data-testid="stock-setup">
           <p className="font-semibold text-foreground">Set up what you stock first.</p>
           <p className="mt-1 text-muted-foreground">
-            Add a <Link href="/machines/inventory/warehouses" className="text-primary hover:underline">warehouse</Link> and the{" "}
-            <Link href="/machines/inventory/items" className="text-primary hover:underline">items</Link> you buy, linked to the machine
+            Add a <ConsoleLink href="/inventory/warehouses" className="text-primary hover:underline">warehouse</ConsoleLink> and the{" "}
+            <ConsoleLink href="/inventory/items" className="text-primary hover:underline">items</ConsoleLink> you buy, linked to the machine
             materials they fill. Then you can receive your first invoice here.
           </p>
         </div>

@@ -11,10 +11,7 @@ export function ComingSoonField({ value, onChange }: { value: boolean; onChange:
         <Switch id="coming-soon" checked={value} onCheckedChange={onChange} data-testid="switch-coming-soon" />
         {value && <ComingSoonPill />}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Shows the drink on the machine&apos;s menu with a Coming soon sash and no price. It can&apos;t be bought or redeemed until
-        you turn this off. It needs no recipe yet.
-      </p>
+      <p className="text-xs text-muted-foreground">Shows a Coming soon sash and no price. Can&apos;t be bought until you turn it off.</p>
     </div>
   );
 }

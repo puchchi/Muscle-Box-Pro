@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useSearchParams } from "next/navigation";
 import { formatInr, SHOP_ORDER_STATUSES } from "@shared/shop/shopSchema";
 import type { ShopAdminOrder, ShopOrderFilters } from "@shared/admin/shopAdminSchema";
@@ -104,7 +104,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="shopOrders">
-      <MachinesHeader title="Shop orders" subtitle="Drinks bought on the website, newest first. Times are IST." />
+      <MachinesHeader title="Website orders" subtitle="Drinks bought on the website, newest first. Times are IST." />
       {!configured ? (
         <ShopNotConfigured />
       ) : (
@@ -165,9 +165,9 @@ function ShopOrders({ session }: { session: MachineViewer }) {
                   <tr key={order.shopOrderId} className="group hover:bg-secondary/40 transition-colors" data-testid={`row-shop-order-${order.shopOrderId}`}>
                     <StampCell iso={order.createdAt} />
                     <Cell className="whitespace-nowrap font-mono text-xs">
-                      <Link href={shopOrderHref(order.shopOrderId)} className="text-primary hover:underline">
+                      <ConsoleLink href={shopOrderHref(order.shopOrderId)} className="text-primary hover:underline">
                         {order.shopOrderId}
-                      </Link>
+                      </ConsoleLink>
                     </Cell>
                     <Cell className="whitespace-nowrap">
                       <span className="block font-semibold text-foreground">{order.machineName || order.sn}</span>
@@ -178,7 +178,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
                     {seesCustomers && (
                       <Cell className="whitespace-nowrap font-mono text-xs">
                         {order.code ?? <span className="font-sans text-muted-foreground">None yet</span>}
-                        {order.reissues > 0 && <span className="block font-sans text-[11px] text-muted-foreground">Reissued</span>}
+                        {order.reissues > 0 && <span className="block font-sans text-xs text-muted-foreground">Reissued</span>}
                       </Cell>
                     )}
                     {seesCustomers && (
@@ -219,9 +219,9 @@ function FreeRow({ free, lookup, onOnly }: { free: FreeCode; lookup: CustomerLoo
       <Cell align="right" className="whitespace-nowrap">Free</Cell>
       <Cell className="whitespace-nowrap font-mono text-xs">
         {free.code ? (
-          <Link href={`/machines/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
+          <ConsoleLink href={`/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
             {free.code}
-          </Link>
+          </ConsoleLink>
         ) : (
           <span className="font-sans text-muted-foreground">Being made</span>
         )}

@@ -4,7 +4,7 @@ import HelpCenter from "@/pages/HelpCenter";
 export const metadata: Metadata = {
   title: "Help Center | MuscleBoxPro",
   description:
-    "Find answers to common questions about MuscleBoxPro accounts, machines, billing, and support.",
+    "Answers to common questions about MuscleBoxPro machines, payments, refunds, wallet funds, shake preparation and getting a machine for your gym.",
   alternates: { canonical: "/help" },
   openGraph: {
     type: "website",

@@ -4,9 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { createMaterial, fetchMaterials, fetchModels, updateMaterial } from "@/lib/adminMachineApi";
+import {
+  createMaterial,
+  deleteMaterialSet,
+  fetchMaterials,
+  fetchMaterialSets,
+  fetchModels,
+  fetchSetMaterials,
+  updateMaterial,
+  updateSetMaterial,
+} from "@/lib/adminMachineApi";
 import type { MaterialInput } from "@shared/admin/machines";
-import type { MachineModel, Material } from "@shared/admin/machinesSchema";
+import type { MachineModel, Material, MaterialSet, SetMaterial } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
@@ -14,8 +23,20 @@ import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./machines/formBits";
 import {
+  backendKnowsGrams,
+  CALIBRATION_MIN_TESTS,
+  calibrationFromTests,
+  formatConstant,
+  MAX_GRAMS_PER_UNIT,
+  MIN_GRAMS_PER_UNIT,
+  needsConstant,
+} from "./machines/calibration";
+import { CalibrationTests, emptyTests, filledTests, testsOf, type TestRow } from "./machines/CalibrationTest";
+import { MaterialSetDialog } from "./machines/MaterialSetDialog";
+import {
   Cell,
   Col,
+  ConfirmDialog,
   DataTable,
   formatIstStamp,
   Head,
@@ -24,14 +45,27 @@ import {
   NoData,
   problemOf,
   ProblemPanel,
-  REFRESH_NOTE,
   SelectFilter,
   type Problem,
 } from "./machines/MachinesUi";
 
 export const RAW_TYPES = ["water", "cup", "powder", "sugar", "ice"] as const;
 const UNITS = ["g", "ml", "pcs"] as const;
-export const POSITION_WARNING = "The machine will dispense this material from the new slot.";
+export const POSITION_WARNING = "The machine will dispense this ingredient from the new slot.";
+
+const inLitres = (rawType: string, unit: string) => rawType.toLowerCase() === "water" && (unit === "g" || unit === "ml");
+
+const savedNotice = (name: string, machines: number) =>
+  machines === 0
+    ? `${name} saved.`
+    : `${name} saved. ${machines === 1 ? "Your machine" : `${machines} machines`} will update within a minute while online.`;
+
+const litres = (amount: number) => Number((amount / 1000).toFixed(3));
+
+const millilitres = (text: string) => {
+  const n = parseNumber(text);
+  return n === null || Number.isNaN(n) ? text : String(Math.round(n * 1000));
+};
 
 type Values = {
   name: string;
@@ -41,10 +75,11 @@ type Values = {
   capacity: string;
   warnCapacity: string;
   expendRate: string;
+  tests?: TestRow[];
   enabled: boolean;
 };
 
-export function validateMaterial(v: Values): { errors: Record<string, string>; input: MaterialInput | null } {
+export function validateMaterial(v: Values, calibrated = false, hasConstant = false): { errors: Record<string, string>; input: MaterialInput | null } {
   const errors: Record<string, string> = {};
   const name = v.name.trim();
   if (!name) errors.name = "Required.";
@@ -61,9 +96,20 @@ export function validateMaterial(v: Values): { errors: Record<string, string>; i
   } else if (!errors.capacity && capacity !== null && warnCapacity >= capacity) {
     errors.warnCapacity = "Must be below Capacity.";
   }
-  const expendRate = parseNumber(v.expendRate);
-  if (expendRate === null || Number.isNaN(expendRate) || expendRate < 0.01 || expendRate > 10000) {
-    errors.expendRate = "Above 0, up to 10000.";
+  let calibration: MaterialInput["calibration"];
+  if (calibrated && needsConstant(v.rawType)) {
+    const rows = filledTests(v.tests ?? []);
+    if (rows.length === 0) {
+      if (!hasConstant) errors.calibration = `Required for a powder. Dispense and weigh ${CALIBRATION_MIN_TESTS} tests.`;
+    } else if (rows.some((r) => !(Number(r.units) > 0 && Number(r.grams) > 0))) {
+      errors.calibration = "Each test needs units and grams above 0.";
+    } else if (rows.length < CALIBRATION_MIN_TESTS) {
+      errors.calibration = `Enter ${CALIBRATION_MIN_TESTS} tests.`;
+    } else if (!calibrationFromTests(testsOf(rows))) {
+      errors.calibration = `Those tests give a value outside ${MIN_GRAMS_PER_UNIT} to ${MAX_GRAMS_PER_UNIT} grams per unit.`;
+    } else {
+      calibration = { tests: testsOf(rows) };
+    }
   }
   if (Object.keys(errors).length > 0) return { errors, input: null };
   return {
@@ -74,7 +120,8 @@ export function validateMaterial(v: Values): { errors: Record<string, string>; i
       unit: v.unit,
       capacity: capacity!,
       warnCapacity: warnCapacity!,
-      expendRate: expendRate!,
+      expendRate: parseNumber(v.expendRate) || 1,
+      ...(calibration ? { calibration } : {}),
       enabled: v.enabled,
     },
   };
@@ -88,14 +135,23 @@ export default function AdminMachineMaterials() {
 
 type Editing = { material: Material | null } | null;
 
+const defaultSetId = (sets: MaterialSet[]): string =>
+  sets.some((s) => s.isGlobal) ? "" : (sets.find((s) => !s.isGlobal)?.setId ?? "");
+
 function Materials({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[]>([]);
   const [modelId, setModelId] = useState("");
-  const [rows, setRows] = useState<Material[]>([]);
+  const [rows, setRows] = useState<SetMaterial[]>([]);
+  const [sets, setSets] = useState<MaterialSet[]>([]);
+  const [setId, setSetId] = useState<string | null>(null);
+  const [setDialog, setSetDialog] = useState<{ renaming: MaterialSet | null } | null>(null);
+  const [deleting, setDeleting] = useState<MaterialSet | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
+  const isAdmin = session.role === "admin";
 
   useEffect(() => {
     fetchModels().then((result) => {
@@ -113,7 +169,12 @@ function Materials({ session }: { session: MachineViewer }) {
   const load = useCallback(async () => {
     if (!modelId) return;
     setLoading(true);
-    const result = await fetchMaterials(modelId);
+    const setsResult = await fetchMaterialSets(modelId);
+    const nextSets = setsResult.ok ? setsResult.data.items : [];
+    setSets(nextSets);
+    const chosen = setId ?? defaultSetId(nextSets);
+    const open = nextSets.find((s) => s.setId === chosen && !s.isGlobal);
+    const result = open ? await fetchSetMaterials(open.setId) : await fetchMaterials(modelId);
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
@@ -121,22 +182,42 @@ function Materials({ session }: { session: MachineViewer }) {
     }
     setProblem(null);
     setRows(result.data.items);
-  }, [modelId]);
+  }, [modelId, setId]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const model = models.find((m) => m.id === modelId);
+  const calibrated = backendKnowsGrams(rows);
+  const activeSet = sets.find((s) => s.setId === (setId ?? defaultSetId(sets)) && !s.isGlobal) ?? null;
+  const setsKnown = sets.length > 0;
+  const canEditSets = session.can.has("materialSets.edit");
+  const canEditRows = session.can.has("materials.edit") && (isAdmin || activeSet !== null);
+  const canAdd = canEditRows && isAdmin && activeSet === null;
+
+  async function removeSet() {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    const result = await deleteMaterialSet(deleting.setId);
+    setDeleteBusy(false);
+    setDeleting(null);
+    if (!result.ok) {
+      setProblem(problemOf(result));
+      return;
+    }
+    setNotice(`${deleting.name} deleted.`);
+    setSetId(null);
+  }
   const noModels = !loading && !problem && models.length === 0;
 
   return (
     <MachinesShell session={session} section="materials">
       <MachinesHeader
-        title="Materials"
-        subtitle="The canisters of each model. Recipes and stock slots are made from these."
+        title="Ingredients"
+        subtitle={isAdmin ? "The canisters of each model. Recipes and stock slots are made from these." : undefined}
         action={
-          !noModels && (
+          !noModels && canAdd && (
             <Button
               type="button"
               onClick={() => {
@@ -148,7 +229,7 @@ function Materials({ session }: { session: MachineViewer }) {
               data-testid="button-add-material"
             >
               <Plus className="h-4 w-4" aria-hidden />
-              Add material
+              Add ingredient
             </Button>
           )
         }
@@ -163,51 +244,102 @@ function Materials({ session }: { session: MachineViewer }) {
 
       {noModels ? (
         <p className="rounded-2xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground" data-testid="materials-no-models">
-          There are no machine models yet. A model is added when its first machine is set up, and its materials can be edited here after that.
+          There are no machine models yet. A model is added when its first machine is set up, and its ingredients can be edited here after that.
         </p>
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-end gap-4">
-            <SelectFilter
-              label="Model"
-              value={modelId}
-              onChange={setModelId}
-              options={models.map((m) => ({ value: m.id, label: m.name }))}
-              testId="filter-model"
-            />
-            {model && (
+            {models.length > 1 && (
+              <SelectFilter
+                label="Model"
+                value={modelId}
+                onChange={(id) => {
+                  setModelId(id);
+                  setSetId(null);
+                }}
+                options={models.map((m) => ({ value: m.id, label: m.name }))}
+                testId="filter-model"
+              />
+            )}
+            {setsKnown && (
+              <SelectFilter
+                label="Ingredient set"
+                value={activeSet?.setId ?? ""}
+                onChange={setSetId}
+                options={sets.map((s) => ({ value: s.isGlobal ? "" : s.setId, label: s.isGlobal ? "Global (shared)" : s.name }))}
+                testId="filter-set"
+              />
+            )}
+            {setsKnown && canEditSets && (
+              <div className="flex gap-2 pb-0.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSetDialog({ renaming: null })}
+                  className="rounded-lg cursor-pointer"
+                  data-testid="button-new-set"
+                >
+                  <Plus className="h-4 w-4" aria-hidden />
+                  New set
+                </Button>
+                {activeSet && (
+                  <>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setSetDialog({ renaming: activeSet })} className="rounded-lg cursor-pointer" data-testid="button-rename-set">
+                      Rename
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setDeleting(activeSet)} className="rounded-lg cursor-pointer text-rose-300" data-testid="button-delete-set">
+                      Delete
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+            {isAdmin && model && (
               <p className="pb-2 text-xs text-muted-foreground">
                 Protocol {model.protocol || "—"}. Hardware {model.versions || "—"}.
               </p>
             )}
           </div>
 
+          {setsKnown && <SetUse set={activeSet} global={sets.find((s) => s.isGlobal) ?? null} brief={!isAdmin} />}
+
           <DataTable testId="materials-table">
             <Head>
               <Col>Position</Col>
               <Col>Name</Col>
               <Col>Type</Col>
-              <Col>Unit</Col>
               <Col align="right">Capacity</Col>
               <Col align="right">Warning</Col>
-              <Col align="right">Consume rate</Col>
+              {calibrated && <Col align="right">Calibration (g/unit)</Col>}
               <Col>Enabled</Col>
               <Col>Updated</Col>
-              <Col>Operate</Col>
+              <Col>
+                <span className="sr-only">Actions</span>
+              </Col>
             </Head>
             <tbody className="divide-y divide-border/70">
               {rows.length === 0 ? (
-                <NoData colSpan={10} loading={loading} />
+                <NoData colSpan={calibrated ? 9 : 8} loading={loading} />
               ) : (
                 rows.map((m) => (
                   <tr key={m.materialId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-material-${m.materialId}`}>
                     <Cell className="tabular-nums">{m.position}</Cell>
                     <Cell className="font-semibold">{m.name}</Cell>
                     <Cell className="text-muted-foreground">{m.rawType}</Cell>
-                    <Cell className="text-muted-foreground">{m.unit}</Cell>
-                    <Cell align="right" className="tabular-nums">{m.capacity}</Cell>
-                    <Cell align="right" className="tabular-nums">{m.warnCapacity}</Cell>
-                    <Cell align="right" className="tabular-nums">{m.expendRate}</Cell>
+                    <Cell align="right" className="whitespace-nowrap tabular-nums">
+                      {inLitres(m.rawType, m.unit) ? litres(m.capacity) : m.capacity}{" "}
+                      <span className="text-muted-foreground">{inLitres(m.rawType, m.unit) ? "L" : m.unit}</span>
+                    </Cell>
+                    <Cell align="right" className="whitespace-nowrap tabular-nums">
+                      {inLitres(m.rawType, m.unit) ? litres(m.warnCapacity) : m.warnCapacity}{" "}
+                      <span className="text-muted-foreground">{inLitres(m.rawType, m.unit) ? "L" : m.unit}</span>
+                    </Cell>
+                    {calibrated && (
+                      <Cell align="right" className="tabular-nums" data-testid={`rate-${m.materialId}`}>
+                        {m.gramsPerUnit != null ? formatConstant(m.gramsPerUnit) : "—"}
+                      </Cell>
+                    )}
                     <Cell>
                       <span className={m.enabled ? "text-emerald-200" : "text-muted-foreground"} data-testid={`enabled-${m.materialId}`}>
                         {m.enabled ? "Yes" : "No"}
@@ -215,30 +347,34 @@ function Materials({ session }: { session: MachineViewer }) {
                     </Cell>
                     <Cell className="whitespace-nowrap text-xs text-muted-foreground">
                       {formatIstStamp(m.updatedAt)}
-                      {m.updatedBy && <span className="block">{m.updatedBy}</span>}
+                      {isAdmin && m.updatedBy && <span className="block">{m.updatedBy}</span>}
                     </Cell>
                     <Cell>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotice(null);
-                          setEditing({ material: m });
-                        }}
-                        className="text-xs font-semibold text-primary hover:underline cursor-pointer"
-                        data-testid={`edit-material-${m.materialId}`}
-                      >
-                        Edit
-                      </button>
+                      {canEditRows && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotice(null);
+                            setEditing({ material: m });
+                          }}
+                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer pointer-coarse:min-h-11"
+                          data-testid={`edit-material-${m.materialId}`}
+                        >
+                          Edit
+                        </button>
+                      )}
                     </Cell>
                   </tr>
                 ))
               )}
             </tbody>
           </DataTable>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Position is the physical canister slot and decides which motor runs. Adding a material makes an empty stock slot on
-            every machine of the model.
-          </p>
+          {canAdd && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Position is the physical canister slot and decides which motor runs. Adding an ingredient makes an empty stock slot on
+              every machine of the model.
+            </p>
+          )}
         </>
       )}
 
@@ -247,26 +383,92 @@ function Materials({ session }: { session: MachineViewer }) {
           key={editing.material?.materialId ?? "new"}
           modelId={modelId}
           material={editing.material}
+          set={activeSet}
+          calibrated={calibrated}
           onClose={() => setEditing(null)}
           onSaved={async (name, machines) => {
             setEditing(null);
-            setNotice(`${name} saved. ${machines} machine${machines === 1 ? "" : "s"} updated. ${REFRESH_NOTE}`);
+            setNotice(savedNotice(name, machines));
             await load();
           }}
         />
       )}
+
+      {setDialog && modelId && (
+        <MaterialSetDialog
+          key={setDialog.renaming?.setId ?? "new"}
+          modelId={modelId}
+          sets={sets}
+          renaming={setDialog.renaming}
+          onClose={() => setSetDialog(null)}
+          onSaved={(saved, created) => {
+            setSetDialog(null);
+            setNotice(created ? `${saved.name} created. Assign it to a partner from the partner's page.` : `Renamed to ${saved.name}.`);
+            if (created) setSetId(saved.setId);
+            else void load();
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting?.name ?? "this set"}?`}
+        message="Refused while a partner uses it or a recipe points at it."
+        confirmLabel="Delete set"
+        danger
+        busy={deleteBusy}
+        onConfirm={() => void removeSet()}
+        onClose={() => setDeleting(null)}
+        testId="delete-set-confirm"
+      />
     </MachinesShell>
   );
+}
+
+function SetUse({ set, global, brief }: { set: MaterialSet | null; global: MaterialSet | null; brief: boolean }) {
+  const shown = set ?? global;
+  if (!shown) return null;
+  const uncalibrated =
+    shown.uncalibrated > 0 ? (
+      <span className="text-amber-200" data-testid="set-uncalibrated">
+        {shown.uncalibrated} powder{shown.uncalibrated === 1 ? " is" : "s are"} not calibrated.
+      </span>
+    ) : null;
+  if (brief) return uncalibrated && <p className="mb-3 text-xs">{uncalibrated}</p>;
+  const partners = shown.partners.map((p) => p.name || p.partnerId);
+  return (
+    <p className="mb-3 text-xs text-muted-foreground" data-testid="set-use">
+      {set === null
+        ? "The shared set. Every machine without its own set, and every recipe by default, uses it."
+        : partners.length > 0
+          ? `Used by ${partners.join(", ")}.`
+          : "Not assigned to any partner yet."}{" "}
+      {shown.machines} machine{shown.machines === 1 ? "" : "s"}, {shown.goods} recipe{shown.goods === 1 ? "" : "s"}. {uncalibrated}
+    </p>
+  );
+}
+
+function savedCalibration(material: Material | null) {
+  const constant = material?.calibration?.gramsPerUnit ?? material?.gramsPerUnit;
+  if (!material || constant == null) return null;
+  return {
+    gramsPerUnit: constant,
+    calibratedAt: material.calibration?.calibratedAt ? formatIstStamp(material.calibration.calibratedAt) : null,
+    calibratedBy: material.calibration?.calibratedBy ?? null,
+  };
 }
 
 function MaterialDialog({
   modelId,
   material,
+  set: inSet,
+  calibrated,
   onClose,
   onSaved,
 }: {
   modelId: string;
   material: Material | null;
+  set: MaterialSet | null;
+  calibrated: boolean;
   onClose: () => void;
   onSaved: (name: string, machinesUpdated: number) => void;
 }) {
@@ -275,9 +477,10 @@ function MaterialDialog({
     position: material?.position ?? "",
     rawType: material?.rawType ?? "powder",
     unit: material?.unit ?? "g",
-    capacity: material ? String(material.capacity) : "",
-    warnCapacity: material ? String(material.warnCapacity) : "",
-    expendRate: material ? String(material.expendRate) : "",
+    capacity: material ? String(inLitres(material.rawType, material.unit) ? litres(material.capacity) : material.capacity) : "",
+    warnCapacity: material ? String(inLitres(material.rawType, material.unit) ? litres(material.warnCapacity) : material.warnCapacity) : "",
+    expendRate: material ? String(material.expendRate) : "1",
+    tests: emptyTests(),
     enabled: material?.enabled ?? true,
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -290,8 +493,14 @@ function MaterialDialog({
     setValues((v) => ({ ...v, [key]: value }));
   };
 
+  const litreInput = inLitres(values.rawType, values.unit);
+
   async function save() {
-    const checked = validateMaterial(values);
+    const checked = validateMaterial(
+      litreInput ? { ...values, capacity: millilitres(values.capacity), warnCapacity: millilitres(values.warnCapacity) } : values,
+      calibrated,
+      material?.gramsPerUnit != null,
+    );
     setErrors(checked.errors);
     if (!checked.input) return;
     if (material && checked.input.position !== material.position && !confirmMove) {
@@ -299,9 +508,13 @@ function MaterialDialog({
       return;
     }
     setSaving(true);
-    const result = material
-      ? await updateMaterial(modelId, material.materialId, checked.input, material.version)
-      : await createMaterial(modelId, { ...checked.input, rawType: values.rawType });
+    const { name, capacity, warnCapacity, enabled, calibration } = checked.input;
+    const result =
+      material && inSet
+        ? await updateSetMaterial(inSet.setId, material.materialId, { name, capacity, warnCapacity, enabled, ...(calibration ? { calibration } : {}) }, material.version)
+        : material
+          ? await updateMaterial(modelId, material.materialId, checked.input, material.version)
+          : await createMaterial(modelId, { ...checked.input, rawType: values.rawType });
     setSaving(false);
     if (!result.ok) {
       setConfirmMove(false);
@@ -316,7 +529,7 @@ function MaterialDialog({
     <MachineDialog
       open
       onClose={onClose}
-      title={material ? `Edit ${material.name}` : "Add material"}
+      title={material ? `Edit ${material.name}` : "Add ingredient"}
       testId="material-dialog"
       footer={
         <>
@@ -340,7 +553,7 @@ function MaterialDialog({
           <TextInput id="name" value={values.name} onChange={set("name")} placeholder="Whey chocolate" />
         </FormRow>
         <FormRow label="Position" htmlFor="position" error={errors.position} hint="The canister slot, such as 1.">
-          <TextInput id="position" value={values.position} onChange={set("position")} inputMode="numeric" />
+          <TextInput id="position" value={values.position} onChange={set("position")} inputMode="numeric" disabled={inSet !== null} />
         </FormRow>
         <FormRow label="Type" htmlFor="rawType" error={errors.rawType} hint={material ? "Set when added." : "Can't be changed later."}>
           <NativeSelect
@@ -352,18 +565,37 @@ function MaterialDialog({
           />
         </FormRow>
         <FormRow label="Unit" htmlFor="unit" error={errors.unit}>
-          <NativeSelect id="unit" value={values.unit} onChange={set("unit")} options={UNITS.map((u) => ({ value: u, label: u }))} />
+          <NativeSelect id="unit" value={values.unit} onChange={set("unit")} options={UNITS.map((u) => ({ value: u, label: u }))} disabled={inSet !== null} />
         </FormRow>
-        <FormRow label="Capacity" htmlFor="capacity" error={errors.capacity} hint="A full canister.">
+        <FormRow
+          label={`Capacity (${litreInput ? "L" : values.unit})`}
+          htmlFor="capacity"
+          error={errors.capacity}
+          hint={
+            calibrated && needsConstant(values.rawType)
+              ? "A full jar in grams, not litres. A 4 L jar holds about 1.8 to 2.4 kg of most protein powders; weigh a full one."
+              : litreInput
+                ? "A full water tank."
+                : "A full canister."
+          }
+        >
           <TextInput id="capacity" value={values.capacity} onChange={set("capacity")} inputMode="decimal" />
         </FormRow>
-        <FormRow label="Warning" htmlFor="warnCapacity" error={errors.warnCapacity} hint="Below this, stock shows Lack.">
+        <FormRow label={litreInput ? "Warning (L)" : "Warning"} htmlFor="warnCapacity" error={errors.warnCapacity} hint="Below this, stock shows Lack.">
           <TextInput id="warnCapacity" value={values.warnCapacity} onChange={set("warnCapacity")} inputMode="decimal" />
         </FormRow>
-        <FormRow label="Consume rate" htmlFor="expendRate" error={errors.expendRate} hint="Per second. For reference.">
-          <TextInput id="expendRate" value={values.expendRate} onChange={set("expendRate")} inputMode="decimal" />
-        </FormRow>
       </div>
+      {calibrated && needsConstant(values.rawType) && (
+        <CalibrationTests
+          rows={values.tests ?? emptyTests()}
+          onChange={(tests) => {
+            setConfirmMove(false);
+            setValues((v) => ({ ...v, tests }));
+          }}
+          saved={savedCalibration(material)}
+          error={errors.calibration}
+        />
+      )}
       <label className="flex items-center gap-3 text-sm text-foreground">
         <Switch
           checked={values.enabled}

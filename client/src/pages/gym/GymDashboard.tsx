@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountChip, SignOutButton, SwitchPortalButton } from "../admin/ShellTopBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queryClient } from "@/lib/queryClient";
 import {
@@ -31,8 +32,10 @@ import {
 import {
   GYM_SESSION_QUERY_KEY,
   fetchGymSession,
-  signOutOfPortal,
 } from "@/lib/gymSession";
+import { hasOnboarding } from "@shared/admin/partnerTypes";
+import { consoleHref } from "../admin/machines/consolePaths";
+import { signOutOfMachineConsole } from "@/lib/machineConsoleSignIn";
 import { formatInr } from "@shared/partnership/summary";
 import { formatAgreementDate } from "@shared/onboarding/agreementFields";
 import type {
@@ -192,7 +195,7 @@ function neverInstalled(machine: GymPortalSnapshot["machine"]): boolean {
   return machine.status === "allocated" || machine.installationDate === null;
 }
 
-export default function GymDashboard() {
+export default function GymDashboard({ viewAs = false }: { viewAs?: boolean } = {}) {
   const router = useRouter();
 
   /**
@@ -215,21 +218,21 @@ export default function GymDashboard() {
   const signedOut = !isCheckingSession && !session;
 
   useEffect(() => {
-    if (signedOut) router.replace("/gym/login");
-  }, [signedOut, router]);
+    if (signedOut && !viewAs) router.replace("/login");
+  }, [signedOut, viewAs, router]);
 
   async function handleSignOut() {
+    if (viewAs) return;
     // The call goes first and its result is not checked: only the server can expire an
     // `HttpOnly` cookie, and a gym who has pressed Sign out on a shared office machine
     // must leave the screen either way. `removeQueries`, not `invalidateQueries` — the
     // snapshot in the cache is this gym's revenue, and invalidating would leave it sitting
     // there for whoever signs in next while the refetch is in flight.
-    await signOutOfPortal();
-    queryClient.removeQueries({ queryKey: GYM_PORTAL_QUERY_KEY });
-    // For the same reason, and this one names a bank account rather than a figure.
-    queryClient.removeQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY });
-    queryClient.removeQueries({ queryKey: GYM_SESSION_QUERY_KEY });
-    router.replace("/gym/login");
+    await signOutOfMachineConsole("partner");
+    // Everything, not just the gym's keys: signing out ends every partner role at once, and the
+    // payout account names a bank account rather than a figure.
+    queryClient.removeQueries();
+    router.replace("/login");
   }
 
   const {
@@ -257,21 +260,36 @@ export default function GymDashboard() {
   // which is both wrong and unactionable.
   const sessionGone = isError && isSessionGone(error);
   useEffect(() => {
-    if (sessionGone) router.replace("/gym/login");
-  }, [sessionGone, router]);
+    if (sessionGone && !viewAs) router.replace("/login");
+  }, [sessionGone, viewAs, router]);
 
-  // No chrome here on purpose: there is no session yet, so there is no email to show
-  // and no meaningful Sign out. `sessionGone` and `signedOut` share this branch because the
-  // redirect they trigger has not landed yet, and the chrome would otherwise flash a
-  // signed-in header belonging to nobody.
-  //
-  // Only a cold entry reaches this. Arriving from the login form, the session is already
-  // in the cache and the first thing on screen is the portal itself.
+  // An office, mall or wellness center has no agreement or payout figures: its dashboard is the console.
+  const consoleOnly = !viewAs && session?.partnerType != null && !hasOnboarding(session.partnerType);
+  useEffect(() => {
+    if (consoleOnly) router.replace(consoleHref("partner"));
+  }, [consoleOnly, router]);
+
+  // No email and no Sign out here: there is no session yet, so the header would belong to
+  // nobody. `sessionGone` and `signedOut` share this branch because the redirect they
+  // trigger has not landed yet. Only a cold entry reaches this; arriving from the login
+  // form, the session is already in the cache and the first thing on screen is the portal.
+  if (viewAs && (signedOut || sessionGone)) {
+    return (
+      <PortalChrome email={null}>
+        <p className="text-sm text-muted-foreground" data-testid="view-as-no-portal">
+          This partner has no portal to show.
+        </p>
+      </PortalChrome>
+    );
+  }
+
+  if (consoleOnly) return <div className="dark theme-console min-h-screen bg-background" data-testid="portal-redirecting" />;
+
   if (isCheckingSession || signedOut || sessionGone) {
     return (
-      <div className="dark theme-console flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Loading your portal...
-      </div>
+      <PortalChrome email={null}>
+        <PortalLoading />
+      </PortalChrome>
     );
   }
 
@@ -280,7 +298,7 @@ export default function GymDashboard() {
   // strips the header is a page you can only leave with the back button.
   if (isPending) {
     return (
-      <PortalChrome email={email} onSignOut={handleSignOut}>
+      <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
         <PortalLoading />
       </PortalChrome>
     );
@@ -288,14 +306,14 @@ export default function GymDashboard() {
 
   if (isError || !snapshot) {
     return (
-      <PortalChrome email={email} onSignOut={handleSignOut}>
+      <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
         <PortalError error={error} onRetry={() => refetch()} isRetrying={isFetching} />
       </PortalChrome>
     );
   }
 
   return (
-    <PortalChrome email={email} onSignOut={handleSignOut}>
+    <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
       <PortalContent snapshot={snapshot} />
     </PortalChrome>
   );
@@ -623,7 +641,7 @@ function PortalChrome({
   children,
 }: {
   email: string | null;
-  onSignOut: () => void;
+  onSignOut?: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -659,27 +677,9 @@ function PortalChrome({
           </div>
 
           <div className="flex items-center gap-3">
-            {email && (
-              <span className="hidden items-center gap-2 rounded-full border border-border bg-secondary/50 py-1 pl-1 pr-3 sm:flex">
-                <span
-                  aria-hidden="true"
-                  className="grid h-7 w-7 place-items-center rounded-full bg-brand-gradient text-xs font-bold text-white"
-                >
-                  {email.charAt(0).toUpperCase()}
-                </span>
-                <span className="max-w-[180px] truncate text-xs font-medium text-muted-foreground lg:max-w-none">
-                  {email}
-                </span>
-              </span>
-            )}
-            <Button
-              variant="ghost"
-              onClick={onSignOut}
-              className="h-9 cursor-pointer rounded-xl border-border bg-secondary/50 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-              data-testid="button-signout"
-            >
-              Sign out
-            </Button>
+            {onSignOut && <SwitchPortalButton current="partner" />}
+            {email && <AccountChip name={email} />}
+            {onSignOut && <SignOutButton onClick={onSignOut} />}
           </div>
         </div>
       </header>

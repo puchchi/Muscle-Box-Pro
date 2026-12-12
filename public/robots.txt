@@ -21,22 +21,27 @@ User-agent: *
 # `robots: { index: false }` in its own metadata, and that is the control that keeps it out of
 # search results. Both are wanted, and neither substitutes for the other.
 Disallow: /gym/
+Disallow: /partner/
 Disallow: /onboarding/
 Disallow: /auth/
 Disallow: /admin/
 Disallow: /machines
+Disallow: /admin-machines-dashboard
 Disallow: /operator/
 Disallow: /franchise/onboarding/
 Disallow: /franchise/esign-return
-Disallow: /franchise/login
-Disallow: /franchise/forgot-password
 Disallow: /franchise/set-password/
 Disallow: /franchise/dashboard
 Disallow: /drinks/account
 Disallow: /drinks/receipt
 
-# `/gym/login` and `/admin/login` are covered by the prefixes above; `/franchise/login` needs its
-# own line because `/franchise` itself is indexed, and so do the two `/drinks/` pages. The trailing slash on `/gym/` matters: it does
+# `/admin/login` is covered by the prefixes above. `/login` and `/forgot-password` are
+# deliberately not listed: the footer and navbar link to them, and a crawler that is blocked
+# from a page never reads its `noindex`, so the bare URL can still be listed. They are
+# `noindex, nofollow` in their own metadata, which only works if they stay crawlable.
+#
+# `/franchise` itself is indexed, so the franchise paths and the two `/drinks/` pages need their
+# own lines. The trailing slash on `/gym/` matters: it does
 # not match `/gym-demo`, `/gym-partnership` or `/gym-protein-shake-machine`, all three of which are
 # in the sitemap.
 

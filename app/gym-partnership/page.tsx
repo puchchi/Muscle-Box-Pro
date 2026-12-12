@@ -9,7 +9,7 @@ import { PAGE_CHANGED_ON } from "@shared/seo/pages";
  * gym-to-gym tie-up and matches nothing a gym owner types. The product noun is what
  * carries the query; "partnership terms" is what distinguishes this page from /specs.
  */
-const title = "Protein Vending Machine for Gyms: Partnership Terms | MuscleBoxPro";
+const title = "Protein Vending Machine Gym Partnership Terms | MuscleBoxPro";
 
 /*
  * Under 160 characters, so Google shows the whole thing rather than cutting it mid-clause.

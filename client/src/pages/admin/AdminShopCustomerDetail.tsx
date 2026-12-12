@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { formatInr } from "@shared/shop/shopSchema";
 import type { ShopBalanceRefund, ShopCustomerDetail, ShopPayout } from "@shared/admin/shopAdminSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -11,7 +11,7 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, Empty, Field, Fields, SuccessPanel } from "./AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
-import { GymLink, FranchiseLink } from "./machines/ownerBits";
+import { PartnerLink, FranchiseLink } from "./machines/ownerBits";
 import { CustomerBalance } from "./machines/CustomerBalance";
 import { ReasonDialog } from "./machines/ReasonDialog";
 import { WarningPanel } from "./machines/WarningPanel";
@@ -115,9 +115,9 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
         title="Customer"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/customers" className="text-primary hover:underline">
-              Customers
-            </Link>
+            <ConsoleLink href="/customers" className="text-primary hover:underline">
+              Website customers
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{customerId}</span>
           </span>
@@ -143,15 +143,15 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
                 <dt className="text-sm text-muted-foreground">Joined at</dt>
                 <dd className="text-sm text-foreground">
                   {c.joinedSn ? (
-                    <Link href={`/machines/${encodeURIComponent(c.joinedSn)}`} className="font-mono text-primary hover:underline">
+                    <ConsoleLink href={`/${encodeURIComponent(c.joinedSn)}`} className="font-mono text-primary hover:underline">
                       {c.joinedSn}
-                    </Link>
+                    </ConsoleLink>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
                   {c.joinedGymId && (
                     <span className="block text-xs">
-                      Gym <GymLink gymId={c.joinedGymId} name={null} />
+                      Gym <PartnerLink partnerId={c.joinedGymId} name={null} />
                     </span>
                   )}
                   {c.joinedFranchiseId && (
@@ -176,9 +176,9 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
                 {detail.rewards.map((r) => (
                   <li key={r.n} className="flex justify-between gap-4 px-4 py-2 text-sm sm:px-5">
                     {r.status === "coded" && r.code ? (
-                      <Link href={`/machines/redeem-codes/${encodeURIComponent(r.code)}`} className="font-mono text-primary hover:underline">
+                      <ConsoleLink href={`/redeem-codes/${encodeURIComponent(r.code)}`} className="font-mono text-primary hover:underline">
                         {r.code}
-                      </Link>
+                      </ConsoleLink>
                     ) : (
                       <span className="text-muted-foreground">Free drink {r.n}, code being made</span>
                     )}
@@ -191,12 +191,12 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
 
           <div className="lg:col-span-2">
             <Card
-              title="Orders"
+              title="Website orders"
               testId="card-customer-orders"
               action={
-                <Link href={`/machines/shop-orders?customerId=${encodeURIComponent(c.customerId)}`} className="text-sm text-primary hover:underline">
+                <ConsoleLink href={`/shop-orders?customerId=${encodeURIComponent(c.customerId)}`} className="text-sm text-primary hover:underline">
                   Search all orders
-                </Link>
+                </ConsoleLink>
               }
             >
               {detail.orders.length === 0 ? (
@@ -215,9 +215,9 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
                       <tr key={o.shopOrderId}>
                         <Cell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatIstStamp(o.createdAt)}</Cell>
                         <Cell className="whitespace-nowrap font-mono text-xs">
-                          <Link href={shopOrderHref(o.shopOrderId)} className="text-primary hover:underline">
+                          <ConsoleLink href={shopOrderHref(o.shopOrderId)} className="text-primary hover:underline">
                             {o.shopOrderId}
-                          </Link>
+                          </ConsoleLink>
                         </Cell>
                         <Cell>{o.drinkName || o.goodsId}</Cell>
                         <Cell align="right" className="whitespace-nowrap tabular-nums">{formatInr(o.pricePaise)}</Cell>

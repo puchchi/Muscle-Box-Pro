@@ -1,6 +1,6 @@
 # Who can do what on a machine
 
-Everything the admin machine console (`/machines`) can do today. Admins keep all of it.
+Everything the admin machine console (`/admin-machines-dashboard`) can do today. Admins keep all of it. Franchise, partner (gym, wellness center, office, mall) and operator use the same pages under their own prefix (`/franchise/dashboard/console`, `/partner/dashboard/console`, `/operator/console`); a signed-in user who opens another role's prefix, or the old `/machines` paths, is sent to their own.
 The **F** (franchise owner), **G** (gym owner) and **O** (operator) columns say what each one gets.
 Reviewed 2026-10-06.
 
@@ -11,6 +11,14 @@ Reviewed 2026-10-06.
 A franchise owner, gym owner or operator only ever sees their own machines. A franchise sees the
 machines at its gyms and the ones it holds unplaced. A gym sees its one machine. An operator sees
 the machines they are assigned to.
+
+## Partners, features and view as (2026-12-07)
+
+Gyms, wellness centers, offices and malls are all **partners** (role `partner`, cookie `mbp_partner`). Admin onboards them at `/admin/partners`, assigns machines on the partner's Machines tab, and picks one material set for them.
+
+- A host partner starts with the plain **G** column. Admin can switch on **features** (Goods, Materials, Discounts, Ads and the rest of the catalog) on the partner's Features tab. A feature gives edit rights on that area, scoped to the partner's own machines. Everything is off by default. Gym and franchise keep their terms, deposit and agreement onboarding on the Onboarding tab.
+- **Material sets** (Materials page, admin only): a Global default plus extra sets. A recipe picks one set, and a machine lists only goods whose set matches its partner's. Powders are gone. Consume rate is replaced by calibration from 3 to 5 weigh tests.
+- **View as a partner** (admin with `partners.viewAs.edit`): Console and Portal buttons on the partner detail page open `/admin/partners/{id}/view` and `/admin/partners/{id}/view/portal`. Every request carries `X-View-As-Partner`, the backend answers as that partner, and any write is refused with `403 view_as_read_only`. A banner shows who is being viewed and an Exit button. The portal view is for gyms only; a franchise is viewed through its console.
 
 The idea behind the recommendation:
 
@@ -50,11 +58,12 @@ franchises, or every machine at once.
 | Cold water max and min       | 1 to 25 °C                                  | x   |     | v   |
 | Enabled                      | A disabled machine refuses service          | x   |     | x   |
 | QR payment                   | UPI QR payment on the machine               | v   |     |     |
-| Free vend                    | Drinks are free, recorded as free orders    | v   |     |     |
+| Free vend                    | Drinks are free, recorded as free orders    | x   |     |     |
 
 
-Operators can turn a broken machine off. QR payment and free vend stay with admins, because
-they decide whether the machine takes money.
+Operators can turn a broken machine off. QR payment stays with admins, because it decides how the
+machine takes money. Franchises can turn free vend on and off, and confirm before it takes effect;
+gyms and operators cannot see it.
 
 ## Machine: Owner tab
 
@@ -239,18 +248,18 @@ Decided:
   `/me` yet and `/me` refuses a franchise that isn't active. When `/me` doesn't answer, the
   sidebar shows only those two pages. Gym owners still open the console from their dashboard, and see the link once their
   machine is installed.
-- Everyone signs in to the console at `/machines/sign-in` with one form: an email or an operator ID, and a
-  password. Anything with an `@` goes to the admin, franchise and gym sign-ins in that order, and the first
+- Everyone signs in at `/login` with one form: an email or an operator ID, and a
+  password. Each role lands on its own home: `/franchise/dashboard`, `/partner/dashboard` or `/operator/console`. Admins do not use this form: they sign in at `/admin/login` and land on `/admin`. Someone already signed in is forwarded there. `/gym/login`, `/franchise/login`, `/operator/login` and the old console sign-in paths redirect to it. Anything with an `@` goes to the franchise and then the gym sign-in, and the first
   that accepts the password wins. Anything else goes only to the operator sign-in (§12 of the backend
-  requirements). The console then shows what `/me` says that role may see. Each type has its own attempt
+  requirements). The console then shows what `/me` says that role may see. A person whose email is both a franchise owner and a gym owner signs in as the franchise owner, because it is tried first. Each type has its own attempt
   counter on the backend, so this doesn't lock anyone out sooner. Operator IDs are refused without a call
   where the backend has no operator routes, which is prod today; `OPERATOR_ACCOUNTS_LIVE` in
   `client/src/lib/machineConsoleSignIn.ts` is the switch to flip when it does. If the password is right but
-  the console can't open for that role (prod has no `/me` yet), the form signs back out and says so.
-- `/machines/forgot-password` asks the franchise and gym reset routes at once. Admins have no reset, and
-  operators ask whoever added them for a new password. `/operator/login` and `/operator/forgot-password`
-  redirect to the new pages.
-- Admins and franchise owners manage operators at `/machines/operators`. Adding one fills in the
+  the console can't open for that role (prod has no `/me` yet), the form signs an operator back out and says so. Admin, franchise and gym go to their own dashboards without needing `/me`.
+- `/forgot-password` asks the franchise and gym reset routes at once. Admins have no reset, and
+  operators ask whoever added them for a new password. The old per-role forgot-password pages
+  redirect to it.
+- Admins and franchise owners manage operators at `/operators` in their console. Adding one fills in the
   suggested operator ID, which can be edited, and refuses an ID already on the list before asking the
   server. The password is typed or made with "Make one". Email and mobile are optional contact details.
   After adding an operator or changing a password, the page shows the ID and password once to hand over.

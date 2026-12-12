@@ -7,12 +7,12 @@ import { contentTypeOf, uploadMachineFile } from "@/lib/adminMachineApi";
 import type { GoodMedia } from "@shared/admin/machinesSchema";
 import { Card } from "../AdminUi";
 import { IconButton } from "./formBits";
-import { ACCEPT, precheckMedia } from "./mediaBits";
+import { ACCEPT, isPictureType, precheckMedia } from "./mediaBits";
+import { useCropper } from "./ImageCropDialog";
 import { GoodsPicture } from "./MachinesUi";
 
 export const MAX_GALLERY = 7;
-export const GALLERY_HELP =
-  "Shown in turn on the machine's pay screen, after the main picture. Pictures stay 3.5 seconds; videos play without sound. Square PNG or JPG up to 2 MB, or MP4 up to 20 MB and 60 seconds. Up to 7.";
+export const GALLERY_HELP = "Shown after the main picture on the pay screen. Up to 7: PNG or JPG up to 2 MB, MP4 up to 20 MB and 60 seconds.";
 const TOO_MANY = "Up to 7 more pictures and videos.";
 const THUMB_PX = 96;
 
@@ -38,13 +38,20 @@ export function GoodsGallery({
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ at: number; of: number } | null>(null);
   const [refusals, setRefusals] = useState<string[]>([]);
+  const cropper = useCropper(420);
 
   async function pick(files: File[]) {
     if (files.length === 0) return;
     const room = Math.max(0, MAX_GALLERY - items.length);
     const refused: string[] = [];
     const ready: File[] = [];
-    for (const file of files.slice(0, room)) {
+    for (const original of files.slice(0, room)) {
+      let file = original;
+      if (isPictureType(contentTypeOf(file))) {
+        const cropped = await cropper.crop(file);
+        if (!cropped) continue;
+        file = cropped;
+      }
       const refusal = await precheckMedia("goodsMedia", file);
       if (refusal) refused.push(`${file.name}: ${refusal}`);
       else ready.push(file);
@@ -73,6 +80,7 @@ export function GoodsGallery({
 
   return (
     <Card title="More pictures and videos" note={GALLERY_HELP} testId="card-good-gallery">
+      {cropper.dialog}
       <div className="space-y-3 p-4 sm:p-5">
         {items.length > 0 ? (
           <ol className="flex flex-wrap gap-3" aria-label="Pictures and videos in order" data-testid="gallery-list">
@@ -100,7 +108,7 @@ export function GoodsGallery({
           </ol>
         ) : (
           <p className="text-sm text-muted-foreground" data-testid="gallery-empty">
-            None yet. The pay screen shows only the main picture.
+            None yet.
           </p>
         )}
 

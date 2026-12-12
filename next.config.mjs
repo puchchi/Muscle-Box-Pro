@@ -172,6 +172,18 @@ function contentSecurityPolicy({ razorpay = false } = {}) {
   ].join("; ");
 }
 
+// The plain-text copies listed in `shared/seo/llmsTxt.ts`. They are not in the sitemap, so the
+// canonical `Link` header is what keeps them from competing with the page they mirror.
+const MARKDOWN_MIRRORS = [
+  "/franchise",
+  "/gym-partnership",
+  "/blog/why-gyms-need-vending-machines",
+  "/blog/best-protein-shake-after-workout",
+  "/blog/protein-for-diabetes",
+  "/blog/gym-member-retention",
+  "/blog/how-i-fixed-my-hba1c",
+];
+
 const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
 
 /*
@@ -253,6 +265,8 @@ class IndexNowPlugin {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The mock-backed screenshot server must not share `.next` with a real dev server: NEXT_PUBLIC_* is inlined at compile time.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   devIndicators: { position: "bottom-right" },
   images: {
@@ -269,9 +283,21 @@ const nextConfig = {
       // Consumer auth was removed in favour of the gym partner portal.
       // See docs/gym-onboarding.md §9. There is no gym signup: portal accounts
       // are created by the onboarding flow, so /signup goes to lead capture.
-      { source: "/login", destination: "/gym/login", permanent: true },
-      { source: "/account", destination: "/gym/dashboard", permanent: true },
-      { source: "/forgot-password", destination: "/gym/forgot-password", permanent: true },
+      { source: "/account", destination: "/partner/dashboard", permanent: true },
+      {
+        source: "/:portal(gym|franchise|operator)/login",
+        destination: "/login",
+        permanent: true,
+      },
+      {
+        source: "/:portal(gym|franchise|operator)/forgot-password",
+        destination: "/forgot-password",
+        permanent: true,
+      },
+      { source: "/machines/sign-in", destination: "/login", permanent: true },
+      { source: "/machines/forgot-password", destination: "/forgot-password", permanent: true },
+      { source: "/admin-machines-dashboard/sign-in", destination: "/admin/login", permanent: true },
+      { source: "/admin-machines-dashboard/forgot-password", destination: "/admin/login", permanent: true },
       { source: "/signup", destination: "/gym-demo", permanent: true },
       // The onboarding link moved under `/gym/` and gained a name segment, so that the URL
       // a gym owner receives reads as theirs and so that robots.txt's existing `/gym/`
@@ -283,8 +309,10 @@ const nextConfig = {
         destination: "/gym/onboarding/link/:handle",
         permanent: false,
       },
-      { source: "/admin/machines", destination: "/machines", permanent: false },
-      { source: "/admin/machines/:path*", destination: "/machines/:path*", permanent: false },
+      { source: "/admin/machines", destination: "/admin-machines-dashboard", permanent: false },
+      { source: "/admin/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
+      { source: "/machines", destination: "/admin-machines-dashboard", permanent: false },
+      { source: "/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
     ];
   },
   async rewrites() {
@@ -312,6 +340,10 @@ const nextConfig = {
         source: "/assets/docs/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      ...MARKDOWN_MIRRORS.map((page) => ({
+        source: `${page}.md`,
+        headers: [{ key: "Link", value: `<https://www.muscleboxpro.com${page}>; rel="canonical"` }],
+      })),
       // The routes that carry a live credential in the URL, so they get the strictest
       // referrer policy we have. The global `strict-origin-when-cross-origin` above already
       // strips the path — and therefore the handle — before it reaches Razorpay in step 4 of
@@ -331,7 +363,7 @@ const nextConfig = {
         // onboarding one in a specific way: whoever receives it can spend the link before the
         // gym owner does, and the gym owner then sees "already used" on a link they never got
         // to click.
-        source: "/gym/set-password/:path*",
+        source: "/partner/set-password/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       {

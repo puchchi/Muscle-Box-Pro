@@ -31,7 +31,7 @@ describe("Feedback in the machine menu", () => {
         x
       </MachinesShell>,
     );
-    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/machines/feedback");
+    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/admin-machines-dashboard/feedback");
     expect(await screen.findByTestId("badge-new-feedback")).toHaveTextContent("3 new");
     expect(mockList).toHaveBeenCalledWith({ state: "new" }, null, 1);
 
@@ -51,7 +51,7 @@ describe("Feedback in the machine menu", () => {
 });
 
 describe("Machine menu groups", () => {
-  it("puts every page under one of four named groups, and marks the current one", () => {
+  it("puts every page under one of five named groups, and marks the current one", () => {
     mockList.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null, newCount: 0, counts: null } });
     render(
       <MachinesShell session={session} section="qr">
@@ -59,15 +59,16 @@ describe("Machine menu groups", () => {
       </MachinesShell>,
     );
     const groups = screen.getAllByRole("group");
-    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Fleet", "Sales", "Menu", "On screen"]);
+    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Fleet", "Sales", "Inventory", "Menu", "On screen"]);
     const ids = (g: HTMLElement) => within(g).getAllByRole("link").map((a) => a.dataset.testid?.replace("machines-tab-", ""));
     expect(groups.map(ids)).toEqual([
-      ["machines", "statistics", "logs", "operators"],
+      ["machines", "statistics", "logs", "operators", "apps"],
       ["orders", "shopOrders", "customers", "redeemCodes", "feedback"],
+      ["inventory", "costs", "assets"],
       ["goods", "materials", "discounts", "newProducts"],
       ["ads", "voices", "qr"],
     ]);
-    expect(within(groups[3]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
+    expect(within(groups[4]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -77,7 +78,9 @@ const viewer = (role: MachineViewer["role"], can: Permission[]): MachineViewer =
   email: "p@x.in",
   operatorId: null,
   franchiseId: role === "franchise" ? "f1" : null,
-  gymId: role === "gym" ? "g1" : null,
+  partnerId: role === "partner" ? "g1" : null,
+  partnerType: role === "partner" ? "gym" : null,
+  partnerName: null,
   can: new Set(can),
 });
 

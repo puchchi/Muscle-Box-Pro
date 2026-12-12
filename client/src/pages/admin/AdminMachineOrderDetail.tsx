@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { fetchMachine, fetchMaterials, fetchOrder } from "@/lib/adminMachineApi";
 import type { OrderDetail } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -29,7 +29,7 @@ import {
   STATUS_LABEL,
   UNKNOWN_HINT,
 } from "./machines/orderLabels";
-import { FranchiseLink, GymLink } from "./machines/ownerBits";
+import { FranchiseLink, PartnerLink } from "./machines/ownerBits";
 
 const STEP_LABEL: Record<string, string> = { created: "Created", made: "Made", dispensed: "Dispensed", failed: "Failed" };
 
@@ -64,9 +64,9 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
         title="Order"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <Link href="/machines/orders" className="text-primary hover:underline">
-              Orders
-            </Link>
+            <ConsoleLink href="/orders" className="text-primary hover:underline">
+              Machine orders
+            </ConsoleLink>
             <span aria-hidden>/</span>
             <span className="font-mono text-xs">{orderId}</span>
           </span>
@@ -84,7 +84,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <dt className="text-sm text-muted-foreground">Gym</dt>
                 <dd className="text-sm text-foreground" data-testid="order-gym">
-                  {order.gymId ? <GymLink gymId={order.gymId} name={order.gymName} /> : <span className="text-muted-foreground">Not assigned</span>}
+                  {order.partnerId ? <PartnerLink partnerId={order.partnerId} name={order.partnerName} /> : <span className="text-muted-foreground">Not assigned</span>}
                 </dd>
               </div>
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
@@ -93,11 +93,11 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                   {order.franchiseId ? (
                     <FranchiseLink franchiseId={order.franchiseId} name={order.franchiseName} />
                   ) : (
-                    <span className="text-muted-foreground">{order.gymId ? "None. The gym was MBP-direct." : "Not assigned"}</span>
+                    <span className="text-muted-foreground">{order.partnerId ? "None. The partner was MBP-direct." : "Not assigned"}</span>
                   )}
                 </dd>
               </div>
-              <Field label="Goods name" value={order.goodsName} />
+              <Field label="Drink name" value={order.goodsName} />
               <Field label="Amount" value={formatRupees(order.amountInr)} />
               <Field label="Payment method" value={PAY_METHOD_LABEL[order.payMethod]} />
               {order.redeemCode && <Field label="Redeem code" value={order.redeemCode} mono />}
@@ -128,7 +128,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               </ol>
             </Card>
 
-            <Card title="Materials used" note="As the machine reported them, in board units." testId="card-materials">
+            <Card title="Ingredients used" note="As the machine reported them, in board units." testId="card-materials">
               {order.materials.length === 0 ? (
                 <Empty testId="materials-empty">The machine hasn't reported what it used.</Empty>
               ) : (

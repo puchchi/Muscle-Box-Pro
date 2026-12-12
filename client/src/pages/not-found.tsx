@@ -34,7 +34,7 @@ export default function NotFound() {
         {/* Content */}
         <div className="hero-rise relative z-10 text-center max-w-xl w-full">
           {/* Badge */}
-          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
             Error 404
           </span>
 
@@ -75,7 +75,7 @@ export default function NotFound() {
           {/* Divider */}
           <div className="flex items-center gap-4 mb-8">
             <div className="flex-1 h-px bg-white/10" />
-            <span className="text-white/25 text-xs font-semibold tracking-widest uppercase">Quick Links</span>
+            <span className="text-white/25 text-xs font-semibold ">Quick Links</span>
             <div className="flex-1 h-px bg-white/10" />
           </div>
 
@@ -85,7 +85,7 @@ export default function NotFound() {
               <Link
                 key={href}
                 href={href}
-                className="flex flex-col items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-2xl py-5 px-3 transition-all duration-200 cursor-pointer group"
+                className="flex flex-col items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-2xl py-5 px-3 transition-colors duration-200 cursor-pointer group"
               >
                 <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
                   <Icon className="w-4 h-4 text-primary" />

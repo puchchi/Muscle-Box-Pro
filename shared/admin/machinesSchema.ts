@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { partnerTypeSchema } from "./partnerTypes";
 import { toParse, type AdminParse } from "./parse";
 import { OWNER_STATES } from "./ownership";
 import { mqttSchema } from "./remoteSchema";
@@ -18,13 +19,31 @@ const machineOwnerFields = {
     .object({
       franchiseId: z.string().nullable(),
       franchiseName: z.string().nullable(),
-      gymId: z.string().nullable(),
-      gymName: z.string().nullable(),
+      partnerId: z.string().nullable(),
+      partnerName: z.string().nullable(),
+      partnerType: partnerTypeSchema.nullable().optional().transform((v) => v ?? null),
       since: instant,
     })
     .nullable()
     .optional(),
   ownerVersion: count.optional(),
+};
+
+export const UPDATE_STATES = ["idle", "downloading", "waiting", "installing", "failed"] as const;
+export const GS_STATES = ["absent", "disabled", "enabled"] as const;
+
+// Admin-only. A key that is absent means "not yours to see"; null means the machine has not reported.
+const appFields = {
+  appVersionCode: z.number().int().nullable().optional(),
+  appVersionName: z.string().nullable().optional(),
+  appBuild: z.string().nullable().optional(),
+  appReportedAt: z.string().nullable().optional(),
+  updateState: z.enum(UPDATE_STATES).nullable().optional().catch(null),
+  updateTarget: z.number().int().nullable().optional(),
+  updateError: z.string().nullable().optional(),
+  gsApps: z.record(z.string(), z.enum(GS_STATES).catch("absent")).nullable().optional(),
+  gsEnabled: z.boolean().optional(),
+  offeredVersionCode: z.number().int().nullable().optional(),
 };
 
 export const summarySchema = z.object({
@@ -57,9 +76,20 @@ export const machineRowSchema = z.object({
   freeVend: flag,
   hasFactoryPin: flag,
   ...machineOwnerFields,
+  ...appFields,
 });
 
-export const machineListSchema = z.object({ items: z.array(machineRowSchema), total: count });
+export const appVersionCountSchema = z.object({
+  versionCode: z.number().int(),
+  versionName: z.string().nullable(),
+  machines: count,
+});
+
+export const machineListSchema = z.object({
+  items: z.array(machineRowSchema),
+  total: count,
+  appVersions: z.array(appVersionCountSchema).optional(),
+});
 
 export const machineSchema = z.object({
   sn: z.string().min(1),
@@ -93,6 +123,7 @@ export const machineSchema = z.object({
   factoryPinChangedAt: optionalInstant,
   factoryPinChangedBy: actor,
   ...machineOwnerFields,
+  ...appFields,
   version: z.number().int().min(0),
   createdAt: instant,
   createdBy: actor,
@@ -152,6 +183,7 @@ export const availableGoodsSchema = z.object({
       image: imageSchema,
     }),
   ),
+  hiddenBecauseOfSet: count.optional().transform((v) => v ?? 0),
 });
 
 export const stockSlotSchema = z.object({
@@ -196,6 +228,24 @@ export const modelsSchema = z.object({
   items: z.array(z.object({ id: z.string().min(1), name: z.string(), protocol: z.string(), versions: z.string() })),
 });
 
+const optionalText = z.string().nullable().optional().transform((v) => v ?? "");
+
+export const unregisteredMachineSchema = z.object({
+  sn: z.string().min(1),
+  firstSeenAt: instant,
+  lastSeenAt: instant,
+  sightings: count,
+  lastRoute: optionalText,
+  sourceIp: optionalText,
+  userAgent: optionalText,
+});
+
+export const unregisteredMachinesSchema = z.object({ items: z.array(unregisteredMachineSchema), total: count });
+
+export const dismissedSchema = z.object({ dismissed: z.literal(true) });
+
+export type UnregisteredMachine = z.infer<typeof unregisteredMachineSchema>;
+
 export const materialSchema = z.object({
   materialId: z.string().min(1),
   no: z.string(),
@@ -206,6 +256,18 @@ export const materialSchema = z.object({
   capacity: z.number(),
   warnCapacity: z.number(),
   expendRate: z.number(),
+  // Grams of this material per board unit. Absent: the backend predates it. Null: not measured yet.
+  gramsPerUnit: z.number().positive().nullable().optional(),
+  calibration: z
+    .object({
+      tests: z.array(z.object({ units: z.number(), grams: z.number() })),
+      gramsPerUnit: z.number().positive(),
+      spreadPct: z.number().optional(),
+      calibratedAt: instant.optional(),
+      calibratedBy: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   enabled: z.boolean(),
   version: z.number().int().min(0),
   updatedAt: instant,
@@ -216,9 +278,47 @@ export const materialsSchema = z.object({ items: z.array(materialSchema) });
 
 export const materialSaveSchema = z.object({ material: materialSchema, machinesUpdated: count });
 
+export const materialSetSchema = z.object({
+  setId: z.string().min(1),
+  name: z.string(),
+  isGlobal: z.boolean().optional().transform((v) => v === true),
+  partners: z
+    .array(z.object({ partnerId: z.string().min(1), name: z.string().nullable().transform((n) => n ?? "") }))
+    .optional()
+    .transform((v) => v ?? []),
+  machines: count.optional().transform((v) => v ?? 0),
+  goods: count.optional().transform((v) => v ?? 0),
+  uncalibrated: count.optional().transform((v) => v ?? 0),
+  version: z.number().int().min(0),
+});
+
+export const materialSetsSchema = z.object({ items: z.array(materialSetSchema) });
+
+export const materialSetEnvelopeSchema = z.object({ set: materialSetSchema });
+
+const setMaterialSchema = materialSchema.extend({
+  sameAsGlobal: z
+    .object({
+      name: z.string(),
+      capacity: z.number(),
+      warnCapacity: z.number(),
+      gramsPerUnit: z.number().nullable().optional(),
+    })
+    .optional(),
+});
+
+export const setMaterialsSchema = z.object({ items: z.array(setMaterialSchema) });
+
+export const setMaterialSaveSchema = z.object({
+  material: setMaterialSchema,
+  machinesUpdated: count,
+  recipesUpdated: count.optional().transform((v) => v ?? 0),
+});
+
 const recipeLineSchema = z.object({
   materialId: z.string(),
   qty: z.number(),
+  grams: z.number().nullable().optional(),
   waterQty: z.number(),
   waterType: z.number(),
   kqty: z.number(),
@@ -235,6 +335,11 @@ export const goodSchema = z.object({
   modelId: z.string(),
   image: imageSchema,
   recipe: z.array(recipeLineSchema),
+  materialSetId: z.string().nullable().optional(),
+  materialSet: z
+    .object({ setId: z.string().min(1), name: z.string(), isGlobal: z.boolean().optional().transform((v) => v === true) })
+    .nullable()
+    .optional(),
   tagline: z.string().optional().transform((v) => v ?? ""),
   nutrition: z
     .array(z.object({ name: z.string(), value: z.string() }))
@@ -278,8 +383,8 @@ const orderSchema = z.object({
   status: z.enum(["created", "unknown", "made", "failed"]),
   dispensed: z.boolean(),
   failReason: z.string().nullable(),
-  gymId: z.string().nullable(),
-  gymName: z.string().nullable(),
+  partnerId: z.string().nullable(),
+  partnerName: z.string().nullable(),
   franchiseId: z.string().nullable(),
   franchiseName: z.string().nullable(),
   createdAt: instant,
@@ -597,6 +702,9 @@ export const backupSchema = z.object({ backup: backupWithConfig, previous: backu
 
 export type MachineSummary = z.infer<typeof summarySchema>;
 export type MachineRow = z.infer<typeof machineRowSchema>;
+export type AppVersionCount = z.infer<typeof appVersionCountSchema>;
+export type UpdateState = (typeof UPDATE_STATES)[number];
+export type GsState = (typeof GS_STATES)[number];
 export type MachineOwnerCopy = MachineRow["owner"];
 export type MachineList = z.infer<typeof machineListSchema>;
 export type Machine = z.infer<typeof machineSchema>;
@@ -611,6 +719,8 @@ export type RestockHistory = z.infer<typeof restockHistorySchema>;
 export type RestockEvent = RestockHistory["items"][number];
 export type MachineModel = z.infer<typeof modelsSchema>["items"][number];
 export type Material = z.infer<typeof materialSchema>;
+export type MaterialSet = z.infer<typeof materialSetSchema>;
+export type SetMaterial = z.infer<typeof setMaterialSchema>;
 export type MaterialSave = z.infer<typeof materialSaveSchema>;
 export type Good = z.infer<typeof goodSchema>;
 export type GoodRating = NonNullable<Good["rating"]>;

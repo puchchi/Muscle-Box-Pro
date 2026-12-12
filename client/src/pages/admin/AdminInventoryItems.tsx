@@ -160,7 +160,7 @@ function Items({ session }: { session: MachineViewer }) {
         </tbody>
       </DataTable>
       <p className="mt-2 text-xs text-muted-foreground">
-        An item is what you buy. Link it to the machine materials it fills, so refills and drinks are costed from it.
+        An item is what you buy. Link it to the machine ingredients it fills, so refills and drinks are costed from it.
       </p>
 
       {editing && (
@@ -278,7 +278,7 @@ function ItemDialog({
       </div>
 
       <fieldset data-testid="item-materials">
-        <legend className="mb-1.5 text-sm font-semibold text-muted-foreground">Fills these machine materials</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-muted-foreground">Fills these machine ingredients</legend>
         {fitting.length === 0 ? (
           <p className="text-xs text-muted-foreground">No machine material is kept in {UNIT_LABEL[values.unit]}.</p>
         ) : (

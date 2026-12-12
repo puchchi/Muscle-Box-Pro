@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ import {
   TextFilter,
   type Problem,
 } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachineAds() {
   const guard = useMachineGuard();
@@ -150,10 +151,10 @@ function Ads({ session }: { session: MachineViewer }) {
                   <AdPreview media={mediaOfAd(ad)} width={40} />
                 </Cell>
                 <Cell className="min-w-[10rem]">
-                  <Link href={`/machines/ads/${encodeURIComponent(ad.adId)}`} className="font-semibold text-foreground hover:text-primary">
+                  <ConsoleLink href={`/ads/${encodeURIComponent(ad.adId)}`} className="font-semibold text-foreground hover:text-primary">
                     {ad.name}
-                  </Link>
-                  <span className="block font-mono text-[11px] text-muted-foreground">{ad.no}</span>
+                  </ConsoleLink>
+                  <span className="block font-mono text-xs text-muted-foreground">{ad.no}</span>
                 </Cell>
                 <Cell className="text-muted-foreground">{ad.type === "video" ? "Video" : "Image"}</Cell>
                 <Cell align="right" className="whitespace-nowrap tabular-nums text-muted-foreground">
@@ -166,20 +167,20 @@ function Ads({ session }: { session: MachineViewer }) {
                 </Cell>
                 <Cell>
                   <span className="flex gap-3 whitespace-nowrap">
-                    <Link
-                      href={`/machines/ads/${encodeURIComponent(ad.adId)}`}
+                    <ConsoleLink
+                      href={`/ads/${encodeURIComponent(ad.adId)}`}
                       className="text-xs font-semibold text-primary hover:underline"
                       data-testid={`edit-ad-${ad.adId}`}
                     >
                       Edit
-                    </Link>
-                    <Link
-                      href={`/machines/ads/${encodeURIComponent(ad.adId)}#where-shown`}
+                    </ConsoleLink>
+                    <ConsoleLink
+                      href={`/ads/${encodeURIComponent(ad.adId)}#where-shown`}
                       className="text-xs font-semibold text-primary hover:underline"
                       data-testid={`where-shown-${ad.adId}`}
                     >
                       Where shown
-                    </Link>
+                    </ConsoleLink>
                     <button
                       type="button"
                       onClick={() => {
@@ -216,7 +217,7 @@ function Ads({ session }: { session: MachineViewer }) {
             submitLabel="Add and choose where it shows"
             onSubmit={createAd}
             onCancel={() => setAdding(false)}
-            onSaved={(ad) => router.push(`/machines/ads/${encodeURIComponent(ad.adId)}#where-shown`)}
+            onSaved={(ad) => router.push(consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`))}
           />
         </MachineDialog>
       )}

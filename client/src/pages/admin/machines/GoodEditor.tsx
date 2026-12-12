@@ -3,22 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { fetchMaterials, uploadGoodsPicture, type MachineCall } from "@/lib/adminMachineApi";
+import { fetchMaterials, fetchMaterialSets, fetchSetMaterials, uploadGoodsPicture, type MachineCall } from "@/lib/adminMachineApi";
 import type { GoodInput, RecipeLineInput, ServeTemp } from "@shared/admin/machines";
-import type { Good, GoodMedia, MachineModel, Material } from "@shared/admin/machinesSchema";
-import { Card, SuccessPanel } from "../AdminUi";
+import type { Good, GoodMedia, MachineModel, Material, MaterialSet } from "@shared/admin/machinesSchema";
+import { Card, FormActions, SuccessPanel } from "../AdminUi";
 import { FormRow, hasTwoDecimalsAtMost, IconButton, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { GoodsPicture, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } from "./MachinesUi";
 import { checkDetails, detailsDraftOf, draftErrorsOf, PayScreenDetails, type DetailsDraft } from "./PayScreenDetails";
 import { ComingSoonField } from "./ComingSoonField";
 import { GoodsGallery, MAX_GALLERY } from "./GoodsGallery";
+import { useCropper } from "./ImageCropDialog";
 import { ServeTempField } from "./ServeTempField";
+import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, needsConstant, recipeSetOf, unitsFromGrams } from "./calibration";
 
 const MAX_LINES = 20;
 const MAX_PICTURE_BYTES = 2 * 1024 * 1024;
 const MIN_PICTURE_PX = 420;
 
-type Line = { key: number; materialId: string; amount: string; waterType: "1" | "2" };
+// `saved` is what the library holds for a line. Its amount is shown in grams once the material's constant is known.
+type Line = { key: number; materialId: string; amount: string; waterType: "1" | "2"; saved?: { qty: number; grams: number | null } };
 
 type Values = {
   no: string;
@@ -39,7 +42,7 @@ export function amountFieldOf(rawType: string | undefined): AmountField {
   return "qty";
 }
 
-const AMOUNT_LABEL: Record<AmountField, string> = { qty: "Powder amount", waterQty: "Water amount", kqty: "Ice amount" };
+const AMOUNT_LABEL: Record<AmountField, string> = { qty: "Powder amount", waterQty: "Water (ml)", kqty: "Ice amount" };
 
 const isCup = (m: Material) => m.rawType.toLowerCase().includes("cup");
 
@@ -52,6 +55,7 @@ function linesOf(good: Good | null): Line[] {
     materialId: line.materialId,
     amount: String(line.waterQty || line.kqty || line.qty || ""),
     waterType: line.waterType === 2 ? "2" : "1",
+    saved: line.qty > 0 && !line.waterQty && !line.kqty ? { qty: line.qty, grams: line.grams ?? null } : undefined,
   }));
 }
 
@@ -84,6 +88,7 @@ export function validateGood(
   serveTemp: ServeTemp | null = null,
   comingSoon = false,
   media: Pick<GoodMedia, "url">[] = [],
+  materialSetId?: string | null,
 ): { errors: Record<string, string>; input: GoodInput | null; sent: ReturnType<typeof checkDetails>["sent"] } {
   const checkedDetails = checkDetails(details);
   const errors: Record<string, string> = { ...checkedDetails.errors };
@@ -131,6 +136,14 @@ export function validateGood(
       kqty: 0,
     };
     out[field] = amount ?? 0;
+    const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
+    if (materialSetId && material && field === "qty" && needsConstant(material.rawType) && perUnit === null) {
+      errors[`${at}.qty`] = `Calibrate ${material.name} in this set first.`;
+    }
+    if (perUnit !== null && amount !== null && !Number.isNaN(amount) && amount > 0) {
+      out.qty = unitsFromGrams(amount, perUnit);
+      out.grams = amount;
+    }
     return out;
   });
 
@@ -148,6 +161,7 @@ export function validateGood(
       modelId: values.modelId,
       image: { url: image! },
       recipe,
+      ...(materialSetId !== undefined ? { materialSetId } : {}),
       ...checkedDetails.details,
       serveTemp,
       comingSoon,
@@ -187,20 +201,55 @@ export function GoodEditor({
   const [media, setMedia] = useState<GoodMedia[]>(() => good?.media ?? []);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [sets, setSets] = useState<MaterialSet[]>([]);
+  const [setsLoaded, setSetsLoaded] = useState(false);
+  const [setId, setSetId] = useState(() => recipeSetOf(good)?.setId ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const cropper = useCropper(MIN_PICTURE_PX);
 
   useEffect(() => {
     if (!values.modelId) return;
-    fetchMaterials(values.modelId).then((result) => {
+    let live = true;
+    setSetsLoaded(false);
+    fetchMaterialSets(values.modelId).then((result) => {
+      if (!live) return;
+      const items = result.ok ? result.data.items : [];
+      setSets(items);
+      if (items.length > 0 && !items.some((s) => s.isGlobal)) setSetId((current) => current || items[0]!.setId);
+      setSetsLoaded(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [values.modelId]);
+
+  useEffect(() => {
+    if (!values.modelId || !setsLoaded) return;
+    let live = true;
+    (setId ? fetchSetMaterials(setId) : fetchMaterials(values.modelId)).then((result) => {
+      if (!live) return;
       if (result.ok) setMaterials(result.data.items);
       else setProblem(problemOf(result));
     });
-  }, [values.modelId]);
+    return () => {
+      live = false;
+    };
+  }, [values.modelId, setId, setsLoaded]);
+
+  useEffect(() => {
+    setLines((ls) =>
+      ls.map((line) => {
+        const perUnit = gramsPerUnitOf(materials.find((m) => m.materialId === line.materialId));
+        if (!line.saved || perUnit === null) return line;
+        return { ...line, saved: undefined, amount: String(line.saved.grams ?? gramsFromUnits(line.saved.qty, perUnit)) };
+      }),
+    );
+  }, [materials]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -216,7 +265,13 @@ export function GoodEditor({
       return next;
     });
 
-  async function pickPicture(file: File | undefined) {
+  async function pickPicture(picked: File | undefined) {
+    if (!picked) return;
+    if (picked.type !== "image/png" && picked.type !== "image/jpeg") {
+      setErrors((e) => ({ ...e, image: "PNG or JPG only." }));
+      return;
+    }
+    const file = await cropper.crop(picked);
     if (!file) return;
     const local = URL.createObjectURL(file);
     const refusal = checkPicture(file, await readDimensions(local));
@@ -241,7 +296,7 @@ export function GoodEditor({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setSaved(null);
-    const checked = validateGood(values, lines, image, materials, details, serveTemp, comingSoon, media);
+    const checked = validateGood(values, lines, image, materials, details, serveTemp, comingSoon, media, sets.length > 0 ? setId || null : undefined);
     setErrors(checked.errors);
     if (!checked.input) {
       setProblem({ message: "Some fields need fixing.", issues: [] });
@@ -266,7 +321,10 @@ export function GoodEditor({
 
   const usable = materials.filter((m) => !isCup(m));
   const materialOf = (id: string) => materials.find((m) => m.materialId === id);
-  const firstWater = lines[0]?.waterType === "2" ? "Cold" : "Hot";
+  const waterLine = lines.find((l) => amountFieldOf(materialOf(l.materialId)?.rawType) !== "qty") ?? lines[0];
+  const firstWater = waterLine?.waterType === "2" ? "Cold" : "Hot";
+  const inGrams = materials.some((m) => gramsPerUnitOf(m) !== null);
+  const gramsKnown = backendKnowsGrams(materials);
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5" data-testid="good-form">
@@ -279,23 +337,38 @@ export function GoodEditor({
       {saved && <SuccessPanel testId="good-saved">{saved}</SuccessPanel>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <Card title="Goods" testId="card-good-fields">
+        <Card title="Drink details" testId="card-good-fields">
           <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
-            <FormRow label="Goods Number" htmlFor="no" error={errors.no} hint="Unique. Up to 20 characters.">
+            <FormRow label="Drink number" htmlFor="no" error={errors.no} hint="Unique, up to 20 characters.">
               <TextInput id="no" value={values.no} onChange={set("no")} mono />
             </FormRow>
-            <FormRow label="Model" htmlFor="modelId" error={errors.modelId} hint={creating ? "Decides which materials the recipe can use. It can't be changed later." : undefined}>
+            <FormRow label="Model" htmlFor="modelId" error={errors.modelId} hint={creating ? "Can't be changed later." : undefined}>
               <NativeSelect
                 id="modelId"
                 value={values.modelId}
                 onChange={(value) => {
                   set("modelId")(value);
+                  setSetId("");
                   setLines(linesOf(null));
                 }}
                 options={models.map((m) => ({ value: m.id, label: m.name }))}
                 disabled={!creating}
               />
             </FormRow>
+            {sets.length > 0 && (
+              <FormRow
+                label="Ingredient set"
+                htmlFor="materialSetId"
+                hint="Decides the powders and calibrations the recipe uses."
+              >
+                <NativeSelect
+                  id="materialSetId"
+                  value={setId}
+                  onChange={setSetId}
+                  options={sets.map((s) => ({ value: s.isGlobal ? "" : s.setId, label: s.isGlobal ? "Global (shared)" : s.name }))}
+                />
+              </FormRow>
+            )}
             <FormRow label="Name" htmlFor="name" error={errors.name}>
               <TextInput id="name" value={values.name} onChange={set("name")} />
             </FormRow>
@@ -303,17 +376,17 @@ export function GoodEditor({
               label="English name"
               htmlFor="nameEn"
               error={errors.nameEn}
-              hint="The machine shows it next to Name. For an English-only menu, leave it empty."
+              hint="Shown next to Name on the machine."
             >
               <TextInput id="nameEn" value={values.nameEn} onChange={set("nameEn")} />
             </FormRow>
-            <FormRow label="Specification" htmlFor="spec" error={errors.spec} hint="For example 300 ml. Not shown on the machine.">
-              <TextInput id="spec" value={values.spec} onChange={set("spec")} />
+            <FormRow label="Specification" htmlFor="spec" error={errors.spec} hint="Internal, not shown on the machine.">
+              <TextInput id="spec" value={values.spec} onChange={set("spec")} placeholder="300 ml" />
             </FormRow>
             <FormRow label="Price (₹)" htmlFor="priceInr" error={errors.priceInr} hint="0 makes it free.">
               <TextInput id="priceInr" value={values.price} onChange={set("price")} inputMode="decimal" />
             </FormRow>
-            <FormRow label="Sort" htmlFor="sort" error={errors.sort} hint="Lower comes first.">
+            <FormRow label="Sort order" htmlFor="sort" error={errors.sort} hint="Lower shows first.">
               <TextInput id="sort" value={values.sort} onChange={set("sort")} inputMode="numeric" />
             </FormRow>
             <ServeTempField value={serveTemp} onChange={setServeTemp} error={errors.serveTemp} />
@@ -321,9 +394,9 @@ export function GoodEditor({
           </div>
         </Card>
 
-        <Card title="Picture" note="PNG or JPG, square, at least 420×420 px, up to 2 MB." testId="card-good-picture">
+        <Card title="Picture" note="Square PNG or JPG, 420 px or more, up to 2 MB." testId="card-good-picture">
           <div className="space-y-3 p-4 sm:p-5">
-            <GoodsPicture key={preview ?? image ?? "none"} url={preview ?? image} alt="Goods picture" size={160} />
+            <GoodsPicture key={preview ?? image ?? "none"} url={preview ?? image} alt="Drink picture" size={160} />
             <input
               ref={fileInput}
               type="file"
@@ -356,19 +429,32 @@ export function GoodEditor({
       </div>
 
       <GoodsGallery items={media} onChange={setMedia} onUploadingChange={setGalleryUploading} error={errors.media} />
+      {cropper.dialog}
 
       <PayScreenDetails draft={details} onChange={setDetails} errors={errors} />
 
-      <Card title="Recipe" note="Amounts are board units: motor and pump time on the machine. Machine calibration scales them." testId="card-recipe">
+      <Card
+        title="Recipe"
+        note={inGrams ? undefined : "Amounts are board units, scaled by machine calibration."}
+        testId="card-recipe"
+      >
+        {sets.length > 0 && (
+          <p className="flex items-center gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-5" data-testid="recipe-set">
+            Ingredient set{" "}
+            <span className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 font-semibold text-foreground">
+              {sets.find((s) => s.setId === setId)?.name ?? "Global (shared)"}
+            </span>
+          </p>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-secondary/30">
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-3 py-2">#</th>
+                <th className="py-2 pl-4 pr-3 sm:pl-5">#</th>
                 <th className="px-3 py-2">Material</th>
-                <th className="px-3 py-2">Amount (board units)</th>
+                <th className="px-3 py-2">{inGrams ? "Amount" : "Amount (board units)"}</th>
                 <th className="px-3 py-2">Water</th>
-                <th className="px-3 py-2" />
+                <th className="py-2 pl-3 pr-4 sm:pr-5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
@@ -382,43 +468,62 @@ export function GoodEditor({
                     .map((m) => ({ value: m.materialId, label: `Slot ${m.position}: ${m.name}${m.enabled ? "" : " (disabled)"}` })),
                 ];
                 const amountError = errors[`recipe.${i}.${field}`];
+                const perUnit = field === "qty" ? gramsPerUnitOf(material) : null;
+                const inSet = sets.length > 0 && setId !== "";
+                const label =
+                  perUnit !== null || (field === "qty" && gramsKnown && material && inSet)
+                    ? "Powder (g)"
+                    : field === "qty" && gramsKnown && material
+                      ? "Powder (board units)"
+                      : AMOUNT_LABEL[field];
                 return (
                   <tr key={line.key} data-testid={`recipe-line-${i}`}>
-                    <td className="px-3 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                    <td className="px-3 py-2 min-w-[14rem]">
+                    <td className="py-3 pl-4 pr-3 align-top tabular-nums text-muted-foreground sm:pl-5">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
+                      <span className="flex h-9 items-center">{i + 1}</span>
+                    </td>
+                    <td className="px-3 py-3 align-top min-w-[14rem]">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
                       <NativeSelect
                         id={`recipe-${i}-material`}
                         value={line.materialId}
-                        onChange={(materialId) => setLine(line.key, { materialId })}
+                        onChange={(materialId) => setLine(line.key, { materialId, saved: undefined })}
                         options={options}
                       />
                       {errors[`recipe.${i}.materialId`] && (
-                        <span className="mt-0.5 block text-[11px] text-rose-300">{errors[`recipe.${i}.materialId`]}</span>
+                        <span className="mt-0.5 block text-xs text-rose-300">{errors[`recipe.${i}.materialId`]}</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 min-w-[10rem]">
-                      <span className="mb-1 block text-[11px] text-muted-foreground">{AMOUNT_LABEL[field]}</span>
+                    <td className="px-3 py-3 align-top min-w-[10rem]">
+                      <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
                       <TextInput
                         id={`recipe-${i}-amount`}
                         value={line.amount}
-                        onChange={(amount) => setLine(line.key, { amount })}
+                        onChange={(amount) => setLine(line.key, { amount, saved: undefined })}
                         inputMode="decimal"
+                        placeholder={field === "qty" ? "in gms" : field === "waterQty" ? "in ml" : undefined}
                       />
-                      {amountError && <span className="mt-0.5 block text-[11px] text-rose-300">{amountError}</span>}
+                      {amountError && <span className="mt-0.5 block text-xs text-rose-300">{amountError}</span>}
                     </td>
-                    <td className="px-3 py-2 min-w-[7rem]">
-                      <span className="mb-1 block text-[11px] text-muted-foreground">&nbsp;</span>
-                      <NativeSelect
-                        id={`recipe-${i}-water`}
-                        value={line.waterType}
-                        onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })}
-                        options={[
-                          { value: "1", label: "Hot" },
-                          { value: "2", label: "Cold" },
-                        ]}
-                      />
+                    <td className="px-3 py-3 align-top min-w-[7rem]">
+                      {field !== "qty" && (
+                        <>
+                          <span className="mb-1 block text-xs">&nbsp;</span>
+                          <NativeSelect
+                            id={`recipe-${i}-water`}
+                            value={line.waterType}
+                            onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })}
+                            options={[
+                              { value: "1", label: "Hot" },
+                              { value: "2", label: "Cold" },
+                            ]}
+                          />
+                        </>
+                      )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td className="py-3 pl-3 pr-4 align-top whitespace-nowrap sm:pr-5">
+                      <span className="mb-1 block text-xs">&nbsp;</span>
+                      <span className="flex h-9 items-center">
                       <IconButton label="Move up" disabled={i === 0} onClick={() => move(i, -1)} testId={`recipe-${i}-up`}>
                         <ArrowUp className="h-4 w-4" />
                       </IconButton>
@@ -433,6 +538,7 @@ export function GoodEditor({
                       >
                         <Trash2 className="h-4 w-4" />
                       </IconButton>
+                      </span>
                     </td>
                   </tr>
                 );
@@ -442,8 +548,7 @@ export function GoodEditor({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3 sm:px-5">
           <p className="text-xs text-muted-foreground" data-testid="recipe-water-hint">
-            The first line is {firstWater}, so a {firstWater.toLowerCase()} water fault makes this drink sold out. Cups are added
-            automatically.
+            Cups are added automatically. A {firstWater.toLowerCase()} water fault sells this drink out.
           </p>
           <Button
             type="button"
@@ -465,9 +570,11 @@ export function GoodEditor({
         )}
       </Card>
 
-      <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
-        {saving ? "Saving…" : creating ? "Create goods" : "Save"}
-      </Button>
+      <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_-16px_24px_-8px_hsl(var(--background))]">
+        <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
+          {saving ? "Saving…" : creating ? "Create drink" : "Save"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

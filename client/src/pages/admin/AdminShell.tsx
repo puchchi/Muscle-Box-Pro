@@ -1,13 +1,17 @@
 "use client";
 
+import { createContext, useContext, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CupSoda, Dumbbell, FileText, Inbox, LayoutDashboard, LogOut, MessageSquare, Store, type LucideIcon } from "lucide-react";
+import { Building2, CupSoda, FileText, Inbox, LayoutDashboard, MessageSquare, type LucideIcon } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { ADMIN_SESSION_QUERY_KEY, signOutAsAdmin, type AdminSession } from "@/lib/adminSession";
 import { forgetVerifiedSession } from "./useAdminGuard";
 import { BEARER_SESSION_ALLOWED, MBP_API_BASE_URL } from "@/lib/apiClient";
 import { formatIstDateTime } from "./adminFormat";
+import { CONSOLE_BASE } from "./machines/consolePaths";
+import { Crumb, ShellLogo, ShellTopBar } from "./ShellTopBar";
+import { useConsoleHost } from "./machines/consoleHost";
 
 /**
  * The chrome every signed-in admin page sits in: who you are, where you can go, how to leave.
@@ -22,101 +26,133 @@ import { formatIstDateTime } from "./adminFormat";
  * `bg-white` and `text-gray-700` onto the semantic tokens to make this work, so removing the
  * class leaves near-white cards under near-white text rather than the old light panel.
  */
-export function AdminShell({
-  session,
-  children,
-}: {
-  session: AdminSession;
-  children: React.ReactNode;
-}) {
+type AdminHostValue = { register: (session: AdminSession) => void; hasChrome: boolean };
+
+const AdminHostContext = createContext<AdminHostValue | null>(null);
+
+export function AdminShell({ session, children }: { session: AdminSession; children: React.ReactNode }) {
+  const host = useContext(AdminHostContext);
+  if (host) return <InAdminHost register={host.register} session={session}>{children}</InAdminHost>;
+  return <AdminFrame session={session}>{children}</AdminFrame>;
+}
+
+// Inside the layout that owns the chrome, a page only says who is signed in and renders its content.
+function InAdminHost({ register, session, children }: { register: AdminHostValue["register"]; session: AdminSession; children: React.ReactNode }) {
+  useLayoutEffect(() => register(session), [register, session]);
+  return <>{children}</>;
+}
+
+// The sidebar and top bar live in the layout, so moving between admin pages swaps only the content beside them.
+export function AdminHost({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<AdminSession | null>(null);
+  const [register] = useState(() => setSession);
+  return (
+    <AdminHostContext.Provider value={{ register, hasChrome: session !== null }}>
+      <AdminFrame session={session}>{children}</AdminFrame>
+    </AdminHostContext.Provider>
+  );
+}
+
+function AdminFrame({ session, children }: { session: AdminSession | null; children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const handleSignOut = useAdminSignOut();
+  const current = SECTIONS.find((section) => isActive(section, pathname));
 
   return (
-    <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex">
-      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-5">
-          <Link href="/admin" className="block">
-            <span className="block font-display text-sm font-black uppercase tracking-tight text-foreground">MBP admin</span>
-            <span className="hidden text-xs text-muted-foreground lg:block">Gyms and franchises</span>
-          </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer lg:hidden"
-            data-testid="button-signout-mobile"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            Sign out
-          </button>
-        </div>
-
-        <nav
-          aria-label="Admin"
-          className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0"
+    <div className={session ? "dark theme-console min-h-screen bg-background text-foreground lg:flex" : "contents"}>
+      {session && (
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
         >
-          {SECTIONS.map(({ href, label, testId, icon, exact }) => (
-            <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact}>
-              {label}
-            </NavLink>
-          ))}
-          <div className="hidden lg:my-2 lg:block lg:border-t lg:border-border" aria-hidden />
-          <NavLink href="/machines" pathname={pathname} testId="link-machines" icon={CupSoda}>
-            Machine console
-          </NavLink>
-        </nav>
+          Skip to content
+        </a>
+      )}
+      {session && (
+        <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
+          <div className="flex h-16 flex-shrink-0 items-center px-4 lg:border-b lg:border-border lg:px-5">
+            <Link
+              href="/"
+              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="link-site-home"
+            >
+              <ShellLogo />
+            </Link>
+          </div>
 
-        <div className="hidden border-t border-border px-5 py-4 lg:block" data-testid="shell-session">
-          <p className="truncate text-sm font-semibold text-foreground" data-testid="shell-admin">
-            {session.displayName}
-          </p>
-          <p className="truncate text-xs text-muted-foreground" data-testid="admin-email">
-            {session.email}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            <span className="capitalize" data-testid="admin-role">
-              {session.role}
-            </span>
-            {" · Session ends "}
-            <span className="tabular-nums" data-testid="admin-expires">
-              {session.expiresAt ? formatIstDateTime(session.expiresAt) : "Unknown"}
-            </span>
-          </p>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="-ml-2 mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-            data-testid="button-signout"
+          <nav
+            aria-label="Admin"
+            className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:overflow-visible lg:py-4"
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden />
-            Sign out
-          </button>
-        </div>
-      </aside>
+            {SECTIONS.map(({ href, label, testId, icon, exact, also }) => (
+              <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact} also={also}>
+                {label}
+              </NavLink>
+            ))}
+            <div className="hidden lg:my-2 lg:block lg:border-t lg:border-border" aria-hidden />
+            <NavLink href={CONSOLE_BASE.admin} pathname={pathname} testId="link-machines" icon={CupSoda}>
+              Machine console
+            </NavLink>
+          </nav>
 
-      <div className="min-w-0 flex-1">
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
-        <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          {/*
-            Not a leak — the origin is in the JS bundle either way. It is here because pointing a
-            build at the wrong stage is the most common way for all of this to be mysteriously
-            broken, and the two candidate sandbox gateways in `mbp-backend` differ by six
-            characters.
-          */}
-          <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
-            API: {MBP_API_BASE_URL}
-            {BEARER_SESSION_ALLOWED && " · non-production host, bearer session in use"}
-          </p>
-        </footer>
+          <div className="hidden border-t border-border px-5 py-4 lg:block" data-testid="shell-session">
+            <p className="truncate text-sm font-semibold text-foreground" data-testid="shell-admin">
+              {session.displayName}
+            </p>
+            <p className="truncate text-xs text-muted-foreground" data-testid="admin-email">
+              {session.email}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              <span className="capitalize" data-testid="admin-role">
+                {session.role}
+              </span>
+              {" · Session ends "}
+              <span className="tabular-nums" data-testid="admin-expires">
+                {session.expiresAt ? formatIstDateTime(session.expiresAt) : "Unknown"}
+              </span>
+            </p>
+          </div>
+        </aside>
+      )}
+
+      <div className={session ? "min-w-0 flex-1" : "contents"}>
+        {session && (
+          <ShellTopBar onSignOut={handleSignOut} crumb={current && <Crumb group="Admin" label={current.label} href="/admin" />} />
+        )}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={session ? "mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8" : "contents"}
+        >
+          {children}
+        </main>
+        {session && (
+          <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+            {/*
+              Not a leak — the origin is in the JS bundle either way. It is here because pointing a
+              build at the wrong stage is the most common way for all of this to be mysteriously
+              broken, and the two candidate sandbox gateways in `mbp-backend` differ by six
+              characters.
+            */}
+            <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
+              API: {MBP_API_BASE_URL}
+              {BEARER_SESSION_ALLOWED && " · non-production host, bearer session in use"}
+            </p>
+          </footer>
+        )}
       </div>
     </div>
   );
 }
 
-const SECTIONS: ReadonlyArray<{ href: string; label: string; testId: string; icon: LucideIcon; exact?: boolean }> = [
+type Section = { href: string; label: string; testId: string; icon: LucideIcon; exact?: boolean; also?: readonly string[] };
+
+const isActive = ({ href, exact, also }: Pick<Section, "href" | "exact" | "also">, pathname: string) =>
+  (exact ? pathname === href : pathname.startsWith(href)) || (also ?? []).some((prefix) => pathname.startsWith(prefix));
+
+const SECTIONS: ReadonlyArray<Section> = [
   { href: "/admin", label: "Overview", testId: "link-overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/gyms", label: "Gyms", testId: "link-gyms", icon: Dumbbell },
-  { href: "/admin/franchises", label: "Franchises", testId: "link-franchises", icon: Store },
+  { href: "/admin/partners", label: "Partners", testId: "link-partners", icon: Building2, also: ["/admin/gyms", "/admin/franchises"] },
   { href: "/admin/inbox", label: "Inbox", testId: "link-inbox", icon: Inbox },
   { href: "/admin/leads", label: "Enquiries", testId: "link-leads", icon: MessageSquare },
   { href: "/admin/documents", label: "Documents", testId: "link-documents", icon: FileText },
@@ -155,6 +191,7 @@ function NavLink({
   testId,
   icon: Icon,
   exact = false,
+  also,
   children,
 }: {
   href: string;
@@ -162,29 +199,67 @@ function NavLink({
   testId: string;
   icon: LucideIcon;
   exact?: boolean;
+  also?: readonly string[];
   children: React.ReactNode;
 }) {
-  const active = exact ? pathname === href : pathname.startsWith(href);
+  const active = isActive({ href, exact, also }, pathname);
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      className={`relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
       }`}
       data-testid={testId}
     >
+      {active && <span aria-hidden className="absolute inset-y-2 left-0 hidden w-0.5 rounded-full bg-primary lg:block" />}
       <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} aria-hidden />
       {children}
     </Link>
   );
 }
 
-/** What every admin page shows while `useAdminGuard` is still asking. */
-export function AdminChecking() {
+function ContentSkeleton() {
   return (
-    <div className="dark theme-console min-h-screen flex items-center justify-center bg-background text-muted-foreground">
-      Checking your session…
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8" aria-hidden>
+      <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />
+      <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-secondary/60" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-32 animate-pulse rounded-2xl border border-border bg-card" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The shell's shape in skeleton, for every page while its guard is still asking. Inside a console layout the sidebar is already on screen, so only the content is drawn. */
+export function AdminChecking() {
+  const consoleHost = useConsoleHost();
+  const adminHost = useContext(AdminHostContext);
+  if (consoleHost?.hasChrome || adminHost?.hasChrome) {
+    return (
+      <div role="status" aria-busy="true">
+        <span className="sr-only">Loading</span>
+        <ContentSkeleton />
+      </div>
+    );
+  }
+  return (
+    <div className="dark theme-console min-h-screen bg-background text-foreground lg:flex" role="status" aria-busy="true">
+      <span className="sr-only">Loading</span>
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-card p-5 lg:block" aria-hidden>
+        <div className="h-4 w-24 animate-pulse rounded bg-secondary" />
+        <div className="mt-8 space-y-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-8 animate-pulse rounded-lg bg-secondary/60" />
+          ))}
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <div className="h-14 border-b border-border" aria-hidden />
+        <ContentSkeleton />
+      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +69,7 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
       <MachinesHeader
         title={machine ? `Files · ${machine.deviceExtNo || machine.sn}` : "Files"}
         subtitle="Files the machine sent: log files, crash reports and settings backups. Times are IST."
-        back={{ href: `/machines/${encodeURIComponent(sn)}`, label: machine ? `${machine.deviceExtNo || sn} · ${machine.name}` : sn }}
+        back={{ href: `/${encodeURIComponent(sn)}`, label: machine ? `${machine.deviceExtNo || sn} · ${machine.name}` : sn }}
       />
       <ProblemPanel problem={problem} testId="files-error" />
 
@@ -445,7 +444,7 @@ function BackupCompare({ pair }: { pair: BackupPair }) {
               <tr key={i}>
                 <Cell>
                   {c.label}
-                  <span className="block text-[11px] text-muted-foreground">{c.section ? `${c.group} · ${c.section}` : c.group}</span>
+                  <span className="block text-xs text-muted-foreground">{c.section ? `${c.group} · ${c.section}` : c.group}</span>
                 </Cell>
                 <Cell className="break-all text-muted-foreground">{c.before}</Cell>
                 <Cell className="break-all font-semibold text-foreground">{c.after}</Cell>

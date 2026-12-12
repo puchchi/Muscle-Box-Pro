@@ -37,7 +37,8 @@ One family: **Plus Jakarta Sans** (`--font-sans`, loaded in `app/layout.tsx`).
 `font-display` is the same family, used at weight 900 for headlines.
 
 Write headings in sentence case in the source. `uppercase` does the capitals. Screen
-readers and crawlers then get normal text.
+readers and crawlers then get normal text. Labels and eyebrows are plain sentence case with
+no wide letter-spacing.
 
 ### Type scale
 
@@ -50,13 +51,13 @@ readers and crawlers then get normal text.
 | Section h2 | `font-display font-black uppercase leading-none` + `clamp(2rem, 4.5vw, 3.5rem)` | Every section; `SectionHeading` does this |
 | Minor section h2 | same, `clamp(1.8rem, 3.5vw, 2.8rem)` | Secondary sections on Specs |
 | CTA band h2 | `font-display font-black uppercase leading-none text-white` + `clamp(2.5rem, 6vw, 4.5rem)` | Bottom gradient band |
-| Eyebrow | `block text-xs font-bold tracking-[0.25em] uppercase mb-3` | Above every h1/h2 |
+| Eyebrow | `block text-sm font-medium text-primary-ink mb-3` | Above every h1/h2 |
 | Hero lead | `text-lg leading-relaxed` | Under the h1 |
 | Section blurb | `text-base leading-relaxed text-muted-foreground` | Under a section h2 |
 | Card title | `font-bold text-lg` (or `font-display font-black uppercase text-lg`) | h3 in cards |
 | Body in cards and lists | `text-[15px] leading-relaxed` | Bullet lists, FAQ answers |
 | Supporting text | `text-sm leading-relaxed text-muted-foreground` | Card descriptions, notes |
-| Labels | `text-xs font-bold uppercase tracking-[0.12em]`–`[0.2em]` | Card labels, figure labels |
+| Labels | `text-xs font-medium` | Card labels, figure labels |
 
 Rules:
 
@@ -209,7 +210,7 @@ renamed section cannot leave a dead link.
 - **Reference:** nothing fades in. People scan these pages, jump around and come back.
 - **Every hero:** CSS `.hero-rise` (transform only). Never fade the `h1`. It is the LCP
   element, and an opacity start leaves it invisible until hydration.
-- Micro-interactions 150 to 300ms, `transition-colors` by default. Animate `transform` and
+- No lift or scale on hover, no looping pulses on static elements. Micro-interactions 150 to 300ms, `transition-colors` by default (`transition-shadow` for cards). Animate `transform` and
   `opacity`, never layout properties.
 - `prefers-reduced-motion` is handled globally in `index.css`. Do not override it.
 
@@ -238,6 +239,7 @@ renamed section cannot leave a dead link.
 - Pages with commercial terms keep their disclaimer band visible above the fold.
 - **No em dashes in rendered text.** Split into two sentences.
 - **Plain English.** No software words on a page asking someone for money.
+- **Ingredients.** Shakes are made from fresh, sealed protein, not fresh fruit. Do not describe fruit suppliers or daily fruit restocking.
 - Short lists (under about six words per item) are chips. Long ones are checklists.
 
 ---
@@ -262,7 +264,7 @@ The showroom pages were built before some of these rules. Fix them when you touc
 - Small eyebrows and links use `text-primary` on white instead of `text-primary-ink`.
 - Raw `bg-white`, `border-gray-100`, `text-gray-900`, `text-gray-400` instead of tokens.
 - Specs and Gym Demo use blue and purple icon chips.
-- Some non-clickable cards lift on hover (`hover:-translate-y-0.5 ... cursor-default`).
+- Do not lift or scale cards on hover, and do not use `transition-all`. Cards change shadow only (`hover:shadow-md transition-shadow`).
 
 ---
 
@@ -282,6 +284,32 @@ detail for links straight to that console page. The franchise dashboard works th
 
 The gym dashboard keeps its own chrome and tabs on purpose. A gym has one machine and at most
 two console pages, so a sidebar would be an empty frame. It links to the console instead.
+
+### Chrome: navigation, account and Sign out
+
+- **One top bar, one Sign out.** `ShellTopBar` is sticky at the top of every console page, 64px, in line
+  with the sidebar's logo row. Left: a breadcrumb (group, page). Right: `AccountChip` (avatar, name, role;
+  no border, it is not clickable) then `SignOutButton`, the only bordered control. The logo links to the
+  marketing home, and the first Tab stop is a "Skip to content" link. The gym dashboard, which has its own header,
+  uses the same two components. Do not add a second Sign out, a text-link variant, or a name in the
+  sidebar footer.
+- **The chrome lives in the layout.** `app/**/layout.tsx` wraps each console route tree in `ConsoleHost`, which owns the
+  sidebar and top bar. A page still renders `MachinesShell`, but inside the host that only registers its section and
+  renders its content, so moving between pages swaps the content and leaves the sidebar in place. Loading states
+  (`AdminChecking`) draw content only once the sidebar is up. A new console route tree needs a `layout.tsx` with `ConsoleHost`. The admin dashboard (`app/admin/layout.tsx`, `AdminHost`) works the same way, with the same logo, breadcrumb, active-row marker and skip link.
+- **Under `lg`, the sidebar becomes a drawer.** The top bar gains a menu button and the brand at the left;
+  the drawer holds the same groups at 44px rows, the account name, and closes when a page is chosen. Do
+  not go back to a scrolling strip of tabs: with 12 or more destinations nothing says it scrolls.
+- **Touch targets are 44px.** Mouse layouts may stay compact (sidebar rows are 32px), so touch is handled
+  with the `pointer-coarse:` variant (`pointer-coarse:min-h-11`) as well as by breakpoint, because a
+  tablet in landscape gets the desktop layout.
+- **Tables that scroll sideways** use `DataTable`, which paints edge shadows only while there is more to
+  scroll to. Columns that repeat one value on every row (a single model) are left out.
+- **Overview figures say what needs attention** ("1 offline · 1 low on stock"), not what is fine, and use
+  the amber caption only when something does. A figure with a daily series gets a bar chart with a text
+  table for screen readers (`DailySalesChart`).
+- **The marketing nav's account menu** (Dashboard split button) opens a card with an avatar and the account (role, business name where there is one, email), the pages that account can open, then Sign out after a divider. The hover is `bg-secondary`. Do not use the default `bg-accent` item hover on a light page: it fills the row magenta. Rows are 40px, 44px on touch.
+- **Closed by default** for panels that tell people what is missing (`ComingSoon` is a `<details>`).
 
 ### Theme
 

@@ -54,7 +54,7 @@ function Costs({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="costs">
       <MachinesHeader
-        title="Cost of drinks"
+        title="Drink costs"
         subtitle="What the protein, powders and cups in each drink cost us, against what the drinks sold for. Before GST."
         action={
           <SelectFilter
@@ -148,7 +148,7 @@ function Costs({ session }: { session: MachineViewer }) {
                 <tr key={row.sn} data-testid={`row-cost-machine-${row.sn}`}>
                   <Cell>
                     <span className="font-semibold">{row.machineName || row.sn}</span>
-                    <span className="block font-mono text-[11px] text-muted-foreground">{row.sn}</span>
+                    <span className="block font-mono text-xs text-muted-foreground">{row.sn}</span>
                   </Cell>
                   <Cell align="right" className="tabular-nums">{row.drinks.toLocaleString("en-IN")}</Cell>
                   <Cell align="right" className="tabular-nums">{formatRupees(row.salesInr)}</Cell>

@@ -9,6 +9,8 @@ const { mockFetchMaterials, mockFetchGoods, mockFetchModels } = vi.hoisted(() =>
 }));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchMaterials: mockFetchMaterials,
+  fetchMaterialSets: vi.fn(async () => ({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] })),
+  fetchSetMaterials: vi.fn(),
   uploadGoodsPicture: vi.fn(),
   fetchGoods: mockFetchGoods,
   fetchModels: mockFetchModels,
@@ -124,20 +126,5 @@ describe("GoodEditor Served control", () => {
     await vi.waitFor(() => expect(mockFetchMaterials).toHaveBeenCalled());
     await userEvent.click(screen.getByTestId("button-save-good"));
     expect(await screen.findByTestId("error-serveTemp")).toHaveTextContent("Must be chilled, hot or empty.");
-  });
-});
-
-describe("goods list Served column", () => {
-  it("shows Chilled, Hot or a dash", async () => {
-    mockFetchGoods.mockResolvedValue({
-      ok: true,
-      data: { items: [good({ goodsId: "a", serveTemp: "chilled" }), good({ goodsId: "b", serveTemp: "hot" }), good({ goodsId: "c" })], total: 3 },
-    });
-    render(<AdminMachineGoods />);
-
-    expect(await screen.findByTestId("serve-temp-a")).toHaveTextContent("Chilled");
-    expect(screen.getByTestId("serve-temp-b")).toHaveTextContent("Hot");
-    expect(screen.getByTestId("serve-temp-c")).toHaveTextContent("—");
-    expect(screen.getByRole("columnheader", { name: "Served" })).toBeInTheDocument();
   });
 });

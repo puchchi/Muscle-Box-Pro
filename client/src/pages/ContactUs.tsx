@@ -52,7 +52,7 @@ export default function ContactUs() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-2xl mx-auto text-center relative z-10">
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Get in Touch
             </span>
             <h1
@@ -120,7 +120,7 @@ export default function ContactUs() {
                   href="/gym-demo"
                   className="inline-flex items-center gap-1.5 text-primary text-xs font-bold hover:underline"
                 >
-                  Request a Demo <ArrowRight className="w-3.5 h-3.5" />
+                  Request a demo <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>
             </motion.div>

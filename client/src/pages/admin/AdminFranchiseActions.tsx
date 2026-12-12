@@ -34,7 +34,7 @@ import {
   refuseFranchisePayment,
   verifyFranchisePayment,
 } from "@/lib/adminFranchiseApi";
-import { Card, Empty, ErrorPanel, Field, Fields, Pill, Subhead, SuccessPanel } from "./AdminUi";
+import { Card, Empty, ErrorPanel, Field, Fields, FormActions, Pill, Subhead, SuccessPanel } from "./AdminUi";
 import { AreaField, NumberField, SelectField, TextField } from "./adminFields";
 import { formatCalendarDate, formatIstDateTime, formatPaiseExact } from "./adminFormat";
 import {
@@ -915,7 +915,7 @@ function FormFrame({
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
         <span>{warning}</span>
       </p>
-      <div className="flex items-center gap-3">
+      <FormActions>
         <Button
           type="submit"
           disabled={isSaving}
@@ -933,7 +933,7 @@ function FormFrame({
         >
           Cancel
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

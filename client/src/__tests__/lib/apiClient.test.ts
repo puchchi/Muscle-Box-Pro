@@ -4,6 +4,7 @@ import {
   MBP_API_BASE_URL,
   apiRequest,
   forgetBearerSession,
+  rawApiRequest,
   hasBearerSession,
   rememberBearerSession,
 } from "@/lib/apiClient";
@@ -565,5 +566,61 @@ describe("base URLs", () => {
     vi.resetModules();
     const sandbox = await import("@/lib/apiClient");
     expect(targets.map((t) => sandbox.apiBaseUrl(t))).toEqual(targets.map(() => null));
+  });
+});
+
+describe("rawApiRequest", () => {
+  const throttled = (retryAfter: string | null) =>
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: new Headers(retryAfter === null ? {} : { "Retry-After": retryAfter }),
+      text: async () => JSON.stringify({ code: "validation", message: "Too many attempts." }),
+    });
+
+  it("hands back the status, the body and how long to wait on a 429", async () => {
+    throttled("90");
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({
+      kind: "status",
+      status: 429,
+      body: { code: "validation", message: "Too many attempts." },
+      retryAfter: 90,
+    });
+  });
+
+  it("leaves retryAfter out when the header is absent or not a number of seconds", async () => {
+    throttled(null);
+    expect(await rawApiRequest("POST", "/login", { body: {} })).not.toHaveProperty("retryAfter");
+    throttled("Wed, 21 Oct 2026 07:28:00 GMT");
+    expect(await rawApiRequest("POST", "/login", { body: {} })).not.toHaveProperty("retryAfter");
+  });
+
+  it("reports a dropped connection as network, and a 200 as ok", async () => {
+    fetchMock.mockRejectedValue(new TypeError("offline"));
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({ kind: "network" });
+    respond(200, { portals: [] });
+    expect(await rawApiRequest("POST", "/login", { body: {} })).toEqual({ kind: "ok", data: { portals: [] } });
+  });
+});
+
+describe("an admin route that asks for its own sentence", () => {
+  const refused = { code: "email_taken", message: "That email address cannot be used for a new partner.", fieldErrors: { email: "Already in use." } };
+
+  it("shows the server's message and field errors on a 409", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 409, text: async () => JSON.stringify(refused) });
+    const result = await apiRequest("POST", "/admin/partners", { body: {}, serverMessages: true });
+    expect(result).toMatchObject({ ok: false, error: { message: refused.message, fieldErrors: { email: "Already in use." } } });
+  });
+
+  it("keeps the wizard's sentence when it does not ask", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 409, text: async () => JSON.stringify(refused) });
+    const result = await apiRequest("POST", "/admin/partners", { body: {} });
+    expect(result).toMatchObject({ ok: false, error: { message: expect.stringContaining("already moved on") } });
+  });
+
+  it("does not show the server's sentence for a sign-in failure", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 401, text: async () => JSON.stringify({ code: "x", message: "internal detail" }) });
+    const result = await apiRequest("GET", "/admin/partners", { serverMessages: true });
+    expect(result).toMatchObject({ ok: false, error: { message: "This link is no longer usable." } });
   });
 });

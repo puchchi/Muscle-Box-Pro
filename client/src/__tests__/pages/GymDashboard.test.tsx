@@ -8,7 +8,7 @@ const mockReplace = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({ replace: mockReplace })),
-  usePathname: vi.fn(() => "/gym/dashboard"),
+  usePathname: vi.fn(() => "/partner/dashboard"),
 }));
 
 vi.mock("next/link", () => ({
@@ -31,8 +31,8 @@ const { mockFetchSession, mockSignOut } = vi.hoisted(() => ({
 vi.mock("@/lib/gymSession", () => ({
   GYM_SESSION_QUERY_KEY: ["gym-session"],
   fetchGymSession: mockFetchSession,
-  signOutOfPortal: mockSignOut,
 }));
+vi.mock("@/lib/machineConsoleSignIn", () => ({ signOutOfMachineConsole: mockSignOut }));
 
 const { mockRemoveQueries } = vi.hoisted(() => ({ mockRemoveQueries: vi.fn() }));
 vi.mock("@/lib/queryClient", () => ({
@@ -167,7 +167,7 @@ const NO_TRADING_DATA = {
  * can decline to retry a rejected session, and a `useQuery` option beats a default. Hence
  * `retryDelay: 0`: without it the failure tests sit through exponential backoff.
  */
-function renderPortal({ cachedSession }: { cachedSession?: unknown } = {}) {
+function renderPortal({ cachedSession, viewAs }: { cachedSession?: unknown; viewAs?: boolean } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 } },
   });
@@ -176,7 +176,7 @@ function renderPortal({ cachedSession }: { cachedSession?: unknown } = {}) {
   if (cachedSession !== undefined) client.setQueryData(["gym-session"], cachedSession);
   return render(
     <QueryClientProvider client={client}>
-      <GymDashboard />
+      <GymDashboard viewAs={viewAs} />
     </QueryClientProvider>,
   );
 }
@@ -231,8 +231,38 @@ describe("GymDashboard", () => {
     renderPortal();
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+      expect(mockReplace).toHaveBeenCalledWith("/login");
     });
+  });
+
+  it.each(["office", "mall", "wellness_center"] as const)("sends a %s to its console, which is its whole dashboard", async (partnerType) => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType });
+    renderPortal();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/partner/dashboard/console"));
+    expect(screen.queryByTestId("portal-loading")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-payout")).not.toBeInTheDocument();
+  });
+
+  it("viewed by an admin, never redirects, never offers sign-out, and says so when there is no portal", async () => {
+    mockFetchSession.mockResolvedValue(null);
+    renderPortal({ viewAs: true });
+    expect(await screen.findByTestId("view-as-no-portal")).toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("viewed by an admin, shows the partner's figures without a sign-out button", async () => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType: "office" });
+    renderPortal({ viewAs: true });
+    await waitFor(() => screen.getByTestId("card-payout"));
+    expect(screen.queryByRole("button", { name: /sign out/i })).not.toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("keeps a gym on its portal", async () => {
+    mockFetchSession.mockResolvedValue({ ...signedIn, partnerType: "gym" });
+    renderPortal();
+    await waitFor(() => screen.getByTestId("card-payout"));
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   it("shows the signed-in email once a session resolves", async () => {
@@ -257,7 +287,6 @@ describe("GymDashboard", () => {
 
     // Synchronous on purpose: nothing is awaited before these hold.
     expect(screen.getByText("owner@yourgym.com")).toBeInTheDocument();
-    expect(screen.queryByText(/loading your portal/i)).toBeNull();
     // And the figures request went out with the first frame rather than after the session.
     expect(screen.getByTestId("portal-loading")).toBeInTheDocument();
     await waitFor(() => screen.getByTestId("card-payout"));
@@ -270,7 +299,7 @@ describe("GymDashboard", () => {
     mockFetchSession.mockReturnValue(new Promise(() => {}));
     renderPortal();
 
-    expect(screen.getByText(/loading your portal/i)).toBeInTheDocument();
+    expect(screen.getByTestId("portal-loading")).toBeInTheDocument();
     expect(screen.queryByTestId("button-signout")).toBeNull();
   });
 
@@ -293,7 +322,7 @@ describe("GymDashboard", () => {
     expect(screen.queryByTestId("card-machine")).toBeNull();
     expect(screen.queryByTestId("card-statements")).toBeNull();
     expect(screen.queryByTestId("card-deposit")).toBeNull();
-    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/machines");
+    expect(screen.getByRole("link", { name: /machine console/i })).toHaveAttribute("href", "/partner/dashboard/console");
   });
 
   it("shows the account record when its tab is chosen", async () => {
@@ -853,8 +882,8 @@ describe("GymDashboard", () => {
       await user.click(screen.getByTestId("button-signout"));
 
       await waitFor(() => {
-        expect(mockSignOut).toHaveBeenCalled();
-        expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+        expect(mockSignOut).toHaveBeenCalledWith("partner");
+        expect(mockReplace).toHaveBeenCalledWith("/login");
       });
     });
 
@@ -871,14 +900,10 @@ describe("GymDashboard", () => {
       await waitFor(() => screen.getByTestId("button-signout"));
       await user.click(screen.getByTestId("button-signout"));
 
+      // All of it: sign-out ends every partner role, so a franchise's cache goes too.
       await waitFor(() => {
-        expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: GYM_PORTAL_QUERY_KEY });
+        expect(mockRemoveQueries).toHaveBeenCalledWith();
       });
-      // Same reasoning, and this one names a bank account rather than a figure.
-      expect(mockRemoveQueries).toHaveBeenCalledWith({
-        queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY,
-      });
-      expect(mockRemoveQueries).toHaveBeenCalledWith({ queryKey: ["gym-session"] });
     });
   });
 
@@ -896,7 +921,7 @@ describe("GymDashboard", () => {
       renderPortal();
 
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith("/gym/login");
+        expect(mockReplace).toHaveBeenCalledWith("/login");
       });
       expect(screen.queryByTestId("portal-error")).toBeNull();
     });

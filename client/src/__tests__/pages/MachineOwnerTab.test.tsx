@@ -22,15 +22,15 @@ vi.mock("@/lib/adminOwnershipApi", () => ({
   fetchMachineOwner: mockOwner,
   moveMachine: mockMove,
   fetchActiveFranchises: mockFranchises,
-  fetchGymsWithoutMachine: mockGyms,
+  fetchPlacementTargets: mockGyms,
   fetchFranchiseNetwork: mockNetwork,
 }));
 
 import { MachineOwnerTab } from "@/pages/admin/machines/MachineOwnerTab";
 
 const machine = { sn: "MBP-000241", modelName: "MBP Pro" } as Machine;
-const empty = { franchiseId: null, franchiseName: null, gymId: null, gymName: null };
-const placed = { ...empty, gymId: "gym_titan", gymName: "Titan Strength", ownerState: "placed" as const, since: "2026-09-30T10:00:00.000Z", version: 3 };
+const empty = { franchiseId: null, franchiseName: null, partnerId: null, partnerName: null };
+const placed = { ...empty, partnerId: "gym_titan", partnerName: "Titan Strength", ownerState: "placed" as const, since: "2026-09-30T10:00:00.000Z", version: 3 };
 
 const ownerReply = (migrated = true) => ({
   ok: true,
@@ -57,8 +57,8 @@ describe("MachineOwnerTab", () => {
     mockOwner.mockResolvedValue(ownerReply());
     render(<MachineOwnerTab machine={machine} onChanged={vi.fn()} />);
 
-    expect(await screen.findByTestId("owner-state")).toHaveTextContent("At a gym");
-    expect(screen.getByTestId("owner-gym")).toHaveTextContent("Titan Strength");
+    expect(await screen.findByTestId("owner-state")).toHaveTextContent("Placed");
+    expect(screen.getByTestId("owner-partner")).toHaveTextContent("Titan Strength");
     expect(screen.getByTestId("owner-franchise")).toHaveTextContent("MBP-direct");
     const row = screen.getByTestId("owner-history-3");
     expect(within(row).getByText("Moved by an admin")).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("MachineOwnerTab", () => {
 
     await user.click(await screen.findByTestId("button-open-move"));
     expect(screen.getByTestId("move-to-stock")).toBeChecked();
-    expect(screen.getByTestId("move-stock-note")).toHaveTextContent("Titan Strength will have no machine");
+    expect(screen.getByTestId("move-stock-note")).toHaveTextContent("Titan Strength will no longer have this machine");
 
     await user.click(screen.getByTestId("move-to-franchise"));
     await waitFor(() => expect(screen.getByRole("option", { name: "Northline Nutrition" })).toBeInTheDocument());

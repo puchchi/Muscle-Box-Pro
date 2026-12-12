@@ -198,7 +198,7 @@ export default function VsSupplementCounter() {
           </nav>
 
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/20 text-white/70 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/20 text-white/70 text-xs font-medium mb-6">
               ROI Analysis · Q1 2026
             </span>
 
@@ -282,7 +282,7 @@ export default function VsSupplementCounter() {
         <section className="py-20 px-4 bg-gray-50">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Feature by Feature</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Feature by Feature</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl md:text-3xl mb-3">
                 10-Dimension Comparison
               </h2>
@@ -340,7 +340,7 @@ export default function VsSupplementCounter() {
         <section className="py-20 px-4 bg-white border-t border-gray-100">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">Numbers Side by Side</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">Numbers Side by Side</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl md:text-3xl mb-3">
                 Monthly Revenue Estimate
               </h2>
@@ -353,7 +353,7 @@ export default function VsSupplementCounter() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs uppercase tracking-wider w-1/2">Metric</th>
+                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs w-1/2">Metric</th>
                     <th className="px-5 py-4 text-center border-l border-gray-200">
                       <span className="inline-block bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">MuscleBoxPro</span>
                     </th>
@@ -456,7 +456,7 @@ export default function VsSupplementCounter() {
         <section className="py-20 px-4 bg-white border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
             <div className="mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">FAQ</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">FAQ</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl">
                 Frequently Asked Questions
               </h2>
@@ -480,13 +480,14 @@ export default function VsSupplementCounter() {
         {/* ── Related links ── */}
         <section className="py-10 px-4 bg-gray-50 border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Related Reading</p>
+            <p className="text-xs font-medium text-gray-400 mb-4">Related Reading</p>
             <div className="flex flex-wrap gap-3">
               {[
                 { label: "Shake Bar vs Vending Machine", href: "/vs/protein-shake-bar" },
                 { label: "7 Passive Revenue Ideas for Gyms", href: "/alternatives/gym-revenue-ideas" },
                 { label: "How Advertising on the Machine Works", href: "/advertise" },
                 { label: "Machine Specifications", href: "/specs" },
+                { label: "Gym Member Retention and On-Site Nutrition", href: "/blog/gym-member-retention" },
                 { label: "Protein Vending Machine in India", href: "/protein-vending-machine-india" },
               ].map((l, i) => (
                 <Link

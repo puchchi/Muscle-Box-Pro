@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,7 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { ComingSoonPill } from "./machines/ComingSoonField";
 import { RatingLink } from "./machines/RatingLink";
-import { SERVE_TEMP_LABEL } from "./machines/ServeTempField";
+import { recipeSetOf } from "./machines/calibration";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import {
@@ -56,8 +56,10 @@ type Pending =
 
 function GoodsLibrary({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("goodsLibrary.edit");
+  const scopeSet = session.role === "partner" ? session.materialSetId : undefined;
   const [models, setModels] = useState<MachineModel[]>([]);
   const [rows, setRows] = useState<Good[]>([]);
+  const showSet = rows.some((good) => recipeSetOf(good) !== null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -87,9 +89,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
       return;
     }
     const wanted = filters.comingSoon;
-    setRows(wanted ? result.data.items.filter((g) => g.comingSoon === (wanted === "yes")) : result.data.items);
-    setTotal(result.data.total);
-  }, [filters, page, pageSize]);
+    const byStatus = wanted ? result.data.items.filter((g) => g.comingSoon === (wanted === "yes")) : result.data.items;
+    const mine = scopeSet === undefined ? byStatus : byStatus.filter((g) => (recipeSetOf(g)?.setId ?? null) === scopeSet);
+    setRows(mine);
+    setTotal(result.data.total - (byStatus.length - mine.length));
+  }, [filters, page, pageSize, scopeSet]);
 
   useEffect(() => {
     void load();
@@ -146,15 +150,15 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="goods">
       <MachinesHeader
-        title="Goods library"
+        title="Drinks"
         subtitle="Every drink and its recipe, before it is put on machines."
         action={
           canEdit && (
             <Button asChild className="rounded-xl" data-testid="button-new-good">
-              <Link href="/machines/goods/new">
+              <ConsoleLink href="/goods/new">
                 <Plus className="h-4 w-4" aria-hidden />
-                New goods
-              </Link>
+                New drink
+              </ConsoleLink>
             </Button>
           )
         }
@@ -186,7 +190,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           setPage(1);
         }}
       >
-        <TextFilter label="Name" value={name} onChange={setName} testId="filter-name" />
+        <TextFilter label="Name" value={name} onChange={setName} testId="filter-name" placeholder="Search by name" />
         <SelectFilter
           label="Model"
           value={modelId}
@@ -221,13 +225,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
       <DataTable testId="goods-table">
         <Head>
           <Col align="right" className="w-12">Sort</Col>
-          <Col>Goods</Col>
-          <Col>Number</Col>
+          <Col>Drink</Col>
           <Col align="right">Price</Col>
           <Col>Model</Col>
+          {showSet && <Col>Ingredient set</Col>}
           <Col align="right">Listed on</Col>
-          <Col>Details</Col>
-          <Col>Served</Col>
           <Col>Rating</Col>
           <Col>Updated</Col>
           <Col align="right">
@@ -236,10 +238,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={11} loading={loading} />
+            <NoData colSpan={showSet ? 9 : 8} loading={loading} />
           ) : (
             rows.map((good) => {
-              const editHref = `/machines/goods/${encodeURIComponent(good.goodsId)}`;
+              const editHref = `/goods/${encodeURIComponent(good.goodsId)}`;
               const subtitle = [good.nameEn, good.spec].filter(Boolean).join(" · ");
               return (
                 <tr key={good.goodsId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-good-${good.goodsId}`}>
@@ -250,7 +252,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                         <GoodsPicture url={good.image?.url} alt={good.name} />
                         {good.media.length > 0 && (
                           <span
-                            className="absolute -bottom-1 -right-1.5 rounded-full border border-border bg-card px-1 text-[10px] font-semibold leading-4 text-foreground"
+                            className="absolute -bottom-1 -right-1.5 rounded-full border border-border bg-card px-1.5 text-xs font-semibold leading-4 text-foreground"
                             title={`${good.media.length} more pictures and videos`}
                             data-testid={`gallery-count-${good.goodsId}`}
                           >
@@ -262,9 +264,9 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           {canEdit ? (
-                            <Link href={editHref} className="font-semibold text-foreground hover:underline">
+                            <ConsoleLink href={editHref} className="font-semibold text-foreground hover:underline">
                               {good.name}
-                            </Link>
+                            </ConsoleLink>
                           ) : (
                             <span className="font-semibold text-foreground">{good.name}</span>
                           )}
@@ -274,18 +276,16 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       </span>
                     </span>
                   </Cell>
-                  <Cell className="font-mono text-xs text-muted-foreground">{good.no}</Cell>
                   <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(good.priceInr)}</Cell>
                   <Cell className="whitespace-nowrap">{modelName(good.modelId)}</Cell>
+                  {showSet && (
+                    <Cell className="whitespace-nowrap text-muted-foreground">
+                      <span data-testid={`set-${good.goodsId}`}>{recipeSetOf(good)?.name ?? "Global"}</span>
+                    </Cell>
+                  )}
                   <Cell align="right" className="whitespace-nowrap tabular-nums">
                     <span data-testid={`listed-count-${good.goodsId}`}>{good.machinesListed}</span>
                     <span className="text-muted-foreground"> {good.machinesListed === 1 ? "machine" : "machines"}</span>
-                  </Cell>
-                  <Cell className="whitespace-nowrap text-muted-foreground">
-                    <span data-testid={`details-${good.goodsId}`}>{hasPayScreenDetails(good) ? "Yes" : "No"}</span>
-                  </Cell>
-                  <Cell className="whitespace-nowrap text-muted-foreground">
-                    <span data-testid={`serve-temp-${good.goodsId}`}>{good.serveTemp ? SERVE_TEMP_LABEL[good.serveTemp] : "—"}</span>
                   </Cell>
                   <Cell>
                     <RatingLink rating={good.rating} testId={`rating-${good.goodsId}`} />
@@ -297,13 +297,13 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                   <Cell align="right" className="whitespace-nowrap">
                     {canEdit && (
                       <span className="inline-flex items-center gap-1">
-                        <Link
+                        <ConsoleLink
                           href={editHref}
-                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+                          className="rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                           data-testid={`edit-${good.goodsId}`}
                         >
                           Edit
-                        </Link>
+                        </ConsoleLink>
                         <RowMenu
                           good={good}
                           disabled={busy}
@@ -406,7 +406,7 @@ function RowMenu({
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={`More actions for ${good.name}`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-testid={`more-${good.goodsId}`}
       >
         <MoreHorizontal className="h-4 w-4" aria-hidden />

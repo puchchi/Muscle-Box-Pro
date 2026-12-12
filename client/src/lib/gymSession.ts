@@ -1,8 +1,9 @@
 /**
  * The gym portal's session, behind one seam.
  *
- * Three operations — sign in, sign out, who am I — against the cookie sessions on
- * `api.muscleboxpro.com`. Nothing in `pages/gym/` reaches past this file.
+ * Who am I, and spending a set-password link, against the cookie sessions on
+ * `api.muscleboxpro.com`. Signing in and out are shared with every other partner and live in
+ * [machineConsoleSignIn.ts](./machineConsoleSignIn.ts). Nothing in `pages/gym/` reaches past this file.
  *
  * Supabase Auth was the other half of this seam and is gone. If it ever returns, nothing here
  * may read `user_metadata`: the account holder can write to it, so business state taken from it
@@ -47,8 +48,9 @@
  * wrong process.
  */
 
-import { apiRequest, forgetBearerSession, rememberBearerSession } from "./apiClient";
+import { apiRequest } from "./apiClient";
 import type { OnboardingResult } from "@shared/onboarding/types";
+import { partnerTypeSchema, type PartnerType } from "@shared/admin/partnerTypes";
 
 /**
  * Who is signed in.
@@ -60,7 +62,8 @@ import type { OnboardingResult } from "@shared/onboarding/types";
 export type GymSession = {
   email: string;
   /** For display and for support calls. Never sent back as a parameter. */
-  gymId: string | null;
+  partnerId: string | null;
+  partnerType: PartnerType | null;
   role: string | null;
   gymStatus: string | null;
 };
@@ -82,7 +85,8 @@ export const GYM_SESSION_QUERY_KEY = ["gym-session"] as const;
  */
 type GymSessionResponse = {
   email?: unknown;
-  gymId?: unknown;
+  partnerId?: unknown;
+  partnerType?: unknown;
   role?: unknown;
   status?: unknown;
   sessionToken?: unknown;
@@ -98,79 +102,20 @@ type GymSessionResponse = {
  * dashboard shell with no data in it.
  */
 export async function fetchGymSession(): Promise<GymSession | null> {
-  const result = await apiRequest<GymSessionResponse>("GET", "/gym/session");
+  const result = await apiRequest<GymSessionResponse>("GET", "/partner/session");
   if (!result.ok || typeof result.data?.email !== "string") return null;
-  return asSession(result.data, result.data.email);
+  return asGymSession(result.data, result.data.email);
 }
 
 /** The four fields we are willing to take from a session body, with the rename explained above. */
-function asSession(body: GymSessionResponse | undefined, fallbackEmail: string): GymSession {
+export function asGymSession(body: GymSessionResponse | undefined, fallbackEmail: string): GymSession {
   return {
     email: typeof body?.email === "string" ? body.email : fallbackEmail,
-    gymId: typeof body?.gymId === "string" ? body.gymId : null,
+    partnerId: typeof body?.partnerId === "string" ? body.partnerId : null,
+    partnerType: partnerTypeSchema.safeParse(body?.partnerType).data ?? null,
     role: typeof body?.role === "string" ? body.role : null,
     gymStatus: typeof body?.status === "string" ? body.status : null,
   };
-}
-
-/**
- * Sign in.
- *
- * One message for every failure, and it names neither the email nor the password: a response
- * that distinguishes "no such account" from "wrong password" is an account-enumeration
- * oracle, and the server is built not to give one (a single generic message plus a per-email
- * attempt counter). Reproducing that distinction on this side would hand back what the
- * server declined to leak.
- *
- * On success the API's `Set-Cookie` is what signed the browser in — there is no token here to
- * store, and nothing for a caller to do with the returned session except render it.
- */
-export async function signInToPortal(
-  email: string,
-  password: string,
-): Promise<OnboardingResult<GymSession>> {
-  const result = await apiRequest<GymSessionResponse>("POST", "/gym/login", {
-    body: { email, password },
-  });
-  if (!result.ok) {
-    // The network case is worth telling apart, and only here: "check your connection" is
-    // actionable and "incorrect email or password" is actively misleading when the request
-    // never arrived — the gym retypes a correct password until it gives up.
-    return { ok: false, error: result.error.code === "network" ? result.error : SIGN_IN_FAILED };
-  }
-
-  // Before anything else. In sandbox this is the credential every later request runs on: the
-  // cookie the route also sets cannot come back from an `execute-api` host, so dropping the
-  // token here signs the gym straight back out — a 200 from this route, then a 401 from
-  // `GET /gym/session`, then the dashboard bouncing to the login page that sent them. In
-  // production it is a no-op twice over: the field is absent and the hatch is off.
-  rememberBearerSession(result.data?.sessionToken);
-
-  return { ok: true, data: asSession(result.data, email) };
-}
-
-const SIGN_IN_FAILED = {
-  code: "invalid_token" as const,
-  message: "Incorrect email or password. Please try again.",
-};
-
-/**
- * Sign out.
- *
- * A round trip, not a `localStorage` delete, because **only the server can expire an
- * `HttpOnly` cookie.** Clearing state on this side without calling the route would leave the
- * session live for its full 12 hours on a machine whose user believes they have signed out —
- * which is the whole point of the button on a shared gym office computer.
- *
- * Never throws and never reports failure. The caller's next act is to navigate away from
- * the dashboard, and a gym stuck on a screen it is trying to leave because the logout call
- * failed is worse than one whose cookie outlives the redirect.
- */
-export async function signOutOfPortal(): Promise<void> {
-  await apiRequest("POST", "/gym/logout");
-  // The sandbox half of the same act. The route above expires the cookie; this drops the
-  // bearer copy, which is the only credential a `localhost` tab actually had.
-  forgetBearerSession();
 }
 
 /**
@@ -183,7 +128,7 @@ export async function signOutOfPortal(): Promise<void> {
  * proves who you are, take a password".
  *
  * **This function does not care which way the handle arrived.** A gym owner asks for one
- * through `requestPortalPasswordReset` below and the route mails it; an admin can still mint
+ * through `POST /password-reset` and the route mails it; an admin can still mint
  * one by hand through `POST /admin/gyms/{gymId}/set-password-link`, which is the path for the
  * cases the self-service route declines. Both land here with the same credential.
  *
@@ -196,40 +141,10 @@ export async function setPortalPassword(
   handle: string,
   password: string,
 ): Promise<OnboardingResult<void>> {
-  const result = await apiRequest<unknown>("POST", "/gym/account", { handle, body: { password } });
+  const result = await apiRequest<unknown>("POST", "/partner/account", { handle, body: { password } });
   if (!result.ok) return result;
   // The body is deliberately ignored. A reset has no onboarding state to fold in and no
   // session to return — the gym signs in afterwards like anyone else, which is also the
   // check that the new password is the one they think they typed.
-  return { ok: true, data: undefined };
-}
-
-/**
- * Ask for a set-password link by email.
- *
- * Mints the same single-use handle an admin issues by hand and mails it, so the link lands on
- * [/gym/set-password/[handle]](../../../app/gym/set-password/[handle]/page.tsx) and
- * `setPortalPassword` above spends it. One landing page for both routes in, because from the
- * server's side a relayed handle and a mailed one are the same credential.
- *
- * **A success here means the request was accepted, not that an account exists.** The server
- * answers `202 { requested: true }` for every outcome it has — unknown address, disabled
- * account, terminated gym, two logins on one gym, throttled, mailed — and this function must
- * not gain a signal that tells them apart. The caller would then be an oracle for which gyms
- * are MuscleBoxPro customers, which is a list assembled by a script with a gym directory and
- * no credentials.
- *
- * **A throttled caller therefore gets a success too**, by the same rule: a 429 would tell that
- * script which addresses it had already spent. So the only failures reachable here are a
- * malformed address, which `validation` carries in `fieldErrors.email`, and a request that
- * never arrived.
- */
-export async function requestPortalPasswordReset(
-  email: string,
-): Promise<OnboardingResult<void>> {
-  const result = await apiRequest<unknown>("POST", "/gym/password-reset", {
-    body: { email },
-  });
-  if (!result.ok) return result;
   return { ok: true, data: undefined };
 }

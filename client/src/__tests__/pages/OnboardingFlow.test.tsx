@@ -1079,7 +1079,7 @@ describe("OnboardingFlow — the whole flow", () => {
     await user.click(screen.getByTestId("button-continue"));
 
     /*
-      Onto step 6, not off to `/gym/dashboard`. Creating the account used to `router.push`,
+      Onto step 6, not off to `/partner/dashboard`. Creating the account used to `router.push`,
       which meant the step that tracks the installation was the one screen a gym never saw
       — so the dashboard link moved onto step 6 and this assertion moved with it. `mockPush`
       is still checked, because a redirect coming back would take the step with it.
@@ -1088,7 +1088,7 @@ describe("OnboardingFlow — the whole flow", () => {
     expect(mockPush).not.toHaveBeenCalled();
     expect(screen.getByRole("link", { name: "Open my dashboard" })).toHaveAttribute(
       "href",
-      "/gym/dashboard",
+      "/partner/dashboard",
     );
   });
 

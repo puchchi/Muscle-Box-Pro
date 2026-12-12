@@ -200,16 +200,16 @@ export function SectionHeading({
         darker step is the one that fails.
       */}
       <span
-        className={`block text-xs font-bold tracking-[0.25em] uppercase mb-3 ${
-          dark ? "text-primary" : "text-primary-ink"
-        }`}
+        className={`block text-xs font-medium mb-3 ${
+ dark ?"text-primary-ink" :"text-primary-ink"
+ }`}
       >
         {eyebrow}
       </span>
       <h2
         className={`font-display font-black uppercase text-[clamp(2rem,4.5vw,3.5rem)] leading-none text-balance ${
           dark ? "text-white" : ""
-        }`}
+        } tracking-tight`}
       >
         {title}
       </h2>

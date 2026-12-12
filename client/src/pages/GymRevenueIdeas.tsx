@@ -261,7 +261,7 @@ export default function GymRevenueIdeas() {
           </nav>
 
           <div className="hero-rise">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
               Revenue Guide · Q1 2026
             </span>
 
@@ -299,7 +299,7 @@ export default function GymRevenueIdeas() {
         <section className="py-8 px-4 bg-white border-b border-gray-100 sticky top-0 z-30 shadow-sm">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap flex-shrink-0 mr-2">Jump to:</span>
+              <span className="text-xs font-medium text-gray-400 whitespace-nowrap flex-shrink-0 mr-2">Jump to:</span>
               {ideas.map((idea) => (
                 <a
                   key={idea.rank}
@@ -360,7 +360,7 @@ export default function GymRevenueIdeas() {
                     </div>
                   </div>
                   <div className="flex-shrink-0 hidden sm:block">
-                    <p className="text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 text-right">ROI Rating</p>
+                    <p className="text-xs text-gray-400 mb-1.5 text-right">ROI Rating</p>
                     <StarRating rating={idea.roiRating} />
                   </div>
                 </div>
@@ -372,7 +372,7 @@ export default function GymRevenueIdeas() {
                   <div className="grid md:grid-cols-2 gap-5">
                     {/* Pros */}
                     <div>
-                      <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider mb-3">Advantages</p>
+                      <p className="text-xs font-medium text-emerald-600 mb-3">Advantages</p>
                       <ul className="space-y-2">
                         {idea.pros.map((pro, j) => (
                           <li key={j} className="flex items-start gap-2">
@@ -385,7 +385,7 @@ export default function GymRevenueIdeas() {
 
                     {/* Cons */}
                     <div>
-                      <p className="text-[11px] font-bold text-red-500 uppercase tracking-wider mb-3">Limitations</p>
+                      <p className="text-xs font-medium text-red-500 mb-3">Limitations</p>
                       <ul className="space-y-2">
                         {idea.cons.map((con, j) => (
                           <li key={j} className="flex items-start gap-2">
@@ -402,14 +402,14 @@ export default function GymRevenueIdeas() {
                     <div className={`rounded-xl border p-4 ${idea.isMBP ? "bg-primary/5 border-primary/15" : "bg-gray-50 border-gray-100"}`}>
                       <div className="flex items-center gap-2 mb-1.5">
                         <IndianRupee className={`w-4 h-4 ${idea.isMBP ? "text-primary" : "text-gray-500"}`} />
-                        <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Investment Required</p>
+                        <p className="text-xs font-medium text-gray-500 ">Investment Required</p>
                       </div>
                       <p className="text-gray-800 text-sm font-semibold leading-snug">{idea.investment}</p>
                     </div>
                     <div className={`rounded-xl border p-4 ${idea.isMBP ? "bg-primary/5 border-primary/15" : "bg-gray-50 border-gray-100"}`}>
                       <div className="flex items-center gap-2 mb-1.5">
                         <TrendingUp className={`w-4 h-4 ${idea.isMBP ? "text-primary" : "text-gray-500"}`} />
-                        <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Est. Monthly Revenue</p>
+                        <p className="text-xs font-medium text-gray-500 ">Est. Monthly Revenue</p>
                       </div>
                       <p className="text-gray-800 text-sm font-semibold leading-snug">{idea.monthlyRevenue}</p>
                     </div>
@@ -450,7 +450,7 @@ export default function GymRevenueIdeas() {
         <section className="py-20 px-4 bg-white border-t border-gray-100">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">At a Glance</span>
+              <span className="text-xs font-medium text-primary-ink mb-3 block">At a Glance</span>
               <h2 className="font-display font-black text-foreground uppercase text-2xl md:text-3xl">
                 All 7 Methods Compared
               </h2>
@@ -459,12 +459,12 @@ export default function GymRevenueIdeas() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
-                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs uppercase tracking-wider">#</th>
-                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs uppercase tracking-wider">Revenue Method</th>
-                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs uppercase tracking-wider">Upfront Cost</th>
-                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs uppercase tracking-wider">Passive?</th>
-                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs uppercase tracking-wider">Est. Monthly</th>
-                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs uppercase tracking-wider">ROI Rating</th>
+                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs ">#</th>
+                    <th className="text-left px-5 py-4 text-gray-500 font-semibold text-xs ">Revenue Method</th>
+                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs ">Upfront Cost</th>
+                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs ">Passive?</th>
+                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs ">Est. Monthly</th>
+                    <th className="px-4 py-4 text-center text-gray-500 font-semibold text-xs ">ROI Rating</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -548,14 +548,15 @@ export default function GymRevenueIdeas() {
         {/* ── Related links ── */}
         <section className="py-10 px-4 bg-white border-t border-gray-100">
           <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Dig Deeper</p>
+            <p className="text-xs font-medium text-gray-400 mb-4">Dig Deeper</p>
             <div className="flex flex-wrap gap-3">
               {[
                 { label: "Shake Bar vs Vending Machine", href: "/vs/protein-shake-bar" },
                 { label: "Supplement Counter vs Vending Machine", href: "/vs/supplement-counter" },
                 { label: "How MuscleBoxPro Works", href: "/protein-shake-vending-machine" },
                 { label: "Machine Specifications", href: "/specs" },
-                { label: "Request a Demo", href: "/gym-demo" },
+                { label: "Gym Member Retention and On-Site Nutrition", href: "/blog/gym-member-retention" },
+                { label: "Request a demo", href: "/gym-demo" },
                 { label: "Protein Vending Machine: City Guide", href: "/protein-vending-machine-india" },
               ].map((l, i) => (
                 <Link

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
 import { Check, Copy, ListFilter } from "lucide-react";
 import type { ShopAdminStatus, ShopCustomerDetail } from "@shared/admin/shopAdminSchema";
 import { Pill } from "../AdminUi";
@@ -23,14 +23,14 @@ export function ShopStatusPill({ status, testId }: { status: ShopAdminStatus; te
   );
 }
 
-export const shopOrderHref = (id: string) => `/machines/shop-orders/${encodeURIComponent(id)}`;
+export const shopOrderHref = (id: string) => `/shop-orders/${encodeURIComponent(id)}`;
 export function shopOrderOfCode(shopOrderId: string): string | null {
   if (shopOrderId.startsWith("reward:")) return null;
   const reissue = /^reissue:(.+):\d+$/.exec(shopOrderId);
   return reissue ? reissue[1]! : shopOrderId;
 }
 
-export const customerHref = (id: string) => `/machines/customers/${encodeURIComponent(id)}`;
+export const customerHref = (id: string) => `/customers/${encodeURIComponent(id)}`;
 
 export type CustomerLookup = ShopCustomerDetail | null | undefined;
 
@@ -45,14 +45,14 @@ export function CustomerCell({ customerId, lookup, onOnly }: { customerId: strin
   const deleted = lookup !== null && lookup.customer.email === null;
   return (
     <span className="flex items-center gap-1">
-      <Link
+      <ConsoleLink
         href={customerHref(customerId)}
         title={label === customerId ? customerId : `${label}\n${customerId}`}
         className={`min-w-0 max-w-[14rem] truncate hover:text-primary hover:underline ${lookup === null ? "font-mono text-xs" : ""} ${deleted ? "text-muted-foreground" : "text-foreground"}`}
         data-testid={`customer-email-${customerId}`}
       >
         {label}
-      </Link>
+      </ConsoleLink>
       {onOnly && (
         <button
           type="button"
@@ -75,9 +75,9 @@ export function CustomerDetailCell({ customerId, lookup }: { customerId: string 
   return (
     <span className="block">
       <span className="flex items-center gap-1.5">
-        <Link href={customerHref(customerId)} className="min-w-0 break-all text-primary hover:underline" data-testid={`customer-email-${customerId}`}>
+        <ConsoleLink href={customerHref(customerId)} className="min-w-0 break-all text-primary hover:underline" data-testid={`customer-email-${customerId}`}>
           {customerLabel(customerId, lookup)}
-        </Link>
+        </ConsoleLink>
         {email && <CopyText text={email} label="Copy email" />}
       </span>
       {lookup !== null && <span className="block font-mono text-xs text-muted-foreground">{customerId}</span>}

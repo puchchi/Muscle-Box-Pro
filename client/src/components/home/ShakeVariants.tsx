@@ -187,7 +187,7 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
         {/* Section header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
           <div>
-            <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+            <span className="text-sm font-medium text-primary-ink mb-3 block">
               Our menu
             </span>
             <h2
@@ -211,10 +211,10 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                   activeCategory === cat
                     ? "bg-primary border-primary text-white shadow-sm shadow-primary/20"
-                    : "border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary"
+                    : "border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary-ink"
                 }`}
               >
                 {cat}
@@ -233,14 +233,14 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.3, delay: i * 0.04 }}
-              className="rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-default border border-gray-100"
+              className="rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow duration-200 group cursor-default border border-gray-100"
             >
               {/* Product image */}
               <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                 <img
                   src={shake.image}
                   alt={shake.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover"
                 />
 
                 {/* Badge — white pill top-left (Airbnb "Superhost" style) */}
@@ -298,7 +298,7 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
               asChild
               size="lg"
               variant="outline"
-              className="h-13 px-8 rounded-full font-semibold border-gray-300 text-gray-800 hover:bg-gray-100 hover:border-gray-400 transition-all cursor-pointer text-base"
+              className="h-13 px-8 rounded-full font-semibold border-gray-300 text-gray-800 hover:bg-gray-100 hover:border-gray-400 transition-colors cursor-pointer text-base"
             >
               <Link href="/menu">View all 12 blends →</Link>
             </Button>

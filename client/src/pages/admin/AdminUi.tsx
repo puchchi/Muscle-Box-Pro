@@ -131,7 +131,7 @@ export function Field({
  */
 export function Subhead({ children }: { children: React.ReactNode }) {
   return (
-    <p className="border-t border-border/70 bg-secondary/40 px-4 sm:px-5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+    <p className="border-t border-border/70 bg-secondary/40 px-4 sm:px-5 py-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
       {children}
     </p>
   );
@@ -252,7 +252,7 @@ export function Metric({
     <div className="rounded-xl border border-border bg-card px-4 py-3.5" data-testid={testId}>
       <div className="flex items-center gap-2">
         <Icon className="h-3.5 w-3.5 text-muted-foreground/70" aria-hidden />
-        <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
           {label}
         </p>
       </div>
@@ -370,7 +370,7 @@ export function Chip({
     >
       {label}
       {count !== undefined && (
-        <span className={`tabular-nums ${selected ? "opacity-80" : "text-muted-foreground/70"}`}>{count}</span>
+        <span className={`tabular-nums ${selected ? "opacity-80" : ""}`}>{count}</span>
       )}
     </button>
   );
@@ -466,4 +466,8 @@ export function Pill({
       {children}
     </span>
   );
+}
+
+export function FormActions({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`flex flex-wrap items-center justify-end gap-3 ${className}`.trim()}>{children}</div>;
 }

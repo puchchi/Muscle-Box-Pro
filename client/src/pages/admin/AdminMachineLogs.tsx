@@ -56,7 +56,7 @@ function Logs({ session }: { session: MachineViewer }) {
 
   return (
     <MachinesShell session={session} section="logs">
-      <MachinesHeader title="Logs" subtitle="What the machines reported. Times are IST." />
+      <MachinesHeader title="Machine logs" subtitle="What the machines reported. Times are IST." />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex gap-1" role="tablist" aria-label="Log">
@@ -209,7 +209,7 @@ function EquipmentLog({ sn }: { sn?: string }) {
                           type="button"
                           onClick={() => setFilters((f) => ({ ...f, code: fault.code }))}
                           title={`Show only ${fault.code}`}
-                          className="rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[11px] text-rose-200 hover:bg-rose-400/20 cursor-pointer"
+                          className="rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-xs text-rose-200 hover:bg-rose-400/20 cursor-pointer"
                           data-testid={`fault-chip-${fault.code}`}
                         >
                           {fault.text ? `${fault.code}: ${fault.text}` : fault.code}

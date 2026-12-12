@@ -10,9 +10,10 @@ import { MachineForm, settingAccess } from "./MachineForm";
 import { useCan } from "./viewer";
 import { formatIstStamp, REFRESH_NOTE } from "./MachinesUi";
 import { skipPaymentOn } from "./backupRules";
+import { AppPanel } from "./AppPanel";
 
 async function skipPaymentBackupAt(sn: string): Promise<string | null> {
-  const list = await fetchBackups(sn, 1, 1);
+  const list = await fetchBackups(sn, 1, 10);
   const latest = list.ok ? list.data.items[0] : undefined;
   if (!latest) return null;
   const backup = await fetchBackup(sn, latest.id);
@@ -22,11 +23,13 @@ async function skipPaymentBackupAt(sn: string): Promise<string | null> {
 export function MachineSettingsTab({
   machine,
   models,
+  online,
   onReload,
   onSaved,
 }: {
   machine: Machine;
   models: MachineModel[];
+  online: boolean;
   onReload: () => Promise<Machine | null>;
   onSaved: (machine: Machine) => void;
 }) {
@@ -58,8 +61,7 @@ export function MachineSettingsTab({
 
   return (
     <div className="space-y-5">
-      <Card title="Settings" testId="card-machine-settings">
-        <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-5">
           {saved && <SuccessPanel testId="machine-saved">Saved. {REFRESH_NOTE}</SuccessPanel>}
           {stale && (
             <Button
@@ -80,6 +82,7 @@ export function MachineSettingsTab({
             skipPaymentBackupAt={skipPaymentAt}
             access={settingAccess(can)}
             submitLabel="Save"
+            sectioned
             onSubmit={async (input) => {
               setSaved(false);
               const result = await updateMachine(machine.sn, input as Partial<MachineEditInput>, machine.version);
@@ -93,8 +96,7 @@ export function MachineSettingsTab({
               return result;
             }}
           />
-        </div>
-      </Card>
+      </div>
 
       <Card title="Machine facts" testId="card-machine-facts">
         <Fields>
@@ -108,6 +110,8 @@ export function MachineSettingsTab({
           <Field label="Last edited" value={`${formatIstStamp(machine.updatedAt)}${machine.updatedBy ? ` by ${machine.updatedBy}` : ""}`} />
         </Fields>
       </Card>
+
+      <AppPanel machine={machine} online={online} />
     </div>
   );
 }

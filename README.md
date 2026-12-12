@@ -48,7 +48,7 @@ Every `NEXT_PUBLIC_MBP_*` value is read at build time, so redeploy after changin
 says what each one does.
 
 1. **Backend first** (mbp-backend, the owner's call). `MbpMachineIot-prod` is deployed. Next are
-   `MbpMachine-prod`, then `MbpMachineAdmin-prod`. The `/machines` console needs `MbpMachineAdmin-prod`,
+   `MbpMachine-prod`, then `MbpMachineAdmin-prod`. The `/admin-machines-dashboard` console needs `MbpMachineAdmin-prod`,
    because production derives its host as `api.muscleboxpro.com/machine-admin`. `MbpShop-prod` is approved
    for production (2026-10-04).
 2. **Vercel production environment**
@@ -65,7 +65,7 @@ says what each one does.
    - Register the Razorpay shop webhook for production, or paid orders never get their code.
 3. **SEO side effects.** A production build pings IndexNow with every URL in `INDEXNOW_URLS`
    (`next.config.mjs`), `/join` and `/drinks` included. A local `next build` pings it too.
-4. **After the deploy**, check `/sitemap.xml`, `/robots.txt` and `/llms.txt`. Check that `/machines`
+4. **After the deploy**, check `/sitemap.xml`, `/robots.txt` and `/llms.txt`. Check that `/admin-machines-dashboard`
    loads a machine and that a drink picture shows. Once the shop is on, buy a drink on `/drinks` to
    check that the Razorpay checkout passes the CSP.
 

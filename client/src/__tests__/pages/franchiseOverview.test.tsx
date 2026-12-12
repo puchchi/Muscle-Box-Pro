@@ -8,7 +8,6 @@ const { api, franchise, portal } = vi.hoisted(() => ({
   franchise: {
     FRANCHISE_SESSION_QUERY_KEY: ["franchise-session"],
     fetchFranchiseSession: vi.fn(),
-    signOutOfFranchisePortal: vi.fn(),
   },
   portal: { fetchFranchisePortalSnapshot: vi.fn() },
 }));
@@ -109,10 +108,12 @@ describe("Franchise overview", () => {
   it("leads a trading franchise with its sales and machines", async () => {
     portal.fetchFranchisePortalSnapshot.mockResolvedValue(snapshot("active"));
     renderDashboard();
-    expect(await screen.findByTestId("metric-sales-month")).toHaveAttribute("href", "/machines/statistics");
-    expect(screen.getByTestId("metric-machines")).toHaveTextContent("1 online now");
-    expect(screen.getByText(/1 online now/)).toHaveClass("text-amber-200");
+    expect(await screen.findByTestId("metric-sales-month")).toHaveAttribute("href", "/franchise/dashboard/console/statistics");
+    expect(screen.getByTestId("metric-machines")).toHaveTextContent("1 offline · agreement has 5");
+    expect(screen.getByText(/1 offline/)).toHaveClass("text-amber-200");
     expect(screen.getByTestId("coming-soon")).toBeInTheDocument();
+    expect(screen.getByTestId("coming-soon")).not.toHaveAttribute("open");
+    expect(screen.getByTestId("daily-sales")).toBeInTheDocument();
     expect(screen.queryByTestId("metric-investment")).not.toBeInTheDocument();
     expect(screen.queryByTestId("card-terms")).not.toBeInTheDocument();
   });

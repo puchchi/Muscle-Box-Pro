@@ -153,7 +153,7 @@ export default function StepDone({
               asChild
               className="h-11 px-6 rounded-lg text-sm font-semibold w-full sm:w-auto cursor-pointer"
             >
-              <Link href="/franchise/login" data-testid="link-franchise-portal">
+              <Link href="/login" data-testid="link-franchise-portal">
                 Sign in to your portal
                 <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
               </Link>

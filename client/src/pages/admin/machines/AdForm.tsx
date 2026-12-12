@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { contentTypeOf, uploadMachineFile, type MachineCall } from "@/lib/adminMachineApi";
 import type { Ad, UploadedFile } from "@shared/admin/machinesSchema";
 import { FormRow, TextInput, inputClass } from "./formBits";
-import { ACCEPT, FileButton, formatBytes, precheckMedia } from "./mediaBits";
+import { ACCEPT, AD_PICTURE, FileButton, formatBytes, isPictureType, pictureSizeOf, precheckMedia } from "./mediaBits";
+import { useCropper } from "./ImageCropDialog";
 import { AD_DESCRIPTION_MAX, validateAdFields } from "./adRules";
 import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
 
@@ -66,12 +67,22 @@ export function AdForm({
   const [stale, setStale] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const cropper = useCropper(AD_PICTURE.width / 2, AD_PICTURE);
 
   useEffect(() => () => {
     if (preview?.url.startsWith("blob:")) URL.revokeObjectURL(preview.url);
   }, [preview]);
 
-  async function pick(picked: File) {
+  async function pick(original: File) {
+    let picked = original;
+    if (isPictureType(contentTypeOf(picked))) {
+      const size = await pictureSizeOf(picked);
+      if (size && (size.width !== AD_PICTURE.width || size.height !== AD_PICTURE.height)) {
+        const cropped = await cropper.crop(picked);
+        if (!cropped) return;
+        picked = cropped;
+      }
+    }
     const refusal = await precheckMedia("ad", picked);
     if (refusal) {
       setErrors((e) => ({ ...e, file: refusal }));
@@ -137,7 +148,7 @@ export function AdForm({
           <FormRow label="Name" htmlFor="ad-name" error={errors.name}>
             <TextInput id="ad-name" value={values.name} onChange={(name) => setValues((v) => ({ ...v, name }))} placeholder="Monsoon whey offer" />
           </FormRow>
-          <FormRow label="Description" htmlFor="ad-description" error={errors.description} hint="Optional. Only shown here.">
+          <FormRow label="Description" htmlFor="ad-description" error={errors.description} hint="Optional. A note for your team. It isn't shown on the machine.">
             <textarea
               id="ad-description"
               value={values.description}
@@ -150,8 +161,8 @@ export function AdForm({
           </FormRow>
           <div>
             <p className="text-xs text-muted-foreground">
-              A picture (JPG or PNG, 1080×1920 px upright, up to 5 MB) shows for 10 seconds. A video (MP4 H.264, up to 100 MB)
-              plays to the end.
+              Pictures: JPG or PNG, up to 5 MB, shown for 10 seconds. One that isn&apos;t 1080×1920 px upright is cropped to fit
+              when you upload it. Videos: MP4 (H.264), up to 100 MB, played to the end.
             </p>
             {errors.file && (
               <p className="mt-1 text-xs text-rose-300" role="alert" data-testid="error-ad-file">
@@ -171,6 +182,7 @@ export function AdForm({
           {saving ? "Saving…" : submitLabel}
         </Button>
       </div>
+      {cropper.dialog}
     </form>
   );
 }

@@ -16,7 +16,7 @@ import {
 } from "@shared/admin/franchiseWrites";
 import type { AdminFranchiseView } from "@shared/admin/franchises";
 import { patchFranchiseTerms } from "@/lib/adminFranchiseApi";
-import { Card, ErrorPanel, Field, Fields, Subhead, SuccessPanel } from "./AdminUi";
+import { Card, ErrorPanel, Field, Fields, FormActions, Subhead, SuccessPanel } from "./AdminUi";
 import { NumberField, TextField } from "./adminFields";
 import { formatIstDateTime, formatPaiseAsInr, formatPaiseExact } from "./adminFormat";
 import { franchiseTierLabel } from "./adminFranchiseFormat";
@@ -330,7 +330,7 @@ function TermsForm({
 
         <ScheduleEditor form={form} investmentInr={investmentInr} />
 
-        <div className="flex items-center gap-3 pt-1">
+        <FormActions className="pt-1">
           <Button
             type="submit"
             disabled={isSaving}
@@ -348,7 +348,7 @@ function TermsForm({
           >
             Cancel
           </Button>
-        </div>
+        </FormActions>
       </form>
     </Form>
   );

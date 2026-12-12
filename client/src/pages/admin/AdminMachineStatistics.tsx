@@ -37,6 +37,7 @@ import {
   csvName,
   defaultRange,
   istToday,
+  shiftDays,
   notReporting,
   orderStatsCsv,
   PERIOD_LABEL,
@@ -48,16 +49,18 @@ import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
 
 const REPORTS = [
-  { id: "orders", label: "Orders" },
+  { id: "orders", label: "Order totals" },
   { id: "sales", label: "Sales" },
   { id: "ads", label: "Ads" },
 ] as const;
 
 type ReportId = (typeof REPORTS)[number]["id"];
 
+const QUICK_DAYS = [7, 30, 90] as const;
+
 const reportOf = (raw: string | null): ReportId => (REPORTS.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
 
-type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; from: string; to: string; franchiseId: string; gymId: string };
+type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; from: string; to: string; franchiseId: string; partnerId: string };
 
 type Result = { report: "orders"; data: OrderStats } | { report: "sales"; data: SalesStats } | { report: "ads"; data: AdStats };
 
@@ -71,7 +74,7 @@ function toFilters(period: StatPeriod, d: Draft, report: ReportId): StatFilters 
     goodsName: report === "sales" ? d.goodsName.trim() || undefined : undefined,
     ad: report === "ads" ? d.ad.trim() || undefined : undefined,
     franchiseId: d.franchiseId || undefined,
-    gymId: d.gymId || undefined,
+    partnerId: d.partnerId || undefined,
   };
 }
 
@@ -106,10 +109,10 @@ function Statistics({ session }: { session: MachineViewer }) {
     goodsName: "",
     ad: "",
     franchiseId: "",
-    gymId: "",
+    partnerId: "",
     ...defaultRange(p, istToday(Date.now())),
   });
-  const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", gymId: search?.get("gymId") ?? "" });
+  const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", partnerId: search?.get("partnerId") ?? "" });
   const [draft, setDraft] = useState<Draft>(initial);
   const [filters, setFilters] = useState<StatFilters>(() => toFilters("day", initial(), report));
   const choices = useOwnerChoices();
@@ -152,6 +155,13 @@ function Statistics({ session }: { session: MachineViewer }) {
     apply(next, nextDraft);
   }
 
+  function quickRange(days: number) {
+    const today = istToday(Date.now());
+    const next = { ...draft, from: shiftDays(today, -(days - 1)), to: today };
+    setDraft(next);
+    apply(period, next);
+  }
+
   function switchReport(next: ReportId) {
     setResult(null);
     router.replace(`${pathname}?report=${next}`);
@@ -172,20 +182,22 @@ function Statistics({ session }: { session: MachineViewer }) {
   return (
     <MachinesShell session={session} section="statistics">
       <MachinesHeader
-        title="Statistics"
+        title="Reports"
         subtitle="Completed orders, drinks sold and ad plays, added up by day, month or year. Dates are IST."
         action={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={exportCsv}
-            disabled={!shown || shown.data.rows.length === 0}
-            className="rounded-xl cursor-pointer"
-            data-testid="button-export-stats"
-          >
-            <Download className="h-4 w-4" aria-hidden />
-            Export CSV
-          </Button>
+          <span title={!shown || shown.data.rows.length === 0 ? "Nothing to export yet" : undefined}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={exportCsv}
+              disabled={!shown || shown.data.rows.length === 0}
+              className="rounded-xl cursor-pointer"
+              data-testid="button-export-stats"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              Export CSV
+            </Button>
+          </span>
         }
       />
 
@@ -236,7 +248,7 @@ function Statistics({ session }: { session: MachineViewer }) {
           apply(period, next);
         }}
       >
-        <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" />
+        <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" placeholder="Machine serial" />
         {report !== "ads" && (
           <SelectFilter
             label="Payment Method"
@@ -249,15 +261,24 @@ function Statistics({ session }: { session: MachineViewer }) {
         <OwnerSelectFilters
           choices={choices}
           franchiseId={draft.franchiseId}
-          gymId={draft.gymId}
+          partnerId={draft.partnerId}
           onFranchise={set("franchiseId")}
-          onGym={set("gymId")}
+          onPartner={set("partnerId")}
         />
-        {report === "sales" && <TextFilter label="Goods" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
+        {report === "sales" && <TextFilter label="Drink" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
         {report === "ads" && <TextFilter label="Program" value={draft.ad} onChange={set("ad")} testId="filter-ad" />}
         <FilterRange>
           <TextFilter label="From" type="date" value={draft.from} onChange={set("from")} testId="filter-from" />
           <TextFilter label="To" type="date" value={draft.to} onChange={set("to")} testId="filter-to" />
+          {period === "day" && (
+            <div className="flex gap-1" role="group" aria-label="Quick ranges">
+              {QUICK_DAYS.map((days) => (
+                <Button key={days} type="button" size="sm" variant="ghost" onClick={() => quickRange(days)} className="h-9 rounded-lg px-2 text-xs cursor-pointer" data-testid={`range-${days}`}>
+                  Last {days} days
+                </Button>
+              ))}
+            </div>
+          )}
         </FilterRange>
       </FilterBar>
 
@@ -271,7 +292,7 @@ function Statistics({ session }: { session: MachineViewer }) {
 }
 
 function Totals({ children }: { children: React.ReactNode }) {
-  return <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">{children}</div>;
+  return <div className="mb-4 grid grid-cols-2 gap-3">{children}</div>;
 }
 
 const countText = (n: number | undefined) => (n === undefined ? "—" : n.toLocaleString("en-IN"));
@@ -293,7 +314,7 @@ function OrderReport({ stats, loading }: { stats: OrderStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={5} loading={loading} />
+            <NoData colSpan={5} loading={loading} message="No completed orders in this period. They appear here as your machines sell." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}`} className="hover:bg-secondary/40 transition-colors">
@@ -323,7 +344,7 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
       <DataTable testId="stats-table">
         <Head>
           <Col>Period</Col>
-          <Col>Goods</Col>
+          <Col>Drink</Col>
           <Col>Machine</Col>
           <Col>Machine Name</Col>
           <Col align="right">Drinks made</Col>
@@ -331,14 +352,14 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={6} loading={loading} />
+            <NoData colSpan={6} loading={loading} message="No drinks made in this period. Sales appear here as your machines sell." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.goodsId}`} className="hover:bg-secondary/40 transition-colors">
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
                   {r.goodsName}
-                  <span className="block font-mono text-[11px] text-muted-foreground">{r.goodsId}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{r.goodsId}</span>
                 </Cell>
                 <Cell>
                   <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
@@ -386,14 +407,14 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={7} loading={loading} />
+            <NoData colSpan={7} loading={loading} message="No ad plays in this period." />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.adId}`} className="hover:bg-secondary/40 transition-colors">
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
                   {r.adName ?? <span className="text-muted-foreground">Deleted ad</span>}
-                  <span className="block font-mono text-[11px] text-muted-foreground">{r.adId}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{r.adId}</span>
                 </Cell>
                 <Cell>
                   <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />

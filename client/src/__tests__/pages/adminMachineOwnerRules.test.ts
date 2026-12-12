@@ -10,17 +10,17 @@ import {
 import { machineFilters } from "@/pages/admin/AdminMachines";
 import { machineOwnerSchema, parseOwnership } from "@shared/admin/ownership";
 
-const draft = { gymId: "gym_1", model: "MBP Pro", serialNumber: "", valueInr: "2,50,000", accessories: "", installationDate: "" };
+const draft = { partnerId: "gym_1", model: "MBP Pro", serialNumber: "", valueInr: "2,50,000", accessories: "", installationDate: "" };
 
 describe("checkPlacement", () => {
   it("builds a placement and drops the empty optional fields", () => {
-    expect(checkPlacement(draft)).toEqual({ errors: {}, placement: { gymId: "gym_1", model: "MBP Pro", valueInr: 250000 } });
+    expect(checkPlacement(draft)).toEqual({ errors: {}, placement: { partnerId: "gym_1", model: "MBP Pro", valueInr: 250000 } });
   });
 
   it("asks for a gym, a model and whole rupees", () => {
-    const { errors, placement } = checkPlacement({ ...draft, gymId: "", model: " ", valueInr: "12.50" });
+    const { errors, placement } = checkPlacement({ ...draft, partnerId: "", model: " ", valueInr: "12.50" });
     expect(placement).toBeNull();
-    expect(errors).toEqual({ gymId: "Choose a gym.", model: "Required.", valueInr: "Whole rupees, no paise." });
+    expect(errors).toEqual({ partnerId: "Choose a partner.", model: "Required.", valueInr: "Whole rupees, no paise." });
   });
 
   it("caps the value and the text lengths the server caps", () => {
@@ -34,17 +34,17 @@ describe("checkPlacement", () => {
 });
 
 describe("ownerLine", () => {
-  const none = { gymId: null, gymName: null, franchiseId: null, franchiseName: null };
+  const none = { partnerId: null, partnerName: null, franchiseId: null, franchiseName: null };
   it("names each of the three states", () => {
     expect(ownerLine(null)).toBe("MBP stock");
     expect(ownerLine(none)).toBe("MBP stock");
     expect(ownerLine({ ...none, franchiseId: "fr_1", franchiseName: "Northline" })).toBe("Northline, not placed");
-    expect(ownerLine({ ...none, gymId: "gym_1", gymName: "Titan" })).toBe("Titan");
-    expect(ownerLine({ gymId: "gym_1", gymName: "Titan", franchiseId: "fr_1", franchiseName: "Northline" })).toBe("Titan (Northline)");
+    expect(ownerLine({ ...none, partnerId: "gym_1", partnerName: "Titan" })).toBe("Titan");
+    expect(ownerLine({ partnerId: "gym_1", partnerName: "Titan", franchiseId: "fr_1", franchiseName: "Northline" })).toBe("Titan (Northline)");
   });
 
   it("falls back to the id when a name is missing", () => {
-    expect(ownerLine({ ...none, gymId: "gym_1" })).toBe("gym_1");
+    expect(ownerLine({ ...none, partnerId: "gym_1" })).toBe("gym_1");
   });
 });
 
@@ -125,15 +125,15 @@ describe("machineOwnerSchema", () => {
     const parsed = parseOwnership(machineOwnerSchema, {
       sn: "MBP-000241",
       migrated: true,
-      owner: { ownerState: "placed", franchiseId: null, franchiseName: null, gymId: "gym_1", gymName: "Titan", since: "2026-09-30T10:00:00.000Z", version: 2 },
+      owner: { ownerState: "placed", franchiseId: null, franchiseName: null, partnerId: "gym_1", partnerName: "Titan", since: "2026-09-30T10:00:00.000Z", version: 2 },
       history: [
         {
           version: 2,
           at: "2026-09-30T10:00:00.000Z",
           by: "ops@musclebox.pro",
           reason: "assign",
-          from: { franchiseId: null, franchiseName: null, gymId: null, gymName: null },
-          to: { franchiseId: null, franchiseName: null, gymId: "gym_1", gymName: "Titan" },
+          from: { franchiseId: null, franchiseName: null, partnerId: null, partnerName: null },
+          to: { franchiseId: null, franchiseName: null, partnerId: "gym_1", partnerName: "Titan" },
         },
       ],
     });

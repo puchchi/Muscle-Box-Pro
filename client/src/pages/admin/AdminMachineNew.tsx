@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { ConsoleLink } from "./machines/ConsoleLink";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createMachine, fetchModels } from "@/lib/adminMachineApi";
 import type { MachineCreateInput } from "@shared/admin/machines";
 import type { MachineModel } from "@shared/admin/machinesSchema";
@@ -18,6 +18,7 @@ import {
   ProblemPanel,
   type Problem,
 } from "./machines/MachinesUi";
+import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachineNew() {
   const guard = useMachineGuard();
@@ -27,6 +28,7 @@ export default function AdminMachineNew() {
 
 function NewMachine({ session }: { session: MachineViewer }) {
   const router = useRouter();
+  const fixedSn = useSearchParams()?.get("sn")?.trim() || undefined;
   const [models, setModels] = useState<MachineModel[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
 
@@ -44,12 +46,12 @@ function NewMachine({ session }: { session: MachineViewer }) {
         subtitle={
           <>
             Register a machine before it first calls in.{" "}
-            <Link
-              href="/machines"
+            <ConsoleLink
+              href="/"
               className="text-primary hover:underline"
             >
               Back to machines
-            </Link>
+            </ConsoleLink>
           </>
         }
       />
@@ -61,12 +63,13 @@ function NewMachine({ session }: { session: MachineViewer }) {
               machine={null}
               models={models}
               submitLabel="Add machine"
-              onCancel={() => router.push("/machines")}
+              fixedSn={fixedSn}
+              onCancel={() => router.push(consoleHref(session.role))}
               onSubmit={async (input) => {
                 const result = await createMachine(input as MachineCreateInput);
                 if (result.ok)
                   router.push(
-                    `/machines/${encodeURIComponent(result.data.machine.sn)}?tab=settings`,
+                    consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`),
                   );
                 return result;
               }}

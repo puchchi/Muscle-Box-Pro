@@ -17,7 +17,7 @@ import "@/index.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.muscleboxpro.com"),
   title: {
-    default: "Protein Shake Vending Machine for Gyms | Automated Protein Shake Blend Machine | MuscleBoxPro",
+    default: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
     template: "%s",
   },
   description:

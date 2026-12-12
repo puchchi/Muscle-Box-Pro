@@ -38,7 +38,9 @@ const viewer = (role: MachineViewer["role"], can: Permission[]): MachineViewer =
   email: "p@x.in",
   operatorId: null,
   franchiseId: null,
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(can),
 });
 
@@ -81,6 +83,41 @@ describe("Goods library for a viewer who may only look", () => {
     await screen.findByTestId("row-good-g1");
     expect(screen.getByTestId("button-new-good")).toBeInTheDocument();
     expect(screen.getByTestId("edit-g1")).toBeInTheDocument();
+  });
+});
+
+describe("Goods library for a partner with its own material set", () => {
+  const inSet = (goodsId: string, materialSet: { setId: string; name: string } | null) =>
+    goodSchema.parse({ ...good, goodsId, name: goodsId, materialSet });
+
+  it("lists only goods of the partner's set", async () => {
+    viewerRef.current = { ...viewer("partner", ["goodsLibrary.view"]), materialSetId: "acme" };
+    mockFetchGoods.mockResolvedValue({
+      ok: true,
+      data: { items: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null), inSet("other", { setId: "zen", name: "Zen" })], total: 3 },
+    });
+    render(<AdminMachineGoods />);
+    await screen.findByTestId("row-good-mine");
+    expect(screen.queryByTestId("row-good-global-good")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("row-good-other")).not.toBeInTheDocument();
+  });
+
+  it("lists only global goods for a partner on the global set", async () => {
+    viewerRef.current = { ...viewer("partner", ["goodsLibrary.view"]), materialSetId: null };
+    mockFetchGoods.mockResolvedValue({
+      ok: true,
+      data: { items: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null)], total: 2 },
+    });
+    render(<AdminMachineGoods />);
+    await screen.findByTestId("row-good-global-good");
+    expect(screen.queryByTestId("row-good-mine")).not.toBeInTheDocument();
+  });
+
+  it("shows everything when the session does not say which set it uses", async () => {
+    viewerRef.current = viewer("partner", ["goodsLibrary.view"]);
+    mockFetchGoods.mockResolvedValue({ ok: true, data: { items: [inSet("other", { setId: "zen", name: "Zen" })], total: 1 } });
+    render(<AdminMachineGoods />);
+    await screen.findByTestId("row-good-other");
   });
 });
 

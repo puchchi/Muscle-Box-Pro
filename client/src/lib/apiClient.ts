@@ -48,6 +48,7 @@
  * and nothing else.
  */
 
+import { currentViewAs, isViewAsReadOnly, viewAsHeaders, viewAsReadOnlyMessage } from "./viewAs";
 import { ONBOARDING_STEPS } from "@shared/onboarding/types";
 import type {
   OnboardingError,
@@ -403,6 +404,8 @@ export type ApiRequestOptions = {
    * pass a URL could point a credentialed request anywhere.
    */
   api?: ApiTarget;
+  /** Admin routes whose own sentence for a refusal (400, 404, 409, 422) is the one to show. */
+  serverMessages?: boolean;
 };
 
 /**
@@ -415,10 +418,10 @@ export type ApiRequestOptions = {
  * did not complete, or it did and here is the status and body — and the two exported functions below
  * are each one mapping of that onto one contract.
  */
-type RawOutcome =
+export type RawOutcome =
   | { kind: "ok"; data: unknown }
   | { kind: "network" }
-  | { kind: "status"; status: number; body: unknown };
+  | { kind: "status"; status: number; body: unknown; retryAfter?: number };
 
 async function rawRequest(
   method: ApiMethod,
@@ -436,7 +439,7 @@ async function rawRequest(
     return { kind: "network" };
   }
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...viewAsHeaders() };
   // The handle wins. Both credentials travel in `Authorization`, and where a caller has
   // supplied a handle that route is handle-authenticated — `POST /gym/account` is the one
   // that can plausibly be reached with both a stored sandbox session and a set-password
@@ -498,10 +501,17 @@ async function rawRequest(
   // the tab's life and keeps `hasBearerSession()` truthful, which is what the sandbox's
   // "am I signed in?" check reads. Narrow on purpose: only when *this* request was
   // authenticated by the token, so a 401 about an onboarding handle leaves it alone.
-  if (response.status === 401 && usesBearerSession) forgetBearerSession();
+  // While viewing as a partner the admin's token is not what a 401 is about; the next admin page re-checks it.
+  if (response.status === 401 && usesBearerSession && !currentViewAs()) forgetBearerSession();
 
-  return { kind: "status", status: response.status, body };
+  const retryAfter = response.status === 429 ? Number(response.headers.get("Retry-After")) : NaN;
+  // A write refused while viewing as a partner is said in those words, not as a missing permission.
+  if (response.status === 403 && isViewAsReadOnly(body)) body = { code: "forbidden", message: viewAsReadOnlyMessage() };
+  return { kind: "status", status: response.status, body, ...(retryAfter > 0 ? { retryAfter } : {}) };
 }
+
+/** The status and body untouched, for a route that branches on the HTTP status rather than on `error.code`. */
+export const rawApiRequest = rawRequest;
 
 /**
  * One request against the onboarding API.
@@ -518,7 +528,14 @@ export async function apiRequest<T>(
   const outcome = await rawRequest(method, path, options);
   if (outcome.kind === "ok") return { ok: true, data: outcome.data as T };
   if (outcome.kind === "network") return { ok: false, error: NETWORK_ERROR };
-  return { ok: false, error: toOnboardingError(outcome.status, outcome.body) };
+  const error = toOnboardingError(outcome.status, outcome.body);
+  if (options.serverMessages && [400, 404, 409, 422].includes(outcome.status) && isRecord(outcome.body)) {
+    const { message } = outcome.body;
+    if (typeof message === "string" && message.trim()) error.message = message;
+    const fieldErrors = asFieldErrors(outcome.body.fieldErrors);
+    if (fieldErrors) error.fieldErrors = fieldErrors;
+  }
+  return { ok: false, error };
 }
 
 /**

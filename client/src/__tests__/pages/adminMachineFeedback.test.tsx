@@ -125,7 +125,7 @@ describe("Feedback list", () => {
     render(<AdminMachineFeedback />);
     const linked = await screen.findByTestId("order-r1");
     expect(linked.tagName).toBe("A");
-    expect(linked).toHaveAttribute("href", "/machines/orders/O-1");
+    expect(linked).toHaveAttribute("href", "/admin-machines-dashboard/orders/O-1");
     const unlinked = screen.getByTestId("order-c1");
     expect(unlinked.tagName).not.toBe("A");
     expect(unlinked).toHaveTextContent("O-2Not found");
@@ -190,7 +190,7 @@ describe("Feedback detail", () => {
     mockList.mockResolvedValue(listed([review]));
     render(<AdminMachineFeedback />);
     await userEvent.click(await screen.findByTestId("row-feedback-r1"));
-    expect(within(await screen.findByTestId("feedback-dialog")).getByTestId("feedback-order")).toHaveAttribute("href", "/machines/orders/O-1");
+    expect(within(await screen.findByTestId("feedback-dialog")).getByTestId("feedback-order")).toHaveAttribute("href", "/admin-machines-dashboard/orders/O-1");
   });
 
   it("saves the state and the note, then shows who changed it", async () => {

@@ -42,7 +42,7 @@ export default function AboutUs() {
       <section className="bg-gray-950 pt-32 pb-20 px-4 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-gradient-to-r from-accent/20 to-primary/20 blur-[100px] rounded-full pointer-events-none" />
         <div className="max-w-3xl mx-auto text-center relative z-10 hero-rise">
-          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-bold tracking-[0.25em] uppercase mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full border border-white/15 text-white/50 text-xs font-medium mb-6">
             Our Story
           </span>
           <h1
@@ -80,7 +80,7 @@ export default function AboutUs() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-yellow-400 text-xs font-bold tracking-[0.2em] uppercase">
+                    <span className="text-yellow-400 text-xs font-medium ">
                       Government of India · DPIIT
                     </span>
                   </div>
@@ -157,7 +157,7 @@ export default function AboutUs() {
         <section className="py-16 px-4 bg-gray-50 border-t border-gray-100">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-xs font-medium text-primary-ink mb-3 block">
                 What drives us
               </span>
               <h2
@@ -176,7 +176,7 @@ export default function AboutUs() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-white border border-gray-100 shadow-sm rounded-2xl p-7 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default"
+                  className="bg-white border border-gray-100 shadow-sm rounded-2xl p-7 hover:shadow-md transition-shadow duration-200 cursor-default"
                 >
                   <div className={`w-11 h-11 ${v.bg} rounded-xl flex items-center justify-center mb-4`}>
                     <v.icon className={`w-5 h-5 ${v.color}`} />
@@ -199,7 +199,7 @@ export default function AboutUs() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <span className="text-xs font-bold tracking-[0.25em] text-primary uppercase mb-3 block">
+              <span className="text-xs font-medium text-primary-ink mb-3 block">
                 For investors
               </span>
               <h2
@@ -277,7 +277,7 @@ export default function AboutUs() {
                 size="lg"
                 className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg"
               >
-                Request a Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
             <p className="text-white/70 text-xs leading-relaxed mt-6">

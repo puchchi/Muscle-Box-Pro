@@ -20,8 +20,11 @@ remotely. All of this is available on desktop and on a phone.
 
 **The list** shows each machine's number and name, status (Online, Offline or Error), stock
 (OK or Low, with the reason), which gym it is at, when it was last seen, and its model. Search by
-name, machine number or machine ID, and filter by owner (placed at a gym or held unplaced). Select
-**Open** to manage a machine.
+name, machine number or machine ID, and filter by owner (placed at a gym or held unplaced). Select a
+machine to manage it.
+
+If you own exactly one machine, the page is titled **Your machine** and shows it as a single card,
+with the same tabs underneath, instead of a list.
 
 A machine's detail page has these tabs:
 
@@ -29,7 +32,7 @@ A machine's detail page has these tabs:
 | --- | --- |
 | [Settings](#settings) | Name, location, service phone, water temperatures, on/off |
 | [Owner](#owner) | Which gym it is at and since when |
-| [Goods](#goods) | What the machine sells, its price and order on screen |
+| [Drinks](#drinks) | What the machine sells, its price and order on screen |
 | [Stock](#stock) | Canister levels, restocking and restock history |
 | [Voice prompts](#voice-prompts) | The machine's spoken prompts |
 | [PINs](#pins) | The operator PIN |
@@ -47,12 +50,13 @@ You can change:
 - **Hot water maximum and minimum** (40 to 98 °C) and **cold water maximum and minimum** (1 to
   25 °C).
 - **Enabled**: switch a machine off. A disabled machine refuses service.
+- **Free vend**: make drinks free. You are asked to confirm first, because customers then get
+  drinks without paying until you turn it off. Free drinks are recorded as free orders.
 
 You can see, but not change:
 
 - **Machine number** (for example E01904), model, hardware version and first and last seen.
 - **QR payment**: customers pay by scanning a UPI QR code on the machine.
-- **Free vend**: whether drinks are free. Free drinks are recorded as free orders.
 
 Changes that need the machine to reload are flagged as *restart pending* until it has picked them
 up.
@@ -65,7 +69,7 @@ Shows which gym the machine is at, which franchise owns it, and since when. Orde
 the owner at the time of the order. Moving a machine between gyms is done with MBP, so that
 ownership and settlement stay correct.
 
-## Goods
+## Drinks
 
 ![Machine goods](images/06-machine-goods.png)
 
@@ -76,7 +80,7 @@ customer rating.
 You can:
 
 - **List or unlist** a drink on this machine.
-- **Add goods** from MBP's goods library.
+- **Add drinks** from MBP's drinks library.
 - Set a **machine price** that overrides the library price on this machine only.
 - Change the **sort** order on the machine's screen.
 
@@ -87,14 +91,13 @@ Prices and promotions are part of the shared MuscleBoxPro product and pricing fr
 
 ![Machine stock](images/07-machine-stock.png)
 
-One row per canister: position, material, capacity, warning level and current level. A canister
-below its warning level is marked **Low**, and the machine shows Low on your fleet list.
+One row per canister: position, material, warning level and current level, with a bar showing how
+full it is. A canister below its warning level is marked **Low**, and the machine shows Low on your
+fleet list.
 
 To restock:
 
-1. Type the amount you added in the **Add** column. Or use **Fill 100%** (or 75%, 50%, 25%) to
-   fill in, for every canister, the amount needed to bring it up to that share of its capacity.
-   **Clear** empties the entries.
+1. Type the amount you added in the **Add** column. **Clear** empties the entries.
 2. Select **Submit**. A negative amount corrects a level downwards.
 
 **History** shows who restocked what and when, including changes the machine reported by itself.
@@ -145,11 +148,11 @@ seconds:
 - Door open or closed, and whether a cup is in place
 - The time of the last drink, the app version and the network
 
-## Logs
+## Machine logs
 
 ![Equipment log](images/18-logs-equipment.png)
 
-The **Logs** page in the menu has two views, across all your machines:
+The **Machine logs** page in the menu has two views, across all your machines:
 
 - **Equipment log**: faults over time. Each entry has the machine, status (Normal or Exception),
   the fault codes and the time. Filter by machine, status and dates.

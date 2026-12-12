@@ -1,5 +1,6 @@
 "use client";
 
+import { Card, FormActions } from "../AdminUi";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -9,6 +10,7 @@ import type { MachineCall } from "@/lib/adminMachineApi";
 import type { Permission } from "@shared/admin/viewerSchema";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
+import { useViewer } from "./viewer";
 
 type Values = {
   sn: string;
@@ -59,10 +61,10 @@ export function settingAccess(can: (p: Permission) => boolean): SettingAccess {
 
 const groupOf = (field: string) => GROUPS.find((g) => (SETTING_FIELDS[g] as ReadonlyArray<string>).includes(field));
 
-function valuesOf(machine: Machine | null, models: MachineModel[]): Values {
+function valuesOf(machine: Machine | null, models: MachineModel[], sn = ""): Values {
   if (!machine) {
     return {
-      sn: "",
+      sn,
       modelId: models[0]?.id ?? "",
       deviceExtNo: "",
       name: "",
@@ -181,7 +183,11 @@ export function MachineForm({
   submitLabel,
   skipPaymentBackupAt = null,
   access = FULL_ACCESS,
+  sectioned = false,
+  fixedSn,
 }: {
+  sectioned?: boolean;
+  fixedSn?: string;
   machine: Machine | null;
   models: MachineModel[];
   skipPaymentBackupAt?: string | null;
@@ -191,11 +197,13 @@ export function MachineForm({
   submitLabel: string;
 }) {
   const adding = machine === null;
-  const [values, setValues] = useState<Values>(() => valuesOf(machine, models));
+  const [values, setValues] = useState<Values>(() => valuesOf(machine, models, fixedSn));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmFreeVend, setConfirmFreeVend] = useState(false);
+  const [freeVendConfirmed, setFreeVendConfirmed] = useState(false);
+  const viewer = useViewer();
 
   const set = (key: keyof Values) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
@@ -206,6 +214,7 @@ export function MachineForm({
     if (!checked.input) return;
     setSaving(true);
     const { sn: _sn, modelId: _modelId, ...edit } = checked.input as Partial<MachineCreateInput>;
+    if (!adding && viewer.role !== "admin" && edit.freeVend && freeVendConfirmed) edit.confirmFreeVend = true;
     const result = await onSubmit(adding ? checked.input : edit);
     setSaving(false);
     if (result.ok) {
@@ -228,20 +237,21 @@ export function MachineForm({
   return (
     <form onSubmit={submit} className="space-y-5" noValidate data-testid="machine-form">
       <ProblemPanel problem={problem} testId="machine-form-error" />
+      <Section sectioned={sectioned} title="Settings" testId="card-machine-settings">
       <div className="grid gap-4 sm:grid-cols-2">
         <FormRow
           label="Machine ID (SN)"
           htmlFor="sn"
           error={errors.sn}
-          hint={adding ? "Exactly as shown on the machine's operator home. It can't be changed later." : undefined}
+          hint={adding ? (fixedSn ? "From the unregistered list. Can't be changed." : "As shown on the machine. Can't be changed later.") : undefined}
         >
-          <TextInput id="sn" value={values.sn} onChange={set("sn")} disabled={!adding} mono />
+          <TextInput id="sn" value={values.sn} onChange={set("sn")} disabled={!adding || Boolean(fixedSn)} mono />
         </FormRow>
         <FormRow
           label="Model"
           htmlFor="modelId"
           error={errors.modelId}
-          hint={adding ? "Drives the board protocol. It can't be changed later." : undefined}
+          hint={adding ? "Can't be changed later." : undefined}
         >
           <NativeSelect
             id="modelId"
@@ -252,8 +262,8 @@ export function MachineForm({
           />
         </FormRow>
         {shown("machineNumber") && (
-          <FormRow label="Machine Number" htmlFor="deviceExtNo" error={errors.deviceExtNo} hint="For example E01904.">
-            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} disabled={locked("machineNumber")} />
+          <FormRow label="Machine Number" htmlFor="deviceExtNo" error={errors.deviceExtNo}>
+            <TextInput id="deviceExtNo" value={values.deviceExtNo} onChange={set("deviceExtNo")} placeholder="MBP-000-00" disabled={locked("machineNumber")} />
           </FormRow>
         )}
         {shown("name") && (
@@ -274,7 +284,7 @@ export function MachineForm({
         )}
         {shown("location") && (
           <>
-            <FormRow label="Address" htmlFor="address" error={errors.address}>
+            <FormRow label="Address" htmlFor="address" error={errors.address} className="sm:col-span-2">
               <TextInput id="address" value={values.address} onChange={set("address")} disabled={locked("location")} />
             </FormRow>
             <FormRow label="Latitude" htmlFor="latitude" error={errors.latitude}>
@@ -306,28 +316,30 @@ export function MachineForm({
           </>
         )}
       </div>
+      </Section>
 
-      {shown("enabled") && (
-        <SwitchRow
-          checked={values.enabled}
-          onChange={(checked) => setValues((v) => ({ ...v, enabled: checked }))}
-          label="Enabled"
-          help="A disabled machine is refused service."
-          testId="input-enabled"
-          disabled={locked("enabled")}
-        />
-      )}
-
-      {(shown("qrPay") || shown("freeVend")) && (
-        <fieldset className="rounded-xl border border-border px-4 pb-4 pt-2" data-testid="pay-settings">
-          <legend className="px-1 text-sm font-semibold text-foreground">Payment</legend>
-          <div className="space-y-4">
-            {shown("qrPay") && (
+      {(shown("enabled") || shown("qrPay") || shown("freeVend")) && (
+        <Section sectioned={sectioned} title="Status and payment" testId="card-machine-payment">
+        <div
+          className={sectioned ? "divide-y divide-border" : "divide-y divide-border rounded-xl border border-border px-4"}
+          data-testid="pay-settings"
+        >
+          {shown("enabled") && (
+            <SwitchRow
+              checked={values.enabled}
+              onChange={(checked) => setValues((v) => ({ ...v, enabled: checked }))}
+              label="Enabled"
+              help="Off stops the machine serving drinks."
+              testId="input-enabled"
+              disabled={locked("enabled")}
+            />
+          )}
+          {shown("qrPay") && (
               <SwitchRow
                 checked={values.qrPay}
                 onChange={(checked) => setValues((v) => ({ ...v, qrPay: checked }))}
                 label="QR payment"
-                help="Customers pay by scanning a UPI QR code on the machine."
+                help="Customers pay by scanning a UPI QR code."
                 testId="input-qrPay"
                 disabled={locked("qrPay")}
               />
@@ -338,10 +350,13 @@ export function MachineForm({
                 checked={values.freeVend}
                 onChange={(checked) => {
                   if (checked) setConfirmFreeVend(true);
-                  else setValues((v) => ({ ...v, freeVend: false }));
+                  else {
+                    setValues((v) => ({ ...v, freeVend: false }));
+                    setFreeVendConfirmed(false);
+                  }
                 }}
                 label="Free vend"
-                help="Customers can take drinks without paying. Every free drink is recorded as a free order. The machine can also turn free vend on locally (Skip payment, No pay); turning this off doesn't turn those off."
+                help="Drinks are free and recorded as free orders."
                 testId="input-freeVend"
               >
                 {machine?.freeVendChangedAt && (
@@ -357,8 +372,8 @@ export function MachineForm({
                 )}
               </SwitchRow>
             )}
-          </div>
-        </fieldset>
+        </div>
+        </Section>
       )}
 
       <ConfirmDialog
@@ -368,6 +383,7 @@ export function MachineForm({
         confirmLabel="Turn on"
         onConfirm={() => {
           setValues((v) => ({ ...v, freeVend: true }));
+          setFreeVendConfirmed(true);
           setConfirmFreeVend(false);
         }}
         onClose={() => setConfirmFreeVend(false)}
@@ -375,7 +391,7 @@ export function MachineForm({
       />
 
       {canSave && (
-        <div className="flex gap-2">
+        <FormActions>
           <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-machine">
             {saving ? "Saving…" : submitLabel}
           </Button>
@@ -384,9 +400,18 @@ export function MachineForm({
               Cancel
             </Button>
           )}
-        </div>
+        </FormActions>
       )}
     </form>
+  );
+}
+
+function Section({ sectioned, title, testId, children }: { sectioned: boolean; title: string; testId: string; children: React.ReactNode }) {
+  if (!sectioned) return <>{children}</>;
+  return (
+    <Card title={title} testId={testId}>
+      <div className="p-4 sm:p-5">{children}</div>
+    </Card>
   );
 }
 
@@ -408,13 +433,13 @@ function SwitchRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-3 text-sm text-foreground">
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} className="mt-0.5 shrink-0" data-testid={testId} />
-      <span>
-        {label}
-        <span className="block max-w-prose text-xs text-muted-foreground">{help}</span>
+    <div className="flex items-center justify-between gap-4 py-3 text-sm">
+      <label htmlFor={testId} className={`min-w-0 ${disabled ? "" : "cursor-pointer"}`}>
+        <span className="block font-medium text-foreground">{label}</span>
+        <span className="block text-xs text-muted-foreground">{help}</span>
         {children}
-      </span>
+      </label>
+      <Switch id={testId} checked={checked} onCheckedChange={onChange} disabled={disabled} className="shrink-0" data-testid={testId} />
     </div>
   );
 }

@@ -14,8 +14,10 @@ Once your franchise is live, the top row shows:
 | --- | --- |
 | **Sales this month** | Money taken across all your machines since the 1st, and the number of drinks sold |
 | **Sales today** | Today's sales and drinks so far (times are IST) |
-| **Your machines** | How many machines you have, how many are online right now, and how many your agreement provides. Select it to open the machine list |
+| **Your machines** | How many machines you have, and what needs attention: how many are offline, faulty or low on stock, or "All online" when nothing does. It also says how many your agreement provides if you have fewer. Select it to open the machine list |
 | **Best seller this month** | The drink that sold the most, and how many |
+
+Under the cards, **Sales by day** shows a bar for each day this month, with the best day named. Hover or tap a bar for that day's sales and drinks; the same figures are available as a table for screen readers.
 
 The header shows your trade name, your franchise type and territory (for example *Territory
 Franchise · Pune West*), when the page was last refreshed, and your **status**.
@@ -35,7 +37,7 @@ see where your money stands.
 
 ### What is not on the Overview yet
 
-The bottom of the page lists the reports that are still being built (profit, payouts, statements and
+The bottom of the page has a **Still to come** panel, closed by default, that lists the reports still being built (profit, payouts, statements and
 so on). They are listed so you know they are coming, and are left out rather than shown as zero.
 See [What is coming](07-coming-soon.md).
 

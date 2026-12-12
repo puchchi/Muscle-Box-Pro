@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { ConsoleLink } from "./ConsoleLink";
 import type { MachineCall } from "@/lib/adminMachineApi";
 import { problemOf, type Problem } from "./MachinesUi";
 
 const TABS = [
-  { href: "/machines/inventory", label: "Stock", id: "stock" },
-  { href: "/machines/inventory/items", label: "Items", id: "items" },
-  { href: "/machines/inventory/warehouses", label: "Warehouses", id: "warehouses" },
-  { href: "/machines/inventory/history", label: "History", id: "history" },
+  { href: "/inventory", label: "Stock", id: "stock" },
+  { href: "/inventory/items", label: "Items", id: "items" },
+  { href: "/inventory/warehouses", label: "Warehouses", id: "warehouses" },
+  { href: "/inventory/history", label: "History", id: "history" },
 ] as const;
 
 export type InventoryTab = (typeof TABS)[number]["id"];
@@ -19,7 +19,7 @@ export function InventoryTabs({ current }: { current: InventoryTab }) {
       {TABS.map((tab) => {
         const active = tab.id === current;
         return (
-          <Link
+          <ConsoleLink
             key={tab.id}
             href={tab.href}
             aria-current={active ? "page" : undefined}
@@ -29,7 +29,7 @@ export function InventoryTabs({ current }: { current: InventoryTab }) {
             data-testid={`inventory-tab-${tab.id}`}
           >
             {tab.label}
-          </Link>
+          </ConsoleLink>
         );
       })}
     </nav>

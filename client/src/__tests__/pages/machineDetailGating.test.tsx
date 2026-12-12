@@ -24,7 +24,9 @@ const viewer = (role: MachineViewer["role"], can: Permission[]): MachineViewer =
   email: "p@x.in",
   operatorId: null,
   franchiseId: null,
-  gymId: null,
+  partnerId: null,
+  partnerType: null,
+  partnerName: null,
   can: new Set(can),
 });
 
@@ -97,7 +99,7 @@ describe("stock for a viewer who can only look", () => {
   it("shows levels without the restock controls", async () => {
     mockFetchStock.mockResolvedValue({ ok: true, data: { items: [slot] } });
     render(
-      <ViewerProvider value={viewer("gym", ["stock.view"])}>
+      <ViewerProvider value={viewer("partner", ["stock.view"])}>
         <MachineStockTab sn="SN01" />
       </ViewerProvider>,
     );

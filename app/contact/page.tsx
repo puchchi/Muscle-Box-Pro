@@ -4,7 +4,7 @@ import ContactUs from "@/pages/ContactUs";
 export const metadata: Metadata = {
   title: "Contact Us | MuscleBoxPro",
   description:
-    "Contact MuscleBoxPro for partnerships, machine placement, support, and business inquiries.",
+    "Contact MuscleBoxPro for partnerships, machine placement, support and business inquiries. Typical response within 24 hours.",
   alternates: { canonical: "/contact" },
   openGraph: {
     type: "website",

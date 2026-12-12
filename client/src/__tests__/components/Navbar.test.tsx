@@ -49,30 +49,11 @@ describe("Navbar", () => {
     expect(accountLink).toBeUndefined();
   });
 
-  it("shows the LOGIN menu trigger", () => {
+  it("offers one login that crawlers may follow", () => {
     render(<Navbar />);
-    expect(screen.getByTestId("button-login-menu")).toHaveTextContent(/login/i);
-  });
-
-  /**
-   * The bar is where people look for a way in, and for a long while the only thing it
-   * offered was the gym portal. A franchisee's other routes to `/franchise/login` are all
-   * inside a flow they have already finished, so this menu and the footer are the whole of
-   * the public answer to "how do I sign in?".
-   */
-  it("offers both portals, and keeps crawlers off both", async () => {
-    const user = userEvent.setup();
-    render(<Navbar />);
-    await user.click(screen.getByTestId("button-login-menu"));
-
-    for (const [name, href] of [
-      [/gym portal/i, "/gym/login"],
-      [/franchise portal/i, "/franchise/login"],
-    ] as const) {
-      const link = await screen.findByRole("menuitem", { name });
-      expect(link).toHaveAttribute("href", href);
-      expect(link).toHaveAttribute("rel", "nofollow");
-    }
+    const link = screen.getByTestId("button-login");
+    expect(link).toHaveAttribute("href", "/login");
+    expect(link).not.toHaveAttribute("rel");
   });
 
   it("marks the active route link with text-primary class", () => {
@@ -118,30 +99,29 @@ describe("Navbar", () => {
     expect(logoLinks.length).toBeGreaterThan(0);
   });
 
-  it("keeps both portals reachable from the mobile sheet", async () => {
+  it("keeps login reachable from the mobile sheet", async () => {
     const user = userEvent.setup();
     render(<Navbar />);
     const triggers = screen.getAllByRole("button");
     await user.click(triggers[triggers.length - 1]);
 
     const hrefs = (await screen.findAllByRole("link")).map((el) => el.getAttribute("href"));
-    expect(hrefs).toContain("/gym/login");
-    expect(hrefs).toContain("/franchise/login");
+    expect(hrefs.filter((href) => href === "/login").length).toBeGreaterThan(0);
   });
 
   /**
    * These two replace a pair that asserted the button became "DASHBOARD" for a signed-in
    * gym. It cannot: the portal session is an `HttpOnly` cookie, so nothing here can read
-   * whether one exists, and `/gym/login` forwards an existing session to the dashboard
+   * whether one exists, and `/login` forwards an existing session to the dashboard
    * instead. What is worth pinning is that the nav does not try — a reinstated probe would
    * be one request per visitor on every marketing page, and a reinstated
-   * `/gym/dashboard` href would send a signed-out visitor to a page that bounces them
+   * `/partner/dashboard` href would send a signed-out visitor to a page that bounces them
    * back. Both are the kind of change that looks like an improvement in review.
    */
   it("never links straight to the dashboard", () => {
     render(<Navbar />);
     const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
-    expect(hrefs).not.toContain("/gym/dashboard");
+    expect(hrefs).not.toContain("/partner/dashboard");
   });
 
   it("makes no request when it renders", () => {

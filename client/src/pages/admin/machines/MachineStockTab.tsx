@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetchRestockHistory, fetchStock, restock } from "@/lib/adminMachineApi";
-import { useCan } from "./viewer";
+import { useCan, useViewer } from "./viewer";
 import type { RestockLine } from "@shared/admin/machines";
 import type { RestockEvent, StockSlot } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
@@ -24,6 +24,12 @@ import {
 } from "./MachinesUi";
 
 const FILLS = [1, 0.75, 0.5, 0.25] as const;
+
+const PARTNER_FULL_LEVEL: Record<string, number> = { powder: 2500, cup: 200 };
+
+export function barFull(slot: StockSlot, partner: boolean): number {
+  return (partner && PARTNER_FULL_LEVEL[slot.rawType.toLowerCase()]) || slot.capacity;
+}
 
 export function newLevel(slot: StockSlot, add: number): number {
   return Math.min(slot.capacity, Math.max(0, slot.residueQty + add));
@@ -57,6 +63,8 @@ export function MachineStockTab({ sn }: { sn: string }) {
   const can = useCan();
   const canRestock = can("stock.restock.edit");
   const canHistory = can("stock.history.view");
+  const role = useViewer().role;
+  const showCapacity = role !== "partner" && role !== "franchise";
   const [slots, setSlots] = useState<StockSlot[]>([]);
   const [adds, setAdds] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -119,9 +127,9 @@ export function MachineStockTab({ sn }: { sn: string }) {
         </div>
       )}
 
-      {(canRestock || canHistory) && (
+      {(canHistory || (canRestock && showCapacity)) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          {canRestock && (
+          {canRestock && showCapacity && (
             <>
               {FILLS.map((share) => (
                 <Button
@@ -137,19 +145,6 @@ export function MachineStockTab({ sn }: { sn: string }) {
                   {share === 1 ? "Fill 100%" : `${share * 100}%`}
                 </Button>
               ))}
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setAdds({});
-                  setErrors({});
-                }}
-                className="rounded-lg cursor-pointer"
-                data-testid="button-clear"
-              >
-                Clear
-              </Button>
             </>
           )}
           {canHistory && (
@@ -169,27 +164,49 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <Head>
           <Col className="hidden sm:table-cell">Position</Col>
           <Col>Material</Col>
-          <Col align="right" className="hidden sm:table-cell">Capacity</Col>
+          {showCapacity && <Col align="right" className="hidden sm:table-cell">Capacity</Col>}
           <Col align="right" className="hidden sm:table-cell">Warning</Col>
           <Col>Current</Col>
-          {canRestock && <Col>Add</Col>}
+          {canRestock && (
+            <Col>
+              <span className="flex items-center gap-2">
+                Add
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdds({});
+                    setErrors({});
+                  }}
+                  className="rounded px-1.5 py-0.5 text-xs font-semibold normal-case tracking-normal text-primary hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-testid="button-clear"
+                >
+                  Clear
+                </button>
+              </span>
+            </Col>
+          )}
         </Head>
         <tbody className="divide-y divide-border/70">
           {slots.length === 0 ? (
-            <NoData colSpan={canRestock ? 6 : 5} loading={loading} />
+            <NoData colSpan={(canRestock ? 6 : 5) - (showCapacity ? 0 : 1)} loading={loading} />
           ) : (
             slots.map((slot) => {
               const text = adds[slot.slotId] ?? "";
               const add = Number(text);
               const preview = text.trim() !== "" && Number.isFinite(add) && add !== 0 ? newLevel(slot, add) : null;
-              const share = slot.capacity > 0 ? Math.min(100, (slot.residueQty / slot.capacity) * 100) : 0;
+              const full = barFull(slot, !showCapacity);
+              const share = full > 0 ? Math.min(100, (slot.residueQty / full) * 100) : 0;
               return (
                 <tr key={slot.slotId} data-testid={`row-slot-${slot.slotId}`}>
                   <Cell className="hidden tabular-nums sm:table-cell">{slot.position}</Cell>
-                  <Cell className="font-semibold">{slot.name}</Cell>
-                  <Cell align="right" className="hidden tabular-nums whitespace-nowrap sm:table-cell">
-                    {trim(slot.capacity)} {slot.unit}
+                  <Cell className="font-semibold">
+                    {slot.name}
                   </Cell>
+                  {showCapacity && (
+                    <Cell align="right" className="hidden tabular-nums whitespace-nowrap sm:table-cell">
+                      {trim(slot.capacity)} {slot.unit}
+                    </Cell>
+                  )}
                   <Cell align="right" className="hidden tabular-nums sm:table-cell">{trim(slot.warnCapacity)}</Cell>
                   <Cell className="min-w-[5rem] sm:min-w-[10rem]">
                     <span
@@ -197,10 +214,12 @@ export function MachineStockTab({ sn }: { sn: string }) {
                       data-testid={`current-${slot.slotId}`}
                     >
                       {trim(slot.residueQty)}
-                      <span className="font-normal text-muted-foreground sm:hidden">
-                        {" "}
-                        of {trim(slot.capacity)} {slot.unit}
-                      </span>
+                      {showCapacity && (
+                        <span className="font-normal text-muted-foreground sm:hidden">
+                          {" "}
+                          of {trim(slot.capacity)} {slot.unit}
+                        </span>
+                      )}
                     </span>
                     <span className="mt-1 block h-1.5 w-full rounded-full bg-secondary" aria-hidden>
                       <span
@@ -217,18 +236,21 @@ export function MachineStockTab({ sn }: { sn: string }) {
                         inputMode="numeric"
                         aria-label={`Add to ${slot.name}`}
                         aria-invalid={Boolean(errors[slot.slotId])}
-                        className="h-8 w-20 sm:w-24 rounded-lg bg-secondary/50 border-border text-sm tabular-nums"
+                        placeholder="0"
+                        className="h-9 w-20 sm:w-24 rounded-lg bg-background border-foreground/30 text-sm tabular-nums placeholder:text-muted-foreground/60"
                         data-testid={`add-${slot.slotId}`}
                       />
-                      {errors[slot.slotId] ? (
-                        <span className="mt-0.5 block text-[11px] text-rose-300">{errors[slot.slotId]}</span>
-                      ) : (
-                        preview !== null && (
-                          <span className="mt-0.5 block text-[11px] text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
-                            New level: {trim(preview)}
-                          </span>
-                        )
-                      )}
+                      <span className="mt-0.5 block min-h-4 text-xs">
+                        {errors[slot.slotId] ? (
+                          <span className="text-rose-300">{errors[slot.slotId]}</span>
+                        ) : (
+                          preview !== null && (
+                            <span className="text-muted-foreground" data-testid={`new-level-${slot.slotId}`}>
+                              New level: {trim(preview)}
+                            </span>
+                          )
+                        )}
+                      </span>
                     </Cell>
                   )}
                 </tr>
@@ -241,10 +263,10 @@ export function MachineStockTab({ sn }: { sn: string }) {
         <>
           <p className="mt-2 text-xs text-muted-foreground">
             A negative amount corrects a level down.
-            {can("materials.edit") && " Capacity and Warning are set per model in Materials."}
+            {showCapacity && can("materials.edit") && " Capacity and Warning are set per model in Ingredients."}
           </p>
 
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex justify-end gap-2">
             <Button type="button" onClick={submit} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-submit-stock">
               {saving ? "Submitting…" : "Submit"}
             </Button>

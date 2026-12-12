@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { ConsoleLink } from "./machines/ConsoleLink";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { deleteRedeemCode, fetchRedeemCodes, setRedeemCodeDisabled } from "@/lib/adminMachineApi";
@@ -122,10 +122,10 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
         action={
           canEdit && (
             <Button asChild className="rounded-xl cursor-pointer">
-              <Link href="/machines/redeem-codes/new" data-testid="button-add-code">
+              <ConsoleLink href="/redeem-codes/new" data-testid="button-add-code">
                 <Plus className="h-4 w-4" aria-hidden />
                 Add code
-              </Link>
+              </ConsoleLink>
             </Button>
           )
         }
@@ -161,7 +161,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
           <Col>Serial</Col>
           <Col>Theme</Col>
           <Col>Code</Col>
-          <Col>Goods</Col>
+          <Col>Drinks</Col>
           <Col align="right">Uses</Col>
           <Col>Valid</Col>
           <Col>Status</Col>
@@ -173,7 +173,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
             <NoData colSpan={9} loading={loading} />
           ) : (
             rows.map((c) => {
-              const href = `/machines/redeem-codes/${encodeURIComponent(c.code)}`;
+              const href = `/redeem-codes/${encodeURIComponent(c.code)}`;
               const status = CODE_STATUS_LABEL[c.status];
               const source = CODE_SOURCE_LABEL[c.source];
               const shop = isShopCode(c);
@@ -182,9 +182,9 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
                   <Cell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{c.serialNo}</Cell>
                   <Cell className="min-w-[8rem]">{c.theme}</Cell>
                   <Cell>
-                    <Link href={href} className="font-mono font-semibold tracking-wide text-foreground hover:text-primary">
+                    <ConsoleLink href={href} className="font-mono font-semibold tracking-wide text-foreground hover:text-primary">
                       {c.code}
-                    </Link>
+                    </ConsoleLink>
                   </Cell>
                   <Cell className="min-w-[9rem] text-xs text-muted-foreground">
                     {c.goods.slice(0, 2).map((g) => (
@@ -214,12 +214,12 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
                   </Cell>
                   <Cell>
                     <span className="flex gap-3 whitespace-nowrap">
-                      <Link href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-code-${c.code}`}>
+                      <ConsoleLink href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-code-${c.code}`}>
                         {shop || !canEdit ? "View" : "Edit"}
-                      </Link>
-                      <Link href={`${href}#usage`} className="text-xs font-semibold text-primary hover:underline" data-testid={`usage-code-${c.code}`}>
+                      </ConsoleLink>
+                      <ConsoleLink href={`${href}#usage`} className="text-xs font-semibold text-primary hover:underline" data-testid={`usage-code-${c.code}`}>
                         Usage
-                      </Link>
+                      </ConsoleLink>
                       {!shop && canEdit && (
                         <button
                           type="button"
@@ -280,11 +280,11 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
 
 function ShopOrderRef({ shopOrderId }: { shopOrderId: string }) {
   const order = shopAdminConfigured() ? shopOrderOfCode(shopOrderId) : null;
-  const className = "mt-1 block font-mono text-[11px]";
+  const className = "mt-1 block font-mono text-xs";
   if (!order) return <span className={`${className} text-muted-foreground`}>{shopOrderId}</span>;
   return (
-    <Link href={shopOrderHref(order)} className={`${className} text-primary hover:underline`} data-testid={`shop-order-link-${shopOrderId}`}>
+    <ConsoleLink href={shopOrderHref(order)} className={`${className} text-primary hover:underline`} data-testid={`shop-order-link-${shopOrderId}`}>
       {shopOrderId}
-    </Link>
+    </ConsoleLink>
   );
 }
