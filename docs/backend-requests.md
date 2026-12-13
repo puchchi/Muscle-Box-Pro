@@ -16,6 +16,7 @@ Frontend plan and status: [dashboard-changes-2026-12.md](dashboard-changes-2026-
 | 5 | A different powder per machine | Large | Powders page, per-jar powder choice. Needs 4 first |
 | 6 | Email and link clean-up | Small | Nothing; wrong or dated wording |
 | 7 | Optional: one login call that returns every role | Optional | A role chooser for shared emails |
+| 8 | Console role hint: use the right session when one browser holds several | Small | Nothing; the wrong role's data shows (backlog) |
 
 ## 1. Deploy app version reporting (Part A)
 
@@ -122,3 +123,27 @@ the gym is unreachable from that email.
 Optional `POST /auth/login` `{ email, password }` that checks all classes and returns the roles it matched,
 setting a cookie only after the caller picks one if there is more than one. If this is built, the frontend
 will show a chooser. Not needed for anything else here.
+
+## 8. Console role hint (backlog, found in production 2026-12-13)
+
+When one Chrome profile is signed in as admin and as a partner, the partner console shows admin data.
+Signing out of admin fixes it.
+
+Cause: `mbp_admin` and `mbp_partner` are both sent to `api.muscleboxpro.com`, and `resolveActor`
+(`services/machine/src/admin/lib/actor.ts`) takes the first valid session in `PRECEDENCE`
+(admin, franchise, operator, partner). The console never says which role the page is for. The same
+happens for franchise or operator next to partner. Only the machine console is affected; the gym and
+franchise dashboards read their own cookie.
+
+Fix, backend first:
+
+- Accept a header, for example `X-Console-Role: admin | franchise | partner | operator`, and try that
+  role's cookie first. It only reorders; the cookie must still verify, so nothing new is granted.
+- Add the header to `Access-Control-Allow-Headers` in `services/machine/src/admin/lib/respond.ts`
+  (today `Content-Type, Authorization, X-View-As-Partner`). The frontend must not send it before this is
+  deployed, or the browser rejects every console request in the preflight.
+- Frontend, after that: send the header from `apiRequest` (`client/src/lib/apiClient.ts`) using the
+  console the page belongs to (`/admin-machines-dashboard`, `/partner/...`, `/franchise/...`,
+  `/operator/...`).
+
+Until then: use a separate Chrome profile or an incognito window for the second role.
