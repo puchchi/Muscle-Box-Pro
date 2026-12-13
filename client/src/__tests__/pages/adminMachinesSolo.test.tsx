@@ -55,10 +55,10 @@ const machine = {
 
 const partner = (can: Permission[]): MachineViewer => ({ ...adminViewer("Acme HQ", "p@x.in"), role: "partner", can: new Set(can) });
 
-const open = (viewer: MachineViewer, machines: number) => {
+const open = (viewer: MachineViewer, machines: number, row: typeof machine = machine) => {
   api.viewer.current = viewer;
   api.fetchMachineSummary.mockResolvedValue({ ok: true, data: { machines, online: 0, offline: machines, faulty: 0, lowStock: 1, restartPending: 1, ordersToday: 4, salesTodayInr: 1200 } });
-  api.fetchMachines.mockResolvedValue({ ok: true, data: { items: [machine], total: machines, page: 1, pageSize: 20 } });
+  api.fetchMachines.mockResolvedValue({ ok: true, data: { items: [row], total: machines, page: 1, pageSize: 20 } });
   return render(<AdminMachines />);
 };
 
@@ -79,6 +79,20 @@ describe("a single machine", () => {
     expect(screen.queryByTestId("button-open-machine")).not.toBeInTheDocument();
     expect(screen.queryByTestId("filter-search")).not.toBeInTheDocument();
     expect(screen.queryByTestId("tile-all")).not.toBeInTheDocument();
+  });
+
+  it("shows a fault as its own row under the status, not as a faint line beside it", async () => {
+    open(partner(["machines.list.view"]), 1, { ...machine, online: true, runStatus: 2, faultStatus: "exception", faultRemark: "E01: Machine no water" });
+    const hero = await screen.findByTestId("machine-hero");
+    expect(screen.getByTestId("hero-fault")).toHaveTextContent("E01: Machine no water");
+    expect(hero.querySelector("[data-testid^='fault-']")).toHaveTextContent("Faulty");
+    expect(hero.querySelectorAll("[title='E01: Machine no water']")).toHaveLength(0);
+  });
+
+  it("shows no fault row on a healthy machine", async () => {
+    open(partner(["machines.list.view"]), 1);
+    await screen.findByTestId("machine-hero");
+    expect(screen.queryByTestId("hero-fault")).not.toBeInTheDocument();
   });
 
   it("puts stock and goods on the card itself, stock first", async () => {
