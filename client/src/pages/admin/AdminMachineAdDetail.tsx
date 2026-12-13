@@ -233,17 +233,19 @@ function ScheduleCard({
                 <div className="space-y-2">
                   <p className="text-sm font-semibold text-muted-foreground">Machines</p>
                   <div className="flex flex-wrap gap-4 text-sm text-foreground">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name={`machines-${row.key}`}
-                        checked={row.allMachines}
-                        onChange={() => update(row.key, { allMachines: true })}
-                        className="h-4 w-4 accent-primary"
-                        data-testid={`all-machines-${i}`}
-                      />
-                      {isAdmin ? "All machines" : "All your machines"}
-                    </label>
+                    {isAdmin && (
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`machines-${row.key}`}
+                          checked={row.allMachines}
+                          onChange={() => update(row.key, { allMachines: true })}
+                          className="h-4 w-4 accent-primary"
+                          data-testid={`all-machines-${i}`}
+                        />
+                        All machines
+                      </label>
+                    )}
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"
@@ -287,7 +289,7 @@ function ScheduleCard({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setRows((rs) => [...rs, blankRow(nextSort)])}
+            onClick={() => setRows((rs) => [...rs, blankRow(nextSort, isAdmin)])}
             disabled={rows.length >= MAX_SCHEDULE_ROWS}
             className="rounded-xl cursor-pointer"
             data-testid="button-add-row"
