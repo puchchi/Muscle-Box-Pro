@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ConsoleLink, useConsoleHref } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CupSoda, KeyRound, Plus, Search } from "lucide-react";
+import { AlertTriangle, ChevronRight, CupSoda, KeyRound, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetchMachines, fetchMachineSummary, fetchModels, fetchUnregisteredMachines } from "@/lib/adminMachineApi";
@@ -658,6 +658,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function MachineHero({ row, summary, showSales, session }: { row: MachineRow; summary: MachineSummary | null; showSales: boolean; session: MachineViewer }) {
   const low = row.stockStatus === "lack";
+  const fault = faultReasonOf(row);
   return (
     <section aria-label="Your machine" className="rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid="machine-hero">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -668,10 +669,19 @@ function MachineHero({ row, summary, showSales, session }: { row: MachineRow; su
             {row.modelName ? ` · ${row.modelName}` : ""}
           </p>
           <div className="mt-2">
-            <StatusPills row={row} />
+            <StatusPills row={row} withReason={false} />
           </div>
         </div>
       </div>
+      {fault && (
+        <div
+          className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-100"
+          data-testid="hero-fault"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden />
+          <span className="min-w-0 break-words">{fault}</span>
+        </div>
+      )}
       <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Fact label="Last seen">
           <span className="text-base" title={formatIstStamp(row.lastSeenAt)}>
@@ -852,9 +862,13 @@ function MachineTableRow({ row, showOwner, showApp, showModel, appNames }: { row
   );
 }
 
-function StatusPills({ row }: { row: MachineRow }) {
+function faultReasonOf(row: MachineRow): string {
+  return row.faultStatus === "exception" ? row.faultRemark ?? "" : "";
+}
+
+function StatusPills({ row, withReason = true }: { row: MachineRow; withReason?: boolean }) {
   const can = useCan();
-  const reason = row.faultStatus === "exception" ? row.faultRemark : "";
+  const reason = withReason ? faultReasonOf(row) : "";
   return (
     <div className="max-w-[18rem]">
       <span className="flex flex-wrap gap-1">

@@ -32,8 +32,8 @@ export function rowsOf(schedules: AdSchedule[]): ScheduleRow[] {
   }));
 }
 
-export function blankRow(sort: number): ScheduleRow {
-  return { key: newRowKey(), allMachines: true, sns: [], start: "", end: "", sort: String(sort) };
+export function blankRow(sort: number, allMachines = true): ScheduleRow {
+  return { key: newRowKey(), allMachines, sns: [], start: "", end: "", sort: String(sort) };
 }
 
 export function validateSchedules(rows: ScheduleRow[]): { errors: Record<string, string>; input: AdScheduleInput[] | null } {

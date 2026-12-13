@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import type { MachineRow } from "@shared/admin/machinesSchema";
 import { inputClass } from "./formBits";
 import { END_QUICK_MONTHS, quickEnd } from "./quickEnd";
+import { useViewer } from "./viewer";
 
 export function FieldError({ error, testId }: { error?: string; testId: string }) {
   if (!error) return null;
@@ -141,21 +142,27 @@ export function MachineScopeField({
   error?: string;
   testId: string;
 }) {
+  const admin = useViewer().role === "admin";
+  useEffect(() => {
+    if (!admin && allMachines) onChange({ allMachines: false, sns });
+  }, [admin, allMachines, sns, onChange]);
   return (
     <div className="space-y-2" data-testid={testId}>
       <p className="text-sm font-semibold text-muted-foreground">Machines</p>
       <div className="flex flex-wrap gap-4 text-sm text-foreground">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="radio"
-            name={name}
-            checked={allMachines}
-            onChange={() => onChange({ allMachines: true, sns })}
-            className="h-4 w-4 accent-primary"
-            data-testid={`${testId}-all`}
-          />
-          All machines
-        </label>
+        {admin && (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              checked={allMachines}
+              onChange={() => onChange({ allMachines: true, sns })}
+              className="h-4 w-4 accent-primary"
+              data-testid={`${testId}-all`}
+            />
+            All machines
+          </label>
+        )}
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="radio"
