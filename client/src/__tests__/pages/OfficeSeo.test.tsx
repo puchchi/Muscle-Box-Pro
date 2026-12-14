@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_MARKET_PAGES, OFFICE_SEO_CHANGED_ON, OFFICE_SEO_HUB, OFFICE_SEO_PAGES, officeSeoPage } from "@shared/seo/officePages";
+import { OFFICE_AREAS_NOTE, OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_MARKET_PAGES, OFFICE_SEO_CHANGED_ON, OFFICE_SEO_HUB, OFFICE_SEO_PAGES, officeSeoPage } from "@shared/seo/officePages";
 import { officeSeoMetadata } from "@shared/seo/officeMetadata";
 import { llmsTxt } from "@shared/seo/llmsTxt";
 import nextConfig from "../../../../next.config.mjs";
@@ -87,5 +87,52 @@ describe("office SEO cluster", () => {
     });
     const partnership = readFileSync("client/src/pages/OfficePartnership.tsx", "utf8");
     expect(partnership).toContain(`href="${OFFICE_SEO_HUB.path}"`);
+  });
+
+  describe("city pages are not templates", () => {
+    const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9'& ]/g, " ").split(/\s+/).filter(Boolean);
+    const grams = (list: string[]) => {
+      const set = new Set<string>();
+      for (let index = 0; index <= list.length - 5; index += 1) set.add(list.slice(index, index + 5).join(" "));
+      return set;
+    };
+    const mainText = (page: (typeof OFFICE_CITY_PAGES)[number]) => {
+      const { container, unmount } = render(<OfficeSeoPageView page={page} />);
+      const text = container.querySelector("main")!.textContent ?? "";
+      unmount();
+      return words(text);
+    };
+    const texts = new Map(OFFICE_CITY_PAGES.map((page) => [page.slug, mainText(page)]));
+    const phrases = new Map([...texts].map(([slug, list]) => [slug, grams(list)]));
+
+    it.each(OFFICE_CITY_PAGES.map((page) => [page.name, page] as const))("%s has a local guide, enough text and mostly its own phrases", (_name, page) => {
+      expect(page.local?.areas.length).toBeGreaterThanOrEqual(5);
+      expect(page.local?.setup.length).toBeGreaterThan(120);
+      expect(page.faq.length).toBeGreaterThanOrEqual(5);
+      expect(texts.get(page.slug)!.length).toBeGreaterThanOrEqual(500);
+      const own = phrases.get(page.slug)!;
+      const others = OFFICE_CITY_PAGES.filter((other) => other.slug !== page.slug);
+      const unique = [...own].filter((phrase) => !others.some((other) => phrases.get(other.slug)!.has(phrase)));
+      expect(unique.length / own.size).toBeGreaterThanOrEqual(0.6);
+    });
+
+    it("never repeats a local area, section title or local guide across cities", () => {
+      const areas = OFFICE_CITY_PAGES.flatMap((page) => page.local!.areas.map((area) => area.name));
+      expect(areas.filter((name, index) => areas.indexOf(name) !== index)).toEqual([]);
+      expect(new Set(areas).size).toBe(areas.length);
+      const titles = OFFICE_CITY_PAGES.map((page) => page.local!.title);
+      expect(new Set(titles).size).toBe(titles.length);
+      const questions = OFFICE_CITY_PAGES.flatMap((page) => page.faq.map((item) => item.question));
+      expect(new Set(questions).size).toBe(questions.length);
+    });
+
+    it("says availability is confirmed per site rather than claiming coverage", () => {
+      for (const page of OFFICE_CITY_PAGES) {
+        const { container, unmount } = render(<OfficeSeoPageView page={page} />);
+        expect(container.textContent).toContain(OFFICE_AREAS_NOTE);
+        expect(container.textContent?.match(/\bwe (serve|operate in|are in) |now available|already installed/i)?.[0]).toBeUndefined();
+        unmount();
+      }
+    });
   });
 });

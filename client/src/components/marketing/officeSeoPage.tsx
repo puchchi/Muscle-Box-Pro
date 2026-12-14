@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Check, ChevronDown, ClipboardList, Coffee, Droplets, Fan, FlaskConical, Handshake, MapPin, Users, Wifi, Wrench } from "lucide-react";
+import { Building2, Check, ChevronDown, ClipboardList, Coffee, Droplets, Fan, Handshake, MapPin, Users, Wifi, Wrench } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/footer/index";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { SkipLink } from "./pageChrome";
 import { OfficeCta, OfficeMachinePreview } from "./officeChrome";
 import { MACHINE_SPEC } from "@shared/machine/spec";
 import { OFFICE_PARTNERSHIP } from "@shared/partnership/office";
-import { OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_FACILITY_NOTES, OFFICE_FUNDING_OPTIONS, OFFICE_SEO_HUB_PATH, type OfficeSeoPage } from "@shared/seo/officePages";
+import { OFFICE_AREAS_NOTE, OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_FACILITY_NOTES, OFFICE_FUNDING_OPTIONS, OFFICE_SEO_HUB_PATH, type OfficeSeoPage } from "@shared/seo/officePages";
 import { officeSeoSchemas } from "@shared/seo/officeMetadata";
 
 const workplaceTypes = [
@@ -19,7 +19,7 @@ const workplaceTypes = [
 const guideIcons = [Building2, Users, ClipboardList, MapPin];
 const fundingIcons = [Coffee, Handshake];
 const STEP_HINTS = ["Location and attendance", "Machine, menu and site", "Pricing and responsibilities", "Access and installation"];
-const facilityIcons = [FlaskConical, Coffee, Droplets, Wrench, Fan, Wifi];
+const facilityIcons = [Droplets, Wrench, Fan, Wifi];
 const stats = [
   { value: `${MACHINE_SPEC.cupMl} ml`, label: "Per serving" },
   { value: `${MACHINE_SPEC.displayInches}-inch`, label: "Touchscreen" },
@@ -101,6 +101,26 @@ export default function OfficeSeoPageView({ page }: { page: OfficeSeoPage }) {
             ))}
           </dl>
         </section>
+
+        {page.local && (
+          <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <Heading eyebrow={`Offices in ${page.name}`} title={page.local.title} blurb={page.local.setup} />
+              <dl className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {page.local.areas.map((area) => (
+                  <div key={area.name} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"><MapPin className="h-5 w-5 text-primary" aria-hidden="true" /></span>
+                    <div>
+                      <dt className="text-sm font-semibold">{area.name}</dt>
+                      <dd className="mt-0.5 text-sm leading-snug text-muted-foreground">{area.note}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">{OFFICE_AREAS_NOTE}</p>
+            </div>
+          </section>
+        )}
 
         <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="mx-auto max-w-7xl">
