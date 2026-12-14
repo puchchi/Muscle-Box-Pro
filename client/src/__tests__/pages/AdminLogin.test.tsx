@@ -320,13 +320,4 @@ describe("AdminHome", () => {
       ),
     ).toBeInTheDocument();
   });
-
-  it("names the API host it is talking to", async () => {
-    // The first thing to look at when the integration is mysteriously broken: pointing a
-    // build at the wrong stage looks exactly like a code fault, and `mbp-backend`'s two
-    // sandbox gateways differ by six characters.
-    mockFetchSession.mockResolvedValue(SESSION);
-    renderHome();
-    expect(await screen.findByTestId("admin-api-host")).toHaveTextContent("api.muscleboxpro.com");
-  });
 });

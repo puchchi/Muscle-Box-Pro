@@ -407,15 +407,6 @@ function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, 
         >
           {allowed ? children : <NoAccess />}
         </main>
-        {!bare && (
-          <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-            {session.role === "admin" && (
-              <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
-                API: {apiBaseUrl("machineAdmin") ?? "not configured"}
-              </p>
-            )}
-          </footer>
-        )}
       </div>
 
       {!bare && (

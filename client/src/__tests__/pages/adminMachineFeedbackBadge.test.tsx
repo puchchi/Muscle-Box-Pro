@@ -97,7 +97,6 @@ describe("Machine menu for other roles", () => {
     expect(screen.getAllByRole("link", { name: /machines$/i }).length).toBeGreaterThan(0);
     expect(screen.queryByTestId("machines-tab-feedback")).not.toBeInTheDocument();
     expect(screen.queryByTestId("link-back-to-admin")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("admin-api-host")).not.toBeInTheDocument();
     expect(screen.getByTestId("shell-admin")).toHaveTextContent("Pune Fitness");
     expect(screen.getByTestId("shell-admin")).toHaveTextContent("Operator");
     expect(mockList).not.toHaveBeenCalled();
