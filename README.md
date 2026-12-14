@@ -44,6 +44,8 @@ the pages aligned with the workplace design. City guides do not claim confirmed 
 All enquiries use the existing office demo form and endpoint. Flat market URLs are rewritten to
 the static market route; internal slash URLs redirect to the canonical flat form. Unknown markets
 return 404. Sitemap, `llms.txt` and IndexNow include all ten canonical pages.
+The shared footer groups workplace and gym journeys, and lists the office guides and gym cities
+under Locations, preserving every existing link.
 
 `/office-partnership` and `/office-demo` have a separate corporate enquiry journey. The form calls
 `POST /office/enquiries`; admin reads `GET /admin/office-enquiries` from the existing AWS API origin.

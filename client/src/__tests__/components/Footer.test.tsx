@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { OFFICE_SEO_PAGES, OFFICE_SEO_HUB_PATH } from "@shared/seo/officePages";
 
 // Passes the rest of the props through, so the `rel` on the two portal links is visible here.
 vi.mock("next/link", () => ({
@@ -39,6 +40,26 @@ describe("Footer component", () => {
   it("shows Company section heading", () => {
     render(<Footer />);
     expect(screen.getByText(/company/i)).toBeInTheDocument();
+  });
+
+  it("groups workplace and gym journeys and links every office guide", () => {
+    render(<Footer />);
+    const workplaces = screen.getByRole("link", { name: "Protein Vending for Offices" });
+    expect(workplaces).toHaveAttribute("href", OFFICE_SEO_HUB_PATH);
+    const guides = screen.getByRole("navigation", { name: "Office vending guides" });
+    expect(within(guides).getAllByRole("link")).toHaveLength(9);
+    for (const page of OFFICE_SEO_PAGES.filter((item) => item.path !== OFFICE_SEO_HUB_PATH)) {
+      const link = within(guides).getByRole("link", { name: `Offices in ${page.name}` });
+      expect(link).toHaveAttribute("href", page.path);
+      expect(link).toHaveClass("min-h-9", "focus-visible:ring-2");
+      expect(link.parentElement?.tagName).toBe("LI");
+    }
+    const gyms = screen.getByRole("navigation", { name: "Gym machine locations" });
+    expect(within(gyms).getAllByRole("link")).toHaveLength(12);
+    expect(within(gyms).getByRole("link", { name: "Delhi" })).toHaveAttribute("href", "/protein-vending-machine-delhi");
+    expect(screen.getByRole("link", { name: "Request a Gym Demo" })).toHaveAttribute("href", "/gym-demo");
+    expect(screen.getByRole("link", { name: "Request an Office Demo" })).toHaveAttribute("href", "/office-demo");
+    expect(document.querySelectorAll("ul > a")).toHaveLength(0);
   });
 
   it("shows About Us company link", () => {
