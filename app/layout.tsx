@@ -88,6 +88,7 @@ export default function RootLayout({
                */
               alternateName: COMPANY.alternateName,
               legalName: COMPANY.legalName,
+              award: `${COMPANY.award.title} (${COMPANY.award.programme})`,
               url: "https://www.muscleboxpro.com",
               logo: {
                 "@type": "ImageObject",
