@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Instagram, Linkedin } from "lucide-react";
+import { COMPANY } from "@shared/company";
 import { OFFICE_MARKET_PAGES, OFFICE_SEO_HUB_PATH } from "@shared/seo/officePages";
 
 type FooterLink = { label: string; href: string };
 
 const linkClass =
-  "inline-flex min-h-9 items-center rounded text-sm text-gray-500 transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "inline-flex min-h-9 items-center rounded text-sm text-gray-500 md:min-h-7 transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 const pillClass =
   "inline-flex min-h-9 items-center rounded-full border border-gray-200 bg-white px-3.5 text-sm text-gray-600 transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:rounded sm:border-transparent sm:bg-transparent sm:px-0 sm:text-gray-500";
 const headingClass = "mb-1 text-sm font-semibold text-gray-900";
@@ -83,6 +85,24 @@ export default function Footer() {
             <p className="max-w-xs text-sm leading-relaxed">
               On-demand protein drinks for workplaces and fitness centres. Explore a programme for your office or a partnership for your gym.
             </p>
+            <ul aria-label="Follow MuscleBoxPro" className="mt-4 flex gap-2">
+              {[
+                { label: "MuscleBoxPro on LinkedIn", href: COMPANY.social.linkedin, Icon: Linkedin },
+                { label: "MuscleBoxPro on Instagram", href: COMPANY.social.instagram, Icon: Instagram },
+              ].map(({ label, href, Icon }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    aria-label={label}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 md:gap-x-8 md:gap-y-6">
             {COLUMNS.map((column) => (
@@ -106,7 +126,7 @@ export default function Footer() {
             <DirectoryRow label="Offices">
               {OFFICE_MARKET_PAGES.map((page) => (
                 <li key={page.path}>
-                  <Link href={page.path} aria-label={`Offices in ${page.name}`} className={pillClass}>{page.name}</Link>
+                  <Link href={page.path} aria-label={`Office protein vending in ${page.name}`} className={pillClass}>{page.name}</Link>
                 </li>
               ))}
             </DirectoryRow>

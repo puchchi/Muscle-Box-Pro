@@ -106,8 +106,8 @@ export default function RootLayout({
                 availableLanguage: ["English", "Hindi"],
               },
               sameAs: [
-                "https://www.instagram.com/muscleboxpro",
-                "https://www.linkedin.com/company/muscleboxpro",
+                COMPANY.social.instagram,
+                COMPANY.social.linkedin,
                 "https://maps.app.goo.gl/ERqXE85LfseUMBQ6A",
               ],
             }),

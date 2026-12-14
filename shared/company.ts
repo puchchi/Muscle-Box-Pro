@@ -25,6 +25,11 @@ export const COMPANY = {
   legalName: "BlendBox Innovations LLP",
   email: "contact@muscleboxpro.com",
 
+  social: {
+    instagram: "https://instagram.com/muscleboxpro",
+    linkedin: "https://www.linkedin.com/company/muscleboxpro/",
+  },
+
   address: {
     streetAddress: "Sector 75",
     locality: "Noida",
