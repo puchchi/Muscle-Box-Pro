@@ -190,7 +190,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
   },
   {
     slug: "gurgaon", name: "Gurgaon", alias: "Gurugram",
-    intro: "Planning a protein vending machine for your office in Gurgaon? Decide if it is an employer benefit or a shared building amenity.",
+    intro: "Planning a protein vending machine for your office in Gurgaon? Decide if it is an employer benefit or a shared building amenity. We are currently running a trial with a corporate customer in Gurgaon.",
     local: {
       title: "How offices work in Gurgaon",
       setup: "Gurgaon is in Haryana, not Delhi. Offices here include managed towers and business parks, where the property manager usually controls lobbies and other common areas, so the tenant and the building both matter. Towers often have separate entrances for visitors and for vendors, so the route for service visits is worth checking early.",
@@ -211,6 +211,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     ],
     faq: [
       { question: "Can a building operator in Gurugram enquire?", answer: "Yes. Say which tenants it would serve and who funds it." },
+      { question: "Do you already work with offices in Gurgaon?", answer: "We are currently running a trial with a corporate customer in Gurgaon. It is a trial, not a rollout, so we still assess each new site before agreeing anything." },
       { question: "Is Gurgaon the same as Gurugram?", answer: "Yes. It is one city with two names, so an enquiry under either is handled the same way." },
       { question: "Does a Delhi enquiry cover Gurgaon?", answer: "No. Gurgaon is in Haryana, so send the Gurgaon site as its own enquiry and we assess it separately." },
       { question: "Is installation confirmed for an office in Gurgaon?", answer: "Not until we assess the site, whether it is in Cyber City, on Golf Course Road or in Udyog Vihar." },
