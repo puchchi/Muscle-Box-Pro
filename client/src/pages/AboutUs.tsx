@@ -110,7 +110,7 @@ export default function AboutUs() {
             <p className="mt-5 flex flex-col gap-1 border-t border-white/10 pt-4 text-sm text-white/70 sm:flex-row sm:items-center sm:gap-2">
               <span className="flex items-center gap-2">
                 <Award className="h-4 w-4 shrink-0 text-yellow-400" aria-hidden="true" />
-                <span>Winner: {COMPANY.award.title}, {COMPANY.award.programme}.</span>
+                <span>Winner: {COMPANY.award.title}, {COMPANY.award.programme} ({COMPANY.award.publisher}).</span>
               </span>
               <a
                 href={COMPANY.award.url}

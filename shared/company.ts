@@ -27,7 +27,8 @@ export const COMPANY = {
 
   award: {
     title: "Best Automated Fitness Nutrition Solutions Provider 2026 - India",
-    programme: "APAC Insider Business Awards 2026",
+    programme: "APAC Business Awards 2026",
+    publisher: "APAC Insider",
     url: "https://apacinsider.digital/winners/blendbox-innovations-llp/",
   },
 
