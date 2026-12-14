@@ -175,6 +175,7 @@ function contentSecurityPolicy({ razorpay = false } = {}) {
 // The plain-text copies listed in `shared/seo/llmsTxt.ts`. They are not in the sitemap, so the
 // canonical `Link` header is what keeps them from competing with the page they mirror.
 const MARKDOWN_MIRRORS = [
+  "/office-partnership",
   "/franchise",
   "/gym-partnership",
   "/blog/why-gyms-need-vending-machines",
@@ -197,6 +198,8 @@ const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
  */
 const INDEXNOW_URLS = [
   "https://www.muscleboxpro.com/",
+  "https://www.muscleboxpro.com/office-partnership",
+  "https://www.muscleboxpro.com/office-demo",
   "https://www.muscleboxpro.com/gym-demo",
   "https://www.muscleboxpro.com/gym-partnership",
   "https://www.muscleboxpro.com/franchise",

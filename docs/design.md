@@ -4,6 +4,7 @@ How a public MuscleBoxPro page should look and behave. Follow this when you buil
 page or rework an existing one. The reference implementations are:
 
 - **Showroom pages:** [Home](../client/src/pages/Home.tsx), [Gym Demo](../client/src/pages/GymDemo.tsx), [Specs](../client/src/pages/MachineSpecs.tsx)
+- **Workplace pages:** [Office Partnership](../client/src/pages/OfficePartnership.tsx), [Office Demo](../client/src/pages/OfficeDemo.tsx)
 - **Reference pages:** [Gym Partnership](../client/src/pages/GymPartnership.tsx), [Franchise](../client/src/pages/Franchise.tsx)
 - **Shared page chrome:** [pageChrome.tsx](../client/src/components/marketing/pageChrome.tsx)
 - **Theme values:** [index.css](../client/src/index.css)
@@ -161,6 +162,10 @@ All buttons are pills with a trailing `ArrowRight` (`w-4 h-4`, `aria-hidden`) wh
 navigate forward. Minimum height 48px (`min-h-12`); 56px (`h-14`) for hero and CTA-band
 buttons. Use `<Button asChild>` around a `<Link>` or `<a>`, not a button inside a link.
 
+The office partnership and demo journeys use text-only links and CTAs, without decorative
+trailing arrows. Audience dropdown items also omit these arrows. Keep functional chevrons
+on dropdown triggers and FAQ toggles.
+
 | Variant | Classes |
 |---|---|
 | Primary | `min-h-12 rounded-full px-7 font-bold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer transition-colors` |
@@ -179,6 +184,13 @@ money section, and the mobile `StickyCta`, so nobody has to scroll the whole pag
 - **Only clickable cards react to hover** (`hover:shadow-md`, border or background change,
   `cursor-pointer`). A card that lifts and then does nothing is a false affordance.
 - Let cards in a row have their own heights (`items-start`) when their contents differ a lot.
+
+### Enquiry forms
+
+- Keep the introduction beside the form on desktop, with the introduction first on mobile.
+- Show short, meaningful funding choices as keyboard-accessible radio cards, including an undecided option.
+- Optional notes can use a disclosure. Preserve the value when closed and open it automatically for a field error.
+- After acceptance, show the saved reference and remove calls to submit the same enquiry again.
 
 ### Icon chips
 
@@ -213,6 +225,8 @@ renamed section cannot leave a dead link.
 - No lift or scale on hover, no looping pulses on static elements. Micro-interactions 150 to 300ms, `transition-colors` by default (`transition-shadow` for cards). Animate `transform` and
   `opacity`, never layout properties.
 - `prefers-reduced-motion` is handled globally in `index.css`. Do not override it.
+  Add `scroll-reveal` to JS-animated section wrappers so the global reset also clears
+  their inline opacity and transforms, including when the preference changes.
 
 ---
 

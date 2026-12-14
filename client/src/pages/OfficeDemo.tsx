@@ -1,0 +1,290 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle, CheckCircle2, LoaderCircle, Plus } from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/footer/index";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { OfficeBreadcrumb, OfficeMachinePreview } from "@/components/marketing/officeChrome";
+import { SkipLink } from "@/components/marketing/pageChrome";
+import { submitOfficeEnquiry } from "@/lib/officeEnquiryApi";
+import { COMPANY } from "@shared/company";
+import { OFFICE_PARTNERSHIP } from "@shared/partnership/office";
+import {
+  FUNDING_LABELS, FUNDING_PREFERENCES, WORKPLACE_LABELS, WORKPLACE_TYPES,
+  officeEnquirySchema, type FundingPreference, type OfficeEnquiryInput, type OfficeEnquiryReceipt,
+} from "@shared/validation/officeEnquiry";
+
+const inputClass = "h-12 rounded-xl border border-border bg-background text-base";
+const fields = [
+  { name: "name", label: "Contact name", autoComplete: "name", type: "text", maxLength: 120 },
+  { name: "organisation", label: "Organisation name", autoComplete: "organization", type: "text", maxLength: 200 },
+  { name: "email", label: "Work email", autoComplete: "email", type: "email", maxLength: 254 },
+  { name: "phone", label: "Phone number", autoComplete: "tel", type: "tel", maxLength: 30 },
+] as const;
+const fundingDescriptions: Record<FundingPreference, string> = {
+  sponsored: "Your organisation pays for the drinks.",
+  subsidised: "Your organisation and employees share the cost.",
+  undecided: "Not sure yet? We will work through the options with you.",
+};
+
+export default function OfficeDemo() {
+  const [receipt, setReceipt] = useState<OfficeEnquiryReceipt | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const sending = useRef(false);
+  const feedback = useRef<HTMLDivElement>(null);
+  const form = useForm<OfficeEnquiryInput>({
+    resolver: zodResolver(officeEnquirySchema),
+    defaultValues: { name: "", organisation: "", email: "", phone: "", location: "", fundingPreference: "undecided", message: "" },
+  });
+
+  useEffect(() => {
+    if (receipt || problem) feedback.current?.focus();
+  }, [receipt, problem]);
+
+  useEffect(() => {
+    if (form.formState.errors.message) setNoteOpen(true);
+  }, [form.formState.errors.message]);
+
+  async function submit(values: OfficeEnquiryInput) {
+    if (sending.current) return;
+    sending.current = true;
+    setProblem(null);
+    try {
+      const result = await submitOfficeEnquiry(values);
+      if (!result.ok) {
+        setProblem(result.error.message);
+        for (const field of Object.keys(officeEnquirySchema.shape)) {
+          if (isFormField(field)) {
+            const message = result.error.fieldErrors?.[field];
+            if (message) form.setError(field, { type: "server", message });
+          }
+        }
+        return;
+      }
+      setReceipt(result.data);
+      form.reset();
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <SkipLink />
+      <Navbar />
+      <main id="main" className="flex-1 pt-16">
+        <section className="border-b border-border bg-muted/40 px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <OfficeBreadcrumb demo />
+            <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10 xl:gap-x-16">
+              <header className="hero-rise lg:col-start-1 lg:row-start-1 lg:pt-4">
+                <span className="mb-4 block text-sm font-medium text-primary-ink">Corporate &amp; office demos</span>
+                <h1 className="max-w-xl font-display text-[clamp(2.25rem,4vw,3rem)] font-black uppercase leading-[0.95] text-balance">
+                  A protein break{" "}
+                  <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">for your team</span>
+                </h1>
+                <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+                  Explore a protein-drinks programme for your office, coworking space or business park.
+                </p>
+                <p className="mt-5 flex items-center gap-2 text-sm font-medium">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  A conversation, not a commitment.
+                </p>
+              </header>
+            <div id="office-demo-form" className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:p-10">
+              {receipt ? (
+                <div ref={feedback} role="status" tabIndex={-1} className="py-6 outline-none">
+                  <CheckCircle2 className="mb-6 h-12 w-12 text-primary" aria-hidden="true" />
+                  <h2 className="font-display text-3xl font-black uppercase leading-none">Your request is received</h2>
+                  <p className="mt-4 text-base leading-relaxed text-muted-foreground">Our team will contact you to discuss your workplace and the next steps.</p>
+                  <p className="mt-4 break-all text-base font-semibold">Your reference: {receipt.reference}</p>
+                  {receipt.emailed === true && <p className="mt-3 text-sm text-muted-foreground">We have also sent an acknowledgement to your email.</p>}
+                  {receipt.emailed === false && <p className="mt-3 text-sm text-muted-foreground">Your request is saved, but we could not send the acknowledgement email. Keep your reference; there is no need to submit again.</p>}
+                  <Button asChild variant="outline" className="mt-7 min-h-12 cursor-pointer rounded-full px-6 font-semibold">
+                    <Link href="/office-partnership">Back to office partnerships</Link>
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <h2 className="font-display text-2xl font-black uppercase leading-tight sm:text-3xl">Tell us about your workplace</h2>
+                  <p className="mb-8 mt-3 text-sm leading-relaxed text-muted-foreground">It takes about two minutes. All fields are required unless marked optional.</p>
+                  <Form {...form}>
+                    <form noValidate aria-busy={form.formState.isSubmitting} onSubmit={form.handleSubmit(submit)} className="space-y-5">
+                      {problem && (
+                        <div ref={feedback} role="alert" tabIndex={-1} className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-800 outline-none">
+                          <AlertCircle className="mb-2 h-5 w-5" aria-hidden="true" />
+                          <p>{problem}</p>
+                          <p className="mt-2">You can also contact <a className="inline-flex min-h-11 items-center rounded font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.</p>
+                        </div>
+                      )}
+                      <fieldset disabled={form.formState.isSubmitting} className="min-w-0 space-y-8">
+                        <legend className="sr-only">Your workplace and contact details</legend>
+                        <fieldset className="min-w-0">
+                          <legend className="mb-5 flex items-center gap-3 text-base font-bold">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground" aria-hidden="true">1</span>
+                            Contact details
+                          </legend>
+                          <div className="grid gap-5 sm:grid-cols-2">
+                            {fields.map((item) => (
+                              <FormField key={item.name} control={form.control} name={item.name} render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-sm">{item.label}</FormLabel>
+                                  <FormControl><Input {...field} required type={item.type} autoComplete={item.autoComplete} maxLength={item.maxLength} className={inputClass} /></FormControl>
+                                  <FormMessage className="text-sm" />
+                                </FormItem>
+                              )} />
+                            ))}
+                          </div>
+                        </fieldset>
+                        <fieldset className="min-w-0 border-t border-border pt-7">
+                          <legend className="flex items-center gap-3 pr-3 text-base font-bold">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground" aria-hidden="true">2</span>
+                            Workplace details
+                          </legend>
+                          <div className="grid gap-5 sm:grid-cols-2">
+                            <FormField control={form.control} name="location" render={({ field }) => (
+                              <FormItem className="sm:col-span-2">
+                                <FormLabel className="text-sm">City or location</FormLabel>
+                                <FormControl><Input {...field} required autoComplete="address-level2" maxLength={200} className={inputClass} /></FormControl>
+                                <FormMessage className="text-sm" />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="workplaceType" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-sm">Workplace type</FormLabel>
+                                <FormControl>
+                                  <select {...field} value={field.value ?? ""} required className={`${inputClass} w-full cursor-pointer px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
+                                    <option value="" disabled>Choose your workplace</option>
+                                    {WORKPLACE_TYPES.map((value) => <option key={value} value={value}>{WORKPLACE_LABELS[value]}</option>)}
+                                  </select>
+                                </FormControl>
+                                <FormMessage className="text-sm" />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="dailyAttendance" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-sm">Approximate daily attendance</FormLabel>
+                                <FormControl><Input {...field} value={field.value ?? ""} onChange={(event) => field.onChange(event.currentTarget.value === "" ? undefined : event.currentTarget.valueAsNumber)} required type="number" inputMode="numeric" min={1} max={1_000_000} step={1} className={inputClass} /></FormControl>
+                                <FormDescription className="text-sm">People on site on a typical day, not total headcount.</FormDescription>
+                                <FormMessage className="text-sm" />
+                              </FormItem>
+                            )} />
+                          </div>
+                        </fieldset>
+                        <FormField control={form.control} name="fundingPreference" render={({ field }) => (
+                          <FormItem className="border-t border-border pt-7">
+                            <FormLabel className="flex items-center gap-3 text-base font-bold">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground" aria-hidden="true">3</span>
+                              How would you like to fund the drinks?
+                            </FormLabel>
+                            <FormDescription className="pb-2 text-sm">An initial preference is enough. We will work out the details together.</FormDescription>
+                            <FormControl>
+                              <RadioGroup
+                                name={field.name}
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                disabled={form.formState.isSubmitting}
+                                aria-label="How would you like to fund the drinks?"
+                                className="grid gap-3"
+                              >
+                                {FUNDING_PREFERENCES.map((value, index) => (
+                                  <label
+                                    key={value}
+                                    htmlFor={`office-funding-${value}`}
+                                    className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ${field.value === value ? "border-primary-ink bg-primary/[0.04]" : "border-border bg-background hover:bg-muted/40"} ${form.formState.isSubmitting ? "cursor-wait opacity-60" : ""}`}
+                                  >
+                                    <RadioGroupItem
+                                      ref={index === 0 ? field.ref : undefined}
+                                      id={`office-funding-${value}`}
+                                      value={value}
+                                      aria-labelledby={`office-funding-${value}-label`}
+                                      aria-describedby={`office-funding-${value}-description`}
+                                      className="mt-0.5 shrink-0 cursor-pointer"
+                                    />
+                                    <span className="min-w-0">
+                                      <span id={`office-funding-${value}-label`} className="block text-sm font-semibold leading-snug">{FUNDING_LABELS[value]}</span>
+                                      <span id={`office-funding-${value}-description`} className="mt-1 block text-sm leading-relaxed text-muted-foreground">{fundingDescriptions[value]}</span>
+                                    </span>
+                                  </label>
+                                ))}
+                              </RadioGroup>
+                            </FormControl>
+                            <FormMessage className="text-sm" />
+                          </FormItem>
+                        )} />
+                        <FormField control={form.control} name="message" render={({ field }) => (
+                          <FormItem>
+                            <details open={noteOpen} onToggle={(event) => setNoteOpen(event.currentTarget.open)} className="group rounded-xl border border-border">
+                              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                                <Plus className="h-4 w-4 text-primary-ink transition-transform group-open:rotate-45" aria-hidden="true" />
+                                Add a note <span className="font-normal text-muted-foreground">(optional)</span>
+                              </summary>
+                              <div className="px-4 pb-4">
+                                <FormLabel className="sr-only">Anything else? (optional)</FormLabel>
+                                <FormControl><Textarea {...field} maxLength={2000} rows={3} placeholder="Locations, hybrid attendance, facilities requirements or questions for our team." className="rounded-xl border-border bg-background text-base" /></FormControl>
+                                <FormMessage className="mt-2 text-sm" />
+                              </div>
+                            </details>
+                          </FormItem>
+                        )} />
+                        <div className="space-y-3">
+                          <Button type="submit" disabled={form.formState.isSubmitting} className="h-14 w-full cursor-pointer rounded-full border-0 bg-primary-fill px-7 font-bold text-white hover:bg-primary-fill/90">
+                            {form.formState.isSubmitting ? "Sending your request..." : "Request an office demo"}
+                            {form.formState.isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                          </Button>
+                          <p className="text-sm leading-relaxed text-muted-foreground">We use these details to respond to your enquiry. Read our <Link href="/privacy" className="inline-flex min-h-11 items-center rounded font-semibold text-primary-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">privacy policy</Link>.</p>
+                        </div>
+                      </fieldset>
+                    </form>
+                  </Form>
+                </>
+              )}
+            </div>
+            <aside className="space-y-8 lg:col-start-1 lg:row-start-2">
+              <div className="rounded-2xl bg-gray-950 p-6 text-gray-300 sm:p-8">
+                <h2 className="mb-6 text-xl font-bold text-white">Meet the machine</h2>
+                <OfficeMachinePreview compact priority />
+                <Button asChild variant="outline" className="mt-6 min-h-12 w-full cursor-pointer rounded-full border-white/25 bg-white/5 px-5 font-semibold text-white hover:bg-white/10">
+                  <Link href="/specs">View machine specifications</Link>
+                </Button>
+              </div>
+              <div className="px-1">
+                <h2 className="text-xl font-bold">What happens next</h2>
+                <ol className="mt-5 space-y-5 text-base leading-relaxed text-muted-foreground">
+                  {[
+                    "Share your location and typical daily attendance.",
+                    "Explore the machine, menu and proposed funding.",
+                    "Review a tailored proposal before agreeing a setup.",
+                  ].map((step, index) => (
+                    <li key={step} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary-ink" aria-hidden="true">{index + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">{OFFICE_PARTNERSHIP.proposalNote}</p>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">Looking for a machine for a gym instead? <Link href="/gym-demo" className="inline-flex min-h-11 items-center rounded font-semibold text-primary-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Request a gym demo</Link>.</p>
+            </aside>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function isFormField(value: string): value is keyof OfficeEnquiryInput {
+  return Object.prototype.hasOwnProperty.call(officeEnquirySchema.shape, value);
+}

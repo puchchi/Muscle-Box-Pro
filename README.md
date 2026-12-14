@@ -35,6 +35,15 @@ npm run check        # tsc
 
 ## Deploy
 
+### Corporate partnership and demo pages
+
+`/office-partnership` and `/office-demo` have a separate corporate enquiry journey. The form calls
+`POST /office/enquiries`; admin reads `GET /admin/office-enquiries` from the existing AWS API origin.
+**Backend implementation and deployment are required before the form is released.** See
+[the backend handoff](docs/office-enquiries-backend-requirements.md) for the contract and release checks.
+The existing Supabase gym demo pipeline is unchanged. This feature does not implement employee
+allowances, billing or subsidy enforcement.
+
 **Frontend** — push to Vercel. Set `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel env vars.
 

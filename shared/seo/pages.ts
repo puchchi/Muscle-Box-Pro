@@ -15,6 +15,8 @@
  */
 export const PAGE_CHANGED_ON = {
   "/": "2026-08-27",
+  "/office-partnership": "2026-12-14",
+  "/office-demo": "2026-12-14",
   "/gym-demo": "2026-03-28",
   "/gym-partnership": "2026-09-04",
   "/franchise": "2026-10-04",
