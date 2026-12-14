@@ -622,7 +622,7 @@ describe("AdminGymDetail — the franchise card", () => {
 
     expect(await screen.findByTestId("gym-franchise")).toHaveTextContent("MBP-direct");
     expect(screen.getByTestId("gym-live-machine")).toHaveTextContent("MBP-000241");
-    expect(screen.getByTestId("gym-orders-link")).toHaveAttribute("href", "/admin-machines-dashboard/orders?partnerId=gym_01HQZX9K2M4N6P8R");
+    expect(screen.getByTestId("gym-orders-link")).toHaveAttribute("href", "/admin/orders?partnerId=gym_01HQZX9K2M4N6P8R");
   });
 
   it("says the machine moves with the gym, warns past the allocation, and sends the version it read", async () => {

@@ -152,7 +152,7 @@ describe("a single machine", () => {
     api.fetchUnregisteredMachines.mockResolvedValue({ ok: true, data: { items: [], total: 2 } });
     open(adminViewer("Ops", "o@x.in"), 1);
     expect(await screen.findByTestId("unregistered-count")).toHaveTextContent("2");
-    expect(screen.getByTestId("link-unregistered")).toHaveAttribute("href", "/admin-machines-dashboard/unregistered");
+    expect(screen.getByTestId("link-unregistered")).toHaveAttribute("href", "/admin/unregistered");
   });
 
   it("shows no count when none are waiting", async () => {

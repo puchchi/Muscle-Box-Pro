@@ -82,7 +82,7 @@ describe("unregistered machines", () => {
     api.fetchUnregisteredMachines.mockResolvedValue(list([row("GS805NEW0001")]));
     render(<AdminMachinesUnregistered />);
     const register = await screen.findByTestId("button-register-GS805NEW0001");
-    expect(register).toHaveAttribute("href", "/admin-machines-dashboard/new?sn=GS805NEW0001");
+    expect(register).toHaveAttribute("href", "/admin/new?sn=GS805NEW0001");
   });
 
   it("asks before dismissing, then removes it and reloads", async () => {

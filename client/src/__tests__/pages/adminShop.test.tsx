@@ -115,7 +115,7 @@ describe("Shop orders list, customers and free codes", () => {
     const rows = within(screen.getByTestId("shop-orders-table")).getAllByRole("row").slice(1);
     expect(rows.map((r) => r.dataset.testid)).toEqual(["row-shop-order-so_2", "row-free-code-cu_1-1", "row-shop-order-so_1"]);
     expect(screen.getByTestId("free-status-cu_1-1")).toHaveTextContent("Free code");
-    expect(within(rows[1]!).getByRole("link", { name: "55554444" })).toHaveAttribute("href", "/admin-machines-dashboard/redeem-codes/55554444");
+    expect(within(rows[1]!).getByRole("link", { name: "55554444" })).toHaveAttribute("href", "/admin/redeem-codes/55554444");
     expect(within(rows[0]!).getByTestId("customer-email-cu_1")).toHaveTextContent("asha@example.com");
     expect(m.fetchShopCustomer).toHaveBeenCalledTimes(1);
   });
@@ -201,7 +201,7 @@ describe("Shop order detail", () => {
     m.fetchShopOrder.mockResolvedValue(ok({ order: order({}, 1) }));
     render(<AdminShopOrderDetail orderId="so_1" />);
     expect(await screen.findByTestId("shop-no-actions")).toHaveTextContent("has been used");
-    expect(screen.getByTestId("shop-order-code").querySelector("a")).toHaveAttribute("href", "/admin-machines-dashboard/redeem-codes/12345678");
+    expect(screen.getByTestId("shop-order-code").querySelector("a")).toHaveAttribute("href", "/admin/redeem-codes/12345678");
   });
 
   it("reissues only for a drink at the price paid or lower", async () => {
@@ -271,7 +271,7 @@ describe("Customers", () => {
     render(<AdminShopCustomers />);
 
     const row = await screen.findByTestId("row-customer-cu_1");
-    expect(within(row).getByRole("link", { name: "asha@example.com" })).toHaveAttribute("href", "/admin-machines-dashboard/customers/cu_1");
+    expect(within(row).getByRole("link", { name: "asha@example.com" })).toHaveAttribute("href", "/admin/customers/cu_1");
     expect(row).toHaveTextContent("₹250");
     expect(screen.getByTestId("row-customer-cu_2")).toHaveTextContent("₹0");
     expect(screen.getByTestId("row-customer-cu_3")).toHaveTextContent("Deleted account");
@@ -293,7 +293,7 @@ describe("Customers", () => {
     expect(await screen.findByTestId("customer-email")).toHaveTextContent("asha@example.com");
     expect(screen.getByTestId("customer-stamps")).toHaveTextContent("4 of 9");
     expect(screen.getByTestId("customer-orders")).toHaveTextContent("so_1");
-    expect(screen.getByRole("link", { name: "55554444" })).toHaveAttribute("href", "/admin-machines-dashboard/redeem-codes/55554444");
+    expect(screen.getByRole("link", { name: "55554444" })).toHaveAttribute("href", "/admin/redeem-codes/55554444");
     expect(screen.getByText("Free drink 2, code being made")).toBeInTheDocument();
   });
 
@@ -316,7 +316,7 @@ describe("Customers", () => {
     expect(await screen.findByTestId("customer-balance")).toHaveTextContent("₹302");
     expect(screen.getByTestId("card-customer-balance")).toHaveTextContent("₹501 in 1 top-up");
     const ledger = screen.getByTestId("customer-ledger");
-    expect(within(ledger).getByRole("link", { name: "so_9" })).toHaveAttribute("href", "/admin-machines-dashboard/shop-orders/so_9");
+    expect(within(ledger).getByRole("link", { name: "so_9" })).toHaveAttribute("href", "/admin/shop-orders/so_9");
     expect(ledger).toHaveTextContent("Refunded to the customer");
     expect(ledger).toHaveTextContent("−₹100");
     expect(screen.getByTestId("payout-po_1")).toHaveTextContent("Check in Razorpay");

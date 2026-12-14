@@ -31,7 +31,7 @@ describe("Feedback in the machine menu", () => {
         x
       </MachinesShell>,
     );
-    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/admin-machines-dashboard/feedback");
+    expect(screen.getByTestId("machines-tab-feedback")).toHaveAttribute("href", "/admin/feedback");
     expect(await screen.findByTestId("badge-new-feedback")).toHaveTextContent("3 new");
     expect(mockList).toHaveBeenCalledWith({ state: "new" }, null, 1);
 
@@ -51,7 +51,7 @@ describe("Feedback in the machine menu", () => {
 });
 
 describe("Machine menu groups", () => {
-  it("puts every page under one of five named groups, and marks the current one", () => {
+  it("puts every page under one of six named groups, Business first, and marks the current one", () => {
     mockList.mockResolvedValue({ ok: true, data: { items: [], nextCursor: null, newCount: 0, counts: null } });
     render(
       <MachinesShell session={session} section="qr">
@@ -59,16 +59,17 @@ describe("Machine menu groups", () => {
       </MachinesShell>,
     );
     const groups = screen.getAllByRole("group");
-    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Fleet", "Sales", "Inventory", "Menu", "On screen"]);
+    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual(["Business", "Fleet", "Sales", "Inventory", "Menu", "On screen"]);
     const ids = (g: HTMLElement) => within(g).getAllByRole("link").map((a) => a.dataset.testid?.replace("machines-tab-", ""));
     expect(groups.map(ids)).toEqual([
+      ["overview", "partners", "inbox", "leads", "documents"],
       ["machines", "statistics", "logs", "operators", "apps"],
       ["orders", "shopOrders", "customers", "redeemCodes", "feedback"],
       ["inventory", "costs", "assets"],
       ["goods", "materials", "discounts", "newProducts"],
       ["ads", "voices", "qr"],
     ]);
-    expect(within(groups[4]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
+    expect(within(groups[5]!).getByTestId("machines-tab-qr")).toHaveAttribute("aria-current", "page");
   });
 });
 

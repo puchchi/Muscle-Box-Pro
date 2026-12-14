@@ -4,7 +4,7 @@ import { hasOnboarding } from "@shared/admin/partnerTypes";
 import type { ViewerRole } from "@shared/admin/viewerSchema";
 
 export const CONSOLE_BASE: Record<ViewerRole, string> = {
-  admin: "/admin-machines-dashboard",
+  admin: "/admin",
   franchise: "/franchise/dashboard/console",
   partner: "/partner/dashboard/console",
   operator: "/operator/console",
@@ -18,8 +18,9 @@ export const FORGOT_PASSWORD_PAGE = "/forgot-password";
 
 export function consoleHref(role: ViewerRole, path = "/"): string {
   const base = viewAsBase(role) ?? CONSOLE_BASE[role];
-  if (path === "/" || path === "") return base;
-  return path.startsWith("/?") ? `${base}${path.slice(1)}` : `${base}${path}`;
+  const root = role === "admin" ? `${base}/machines` : base;
+  if (path === "/" || path === "") return root;
+  return path.startsWith("/?") ? `${root}${path.slice(1)}` : `${base}${path}`;
 }
 
 export function signedInHome(role: ViewerRole): string {

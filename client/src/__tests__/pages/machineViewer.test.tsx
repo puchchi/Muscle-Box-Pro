@@ -38,7 +38,7 @@ describe("useMachineGuard", () => {
   });
 
   it("sends an admin console visitor without a session to the admin sign-in, not the partner one", async () => {
-    window.history.pushState({}, "", "/admin-machines-dashboard/orders");
+    window.history.pushState({}, "", "/admin/orders");
     mockViewer.mockResolvedValue({ ok: false, error: { code: "invalid_token", message: "" } });
     mockAdmin.mockResolvedValue(null);
     renderHook(() => useMachineGuard());

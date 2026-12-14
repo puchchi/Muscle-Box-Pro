@@ -69,8 +69,10 @@ export function ConsolePage({ role, routeId, params }: { role: ViewerRole; route
 
   useEffect(() => {
     if (!wrongPrefix || viewerRole === null) return;
-    const rest = pathname.startsWith(CONSOLE_BASE[role]) ? pathname.slice(CONSOLE_BASE[role].length) : "";
-    router.replace(`${consoleHref(viewerRole, rest || "/")}${window.location.search}`);
+    const base = CONSOLE_BASE[role];
+    const rest = pathname.startsWith(base) ? pathname.slice(base.length) : "";
+    const path = role === "admin" ? rest.replace(/^\/machines(?=\/|$)/, "") : rest;
+    router.replace(`${consoleHref(viewerRole, path || "/")}${window.location.search}`);
   }, [wrongPrefix, viewerRole, role, pathname, router]);
 
   const entry = ENTRIES[routeId];

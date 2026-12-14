@@ -309,10 +309,10 @@ const nextConfig = {
         destination: "/gym/onboarding/link/:handle",
         permanent: false,
       },
-      { source: "/admin/machines", destination: "/admin-machines-dashboard", permanent: false },
-      { source: "/admin/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
-      { source: "/machines", destination: "/admin-machines-dashboard", permanent: false },
-      { source: "/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
+      { source: "/admin-machines-dashboard", destination: "/admin/machines", permanent: false },
+      { source: "/admin-machines-dashboard/:path*", destination: "/admin/:path*", permanent: false },
+      { source: "/machines", destination: "/admin/machines", permanent: false },
+      { source: "/machines/:path*", destination: "/admin/:path*", permanent: false },
     ];
   },
   async rewrites() {

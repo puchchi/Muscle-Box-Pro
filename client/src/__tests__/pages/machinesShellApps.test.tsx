@@ -38,7 +38,7 @@ describe("App versions in the console", () => {
         x
       </MachinesShell>,
     );
-    expect(screen.getByTestId("machines-tab-apps")).toHaveAttribute("href", "/admin-machines-dashboard/apps");
+    expect(screen.getByTestId("machines-tab-apps")).toHaveAttribute("href", "/admin/apps");
     unmount();
 
     render(

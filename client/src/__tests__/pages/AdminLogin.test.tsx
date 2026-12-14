@@ -55,6 +55,7 @@ vi.mock("@/lib/adminApi", () => ({
 
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminHome from "@/pages/admin/AdminHome";
+import { ConsoleHost } from "@/pages/admin/machines/MachinesShell";
 import { forgetVerifiedSession } from "@/pages/admin/useAdminGuard";
 import { adminGymListFixture } from "@/test/adminGymFixture";
 
@@ -174,6 +175,15 @@ describe("AdminLogin", () => {
   });
 });
 
+const renderHome = () =>
+  render(
+    <ConsoleHost>
+      <AdminHome />
+    </ConsoleHost>,
+  );
+
+const openAccountMenu = async () => userEvent.setup().click(await screen.findByTestId("button-account-menu"));
+
 describe("AdminHome", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -187,61 +197,63 @@ describe("AdminHome", () => {
     // cookie the browser refused to store and a sandbox token that never reached the header
     // both look like a successful login and then fail on the first real request.
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
+    renderHome();
 
-    expect(await screen.findByTestId("admin-email")).toHaveTextContent("ops@muscleboxpro.com");
-    expect(screen.getByTestId("shell-admin")).toHaveTextContent("Ops Team");
-    expect(screen.getByTestId("admin-role")).toHaveTextContent("admin");
+    expect(await screen.findByTestId("shell-admin")).toHaveTextContent("Ops Team");
+    await openAccountMenu();
+    expect(await screen.findByText("ops@muscleboxpro.com")).toBeInTheDocument();
   });
 
   it("shows the expiry in IST, because that decides whether there is time to finish", async () => {
     // 19:30 UTC is 01:00 IST the following day — the exact case a UTC-formatted timestamp
     // gets wrong, and §9.3 sessions do not refresh, so the number has to be the real one.
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
-    expect(await screen.findByTestId("admin-expires")).toHaveTextContent("24 Aug 2026, 01:00");
+    renderHome();
+    await openAccountMenu();
+    expect(await screen.findByTestId("account-note")).toHaveTextContent("Session ends 24 Aug 2026, 01:00");
   });
 
   it("says so rather than guessing when there is no expiry", async () => {
     mockFetchSession.mockResolvedValue({ ...SESSION, expiresAt: "" });
-    render(<AdminHome />);
-    expect(await screen.findByTestId("admin-expires")).toHaveTextContent("Unknown");
+    renderHome();
+    await openAccountMenu();
+    expect(await screen.findByTestId("account-note")).toHaveTextContent("Session ends Unknown");
   });
 
   it("renders the next page at once with a session this tab already verified, and still re-checks it", async () => {
     const live = { ...SESSION, expiresAt: new Date(Date.now() + 3_600_000).toISOString() };
     mockFetchSession.mockResolvedValue(live);
-    const first = render(<AdminHome />);
-    await screen.findByTestId("admin-email");
+    const first = renderHome();
+    await screen.findByTestId("shell-admin");
     first.unmount();
     const probes = mockFetchSession.mock.calls.length;
 
     mockFetchSession.mockReturnValue(new Promise(() => {}));
-    render(<AdminHome />);
-    expect(screen.getByTestId("admin-email")).toHaveTextContent("ops@muscleboxpro.com");
+    renderHome();
+    expect(screen.getByTestId("shell-admin")).toHaveTextContent("Ops Team");
     expect(mockFetchSession.mock.calls.length).toBeGreaterThan(probes);
   });
 
   it("does not reuse a verified session once it has expired", async () => {
     mockFetchSession.mockResolvedValue({ ...SESSION, expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
-    const first = render(<AdminHome />);
-    await screen.findByTestId("admin-email");
+    const first = renderHome();
+    await screen.findByTestId("shell-admin");
     first.unmount();
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.now() + 7_200_000);
     mockFetchSession.mockReturnValue(new Promise(() => {}));
-    render(<AdminHome />);
-    expect(screen.queryByTestId("admin-email")).not.toBeInTheDocument();
+    renderHome();
+    expect(screen.queryByTestId("shell-admin")).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 
   it("sends an unauthenticated visitor to the login page", async () => {
     mockFetchSession.mockResolvedValue(null);
-    render(<AdminHome />);
+    renderHome();
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin/login"));
     // And renders no identity in the meantime, not even an empty row.
-    expect(screen.queryByTestId("admin-email")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shell-admin")).not.toBeInTheDocument();
   });
 
   it("signs out through the seam, then leaves", async () => {
@@ -251,9 +263,10 @@ describe("AdminHome", () => {
     // failure — asserted in `adminSession.test.ts` — which is why nothing here simulates a
     // rejection. Mocking one would be testing a contract violation rather than the page.
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
+    renderHome();
     const user = userEvent.setup();
 
+    await user.click(await screen.findByTestId("button-account-menu"));
     await user.click(await screen.findByTestId("button-signout"));
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalled();
@@ -266,7 +279,7 @@ describe("AdminHome", () => {
     // would be quoted at a partner or an investor as a fact about the gyms, when it is a fact
     // about our pipeline: nothing is ingested from the machines at all.
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
+    renderHome();
 
     const trading = await screen.findByTestId("card-trading");
     expect(screen.getByTestId("trading-cups-unavailable")).toBeInTheDocument();
@@ -289,7 +302,7 @@ describe("AdminHome", () => {
         nextCursor: null,
       },
     });
-    render(<AdminHome />);
+    renderHome();
 
     // `findByText` rather than the notice's own test id: the notice is on screen while the count is
     // still loading, so asserting on the element resolves before the figure it is being asked about.
@@ -300,7 +313,7 @@ describe("AdminHome", () => {
 
   it("does not claim missing sales when no gym is trading yet", async () => {
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
+    renderHome();
     expect(
       await screen.findByText(
         "No gym is live yet, so there would be nothing to report even with the pipeline built.",
@@ -313,7 +326,7 @@ describe("AdminHome", () => {
     // build at the wrong stage looks exactly like a code fault, and `mbp-backend`'s two
     // sandbox gateways differ by six characters.
     mockFetchSession.mockResolvedValue(SESSION);
-    render(<AdminHome />);
+    renderHome();
     expect(await screen.findByTestId("admin-api-host")).toHaveTextContent("api.muscleboxpro.com");
   });
 });

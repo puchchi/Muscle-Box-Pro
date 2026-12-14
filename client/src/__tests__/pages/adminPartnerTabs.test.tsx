@@ -70,7 +70,7 @@ describe("the partner's Machines tab", () => {
     api.fetchPartnerMachines.mockResolvedValue(machinesOf([{ sn: "SN1" }]));
     const { unmount } = render(<PartnerMachinesTab partner={partner()} onChanged={vi.fn()} />);
     expect(await screen.findByTestId("row-machine-SN1")).toHaveTextContent("Lobby");
-    expect(screen.getByTestId("open-machine-SN1")).toHaveAttribute("href", "/admin-machines-dashboard/SN1");
+    expect(screen.getByTestId("open-machine-SN1")).toHaveAttribute("href", "/admin/SN1");
     unmount();
     api.fetchPartnerMachines.mockResolvedValue(machinesOf([]));
     render(<PartnerMachinesTab partner={partner()} onChanged={vi.fn()} />);

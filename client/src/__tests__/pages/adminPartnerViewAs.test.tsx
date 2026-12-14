@@ -98,7 +98,7 @@ describe("the view-as state", () => {
     setViewAs(view);
     expect(consoleHref("partner", "/orders")).toBe("/admin/partners/p1/view/console/orders");
     expect(consoleHref("partner")).toBe("/admin/partners/p1/view/console");
-    expect(consoleHref("admin", "/orders")).toBe("/admin-machines-dashboard/orders");
+    expect(consoleHref("admin", "/orders")).toBe("/admin/orders");
     expect(viewAsBase("franchise")).toBeNull();
   });
 
