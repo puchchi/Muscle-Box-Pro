@@ -3,7 +3,8 @@
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, CupSoda, FileText, Inbox, LayoutDashboard, MessageSquare, type LucideIcon } from "lucide-react";
+import { Building2, CupSoda, FileText, Inbox, LayoutDashboard, Menu, MessageSquare, type LucideIcon } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { queryClient } from "@/lib/queryClient";
 import { ADMIN_SESSION_QUERY_KEY, signOutAsAdmin, type AdminSession } from "@/lib/adminSession";
 import { forgetVerifiedSession } from "./useAdminGuard";
@@ -56,7 +57,40 @@ export function AdminHost({ children }: { children: React.ReactNode }) {
 function AdminFrame({ session, children }: { session: AdminSession | null; children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const handleSignOut = useAdminSignOut();
+  const [menuOpen, setMenuOpen] = useState(false);
   const current = SECTIONS.find((section) => isActive(section, pathname));
+
+  const links = (onNavigate?: () => void) => (
+    <>
+      {SECTIONS.map(({ href, label, testId, icon, exact, also }) => (
+        <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact} also={also} onNavigate={onNavigate}>
+          {label}
+        </NavLink>
+      ))}
+      <div className="my-2 border-t border-border" aria-hidden />
+      <NavLink href={CONSOLE_BASE.admin} pathname={pathname} testId="link-machines" icon={CupSoda} onNavigate={onNavigate}>
+        Machine console
+      </NavLink>
+    </>
+  );
+
+  const menuButton = (
+    <>
+      <button
+        type="button"
+        onClick={() => setMenuOpen(true)}
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        className="grid h-11 w-11 flex-shrink-0 cursor-pointer place-items-center rounded-xl text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="button-open-menu"
+      >
+        <Menu className="h-5 w-5" aria-hidden />
+      </button>
+      <Link href="/" className="inline-flex min-h-11 items-center" data-testid="link-site-home-mobile">
+        <ShellLogo />
+      </Link>
+    </>
+  );
 
   return (
     <div className={session ? "dark theme-console min-h-screen bg-background text-foreground lg:flex" : "contents"}>
@@ -69,8 +103,8 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
         </a>
       )}
       {session && (
-        <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
-          <div className="flex h-16 flex-shrink-0 items-center px-4 lg:border-b lg:border-border lg:px-5">
+        <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+          <div className="flex h-16 flex-shrink-0 items-center border-b border-border px-5">
             <Link
               href="/"
               className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -80,19 +114,8 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
             </Link>
           </div>
 
-          <nav
-            aria-label="Admin"
-            className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:overflow-visible lg:py-4"
-          >
-            {SECTIONS.map(({ href, label, testId, icon, exact, also }) => (
-              <NavLink key={href} href={href} pathname={pathname} testId={testId} icon={icon} exact={exact} also={also}>
-                {label}
-              </NavLink>
-            ))}
-            <div className="hidden lg:my-2 lg:block lg:border-t lg:border-border" aria-hidden />
-            <NavLink href={CONSOLE_BASE.admin} pathname={pathname} testId="link-machines" icon={CupSoda}>
-              Machine console
-            </NavLink>
+          <nav aria-label="Admin" className="flex flex-1 flex-col gap-1 px-3 py-4">
+            {links()}
           </nav>
 
           <div className="hidden border-t border-border px-5 py-4 lg:block" data-testid="shell-session">
@@ -117,7 +140,11 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
 
       <div className={session ? "min-w-0 flex-1" : "contents"}>
         {session && (
-          <ShellTopBar onSignOut={handleSignOut} crumb={current && <Crumb group="Admin" label={current.label} href="/admin" />} />
+          <ShellTopBar
+            onSignOut={handleSignOut}
+            leading={menuButton}
+            crumb={current && <Crumb group="Admin" label={current.label} href="/admin" />}
+          />
         )}
         <main
           id="main-content"
@@ -141,6 +168,21 @@ function AdminFrame({ session, children }: { session: AdminSession | null; child
           </footer>
         )}
       </div>
+
+      {session && (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" className="dark theme-console flex w-4/5 max-w-xs flex-col gap-0 border-border bg-card p-0 text-foreground">
+            <SheetHeader className="px-5 py-5 pr-16 text-left">
+              <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">MBP admin</SheetTitle>
+              <SheetDescription className="truncate text-xs text-muted-foreground">{session.email}</SheetDescription>
+              <p className="truncate pt-1 text-sm font-medium text-foreground">{session.displayName}</p>
+            </SheetHeader>
+            <nav aria-label="Admin menu" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
+              {links(() => setMenuOpen(false))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -192,6 +234,7 @@ function NavLink({
   icon: Icon,
   exact = false,
   also,
+  onNavigate,
   children,
 }: {
   href: string;
@@ -200,14 +243,16 @@ function NavLink({
   icon: LucideIcon;
   exact?: boolean;
   also?: readonly string[];
+  onNavigate?: () => void;
   children: React.ReactNode;
 }) {
   const active = isActive({ href, exact, also }, pathname);
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      className={`relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${
         active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
       }`}
       data-testid={testId}
