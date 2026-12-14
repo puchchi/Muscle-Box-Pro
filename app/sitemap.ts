@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PAGE_CHANGED_ON, CITY_PAGES_CHANGED_ON } from "@shared/seo/pages";
 import { CITY_SLUGS } from "./protein-vending-machine/[city]/page";
+import { OFFICE_SEO_PAGES, OFFICE_SEO_CHANGED_ON } from "@shared/seo/officePages";
 
 /**
  * The sitemap, generated. This replaced a hand-written `public/sitemap.xml`, which had to
@@ -34,5 +35,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: CITY_PAGES_CHANGED_ON,
   }));
 
-  return [...pages, ...cityPages];
+  const officePages = OFFICE_SEO_PAGES.map((page) => ({
+    url: `${BASE_URL}${page.path}`,
+    lastModified: OFFICE_SEO_CHANGED_ON,
+  }));
+
+  return [...pages, ...cityPages, ...officePages];
 }

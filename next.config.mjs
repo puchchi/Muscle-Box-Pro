@@ -200,6 +200,16 @@ const INDEXNOW_URLS = [
   "https://www.muscleboxpro.com/",
   "https://www.muscleboxpro.com/office-partnership",
   "https://www.muscleboxpro.com/office-demo",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-india",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-delhi",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-bangalore",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-gurgaon",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-mumbai",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-chennai",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-hyderabad",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-noida",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-pune",
   "https://www.muscleboxpro.com/gym-demo",
   "https://www.muscleboxpro.com/gym-partnership",
   "https://www.muscleboxpro.com/franchise",
@@ -279,6 +289,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/protein-vending-machine-for-offices/:market",
+        destination: "/protein-vending-machine-for-offices-:market",
+        permanent: true,
+      },
+      {
         source: "/protein-vending-machine/:city",
         destination: "/protein-vending-machine-:city",
         permanent: true,
@@ -320,6 +335,10 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      {
+        source: "/protein-vending-machine-for-offices-:market",
+        destination: "/protein-vending-machine-for-offices/:market",
+      },
       {
         source: "/protein-vending-machine-:city",
         destination: "/protein-vending-machine/:city",

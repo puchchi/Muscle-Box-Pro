@@ -18,6 +18,7 @@
 
 import { COMPANY } from "../company";
 import { OFFICE_PARTNERSHIP } from "../partnership/office";
+import { OFFICE_SEO_PAGES } from "./officePages";
 import { FRANCHISE_PDF_PATH, FRANCHISE_SUMMARY, GYM_PARTNERSHIP_SUMMARY } from "./llmDocs";
 
 const BASE_URL = "https://www.muscleboxpro.com";
@@ -102,6 +103,11 @@ const FOR_GYM_OWNERS: Entry[] = [
 ];
 
 const FOR_WORKPLACES: Entry[] = [
+  ...OFFICE_SEO_PAGES.map((page) => ({
+    title: page.title,
+    path: page.path,
+    description: page.description,
+  })),
   {
     title: "Corporate & Office Partnerships",
     path: "/office-partnership",

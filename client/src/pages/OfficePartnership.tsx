@@ -106,6 +106,7 @@ export default function OfficePartnership() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild variant="outline" className={textButton}><Link href="/menu">Explore the menu</Link></Button>
                 <Button asChild variant="outline" className={textButton}><Link href="/specs">Machine specifications</Link></Button>
+                <Button asChild variant="outline" className={textButton}><Link href="/protein-vending-machine-for-offices">Office vending guide</Link></Button>
               </div>
             </div>
             <div className="rounded-2xl border border-border bg-muted/40 p-6 sm:p-8">
