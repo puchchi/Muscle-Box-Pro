@@ -8,8 +8,10 @@ import { SkipLink } from "./pageChrome";
 import { OfficeCta, OfficeMachinePreview } from "./officeChrome";
 import { MACHINE_SPEC } from "@shared/machine/spec";
 import { OFFICE_PARTNERSHIP } from "@shared/partnership/office";
-import { OFFICE_AREAS_NOTE, OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_FACILITY_NOTES, OFFICE_FUNDING_OPTIONS, OFFICE_SEO_HUB_PATH, type OfficeSeoPage } from "@shared/seo/officePages";
+import { OFFICE_AREAS_NOTE, OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_FACILITY_NOTES, OFFICE_FUNDING_OPTIONS, OFFICE_SEO_CHANGED_ON, OFFICE_SEO_HUB_PATH, OFFICE_SPEC_ROWS, type OfficeSeoPage } from "@shared/seo/officePages";
 import { officeSeoSchemas } from "@shared/seo/officeMetadata";
+
+const UPDATED_LABEL = new Date(`${OFFICE_SEO_CHANGED_ON}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const workplaceTypes = [
   { label: "Corporate offices", Icon: Building2 },
@@ -48,7 +50,11 @@ function Heading({ eyebrow, title, blurb, dark = false }: { eyebrow: string; tit
 export default function OfficeSeoPageView({ page }: { page: OfficeSeoPage }) {
   const hub = page.path === OFFICE_SEO_HUB_PATH;
   const city = !hub && page.slug !== "india";
-  const guideTitle = city ? `Planning an office in ${page.name}` : hub ? "Planning your workplace programme" : "Planning across India";
+  const guideTitle = city
+    ? `Planning a protein vending machine for your ${page.name} office`
+    : hub
+      ? "Planning a protein vending machine for your workplace"
+      : "Planning an office protein vending machine rollout";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -102,10 +108,21 @@ export default function OfficeSeoPageView({ page }: { page: OfficeSeoPage }) {
           </dl>
         </section>
 
+        <section aria-labelledby="short-answer" className="px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+          <div className="mx-auto max-w-3xl">
+            <h2 id="short-answer" className={h2Class}>{page.answer.question}</h2>
+            <p className="mt-4 text-base leading-relaxed">{page.answer.text}</p>
+            <p className="mt-3 text-sm text-muted-foreground">Last updated <time dateTime={OFFICE_SEO_CHANGED_ON}>{UPDATED_LABEL}</time></p>
+          </div>
+        </section>
+
         {page.local && (
           <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
             <div className="mx-auto max-w-7xl">
-              <Heading eyebrow={`Offices in ${page.name}`} title={page.local.title} blurb={page.local.setup} />
+              <Heading eyebrow={`Offices in ${page.name}`} title={page.local.title} />
+              <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground">
+                Choosing a vending machine for an office in {page.name}? Say whether your building is in {page.local.areas[0]?.name} or {page.local.areas[1]?.name}, and who runs it.
+              </p>
               <dl className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {page.local.areas.map((area) => (
                   <div key={area.name} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
@@ -186,6 +203,27 @@ export default function OfficeSeoPageView({ page }: { page: OfficeSeoPage }) {
           </div>
         </section>
 
+        {!city && (
+          <section aria-labelledby="spec-table" className="px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+            <div className="mx-auto max-w-3xl">
+              <h2 id="spec-table" className={h2Class}>Machine specifications at a glance</h2>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-border">
+                <table className="w-full text-left text-[15px]">
+                  <caption className="sr-only">{MACHINE_SPEC.model} specifications</caption>
+                  <tbody className="divide-y divide-border">
+                    {OFFICE_SPEC_ROWS.map(([label, value]) => (
+                      <tr key={label}>
+                        <th scope="row" className="w-2/5 bg-muted/40 px-4 py-3 align-top font-semibold">{label}</th>
+                        <td className="px-4 py-3 text-muted-foreground">{value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <Heading eyebrow="Getting started" title="From enquiry to installation" />
@@ -248,10 +286,19 @@ export default function OfficeSeoPageView({ page }: { page: OfficeSeoPage }) {
             <h2 className="text-lg font-semibold">More office vending guides</h2>
             <p className="mt-1 text-sm text-muted-foreground">Guides for planning an enquiry, not a list of service areas.</p>
             <nav aria-label="More office guides" className="mt-6 flex flex-wrap gap-3">
-              {!hub && <Link href={OFFICE_SEO_HUB_PATH} className={chipClass}>Office vending guide</Link>}
-              {page.slug !== "india" && <Link href={`${OFFICE_SEO_HUB_PATH}-india`} className={chipClass}>Offices in India</Link>}
-              {OFFICE_CITY_PAGES.filter((item) => item.slug !== page.slug).map((item) => <Link key={item.slug} href={item.path} className={chipClass}>{item.name}</Link>)}
+              {!hub && <Link href={OFFICE_SEO_HUB_PATH} className={chipClass}>Protein vending machines for offices</Link>}
+              {page.slug !== "india" && <Link href={`${OFFICE_SEO_HUB_PATH}-india`} className={chipClass}>Office protein vending across India</Link>}
+              {OFFICE_CITY_PAGES.filter((item) => item.slug !== page.slug).map((item) => <Link key={item.slug} href={item.path} className={chipClass}>Office protein vending in {item.name}</Link>)}
             </nav>
+            {(hub || page.slug === "india") && (
+              <p className="mt-6 text-sm text-muted-foreground">
+                {hub ? "Planning several sites?" : "Looking at a single office?"}{" "}
+                <Link href={hub ? `${OFFICE_SEO_HUB_PATH}-india` : OFFICE_SEO_HUB_PATH} className="font-medium text-primary underline-offset-4 hover:underline">
+                  {hub ? "See office protein vending across India" : "Start with the guide to protein vending machines for offices"}
+                </Link>
+                .
+              </p>
+            )}
             <p className="mt-6 text-sm text-muted-foreground">
               Running a gym instead?{" "}
               <Link href={hub || page.slug === "india" ? "/protein-vending-machine-india" : `/protein-vending-machine-${page.slug}`} className="font-medium text-primary underline-offset-4 hover:underline">

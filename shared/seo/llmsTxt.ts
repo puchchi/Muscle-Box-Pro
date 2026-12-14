@@ -107,6 +107,7 @@ const FOR_WORKPLACES: Entry[] = [
     title: page.title,
     path: page.path,
     description: page.description,
+    markdownPath: `${page.path}.md`,
   })),
   {
     title: "Corporate & Office Partnerships",
@@ -242,6 +243,7 @@ export function llmsTxt(cities: LlmsTxtCity[]): string {
     section("Blog", BLOG),
     section("Comparisons", COMPARISONS),
     section("Company", COMPANY_SECTION),
+    `## Social\n\n- [LinkedIn](${COMPANY.social.linkedin})\n- [Instagram](${COMPANY.social.instagram})`,
     section("Documents", DOCUMENTS),
     `## Legal\n\n- [Terms & Conditions](${BASE_URL}/terms)\n- [Privacy Policy](${BASE_URL}/privacy)\n- [Refund & Cancellation](${BASE_URL}/refund-cancellation)`,
   ].join("\n\n")}\n`;

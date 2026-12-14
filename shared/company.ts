@@ -32,7 +32,7 @@ export const COMPANY = {
   },
 
   social: {
-    instagram: "https://instagram.com/muscleboxpro",
+    instagram: "https://www.instagram.com/muscleboxpro/",
     linkedin: "https://www.linkedin.com/company/muscleboxpro/",
   },
 

@@ -176,6 +176,16 @@ function contentSecurityPolicy({ razorpay = false } = {}) {
 // canonical `Link` header is what keeps them from competing with the page they mirror.
 const MARKDOWN_MIRRORS = [
   "/office-partnership",
+  "/protein-vending-machine-for-offices",
+  "/protein-vending-machine-for-offices-india",
+  "/protein-vending-machine-for-offices-delhi",
+  "/protein-vending-machine-for-offices-bangalore",
+  "/protein-vending-machine-for-offices-gurgaon",
+  "/protein-vending-machine-for-offices-mumbai",
+  "/protein-vending-machine-for-offices-chennai",
+  "/protein-vending-machine-for-offices-hyderabad",
+  "/protein-vending-machine-for-offices-noida",
+  "/protein-vending-machine-for-offices-pune",
   "/franchise",
   "/gym-partnership",
   "/blog/why-gyms-need-vending-machines",
@@ -336,6 +346,14 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      {
+        source: "/protein-vending-machine-for-offices.md",
+        destination: "/office-markdown/offices",
+      },
+      {
+        source: "/protein-vending-machine-for-offices-:market.md",
+        destination: "/office-markdown/:market",
+      },
       {
         source: "/protein-vending-machine-for-offices-:market",
         destination: "/protein-vending-machine-for-offices/:market",

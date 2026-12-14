@@ -1,4 +1,4 @@
-import { MACHINE_SPEC, dimensionsSpelled } from "../machine/spec";
+import { MACHINE_SPEC, dimensionsCm, dimensionsSpelled } from "../machine/spec";
 import { OFFICE_PAGES_CHANGED_ON } from "./pages";
 
 export type OfficeSeoSection = {
@@ -22,6 +22,7 @@ export type OfficeSeoPage = {
   metaTitle?: string;
   description: string;
   intro: string;
+  answer: { question: string; text: string };
   local?: OfficeLocalGuide;
   sections: readonly OfficeSeoSection[];
   faq: readonly { question: string; answer: string }[];
@@ -34,6 +35,16 @@ export const OFFICE_FACILITY_NOTES = [
   { title: "Connectivity", body: MACHINE_SPEC.connectivity },
 ] as const;
 
+export const OFFICE_SPEC_ROWS: readonly (readonly [label: string, value: string])[] = [
+  ["Model", MACHINE_SPEC.model],
+  ["Size (W x D x H)", `${dimensionsCm()} cm`],
+  ["Touchscreen", `${MACHINE_SPEC.displayInches}-inch`],
+  ["Ingredient canisters", String(MACHINE_SPEC.canisters)],
+  ["Serving size", `${MACHINE_SPEC.cupMl} ml`],
+  ["Cups in the stack", String(MACHINE_SPEC.cupCapacity)],
+  ...OFFICE_FACILITY_NOTES.map((note) => [note.title, note.body] as const),
+];
+
 export const OFFICE_FUNDING_OPTIONS = [
   { title: "Employer-sponsored", body: "Your organisation pays for the drinks." },
   { title: "Employer-subsidised", body: "Your organisation and employees share the cost." },
@@ -44,6 +55,10 @@ export const OFFICE_SEO_HUB_PATH = "/protein-vending-machine-for-offices";
 export const OFFICE_AVAILABILITY_NOTE = "Availability is confirmed for each workplace. An enquiry is not a booking.";
 export const OFFICE_AREAS_NOTE = "Well-known office areas, not a list of where we operate. We confirm availability for each site.";
 
+const ANSWER_WHAT = "a machine in a workplace where people pick a protein drink on a touchscreen and the machine makes it from sealed ingredients.";
+const ANSWER_MACHINE = `The ${MACHINE_SPEC.model} measures ${dimensionsSpelled()}. It has a ${MACHINE_SPEC.displayInches}-inch touchscreen, ${MACHINE_SPEC.canisters} ingredient canisters and ${MACHINE_SPEC.cupMl} ml cups.`;
+const ANSWER_CLOSE = `${OFFICE_AVAILABILITY_NOTE} Pricing and arrangements are agreed in your proposal.`;
+
 export const OFFICE_SEO_HUB: OfficeSeoPage = {
   slug: "offices",
   path: OFFICE_SEO_HUB_PATH,
@@ -51,6 +66,10 @@ export const OFFICE_SEO_HUB: OfficeSeoPage = {
   title: "Protein vending machines for offices",
   description: "Explore protein shake vending machines for offices, coworking spaces and business parks. Compare workplace funding options and plan a site assessment.",
   intro: "A protein vending machine for offices, coworking spaces and business parks: an on-demand protein break for your team. Here is what to know before you enquire.",
+  answer: {
+    question: "What is an office protein vending machine?",
+    text: `An office protein vending machine is ${ANSWER_WHAT} ${ANSWER_MACHINE} Offices, coworking spaces and business parks can enquire. Your organisation can sponsor the drinks or share the cost with employees, and who stocks, cleans and services the machine is agreed in your proposal before installation. Plan around daily attendance, the spot for the machine and where the 20 L water bottle will sit. ${ANSWER_CLOSE} Share your location, daily attendance and funding preference in the office demo form to start.`,
+  },
   sections: [
     {
       title: "How it works",
@@ -69,7 +88,6 @@ export const OFFICE_SEO_HUB: OfficeSeoPage = {
     },
   ],
   faq: [
-    { question: "What is an office protein vending machine?", answer: "A machine in your workplace where people pick a protein drink on a touchscreen and the machine makes it from sealed ingredients. Pricing and arrangements are agreed in your proposal." },
     { question: "Can an office have a protein shake vending machine?", answer: "Yes. Offices, coworking spaces and business parks can enquire. Availability is confirmed for each workplace." },
     { question: "Is this only for large offices?", answer: "No. Offices, coworking spaces and business parks can all enquire. We don't publish a minimum, so tell us your typical daily numbers." },
     { question: "Do the gym partnership terms apply?", answer: "No. Office pricing and arrangements are set out in your own proposal." },
@@ -85,6 +103,10 @@ const INDIA_PAGE: OfficeSeoPage = {
   metaTitle: "Office Protein Vending Machines in India",
   description: "Plan an office protein vending programme in India. Compare single-site and multi-office requirements and request a tailored proposal.",
   intro: "Planning an office protein vending machine rollout across several offices? Start with each site, then build the programme.",
+  answer: {
+    question: "What is an office protein vending machine in India?",
+    text: `A protein vending machine for offices in India is ${ANSWER_WHAT} ${ANSWER_MACHINE} Companies with several offices can enquire about each location. Each site is assessed on its own for daily attendance, building access and funding, so list every site with its city and a contact. Your organisation can sponsor the drinks or share the cost with employees. ${ANSWER_CLOSE} Use the office demo form for the first location and list the others in the note.`,
+  },
   sections: [
     {
       title: "One office or several?",
@@ -131,7 +153,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Delhi? Start with your building and who will use the machine.",
     local: {
       title: "How offices work in Delhi",
-      setup: "Delhi workplaces range from older multi-tenant commercial buildings to newer managed office towers. Delhi is its own territory, so Gurgaon in Haryana and Noida in Uttar Pradesh are separate sites for us, even though people often group them together as the NCR. Lifts and goods entrances in older buildings can be shared between tenants, and some commercial buildings allow deliveries only at set hours.",
+      setup: "Delhi workplaces range from older multi-tenant commercial buildings to newer managed office towers. Delhi is its own territory, so Gurgaon in Haryana and Noida in Uttar Pradesh are separate sites for us, even though people often group them together as the NCR. Lifts and goods entrances in older buildings can be shared between tenants, and some commercial buildings allow deliveries only at set hours. Tell us the building name, the floor and who manages the premises, since a Connaught Place tower and an Okhla estate can have very different access arrangements.",
       areas: [
         { name: "Connaught Place", note: "Central Delhi's historic commercial and business district" },
         { name: "Nehru Place", note: "A long-established hub for IT and commercial offices" },
@@ -162,7 +184,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Bangalore? Get hybrid attendance right first.",
     local: {
       title: "How offices work in Bangalore",
-      setup: "Many Bangalore workplaces sit inside tech parks or campuses, each with its own facilities team and security. Hybrid schedules can change the number of people on site a lot from one day to the next, so the busiest day and a typical day are both worth stating. Tech parks tend to have controlled entry gates, so vendors may need to register before a delivery or service visit.",
+      setup: "Many Bangalore workplaces sit inside tech parks or campuses, each with its own facilities team and security. Hybrid schedules can change the number of people on site a lot from one day to the next, so the busiest day and a typical day are both worth stating. Tech parks tend to have controlled entry gates, so vendors may need to register before a delivery or service visit. Say whether your office is in Whitefield, along the Outer Ring Road or in Electronic City, and name the tech park or building with its facilities contact, because each park runs its own entry and delivery rules.",
       areas: [
         { name: "Whitefield", note: "East Bengaluru's IT corridor, home to International Tech Park" },
         { name: "Outer Ring Road", note: "A long corridor of tech parks from Marathahalli to Bellandur" },
@@ -193,7 +215,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Gurgaon? Decide if it is an employer benefit or a shared building amenity. We are currently running a trial with a corporate customer in Gurgaon.",
     local: {
       title: "How offices work in Gurgaon",
-      setup: "Gurgaon is in Haryana, not Delhi. Offices here include managed towers and business parks, where the property manager usually controls lobbies and other common areas, so the tenant and the building both matter. Towers often have separate entrances for visitors and for vendors, so the route for service visits is worth checking early.",
+      setup: "Gurgaon is in Haryana, not Delhi. Offices here include managed towers and business parks, where the property manager usually controls lobbies and other common areas, so the tenant and the building both matter. Towers often have separate entrances for visitors and for vendors, so the route for service visits is worth checking early. Name the tower or business park, the floor and a contact at the property manager, because approval for a machine in a lobby or common area usually sits with the building. Cyber City, Golf Course Road and Udyog Vihar are separate business areas with different kinds of premises, so say which one your office is in.",
       areas: [
         { name: "Cyber City", note: "A large business district of corporate towers" },
         { name: "Golf Course Road", note: "Offices and commercial towers along a major road" },
@@ -225,7 +247,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Mumbai? Space and building access usually decide everything.",
     local: {
       title: "How offices work in Mumbai",
-      setup: "Mumbai offices are often in high-rise towers where space is tight, so lifts, loading areas and building rules shape what can be installed. If the spot is in a common area, the property manager may need to agree. Some towers restrict goods lifts to set hours, so delivery and service visits may need a booked time.",
+      setup: "Mumbai offices are often in high-rise towers where space is tight, so lifts, loading areas and building rules shape what can be installed. If the spot is in a common area, the property manager may need to agree. Some towers restrict goods lifts to set hours, so delivery and service visits may need a booked time. Name the tower or park, the floor and a contact at the property manager. Bandra Kurla Complex, Lower Parel, Andheri East and Navi Mumbai are separate business areas, so say which one your office is in, and whether the machine would sit on a tenant floor or in a shared area.",
       areas: [
         { name: "Bandra Kurla Complex", note: "A planned business district in the suburbs" },
         { name: "Lower Parel and Worli", note: "Former mill land turned into offices and towers" },
@@ -256,7 +278,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office or campus in Chennai? Say which building and shifts it would serve.",
     local: {
       title: "How offices work in Chennai",
-      setup: "Chennai has large campuses and IT parks along its southern coast road, alongside older central business areas. Teams on a campus may work in shifts, so numbers and busy times can differ by floor and by hour. Campus entry is often controlled by the park, so vendor access and service hours are worth settling early. OMR, Taramani and Guindy are separate business areas, so name the building or park rather than only the road.",
+      setup: "Chennai has large campuses and IT parks along its southern coast road, alongside older central business areas. Teams on a campus may work in shifts, so numbers and busy times can differ by floor and by hour. Campus entry is often controlled by the park, so vendor access and service hours are worth settling early. OMR, Taramani and Guindy are separate business areas, so name the building or park rather than only the road. Share the floor, the nearest entry gate and a contact at the park or building, so we can plan the route for deliveries and service visits.",
       areas: [
         { name: "Old Mahabalipuram Road", note: "The IT Expressway, lined with tech parks" },
         { name: "Taramani", note: "Home to TIDEL Park" },
@@ -287,7 +309,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Hyderabad? Decide if it serves one employer or a shared park.",
     local: {
       title: "How offices work in Hyderabad",
-      setup: "Hyderabad's main office areas sit close together in the west of the city, around HITEC City and Gachibowli. Some sites are large campuses or parks with their own management, so approval can sit with the park as well as the employer. Campuses can be large, so the route from the gate to the proposed spot is worth describing. HITEC City, the Financial District and Knowledge City are separate planned business districts, so the tower or building name is more useful than the district name.",
+      setup: "Hyderabad's main office areas sit close together in the west of the city, around HITEC City and Gachibowli. Some sites are large campuses or parks with their own management, so approval can sit with the park as well as the employer. Campuses can be large, so the route from the gate to the proposed spot is worth describing. HITEC City, the Financial District and Knowledge City are separate planned business districts, so the tower or building name is more useful than the district name. Name the park or tower and a property contact when you enquire. Tell us which tower or campus houses your team, and whether Gachibowli, Madhapur or Kondapur is the closest landmark.",
       areas: [
         { name: "HITEC City", note: "A major IT and business district" },
         { name: "Gachibowli", note: "Offices and campuses close to the Financial District" },
@@ -318,7 +340,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Noida? Include the sector, building and who will use the machine.",
     local: {
       title: "How offices work in Noida",
-      setup: "Noida is a planned city in Uttar Pradesh, laid out in numbered sectors. A sector number covers many buildings, so give the building or park name along with a property contact. Offices sit in sector buildings, IT parks and the special economic zone, and each type of premises can have its own management and entry rules. Noida and Greater Noida share a border but are planned and administered separately.",
+      setup: "Noida is a planned city in Uttar Pradesh, laid out in numbered sectors. A sector number covers many buildings, so give the building or park name along with a property contact. Offices sit in sector buildings, IT parks and the special economic zone, and each type of premises can have its own management and entry rules. Noida and Greater Noida share a border but are planned and administered separately. Say which sector the building is in, whether it sits in the special economic zone, and who manages it, so approvals and entry rules can be checked early.",
       areas: [
         { name: "Sector 62", note: "A well-known IT and institutional area" },
         { name: "Sectors 16 and 16A", note: "The media and Film City area" },
@@ -349,7 +371,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
     intro: "Planning a protein vending machine for your office in Pune? Start with the people who attend that site.",
     local: {
       title: "How offices work in Pune",
-      setup: "Pune has IT parks, a township with its own office district, and many multi-tenant buildings. Teams can be spread across more than one site, so say which location the machine is for. Some IT parks and townships manage common areas centrally, so approval can sit with the estate as well as your company. Hinjewadi, Kharadi and Magarpatta City are separate business hubs, so say which one your office is in and who runs it. In a township like Magarpatta City, common areas may be run by the township rather than by each tenant.",
+      setup: "Pune has IT parks, a township with its own office district, and many multi-tenant buildings. Teams can be spread across more than one site, so say which location the machine is for. Some IT parks and townships manage common areas centrally, so approval can sit with the estate as well as your company. Hinjewadi, Kharadi and Magarpatta City are separate business hubs, so say which one your office is in and who runs it. In a township like Magarpatta City, common areas may be run by the township rather than by each tenant. Give the building, the floor and a contact who can approve the spot.",
       areas: [
         { name: "Hinjewadi", note: "Rajiv Gandhi Infotech Park and the western IT belt" },
         { name: "Kharadi", note: "EON IT Park and nearby offices" },
@@ -373,6 +395,7 @@ const CITY_BRIEFS: readonly CityBrief[] = [
       { question: "What should a Pune enquiry include?", answer: "The park or building name, daily attendance and your funding preference. Add other Pune sites in the note." },
       { question: "Can an office near Baner or Viman Nagar enquire?", answer: "Yes. Those are mixed office and residential areas, so describe the building and say who manages it." },
       { question: "Can a company in Kharadi or Hadapsar enquire?", answer: "Yes. Name the park, estate or building, because each one has its own management and entry rules." },
+      { question: "Can a Pune office with shift teams enquire?", answer: "Yes. Give the shift times and the busiest hours at the site, because attendance across a day shapes how the machine is used." },
     ],
   },
 ];
@@ -386,6 +409,10 @@ export const OFFICE_CITY_PAGES: readonly OfficeSeoPage[] = CITY_BRIEFS.map((city
   metaTitle: `Office Protein Vending Machines in ${city.name}`,
   description: `Enquire about a protein shake vending machine for your office in ${city.name}${city.alias ? ` (${city.alias})` : ""}. Review funding, site requirements and a tailored proposal.`,
   intro: city.intro,
+  answer: {
+    question: `What is a protein vending machine for an office in ${city.name}?`,
+    text: `A protein vending machine for an office in ${city.name} is ${ANSWER_WHAT} ${city.local.setup} ${OFFICE_AVAILABILITY_NOTE}`,
+  },
   local: city.local,
   sections: city.sections,
   faq: [

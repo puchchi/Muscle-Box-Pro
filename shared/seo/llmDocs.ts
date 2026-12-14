@@ -48,9 +48,32 @@ import {
   workedMonth,
 } from "../partnership/summary";
 import { PAGE_CHANGED_ON } from "./pages";
+import { OFFICE_AREAS_NOTE, OFFICE_SEO_CHANGED_ON, OFFICE_SPEC_ROWS, type OfficeSeoPage } from "./officePages";
 import type { FaqEntry } from "../partnership/faq";
 
 const BASE_URL = "https://www.muscleboxpro.com";
+
+export function officeGuideMarkdown(page: OfficeSeoPage): string {
+  return [
+    frontMatter({
+      title: page.title,
+      canonical: `${BASE_URL}${page.path}`,
+      updated: OFFICE_SEO_CHANGED_ON,
+      publisher: COMPANY.legalName,
+      language: "en-IN",
+    }),
+    `# ${page.title}`,
+    page.intro,
+    `## ${page.answer.question}`,
+    page.answer.text,
+    ...(page.local ? [`## ${page.local.title}`, OFFICE_AREAS_NOTE, bullets(page.local.areas.map((area) => `${area.name}: ${area.note}`))] : []),
+    ...page.sections.flatMap((section) => [`## ${section.title}`, section.body, ...(section.points ? [bullets(section.points)] : [])]),
+    ...(page.local ? [] : ["## Machine specifications at a glance", ["| Specification | Detail |", "| --- | --- |", ...OFFICE_SPEC_ROWS.map(([label, value]) => `| ${label} | ${value} |`)].join("\n")]),
+    "## Frequently asked questions",
+    faqSection(page.faq),
+    `## Request a demo\n\n[Request an office demo](${BASE_URL}/office-demo).`,
+  ].join("\n\n") + "\n";
+}
 
 export function officePartnershipMarkdown(): string {
   return [

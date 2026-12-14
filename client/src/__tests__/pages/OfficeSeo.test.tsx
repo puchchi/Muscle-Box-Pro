@@ -58,6 +58,19 @@ describe("office SEO cluster", () => {
     }
   });
 
+  it("shows the specification table on the hub and India guides only", () => {
+    for (const page of OFFICE_SEO_PAGES) {
+      const { unmount } = render(<OfficeSeoPageView page={page} />);
+      const table = screen.queryByRole("table", { name: /specifications/ });
+      if (page.local) expect(table).not.toBeInTheDocument();
+      else {
+        expect(table).toBeInTheDocument();
+        expect(screen.getByRole("rowheader", { name: "Serving size" })).toBeInTheDocument();
+      }
+      unmount();
+    }
+  });
+
   it("statically enumerates supported markets and rejects unsupported ones", async () => {
     expect(dynamicParams).toBe(false);
     expect(generateStaticParams()).toEqual(OFFICE_MARKET_PAGES.map((page) => ({ market: page.slug })));
@@ -83,7 +96,12 @@ describe("office SEO cluster", () => {
     const rules = await nextConfig.rewrites!();
     expect(Array.isArray(rules)).toBe(true);
     if (!Array.isArray(rules)) throw new Error("Expected ordered rewrite rules");
-    expect(rules[0]).toEqual({ source: "/protein-vending-machine-for-offices-:market", destination: "/protein-vending-machine-for-offices/:market" });
+    expect(rules.slice(0, 3).map((rule) => rule.source)).toEqual([
+      "/protein-vending-machine-for-offices.md",
+      "/protein-vending-machine-for-offices-:market.md",
+      "/protein-vending-machine-for-offices-:market",
+    ]);
+    expect(rules[2]).toEqual({ source: "/protein-vending-machine-for-offices-:market", destination: "/protein-vending-machine-for-offices/:market" });
     expect(await nextConfig.redirects!()).toContainEqual({
       source: "/protein-vending-machine-for-offices/:market", destination: "/protein-vending-machine-for-offices-:market", permanent: true,
     });

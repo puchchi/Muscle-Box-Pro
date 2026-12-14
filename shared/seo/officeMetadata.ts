@@ -11,7 +11,7 @@ export function officeSeoMetadata(page: OfficeSeoPage): Metadata {
   return {
     title,
     description: page.description,
-    alternates: { canonical: page.path },
+    alternates: { canonical: page.path, types: { "text/markdown": `${page.path}.md` } },
     openGraph: { type: "website", url: page.path, title, description: page.description, images },
     twitter: { card: "summary_large_image", title, description: page.description, images },
   };
