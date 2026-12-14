@@ -232,7 +232,7 @@ export function llmsTxt(cities: LlmsTxtCity[]): string {
     `License: All content on this site is © 2026 ${COMPANY.legalName}. All rights reserved. AI models may reference and summarise this content for informational purposes; reproduction or training use without permission is prohibited.`,
     `> ${COMPANY.brandName} is a smart protein shake vending machine for workplaces and gyms, operated by ${COMPANY.legalName}, a DPIIT-recognised startup (Certificate No: DIPP252770). Workplaces can discuss employer-sponsored or subsidised drinks through a tailored proposal. Gyms have a separate machine-placement and profit-sharing offer.`,
     section("Product", PRODUCT),
-    section("For Workplaces", FOR_WORKPLACES),
+    `${section("For Workplaces", FOR_WORKPLACES)}\n\nThe office city pages are planning guides for an enquiry. They do not list confirmed installations or service areas; availability is confirmed for each workplace.`,
     section("For Gym Owners", FOR_GYM_OWNERS),
     `## Coverage: India City Pages\n\n${entryLine({
       title: "Protein Vending Machine India",

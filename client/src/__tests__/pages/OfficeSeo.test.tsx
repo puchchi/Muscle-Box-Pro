@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { OFFICE_AREAS_NOTE, OFFICE_AVAILABILITY_NOTE, OFFICE_CITY_PAGES, OFFICE_MARKET_PAGES, OFFICE_SEO_CHANGED_ON, OFFICE_SEO_HUB, OFFICE_SEO_PAGES, officeSeoPage } from "@shared/seo/officePages";
-import { officeSeoMetadata } from "@shared/seo/officeMetadata";
+import { officeSeoMetadata, officeSeoSchemas } from "@shared/seo/officeMetadata";
+import { OFFICE_PAGES_CHANGED_ON } from "@shared/seo/pages";
+import { OG_IMAGE_URL } from "@shared/seo/webPage";
 import { llmsTxt } from "@shared/seo/llmsTxt";
 import nextConfig from "../../../../next.config.mjs";
 import sitemap from "../../../../app/sitemap";
@@ -87,6 +89,36 @@ describe("office SEO cluster", () => {
     });
     const partnership = readFileSync("client/src/pages/OfficePartnership.tsx", "utf8");
     expect(partnership).toContain(`href="${OFFICE_SEO_HUB.path}"`);
+  });
+
+  describe("crawling and discovery", () => {
+    const robots = readFileSync("public/robots.txt", "utf8");
+    const disallowed = robots.split("\n").filter((line) => line.startsWith("Disallow:")).map((line) => line.slice(9).trim()).filter(Boolean);
+
+    it("lets crawlers fetch every office page and points them at the sitemap", () => {
+      for (const path of [...OFFICE_SEO_PAGES.map((page) => page.path), "/office-partnership", "/office-demo"]) {
+        expect(disallowed.filter((prefix) => path.startsWith(prefix)), path).toEqual([]);
+      }
+      expect(robots).toContain("Sitemap: https://www.muscleboxpro.com/sitemap.xml");
+    });
+
+    it("takes its date from the shared sitemap table and gives every page one image, one canonical and no noindex", () => {
+      expect(OFFICE_SEO_CHANGED_ON).toBe(OFFICE_PAGES_CHANGED_ON);
+      for (const page of OFFICE_SEO_PAGES) {
+        const metadata = officeSeoMetadata(page);
+        expect(metadata.alternates?.canonical).toBe(page.path);
+        expect(metadata.robots).toBeUndefined();
+        const [webPage] = officeSeoSchemas(page);
+        expect(webPage).toMatchObject({ dateModified: OFFICE_PAGES_CHANGED_ON, primaryImageOfPage: { url: OG_IMAGE_URL } });
+      }
+    });
+
+    it("tells language models the city pages are guides, not service areas", () => {
+      const txt = llmsTxt([]);
+      expect(txt).toContain("planning guides for an enquiry");
+      expect(txt.indexOf("planning guides for an enquiry")).toBeGreaterThan(txt.indexOf("## For Workplaces"));
+      expect(txt.indexOf("planning guides for an enquiry")).toBeLessThan(txt.indexOf("## For Gym Owners"));
+    });
   });
 
   describe("city pages are not templates", () => {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { OFFICE_SEO_CHANGED_ON, OFFICE_SEO_HUB_PATH, type OfficeSeoPage } from "./officePages";
+import { OG_IMAGE_URL } from "./webPage";
 
 const BASE_URL = "https://www.muscleboxpro.com";
+const IMAGE_ALT = "MuscleBoxPro protein shake vending machine";
 
 export function officeSeoMetadata(page: OfficeSeoPage): Metadata {
   const title = `${page.metaTitle ?? page.title} | MuscleBoxPro`;
-  const images = [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 800, alt: "MuscleBoxPro protein shake vending machine" }];
+  const images = [{ url: OG_IMAGE_URL, width: 1200, height: 800, alt: IMAGE_ALT }];
   return {
     title,
     description: page.description,
@@ -30,6 +32,7 @@ export function officeSeoSchemas(page: OfficeSeoPage) {
       isPartOf: { "@id": `${BASE_URL}/#website` },
       publisher: { "@id": `${BASE_URL}/#organization` },
       breadcrumb: { "@id": `${url}#breadcrumb` },
+      primaryImageOfPage: { "@type": "ImageObject", url: OG_IMAGE_URL, width: 1200, height: 800, caption: IMAGE_ALT },
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,

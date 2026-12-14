@@ -188,7 +188,8 @@ const MARKDOWN_MIRRORS = [
 const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
 
 /*
- * Must stay in step with `PAGE_CHANGED_ON` and `CITY_SLUGS` in shared/seo/pages.ts, which
+ * Must stay in step with `PAGE_CHANGED_ON`, `CITY_SLUGS` and the office pages in
+ * shared/seo/officePages.ts (pinned by OfficeSeo.test.tsx), which
  * is what `app/sitemap.ts` publishes. It cannot import them: this is a `.mjs` config, so
  * a TypeScript module is not loadable from here, and that is why the two lists are
  * hand-kept. Seven URLs had already drifted out of this one, including /franchise.
