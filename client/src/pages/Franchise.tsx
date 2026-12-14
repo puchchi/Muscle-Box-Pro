@@ -195,9 +195,9 @@ const headlines = [
  * and never a number the tier card or the headline strip beside it already shows.
  */
 const heroProof = [
-  "Machines, protein, software and gym leads supplied by us",
-  "No separate technical service fee while you recover",
-  "Every machine's numbers on your own dashboard",
+  "Machines, protein, software and gym leads from us",
+  "No technical service fee while you recover",
+  "Every machine's numbers on your dashboard",
 ];
 
 const machineFacts = [
@@ -360,15 +360,14 @@ export default function Franchise() {
                   The `{" "}` is load-bearing all the same: the HTML-to-text pass some
                   crawlers and AI scrapers use would otherwise read "aProtein".
                 */}
-                <h1 className="font-display font-black text-white uppercase text-[clamp(2rem,4vw,3rem)] leading-[0.95] mb-6 text-balance">
+                <h1 className="font-display font-black text-white uppercase text-[clamp(2rem,4.6vw,3.75rem)] leading-[0.95] mb-5 text-balance">
                   Build and operate a{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
                     protein vending machine franchise
                   </span>
                 </h1>
-                <p className="text-gray-300 text-lg leading-relaxed max-w-xl text-balance">
-                  Develop a territory or a city on our machines, our technology and our protein
-                  pipeline. You run the local network and share in the profit it generates.
+                <p className="text-gray-300 text-lg leading-relaxed max-w-2xl">
+                  Run a territory or a city on our machines and share in the profit.
                 </p>
 
                 {/*
@@ -376,7 +375,7 @@ export default function Franchise() {
                   characters apiece, so in a seven-column measure a wrapping row breaks
                   mid-item and leaves a tick stranded at the far left of the next line.
                 */}
-                <ul className="space-y-2 mt-6">
+                <ul className="space-y-2 mt-5">
                   {heroProof.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-gray-300 text-[15px]">
                       <CheckCircle2
@@ -388,7 +387,7 @@ export default function Franchise() {
                   ))}
                 </ul>
 
-                <div className="flex flex-col sm:flex-row gap-3 mt-9">
+                <div className="flex flex-col sm:flex-row gap-3 mt-7">
                   <Button
                     asChild
                     size="lg"
