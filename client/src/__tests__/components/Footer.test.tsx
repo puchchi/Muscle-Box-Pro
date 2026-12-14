@@ -73,6 +73,7 @@ describe("Footer component", () => {
     render(<Footer />);
     const list = screen.getByRole("list", { name: "Follow MuscleBoxPro" });
     const linkedin = within(list).getByRole("link", { name: "MuscleBoxPro on LinkedIn" });
+    expect(within(list).getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(["MuscleBoxPro on Instagram", "MuscleBoxPro on LinkedIn"]);
     const instagram = within(list).getByRole("link", { name: "MuscleBoxPro on Instagram" });
     expect(linkedin).toHaveAttribute("href", COMPANY.social.linkedin);
     expect(instagram).toHaveAttribute("href", COMPANY.social.instagram);

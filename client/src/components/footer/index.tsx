@@ -87,8 +87,8 @@ export default function Footer() {
             </p>
             <ul aria-label="Follow MuscleBoxPro" className="mt-4 flex gap-2">
               {[
-                { label: "MuscleBoxPro on LinkedIn", href: COMPANY.social.linkedin, Icon: Linkedin },
                 { label: "MuscleBoxPro on Instagram", href: COMPANY.social.instagram, Icon: Instagram },
+                { label: "MuscleBoxPro on LinkedIn", href: COMPANY.social.linkedin, Icon: Linkedin },
               ].map(({ label, href, Icon }) => (
                 <li key={href}>
                   <a
