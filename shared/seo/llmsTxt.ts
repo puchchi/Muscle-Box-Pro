@@ -244,6 +244,7 @@ export function llmsTxt(cities: LlmsTxtCity[]): string {
     section("Comparisons", COMPARISONS),
     section("Company", COMPANY_SECTION),
     `## Social\n\n- [LinkedIn](${COMPANY.social.linkedin})\n- [Instagram](${COMPANY.social.instagram})`,
+    `## Recognition\n\n- [${COMPANY.award.title}](${COMPANY.award.url}): ${COMPANY.award.programme}, listed for ${COMPANY.legalName}.`,
     section("Documents", DOCUMENTS),
     `## Legal\n\n- [Terms & Conditions](${BASE_URL}/terms)\n- [Privacy Policy](${BASE_URL}/privacy)\n- [Refund & Cancellation](${BASE_URL}/refund-cancellation)`,
   ].join("\n\n")}\n`;
