@@ -381,10 +381,10 @@ export const fetchQrSettings = () => call(qrEnvelopeSchema, "GET", "/qr");
 export const setQrSettings = (input: QrInput, expectedVersion: number) =>
   call(qrEnvelopeSchema, "PUT", "/qr", { ...input, expectedVersion });
 
-export async function fetchAllGoods(): Promise<MachineCall<Good[]>> {
+export async function fetchAllGoods(filters: Parameters<typeof fetchGoods>[0] = {}): Promise<MachineCall<Good[]>> {
   const rows: Good[] = [];
   for (let page = 1; ; page++) {
-    const result = await fetchGoods({}, page, 50);
+    const result = await fetchGoods(filters, page, 50);
     if (!result.ok) return result;
     rows.push(...result.data.items);
     if (result.data.items.length === 0 || rows.length >= result.data.total) return { ok: true, data: rows };

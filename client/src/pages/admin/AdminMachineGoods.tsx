@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteGood, fetchGoods, fetchModels, setGoodListing } from "@/lib/adminMachineApi";
+import { deleteGood, fetchAllGoods, fetchGoods, fetchModels, setGoodListing } from "@/lib/adminMachineApi";
 import type { Good, MachineModel } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
@@ -48,7 +48,9 @@ export default function AdminMachineGoods() {
   return <GoodsLibrary session={guard.session} />;
 }
 
-type Filters = { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no" };
+type Filters = { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no"; setId?: string };
+
+const GLOBAL_SET = "global";
 
 type Pending =
   | { kind: "listing"; good: Good; listed: boolean; count: number }
@@ -57,7 +59,9 @@ type Pending =
 function GoodsLibrary({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("goodsLibrary.edit");
   const scopeSet = session.role === "partner" ? session.materialSetId : undefined;
+  const showSetFilter = session.role !== "partner";
   const [models, setModels] = useState<MachineModel[]>([]);
+  const [setOptions, setSetOptions] = useState<{ value: string; label: string }[]>([]);
   const [rows, setRows] = useState<Good[]>([]);
   const showSet = rows.some((good) => recipeSetOf(good) !== null);
   const [total, setTotal] = useState(0);
@@ -67,6 +71,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
   const [modelId, setModelId] = useState("");
   const [listed, setListed] = useState("");
   const [status, setStatus] = useState("");
+  const [setPick, setSetPick] = useState("");
   const [filters, setFilters] = useState<Filters>({});
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -80,19 +85,43 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
     });
   }, []);
 
+  useEffect(() => {
+    if (!showSetFilter) return;
+    fetchAllGoods().then((result) => {
+      if (!result.ok) return;
+      const named = new Map<string, string>();
+      let global = false;
+      for (const good of result.data) {
+        const set = recipeSetOf(good);
+        if (set) named.set(set.setId, set.name);
+        else global = true;
+      }
+      const sets = [...named].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+      setSetOptions(global ? [{ value: GLOBAL_SET, label: "Global" }, ...sets] : sets);
+    });
+  }, [showSetFilter]);
+
   const load = useCallback(async () => {
     setLoading(true);
-    const result = await fetchGoods(filters, page, pageSize);
+    const { setId, ...server } = filters;
+    const result = setId ? await fetchAllGoods(server) : await fetchGoods(server, page, pageSize);
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
       return;
     }
+    const listPage = Array.isArray(result.data) ? null : result.data;
+    const items = listPage ? listPage.items : (result.data as Good[]).filter((g) => (recipeSetOf(g)?.setId ?? GLOBAL_SET) === setId);
     const wanted = filters.comingSoon;
-    const byStatus = wanted ? result.data.items.filter((g) => g.comingSoon === (wanted === "yes")) : result.data.items;
+    const byStatus = wanted ? items.filter((g) => g.comingSoon === (wanted === "yes")) : items;
     const mine = scopeSet === undefined ? byStatus : byStatus.filter((g) => (recipeSetOf(g)?.setId ?? null) === scopeSet);
-    setRows(mine);
-    setTotal(result.data.total - (byStatus.length - mine.length));
+    if (listPage) {
+      setRows(mine);
+      setTotal(listPage.total - (byStatus.length - mine.length));
+    } else {
+      setRows(mine.slice((page - 1) * pageSize, page * pageSize));
+      setTotal(mine.length);
+    }
   }, [filters, page, pageSize, scopeSet]);
 
   useEffect(() => {
@@ -178,6 +207,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
             modelId: modelId || undefined,
             listed: (listed || undefined) as Filters["listed"],
             comingSoon: (status || undefined) as Filters["comingSoon"],
+            setId: setPick || undefined,
           });
           setPage(1);
         }}
@@ -186,6 +216,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           setModelId("");
           setListed("");
           setStatus("");
+          setSetPick("");
           setFilters({});
           setPage(1);
         }}
@@ -198,6 +229,15 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           options={[{ value: "", label: "All" }, ...models.map((m) => ({ value: m.id, label: m.name }))]}
           testId="filter-model"
         />
+        {showSetFilter && setOptions.length > 1 && (
+          <SelectFilter
+            label="Ingredient set"
+            value={setPick}
+            onChange={setSetPick}
+            options={[{ value: "", label: "All" }, ...setOptions]}
+            testId="filter-set"
+          />
+        )}
         <SelectFilter
           label="Listed anywhere"
           value={listed}

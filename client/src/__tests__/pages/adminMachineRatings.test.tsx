@@ -7,6 +7,7 @@ const { mockFetchGoods, mockFetchMachineGoods } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchGoods: mockFetchGoods,
+  fetchAllGoods: vi.fn(async () => ({ ok: true, data: [] })),
   fetchModels: vi.fn().mockResolvedValue({ ok: true, data: { items: [] } }),
   deleteGood: vi.fn(),
   setGoodListing: vi.fn(),
