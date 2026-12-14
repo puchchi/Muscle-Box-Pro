@@ -32,10 +32,11 @@ describe("Navbar", () => {
     expect(screen.getByAltText("MuscleBoxPro")).toBeInTheDocument();
   });
 
-  it("renders all 4 navigation links", () => {
+  it("renders the navigation links and audience menus", () => {
     render(<Navbar />);
     expect(screen.getAllByText("HOME").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("GYM DEMO").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "REQUEST A DEMO" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "PARTNERSHIP" })).toBeInTheDocument();
     expect(screen.getAllByText("SPECS").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ADVERTISE").length).toBeGreaterThan(0);
   });
@@ -56,17 +57,11 @@ describe("Navbar", () => {
     expect(link).not.toHaveAttribute("rel");
   });
 
-  it("marks the active route link with text-primary class", () => {
+  it("marks the demo menu active for a gym demo", () => {
     mockPathname.mockReturnValue("/gym-demo");
     render(<Navbar />);
 
-    // The active link span has `text-primary`, inactive ones have `text-muted-foreground`
-    const gymDemoLinks = screen.getAllByText("GYM DEMO");
-    // At least one of the GYM DEMO spans should have text-primary
-    const hasActiveClass = gymDemoLinks.some((el) =>
-      el.className.includes("text-primary")
-    );
-    expect(hasActiveClass).toBe(true);
+    expect(screen.getByRole("button", { name: "REQUEST A DEMO" })).toHaveClass("text-primary-ink");
   });
 
   it("marks the home link as active when on '/'", () => {
@@ -137,5 +132,40 @@ describe("Navbar", () => {
     // The Sheet trigger renders a ghost icon button
     const menuButtons = screen.getAllByRole("button");
     expect(menuButtons.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["PARTNERSHIP", "/office-partnership", "/gym-partnership"],
+    ["REQUEST A DEMO", "/office-demo", "/gym-demo"],
+  ])("offers corporate first and gym second under %s, and restores focus on Escape", async (label, office, gym) => {
+    mockPathname.mockReturnValue(office);
+    const user = userEvent.setup();
+    render(<Navbar />);
+    const trigger = screen.getByRole("button", { name: label });
+    expect(trigger).toHaveClass("text-primary-ink");
+    expect(trigger).toHaveClass("outline-none", "focus-visible:ring-inset");
+    await user.click(trigger);
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.getAttribute("href"))).toEqual([office, gym]);
+    expect(items[0]).toHaveAttribute("aria-current", "page");
+    for (const item of items) {
+      expect(item).toHaveClass("text-foreground", "focus:bg-secondary", "focus:text-foreground");
+      expect(item.querySelector(".lucide-arrow-up-right")).not.toBeInTheDocument();
+    }
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("keeps all audience destinations in the mobile menu and closes on selection", async () => {
+    const user = userEvent.setup();
+    render(<Navbar />);
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const dialog = screen.getByRole("dialog", { name: "Site menu" });
+    const hrefs = [...dialog.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(expect.arrayContaining(["/office-partnership", "/gym-partnership", "/office-demo", "/gym-demo"]));
+    const officeLink = [...dialog.querySelectorAll("a")].find((link) => link.getAttribute("href") === "/office-demo");
+    expect(officeLink).toBeDefined();
+    await user.click(officeLink!);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

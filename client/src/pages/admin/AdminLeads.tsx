@@ -24,13 +24,16 @@ import {
 } from "./adminFranchiseFormat";
 import { inviteHrefForApplication } from "./franchiseInviteLink";
 import { inviteHrefForLead } from "./gymInviteLink";
+import { fetchOfficeEnquiries } from "@/lib/officeEnquiryApi";
+import { partnerHrefForOfficeEnquiry } from "./officePartnerLink";
+import { FUNDING_LABELS, WORKPLACE_LABELS, type OfficeEnquiryRecord } from "@shared/validation/officeEnquiry";
 
 /**
  * The Enquiries tab — every way somebody can write in, read-only.
  *
  * Demo and campaign are the last two things in the product still living in Supabase, which is frozen: no
  * migration will run against it and nothing new will be added. Investor enquiries moved to DynamoDB on
- * 2026-08-31. Franchise enquiries are a fourth tab and a different API — see below. There is
+ * 2026-08-31. Franchise and corporate enquiries each use a separate API. There is
  * deliberately nothing here that writes.
  *
  * ## Why the franchise backlog is listed twice
@@ -46,23 +49,24 @@ import { inviteHrefForLead } from "./gymInviteLink";
  *
  * Nothing is requested on `/admin`. Each tab is fetched the first time it is selected and then kept in
  * `pages`, so switching back and forth costs nothing and a stale view is refreshed by pressing Refresh
- * rather than by a timer. Four tabs opened once is four requests for a session, which is the whole cost
+ * rather than by a timer. Five tabs opened once is five requests for a session, which is the whole cost
  * of this screen.
  *
- * ## One table for four shapes
+ * ## One table for five shapes
  *
  * The sources have different fields, flattened into one `Row` where a field a source does not have is
- * `null`. Rendering that as one table with blanks in it, rather than four per-kind layouts, is a
+ * `null`. Rendering that as one table with blanks in it, rather than five per-kind layouts, is a
  * deliberate trade: an investor enquiry has no phone number, and a blank cell under a heading is
  * easier to read correctly than a table that changes shape under you. The triage state is
  * franchise-only, but `next` is shared with demo requests: a demo enquiry links to an invite
  * prefilled from it the same way a franchise one does, since inviting the gym is the answer to it.
  */
 
-/** The three kinds `GET /admin/leads/{kind}` serves, plus the backlog that is its own API. */
-type Tab = LeadKind | "franchise";
+/** The three kinds `GET /admin/leads/{kind}` serves, plus the two separate enquiry APIs. */
+type Tab = LeadKind | "franchise" | "office";
 
 const TAB_LABEL: Record<Tab, string> = {
+  office: "Corporate enquiries",
   demo: "Demo requests",
   campaign: "Campaign enquiries",
   investor: "Investor enquiries",
@@ -71,6 +75,7 @@ const TAB_LABEL: Record<Tab, string> = {
 
 /** What the Details column holds for each tab, since it is shared and its meaning is not. */
 const TAB_NOTE: Record<Tab, string> = {
+  office: "Office, coworking and business park enquiries. Add partner opens a prefilled office account for review; it does not start the gym agreement flow or record a completed conversion.",
   demo: "Gym name and location, as typed into the demo form.",
   campaign: "Brand name. This form asks for nothing else, so the other columns are blank by design.",
   investor:
@@ -167,7 +172,7 @@ export default function AdminLeads() {
   const rows = page?.rows ?? [];
   const visible = needle === "" ? rows : rows.filter((lead) => matches(lead, needle));
   const showsTriage = kind === "franchise";
-  const showsAction = kind === "franchise" || kind === "demo";
+  const showsAction = kind === "franchise" || kind === "demo" || kind === "office";
 
   function toggleMessage(id: string) {
     setExpanded((prev) => {
@@ -214,7 +219,7 @@ export default function AdminLeads() {
           server's own whitelist rather than from a copy of it. Before the first response there is
           nothing to draw them from, which is why the local constant exists at all.
         */}
-        {[...(leadKinds ?? KINDS), "franchise" as const].map((value) => (
+        {["office" as const, ...(leadKinds ?? KINDS), "franchise" as const].map((value) => (
           <button
             key={value}
             type="button"
@@ -301,7 +306,7 @@ export default function AdminLeads() {
                 <Th>Details</Th>
                 <Th>Message</Th>
                 <Th align="right">Received</Th>
-                {showsAction && <Th align="right">{showsTriage ? "Where it stands" : "Invite"}</Th>}
+                {showsAction && <Th align="right">{showsTriage ? "Where it stands" : kind === "office" ? "Next step" : "Invite"}</Th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
@@ -461,6 +466,14 @@ export default function AdminLeads() {
 async function fetchTab(
   which: Tab,
 ): Promise<AdminReadResult<{ page: Loaded; kinds: LeadKind[] | null }>> {
+  if (which === "office") {
+    const result = await fetchOfficeEnquiries();
+    if (!result.ok) return result;
+    return {
+      ok: true,
+      data: { page: { rows: result.data.enquiries.map(officeEnquiryToRow), total: result.data.total, capped: false }, kinds: null },
+    };
+  }
   if (which !== "franchise") {
     const result = await fetchLeads(which);
     if (!result.ok) return result;
@@ -501,6 +514,23 @@ function leadToRow(lead: Lead): Row {
     // Campaign and investor enquiries have no gym to invite; a demo request is the one kind this
     // page can act on directly, since inviting the gym it named is the whole answer to it.
     next: lead.kind === "demo" ? { href: inviteHrefForLead(lead), label: "Invite" } : null,
+  };
+}
+
+function officeEnquiryToRow(enquiry: OfficeEnquiryRecord): Row {
+  return {
+    id: enquiry.id,
+    name: enquiry.name,
+    email: enquiry.email,
+    phone: enquiry.phone,
+    createdAt: enquiry.createdAt,
+    organisation: enquiry.organisation,
+    place: enquiry.location,
+    detail: `${WORKPLACE_LABELS[enquiry.workplaceType]} · About ${enquiry.dailyAttendance.toLocaleString("en-IN")} people daily · ${FUNDING_LABELS[enquiry.fundingPreference]}`,
+    message: enquiry.message,
+    reference: enquiry.reference,
+    status: null,
+    next: { href: partnerHrefForOfficeEnquiry(enquiry), label: "Add partner" },
   };
 }
 

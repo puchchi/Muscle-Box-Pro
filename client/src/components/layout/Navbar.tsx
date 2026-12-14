@@ -3,9 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { CupSoda, FileText, LayoutDashboard, LogOut, Menu, type LucideIcon } from "lucide-react";
+import { Building2, ChevronDown, CupSoda, Dumbbell, FileText, LayoutDashboard, LogOut, Menu, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -95,7 +95,7 @@ function PartnerButton({ role, type, account, onSignOut }: { role: PartnerRole; 
       <DropdownMenuTrigger asChild>
         <Button
           variant="default"
-          className="h-10 bg-primary-fill font-bold text-primary-foreground shadow-sm hover:bg-primary-fill/90 data-[state=open]:bg-primary-fill/90 cursor-pointer pointer-coarse:h-11"
+          className="h-11 bg-primary-fill font-bold text-primary-foreground shadow-sm hover:bg-primary-fill/90 data-[state=open]:bg-primary-fill/90 cursor-pointer"
           data-testid="button-account-menu"
         >
           {NAV_LABEL(role, type)}
@@ -147,25 +147,28 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [partner, account, signOut, partnerType] = usePartner();
 
-  /**
-   * Six labels plus the login button overflow a 768px bar, which is why the desktop strip
-   * below is `lg:` and tablets get the sheet. Adding a seventh needs the same arithmetic done
-   * again, not just another array entry.
-   */
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Gym Demo", path: "/gym-demo" },
-    { name: "Partnership", path: "/gym-partnership" },
+    { name: "Partnership", items: [
+      { name: "Corporate & offices", path: "/office-partnership", description: "Workplaces and shared spaces", icon: Building2 },
+      { name: "Gyms & fitness centres", path: "/gym-partnership", description: "Gym owners and operators", icon: Dumbbell },
+    ] },
+    { name: "Request a demo", items: [
+      { name: "Corporate & offices", path: "/office-demo", description: "Explore a workplace programme", icon: Building2 },
+      { name: "Gyms & fitness centres", path: "/gym-demo", description: "Find the fit for your gym", icon: Dumbbell },
+    ] },
     { name: "Franchise", path: "/franchise" },
     { name: "Specs", path: "/specs" },
     { name: "Advertise", path: "/advertise" },
   ];
+  const navClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm font-medium uppercase outline-none transition-colors hover:text-primary-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring xl:px-2.5 ${active ? "text-primary-ink" : "text-muted-foreground"}`;
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-white border-b border-gray-200">
+    <nav aria-label="Main navigation" className="fixed top-0 w-full z-50 bg-background border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <span className="flex items-center gap-2 group cursor-pointer">
               <Image
                 src="/assets/logo.png"
@@ -179,16 +182,35 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <Link key={link.path} href={link.path}>
-                <span
-                  className={`text-sm font-medium tracking-wide transition-colors hover:text-primary cursor-pointer ${
-                    location === link.path ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  {link.name.toUpperCase()}
-                </span>
+          <div className="hidden items-center lg:flex xl:gap-1">
+            {navLinks.map((link) => link.items ? (
+              <DropdownMenu key={link.name}>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className={`${navClass(link.items.some((item) => location === item.path))} group cursor-pointer data-[state=open]:bg-muted`}>
+                    {link.name.toUpperCase()} <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" sideOffset={10} className="w-80 rounded-2xl border-border bg-card p-2 text-foreground shadow-lg">
+                  {link.items.map((item) => {
+                    const active = location === item.path;
+                    const Icon = item.icon;
+                    return (
+                      <DropdownMenuItem key={item.path} asChild className={`min-h-20 cursor-pointer gap-3 rounded-xl px-3 py-3 text-foreground focus:bg-secondary focus:text-foreground ${active ? "bg-muted" : ""}`}>
+                        <Link href={item.path} aria-current={active ? "page" : undefined}>
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10"><Icon className="h-5 w-5 text-primary" aria-hidden="true" /></span>
+                          <span className="min-w-0 flex-1">
+                            <span className={`block text-sm font-semibold ${active ? "text-primary-ink" : "text-foreground"}`}>{item.name}</span>
+                            <span className="mt-1 block text-sm leading-snug text-muted-foreground">{item.description}</span>
+                          </span>
+                        </Link>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link key={link.path} href={link.path} aria-current={location === link.path ? "page" : undefined} className={navClass(location === link.path)}>
+                {link.name.toUpperCase()}
               </Link>
             ))}
             {partner ? (
@@ -197,7 +219,7 @@ export default function Navbar() {
               <Button
                 asChild
                 variant="default"
-                className="bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 font-bold cursor-pointer"
+                className="h-11 bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 font-bold cursor-pointer"
                 data-testid="button-login"
               >
                 <Link href="/login">
@@ -211,25 +233,29 @@ export default function Navbar() {
           <div className="lg:hidden">
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open menu" className="text-gray-700 pointer-coarse:h-11 pointer-coarse:w-11">
-                  <Menu className="h-6 w-6" />
+                <Button variant="ghost" size="icon" aria-label="Open menu" className="h-11 w-11 text-foreground">
+                  <Menu className="h-6 w-6" aria-hidden="true" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="bg-white border-l border-gray-200 w-[300px]">
+              <SheetContent side="right" aria-label="Site menu" className="bg-background border-l border-border w-[300px] overflow-y-auto">
+                <SheetTitle className="sr-only">Site menu</SheetTitle>
+                <SheetDescription className="sr-only">Choose a partnership, request a demo or open your account.</SheetDescription>
                 <div className="flex flex-col gap-1 mt-10">
-                  {navLinks.map((link) => (
-                    <Link key={link.path} href={link.path}>
-                      <span
-                        className={`text-lg font-display tracking-wider transition-colors hover:text-primary cursor-pointer block py-2.5 ${
-                          location === link.path ? "text-primary" : "text-muted-foreground"
-                        }`}
-                        onClick={() => setIsOpen(false)}
-                      >
-                        {link.name.toUpperCase()}
-                      </span>
+                  {navLinks.map((link) => link.items ? (
+                    <div key={link.name} className="border-y border-border py-3">
+                      <p className="mb-1 text-sm font-semibold text-muted-foreground">{link.name}</p>
+                      {link.items.map((item) => (
+                        <Link key={item.path} href={item.path} onClick={() => setIsOpen(false)} aria-current={location === item.path ? "page" : undefined} className={`flex min-h-12 items-center rounded-lg px-2 text-base font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${location === item.path ? "text-primary-ink" : "text-foreground"}`}>
+                          {item.name}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <Link key={link.path} href={link.path} onClick={() => setIsOpen(false)} aria-current={location === link.path ? "page" : undefined} className={`${navClass(location === link.path)} text-base`}>
+                      {link.name.toUpperCase()}
                     </Link>
                   ))}
-                  <div className="mt-4 flex flex-col gap-1 border-t border-gray-200 pt-6">
+                  <div className="mt-4 flex flex-col gap-1 border-t border-border pt-6">
                     {partner && (
                       <p className="mb-2 text-sm text-muted-foreground" data-testid="mobile-account">
                         <span className="font-semibold uppercase tracking-wide">{ROLE_NAME(partner, partnerType)}</span>
