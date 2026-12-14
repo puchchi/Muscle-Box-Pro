@@ -291,7 +291,7 @@ export default function Franchise() {
       <Navbar />
       {/* Spacer for the fixed navbar, so the sticky jump nav below can pin at top-16. */}
       <div className="h-16 flex-shrink-0" aria-hidden="true" />
-      <SectionNav sections={sections} />
+      <SectionNav sections={sections} width="wide" />
 
       <main id="main" className="flex-1">
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
@@ -306,7 +306,7 @@ export default function Franchise() {
             }}
           />
 
-          <div className="max-w-5xl mx-auto relative z-10">
+          <div className="max-w-7xl mx-auto relative z-10">
             {/*
               Outside `.hero-rise` on purpose. The animation translates its subtree, and a
               breadcrumb that slides is the one element on the page a reader may be
@@ -519,7 +519,7 @@ export default function Franchise() {
           thing on the page to read.
         */}
         <div className="bg-muted/60 border-b border-border px-4 sm:px-6 lg:px-8 py-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-7xl mx-auto">
             <p className="max-w-4xl text-muted-foreground text-sm leading-relaxed flex items-start gap-2">
               <ShieldCheck
                 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5"
@@ -548,7 +548,7 @@ export default function Franchise() {
         </div>
 
         {/* ── The two franchises ───────────────────────────────────────────── */}
-        <Section id="tiers">
+        <Section id="tiers" width="wide">
           <SectionHeading
             eyebrow="The franchises"
             title="Two ways in"
@@ -679,7 +679,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── The money ────────────────────────────────────────────────────── */}
-        <Section id="economics" tone="dark">
+        <Section id="economics" tone="dark" width="wide">
           {/*
             The one qualifier the bars below cannot carry, and the thing a reader needs
             before reading "100%". Not a summary of the figure: its groups, row labels and
@@ -943,7 +943,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── Who does what ────────────────────────────────────────────────── */}
-        <Section id="network">
+        <Section id="network" width="wide">
           <SectionHeading
             eyebrow="Who does what"
             title="We supply. You operate."
@@ -1050,7 +1050,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── Machines ─────────────────────────────────────────────────────── */}
-        <Section id="ownership" tone="tinted">
+        <Section id="ownership" tone="tinted" width="wide">
           <SectionHeading
             eyebrow="Machines"
             title="The machines stay ours"
@@ -1177,7 +1177,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── Territory & growth ───────────────────────────────────────────── */}
-        <Section id="growth">
+        <Section id="growth" width="wide">
           <SectionHeading
             eyebrow="Territory & growth"
             title="Keep your territory by building it"
@@ -1291,7 +1291,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── How it works ─────────────────────────────────────────────────── */}
-        <Section id="journey" tone="tinted">
+        <Section id="journey" tone="tinted" width="wide">
           <SectionHeading
             eyebrow="How it works"
             title="From application to payouts"
@@ -1380,7 +1380,7 @@ export default function Franchise() {
         />
 
         {/* ── FAQ ──────────────────────────────────────────────────────────── */}
-        <Section id="faq">
+        <Section id="faq" width="wide">
           {/*
             A heading rail beside the questions rather than above them, so the answers
             keep a readable measure without leaving a quarter of the column empty. The
@@ -1671,7 +1671,7 @@ function ApplicationSection({
     // consecutive light sections cannot alternate on two light tones, and of the two ways
     // out this is the one that also puts weight where conviction turns into an enquiry.
     // The white card floating on gray-950 is the same device the worked example uses.
-    <Section id="apply" tone="dark" ref={ref}>
+    <Section id="apply" tone="dark" width="wide" ref={ref}>
       <div className="bg-card rounded-2xl shadow-2xl overflow-hidden grid lg:grid-cols-[22rem_1fr]">
         {/*
           Left rail: what happens next. Light, since the section behind it is now the dark

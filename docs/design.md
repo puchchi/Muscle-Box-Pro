@@ -135,6 +135,8 @@ and dark sections so a long page reads in parts.
 
 - Navbar and footer are `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`. Showroom sections match.
   Reference sections use `max-w-5xl` through `<Section>`.
+  Franchise is the exception: it passes `width="wide"` to `<Section>` and `<SectionNav>`
+  (`max-w-7xl`) so its content spans the same column as the header.
 - Section padding: showroom `py-20`–`py-24`, reference `py-16 sm:py-20 lg:py-24` (`<Section>`).
 - Heading block to content: `mt-9`–`mt-10` on reference pages, `mb-14`–`mb-16` on showroom.
 - Card grids: `gap-4` to `gap-5`; two-column splits `gap-10` to `gap-16`.
