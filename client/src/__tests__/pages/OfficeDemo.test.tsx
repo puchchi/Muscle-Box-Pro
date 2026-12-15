@@ -104,6 +104,22 @@ describe("OfficeDemo", () => {
     expect(screen.queryByRole("link", { name: "Tell us about your workplace" })).not.toBeInTheDocument();
   });
 
+  it("replaces the form with a single confirmation page, with its own heading and next steps", async () => {
+    submit.mockResolvedValue({ ok: true, data: { reference: officeEnquiryRecord.reference, emailed: true } });
+    render(<OfficeDemo />);
+    fillForm();
+    send();
+    await screen.findByRole("status");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your request is received");
+    expect(screen.queryByLabelText("Contact name")).not.toBeInTheDocument();
+    expect(screen.queryByText("Meet the machine")).not.toBeInTheDocument();
+    expect(screen.getByText("Your reference")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What happens next" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to office partnerships" })).toHaveAttribute("href", "/office-partnership");
+    expect(screen.getByRole("link", { name: "Machine specifications" })).toHaveAttribute("href", "/specs");
+  });
+
   it("shows a storage or backend error and keeps the entered details", async () => {
     submit.mockResolvedValue({ ok: false, error: { code: "network", message: "The service is temporarily unavailable." } });
     render(<OfficeDemo />);

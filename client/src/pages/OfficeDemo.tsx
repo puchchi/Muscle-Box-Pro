@@ -22,6 +22,16 @@ import {
   officeEnquirySchema, type FundingPreference, type OfficeEnquiryInput, type OfficeEnquiryReceipt,
 } from "@shared/validation/officeEnquiry";
 
+const NEXT_STEPS = [
+  "Share your location and typical daily attendance.",
+  "Explore the machine, menu and proposed funding.",
+  "Review a tailored proposal before agreeing a setup.",
+];
+const RECEIPT_STEPS = [
+  "We review your workplace details.",
+  "We talk through the machine, menu and funding with you.",
+  "You review a tailored proposal before agreeing anything.",
+];
 const inputClass = "h-12 rounded-xl border border-border bg-background text-base";
 const fields = [
   { name: "name", label: "Contact name", autoComplete: "name", type: "text", maxLength: 120 },
@@ -82,6 +92,50 @@ export default function OfficeDemo() {
       <SkipLink />
       <Navbar />
       <main id="main" className="flex-1 pt-16">
+        {receipt ? (
+          <section className="relative overflow-hidden border-b border-border bg-muted/40 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+            <div className="pointer-events-none absolute left-1/2 top-24 h-[360px] w-[560px] -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/10 to-primary/10 blur-[90px]" aria-hidden="true" />
+            <div className="relative mx-auto max-w-3xl">
+              <OfficeBreadcrumb demo />
+              <div ref={feedback} role="status" tabIndex={-1} className="mt-4 rounded-3xl border border-border bg-card p-6 text-center shadow-md outline-none sm:p-10">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <CheckCircle2 className="h-8 w-8 text-primary" aria-hidden="true" />
+                </span>
+                <h1 className="mt-6 font-display text-[clamp(1.75rem,4vw,2.5rem)] font-black uppercase leading-none text-balance">
+                  Your request is{" "}
+                  <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">received</span>
+                </h1>
+                <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">Our team will contact you to discuss your workplace and the next steps.</p>
+                <div className="mx-auto mt-7 max-w-sm rounded-2xl border border-border bg-muted/50 px-5 py-4">
+                  <p className="text-sm text-muted-foreground">Your reference</p>
+                  <p className="mt-1 break-all font-display text-xl font-black tracking-wide tabular-nums">{receipt.reference}</p>
+                </div>
+                {receipt.emailed === true && <p className="mt-4 text-sm text-muted-foreground">We have also sent an acknowledgement to your email.</p>}
+                {receipt.emailed === false && <p className="mx-auto mt-4 max-w-md text-sm text-muted-foreground">Your request is saved, but we could not send the acknowledgement email. Keep your reference; there is no need to submit again.</p>}
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                  <Button asChild className="min-h-12 cursor-pointer rounded-full border-0 bg-primary-fill px-7 font-bold text-white hover:bg-primary-fill/90">
+                    <Link href="/office-partnership">Back to office partnerships</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="min-h-12 cursor-pointer rounded-full px-6 font-semibold">
+                    <Link href="/specs">Machine specifications</Link>
+                  </Button>
+                </div>
+              </div>
+              <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8">
+                <h2 className="text-lg font-semibold">What happens next</h2>
+                <ol className="mt-5 grid gap-5 sm:grid-cols-3">
+                  {RECEIPT_STEPS.map((step, index) => (
+                    <li key={step} className="flex items-start gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-ink" aria-hidden="true">{index + 1}</span>
+                      <span className="text-[15px] leading-snug text-muted-foreground">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">{OFFICE_PARTNERSHIP.proposalNote}</p>
+              </div>
+            </div>
+          </section>
+        ) : (
         <section className="border-b border-border bg-muted/40 px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <OfficeBreadcrumb demo />
@@ -101,19 +155,7 @@ export default function OfficeDemo() {
                 </p>
               </header>
             <div id="office-demo-form" className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:p-10">
-              {receipt ? (
-                <div ref={feedback} role="status" tabIndex={-1} className="py-6 outline-none">
-                  <CheckCircle2 className="mb-6 h-12 w-12 text-primary" aria-hidden="true" />
-                  <h2 className="font-display text-3xl font-black uppercase leading-none">Your request is received</h2>
-                  <p className="mt-4 text-base leading-relaxed text-muted-foreground">Our team will contact you to discuss your workplace and the next steps.</p>
-                  <p className="mt-4 break-all text-base font-semibold">Your reference: {receipt.reference}</p>
-                  {receipt.emailed === true && <p className="mt-3 text-sm text-muted-foreground">We have also sent an acknowledgement to your email.</p>}
-                  {receipt.emailed === false && <p className="mt-3 text-sm text-muted-foreground">Your request is saved, but we could not send the acknowledgement email. Keep your reference; there is no need to submit again.</p>}
-                  <Button asChild variant="outline" className="mt-7 min-h-12 cursor-pointer rounded-full px-6 font-semibold">
-                    <Link href="/office-partnership">Back to office partnerships</Link>
-                  </Button>
-                </div>
-              ) : (
+              {!receipt && (
                 <>
                   <h2 className="font-display text-2xl font-black uppercase leading-tight sm:text-3xl">Tell us about your workplace</h2>
                   <p className="mb-8 mt-3 text-sm leading-relaxed text-muted-foreground">It takes about two minutes. All fields are required unless marked optional.</p>
@@ -261,11 +303,7 @@ export default function OfficeDemo() {
               <div className="px-1">
                 <h2 className="text-xl font-bold">What happens next</h2>
                 <ol className="mt-5 space-y-5 text-base leading-relaxed text-muted-foreground">
-                  {[
-                    "Share your location and typical daily attendance.",
-                    "Explore the machine, menu and proposed funding.",
-                    "Review a tailored proposal before agreeing a setup.",
-                  ].map((step, index) => (
+                  {NEXT_STEPS.map((step, index) => (
                     <li key={step} className="flex items-start gap-3">
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary-ink" aria-hidden="true">{index + 1}</span>
                       <span>{step}</span>
@@ -279,6 +317,7 @@ export default function OfficeDemo() {
             </div>
           </div>
         </section>
+        )}
       </main>
       <Footer />
     </div>
