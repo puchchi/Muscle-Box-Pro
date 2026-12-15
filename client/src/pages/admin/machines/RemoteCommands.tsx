@@ -9,7 +9,7 @@ import { Card, Pill } from "../AdminUi";
 import { TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
 import { useCan } from "./viewer";
-import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, takesLogDate, type CommandSpec } from "./remoteRules";
+import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, sendRefusal, takesLogDate, type CommandSpec } from "./remoteRules";
 
 const problemWithFields = <T,>(result: MachineCall<T>): Problem | null =>
   result.ok
@@ -80,7 +80,8 @@ export function RemoteCommands({ sn }: { sn: string }) {
         return;
       }
     }
-    setProblem(problemWithFields(result));
+    const refusal = sendRefusal(spec.label, result.error.fieldErrors);
+    setProblem(refusal ? { message: refusal, issues: result.issues } : problemWithFields(result));
     setSending(false);
   }
 

@@ -210,7 +210,23 @@ describe("Commands", () => {
     api.sendCommand.mockResolvedValue(fail("validation", "Check the command.", { name: "This machine's app does not have that command." }));
     render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
     await user().click(screen.getByTestId("button-command-syncNow"));
-    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("This machine's app does not have that command.");
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("Sync now: this machine's app does not have this command.");
+  });
+
+  it("explains an unknown command in words when the machine has not reported a catalog", async () => {
+    api.sendCommand.mockResolvedValue(fail("validation", "Check the command.", { name: "Unknown command" }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-uploadSettings"));
+    const panel = await screen.findByTestId("remote-command-error");
+    expect(panel).toHaveTextContent("Fetch settings: the server doesn't know this command for this machine yet");
+    expect(panel).toHaveTextContent("Update the app on the machine");
+  });
+
+  it("names the command when the role may not send it", async () => {
+    api.sendCommand.mockResolvedValue(fail("forbidden", "Forbidden", { name: "You can't send this command." }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("Sync now: You can't send this command.");
   });
 });
 

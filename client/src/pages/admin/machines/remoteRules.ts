@@ -125,6 +125,16 @@ export function commandLabel(command: Pick<RemoteCommand, "name" | "args">): str
   return label;
 }
 
+export function sendRefusal(label: string, fieldErrors: Record<string, string> | undefined): string | null {
+  const name = fieldErrors?.name;
+  if (!name) return null;
+  if (name === "Unknown command") {
+    return `${label}: the server doesn't know this command for this machine yet. Its app has to report that it has it first. Update the app on the machine, then try again.`;
+  }
+  if (name.includes("does not have that command")) return `${label}: this machine's app does not have this command.`;
+  return `${label}: ${name}`;
+}
+
 const REFUSALS: Record<string, string> = {
   busy: "it is making a drink",
   inUse: "a customer is using the screen",
