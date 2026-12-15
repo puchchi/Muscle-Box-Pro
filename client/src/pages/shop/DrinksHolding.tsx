@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { ShopHeader } from "./ShopHolding";
 import { DRINKS_COPY, DRINKS_LIVE_COPY } from "./shopCopy";
 import {
@@ -113,7 +113,6 @@ export function DrinksHolding({ sn, live = false }: { sn: string | null; live?: 
               className="inline-flex h-14 cursor-pointer items-center gap-2 rounded-full bg-white px-10 text-base font-semibold text-gray-900 shadow-xl transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-fill"
             >
               {copy.joinCta}
-              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </section>

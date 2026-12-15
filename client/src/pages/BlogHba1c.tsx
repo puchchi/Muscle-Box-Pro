@@ -23,7 +23,6 @@ import {
   Activity,
   ShieldAlert,
   Lightbulb,
-  ArrowRight,
   FlaskConical,
   Heart,
   ChevronDown,
@@ -679,13 +678,12 @@ export default function BlogHba1c() {
                 href="/blog/protein-for-diabetes"
                 className="inline-flex items-center gap-2 bg-primary text-white font-bold py-3 px-8 rounded-xl hover:bg-primary/90 transition-colors duration-200 text-sm cursor-pointer shadow-lg shadow-primary/25"
               >
-                Read the Article <ArrowRight className="w-4 h-4" />
+                Read the Article
               </Link>
             </div>
           </div>
 
           <PreferredSourceButton className="mt-8" />
-
         </article>
       </main>
 

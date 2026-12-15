@@ -85,7 +85,7 @@ export default function Hero() {
                   variant="outline"
                   className="h-14 px-8 rounded-full font-semibold text-gray-800 border-gray-300 hover:bg-gray-100 cursor-pointer text-base"
                 >
-                  Explore menu →
+                  Explore menu
                 </Button>
               </Link>
             </div>
@@ -157,7 +157,6 @@ export default function Hero() {
               </div>
             </m.div>
           </m.div>
-
         </div>
       </div>
     </section>

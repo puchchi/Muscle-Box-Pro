@@ -4,7 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/home/Hero";
 import Features from "@/components/home/Features";
 import ShakeVariants from "@/components/home/ShakeVariants";
-import { Monitor, TrendingUp, Users, Wrench, Heart, Percent, ArrowRight, Play, Wifi, Smartphone, ShieldCheck, RefreshCcw } from "lucide-react";
+import { Monitor, TrendingUp, Users, Wrench, Heart, Percent, Play, Wifi, Smartphone, ShieldCheck, RefreshCcw } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -360,13 +360,12 @@ export default function Home() {
                   size="lg"
                   className="h-14 px-10 rounded-full font-semibold text-white bg-white/15 border border-white/30 hover:bg-white/25 cursor-pointer text-base"
                 >
-                  View machine specs <ArrowRight className="ml-2 w-4 h-4" />
+                  View machine specs
                 </Button>
               </Link>
             </div>
           </motion.div>
         </section>
-
       </main>
       <Footer />
     </div>

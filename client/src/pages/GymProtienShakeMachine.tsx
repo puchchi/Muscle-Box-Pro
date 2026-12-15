@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Zap, Activity, Droplets, ArrowRight } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Zap, Activity, Droplets } from "lucide-react";
 
 const features = [
   {
@@ -89,7 +89,7 @@ export default function GymProteinShakeMachine() {
                     size="lg"
                     className="h-12 px-7 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer shadow-lg shadow-primary/25"
                   >
-                    Request Machine Demo <ArrowRight className="ml-2 w-4 h-4" />
+                    Request Machine Demo
                   </Button>
                 </Link>
                 <Link href="/specs">
@@ -119,7 +119,6 @@ export default function GymProteinShakeMachine() {
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-950/60 via-transparent to-transparent" />
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -281,12 +280,11 @@ export default function GymProteinShakeMachine() {
                 size="lg"
                 className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg"
               >
-                Get Machine Pricing <ArrowRight className="ml-2 w-4 h-4" />
+                Get Machine Pricing
               </Button>
             </Link>
           </motion.div>
         </section>
-
       </main>
 
       <Footer />

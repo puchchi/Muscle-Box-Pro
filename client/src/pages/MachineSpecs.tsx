@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import {
   Cpu, Wifi, Droplets, Layers, Maximize, Thermometer,
-  ShieldCheck, CreditCard, QrCode, Smartphone, ArrowRight
+  ShieldCheck, CreditCard, QrCode, Smartphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default function MachineSpecs() {
                 variant="outline"
                 className="h-11 px-7 rounded-full font-semibold border-gray-300 text-gray-700 hover:bg-gray-100 cursor-pointer"
               >
-                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo
               </Button>
             </Link>
           </div>
@@ -332,7 +332,7 @@ export default function MachineSpecs() {
                 size="lg"
                 className="h-14 px-10 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
               >
-                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo
               </Button>
             </Link>
             <p className="text-muted-foreground text-sm mt-6">
@@ -344,7 +344,6 @@ export default function MachineSpecs() {
             </p>
           </div>
         </section>
-
       </main>
       <Footer />
     </div>

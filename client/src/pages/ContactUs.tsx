@@ -3,7 +3,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/footer/index";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, MapPin, ArrowRight, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { Mail, MapPin, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -120,7 +120,7 @@ export default function ContactUs() {
                   href="/gym-demo"
                   className="inline-flex items-center gap-1.5 text-primary text-xs font-bold hover:underline"
                 >
-                  Request a demo <ArrowRight className="w-3.5 h-3.5" />
+                  Request a demo
                 </a>
               </div>
             </motion.div>
@@ -183,7 +183,7 @@ export default function ContactUs() {
                         href="/"
                         className="flex-1 h-11 rounded-xl bg-gradient-to-r from-accent to-primary text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer shadow-md shadow-primary/20"
                       >
-                        Back to Home <ArrowRight className="w-4 h-4" />
+                        Back to Home
                       </a>
                     </div>
                   </motion.div>
@@ -249,14 +249,12 @@ export default function ContactUs() {
                         className="w-full h-12 bg-primary text-white font-bold hover:bg-primary/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20"
                       >
                         {isSubmitting ? "Sending..." : "Send Message"}
-                        {!isSubmitting && <ArrowRight className="ml-2 w-4 h-4" />}
                       </Button>
                     </form>
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
-
           </div>
         </div>
       </main>

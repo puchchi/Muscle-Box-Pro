@@ -251,7 +251,6 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
                     </span>
                   </div>
                 )}
-
               </div>
 
               {/* Card info */}
@@ -300,7 +299,7 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
               variant="outline"
               className="h-13 px-8 rounded-full font-semibold border-gray-300 text-gray-800 hover:bg-gray-100 hover:border-gray-400 transition-colors cursor-pointer text-base"
             >
-              <Link href="/menu">View all 12 blends →</Link>
+              <Link href="/menu">View all 12 blends</Link>
             </Button>
           </div>
         )}

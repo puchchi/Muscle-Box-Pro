@@ -394,7 +394,6 @@ export default function Franchise() {
                   >
                     <a href="#apply" data-testid="button-hero-apply">
                       Apply for a franchise
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   </Button>
                   <Button
@@ -465,7 +464,6 @@ export default function Franchise() {
                     className="flex items-center justify-center gap-1.5 text-primary text-sm font-bold mt-4 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:underline"
                   >
                     Compare both tiers in full
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -646,7 +644,6 @@ export default function Franchise() {
                     className="min-h-12 w-full rounded-full font-bold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer transition-colors"
                   >
                     Apply for the {tier.shortName}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -934,7 +931,6 @@ export default function Franchise() {
             >
               <a href="#apply">
                 Apply for a franchise
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </Button>
           </div>
@@ -1785,7 +1781,6 @@ function ApplicationSection({
                 >
                   <a href="#faq">
                     Read the FAQ
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </Button>
               </div>
@@ -2027,7 +2022,6 @@ function ApplicationSection({
                   className="w-full min-h-12 rounded-full font-bold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer transition-colors"
                 >
                   {isSubmitting ? "Sending…" : "Submit application"}
-                  {!isSubmitting && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
                 </Button>
 
                 <p className="text-muted-foreground text-sm leading-relaxed">

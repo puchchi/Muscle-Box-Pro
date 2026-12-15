@@ -3,7 +3,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/footer/index";
 import { motion } from "framer-motion";
-import { Target, Users, Zap, Shield, ArrowRight, Award, Download } from "lucide-react";
+import { Target, Users, Zap, Shield, Award, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { INVESTOR_MARKET_STATS } from "@shared/investor/market";
@@ -163,7 +163,6 @@ export default function AboutUs() {
                 experience for every gym member.
               </p>
             </motion.div>
-
           </div>
         </section>
 
@@ -237,7 +236,7 @@ export default function AboutUs() {
                   size="lg"
                   className="h-12 px-8 rounded-full font-bold bg-gradient-to-r from-accent to-primary text-white hover:opacity-90 border-0 cursor-pointer shadow-lg shadow-primary/25 transition-opacity"
                 >
-                  Request the pitch deck <ArrowRight className="ml-2 w-4 h-4" />
+                  Request the pitch deck
                 </Button>
               </Link>
             </motion.div>
@@ -264,7 +263,6 @@ export default function AboutUs() {
                 </div>
               ))}
             </motion.dl>
-
           </div>
         </section>
 
@@ -291,7 +289,7 @@ export default function AboutUs() {
                 size="lg"
                 className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg"
               >
-                Request a demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request a demo
               </Button>
             </Link>
             <p className="text-white/70 text-xs leading-relaxed mt-6">
@@ -306,7 +304,6 @@ export default function AboutUs() {
             </p>
           </motion.div>
         </section>
-
       </main>
 
       <Footer />

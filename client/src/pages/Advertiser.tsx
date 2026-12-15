@@ -5,7 +5,7 @@ import Footer from "@/components/footer/index";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Monitor, Users, TrendingUp, BarChart2, Zap, Target, ArrowRight, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { Monitor, Users, TrendingUp, BarChart2, Zap, Target, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { MACHINE_SPEC } from "@shared/machine/spec";
@@ -114,7 +114,7 @@ export default function Advertiser() {
                 size="lg"
                 className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg"
               >
-                Start a Campaign <ArrowRight className="ml-2 w-4 h-4" />
+                Start a Campaign
               </Button>
             </a>
           </div>
@@ -240,7 +240,7 @@ export default function Advertiser() {
                           href="/"
                           className="flex-1 h-11 rounded-xl bg-gradient-to-r from-accent to-primary text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer shadow-md shadow-primary/20"
                         >
-                          Back to Home <ArrowRight className="w-4 h-4" />
+                          Back to Home
                         </a>
                       </div>
                     </motion.div>
@@ -340,7 +340,6 @@ export default function Advertiser() {
                           disabled={isSubmitting}
                         >
                           {isSubmitting ? "Submitting..." : "Contact for Pricing"}
-                          {!isSubmitting && <ArrowRight className="ml-2 w-4 h-4" />}
                         </Button>
                       </div>
                     </motion.div>
@@ -368,7 +367,6 @@ export default function Advertiser() {
                   </p>
                 </div>
               </div>
-
             </div>
           </div>
         </div>

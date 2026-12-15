@@ -42,7 +42,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  ArrowRight,
   BadgeIndianRupee,
   CalendarClock,
   CheckCircle2,
@@ -331,7 +330,6 @@ export default function GymPartnership() {
                   >
                     <Link href="/gym-demo" data-testid="button-hero-demo">
                       Request a demo
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                   </Button>
                   <Button
@@ -774,7 +772,6 @@ export default function GymPartnership() {
             >
               <Link href="/gym-demo" data-testid="button-midpage-demo">
                 Get an estimate
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>
@@ -923,10 +920,6 @@ export default function GymPartnership() {
                 <h3 className="font-bold text-[15px] mb-1.5 flex items-center gap-1.5">
                   {firstMove.title}
                   {/* Transform only, so the nudge cannot reflow the title beside it. */}
-                  <ArrowRight
-                    className="w-3.5 h-3.5 text-primary flex-shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
                 </h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{firstMove.body}</p>
               </Link>
@@ -1055,7 +1048,6 @@ export default function GymPartnership() {
               >
                 <Link href="/gym-demo" data-testid="button-request-demo">
                   Request a demo
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button

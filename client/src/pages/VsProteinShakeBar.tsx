@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  ArrowRight,
   Clock,
   Users,
   DollarSign,
@@ -192,7 +191,7 @@ export default function VsProteinShakeBar() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/gym-demo">
                 <Button size="lg" className="h-12 px-7 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0 shadow-lg shadow-primary/25">
-                  Request Free Machine Demo <ArrowRight className="ml-2 w-4 h-4" />
+                  Request Free Machine Demo
                 </Button>
               </Link>
               <Link href="/specs">
@@ -391,7 +390,6 @@ export default function VsProteinShakeBar() {
                 <Link href="/protein-shake-vending-machine" className="text-primary hover:underline font-medium">how MuscleBoxPro protein shake vending machines work</Link>.
               </p>
             </motion.div>
-
           </div>
         </section>
 
@@ -503,12 +501,11 @@ export default function VsProteinShakeBar() {
             </p>
             <Link href="/gym-demo">
               <Button size="lg" className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 shadow-lg">
-                Get Your Free Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Get Your Free Demo
               </Button>
             </Link>
           </motion.div>
         </section>
-
       </main>
       <Footer />
     </div>
