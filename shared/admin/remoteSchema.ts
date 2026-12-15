@@ -34,10 +34,10 @@ export const enrolSchema = z.object({
 
 export const revokeSchema = z.object({ sn: z.string(), retired: z.number().int().min(0) });
 
-export const COMMAND_STATES = ["sent", "running", "done", "failed", "refused", "expired", "cancelled"] as const;
+export const COMMAND_STATES = ["sent", "running", "done", "failed", "refused", "unknown", "expired", "cancelled"] as const;
 export type CommandState = (typeof COMMAND_STATES)[number];
 
-const FINAL_STATES: ReadonlySet<CommandState> = new Set(["done", "failed", "refused", "expired", "cancelled"]);
+const FINAL_STATES: ReadonlySet<CommandState> = new Set(["done", "failed", "refused", "unknown", "expired", "cancelled"]);
 export const isFinalState = (state: CommandState) => FINAL_STATES.has(state);
 
 export const COMMAND_NAMES = [
@@ -53,6 +53,9 @@ export const COMMAND_NAMES = [
   "reloadAll",
   "restartApp",
   "reboot",
+  "uploadSettings",
+  "uploadLogs",
+  "syncNow",
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 

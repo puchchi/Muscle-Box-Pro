@@ -175,6 +175,43 @@ describe("Commands", () => {
     expect(api.cancelCommand).toHaveBeenCalledWith("GS805TEST01", "fedcba9876543210");
     expect(screen.getByTestId("remote-command-state")).toHaveTextContent("Cancelled");
   });
+
+  it.each([
+    ["button-command-uploadSettings", "uploadSettings", undefined],
+    ["button-command-syncNow", "syncNow", undefined],
+    ["button-command-uploadLogs", "uploadLogs", {}],
+  ])("%s sends %s", async (testId, name, args) => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name, args: {}, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId(testId));
+    expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", name, args);
+  });
+
+  it("sends the log date with Fetch logs", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "uploadLogs", args: { date: "2026-12-10" }, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    const u = user();
+    await u.type(screen.getByLabelText(/Log date/), "2026-12-10");
+    await u.click(screen.getByTestId("button-command-uploadLogs"));
+    expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", "uploadLogs", { date: "2026-12-10" });
+  });
+
+  it("ends a command the app does not know as final, and says so", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "syncNow", args: {}, state: "unknown" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-state")).toHaveTextContent("Not supported");
+    expect(screen.getByTestId("remote-command-outcome")).toHaveTextContent("Not supported by this app version.");
+    expect(screen.getByTestId("button-command-syncNow")).toBeEnabled();
+    expect(api.fetchCommand).not.toHaveBeenCalled();
+  });
+
+  it("shows the catalog's name error on the send", async () => {
+    api.sendCommand.mockResolvedValue(fail("validation", "Check the command.", { name: "This machine's app does not have that command." }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("This machine's app does not have that command.");
+  });
 });
 
 describe("Live status", () => {

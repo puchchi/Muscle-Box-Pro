@@ -37,6 +37,9 @@ export const COMMAND_PERMISSION: Record<CommandName, Permission> = {
   reloadAll: "remote.reload.edit",
   restartApp: "remote.restart.edit",
   reboot: "remote.restart.edit",
+  uploadSettings: "remote.uploadLog.edit",
+  uploadLogs: "remote.uploadLog.edit",
+  syncNow: "remote.reload.edit",
 };
 
 export const allowedCommandGroups = (can: (p: Permission) => boolean) =>
@@ -80,6 +83,9 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
     title: "App",
     commands: [
       { name: "uploadLog", label: "Upload log" },
+      { name: "uploadLogs", label: "Fetch logs" },
+      { name: "uploadSettings", label: "Fetch settings" },
+      { name: "syncNow", label: "Sync now" },
       { name: "reloadAll", label: "Re-read everything" },
       {
         name: "restartApp",
@@ -105,13 +111,15 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
 
 const LABELS = new Map(COMMAND_GROUPS.flatMap((g) => g.commands.map((c) => [c.name as string, c.label])));
 
+export const takesLogDate = (name: string) => name === "uploadLog" || name === "uploadLogs";
+
 export function commandLabel(command: Pick<RemoteCommand, "name" | "args">): string {
   const label = LABELS.get(command.name) ?? command.name;
   if (command.name === "clean") {
     const times = typeof command.args.times === "number" ? command.args.times : 1;
     return `${label} ×${times}${command.args.grounds === true ? ", and the grounds" : ""}`;
   }
-  if (command.name === "uploadLog") {
+  if (takesLogDate(command.name)) {
     return typeof command.args.date === "string" && command.args.date ? `${label} for ${command.args.date}` : `${label} for today`;
   }
   return label;
@@ -131,6 +139,7 @@ export const COMMAND_STATE_LABEL: Record<RemoteCommand["state"], { text: string;
   done: { text: "Done", className: "bg-emerald-400/15 text-emerald-200" },
   failed: { text: "Failed", className: "bg-rose-400/15 text-rose-200" },
   refused: { text: "Refused", className: "bg-rose-400/15 text-rose-200" },
+  unknown: { text: "Not supported", className: "bg-secondary text-muted-foreground" },
   expired: { text: "Expired", className: "bg-secondary text-muted-foreground" },
   cancelled: { text: "Cancelled", className: "bg-secondary text-muted-foreground" },
 };
@@ -142,6 +151,7 @@ export function commandOutcome(command: RemoteCommand): string {
     case "running":
       return "Running on the machine.";
     case "done":
+      if (command.name === "uploadLogs") return "Done. The event and order files are under Files, on this machine's page.";
       return command.name === "restartApp" || command.name === "reboot"
         ? "Done. The machine is going down now. It shows MQTT connected again once it is back."
         : "Done.";
@@ -152,6 +162,8 @@ export function commandOutcome(command: RemoteCommand): string {
     case "failed":
       if (command.reason === "publish") return "The machine couldn't be reached. Nothing ran.";
       return command.detail ? `The machine tried, and it failed: ${command.detail}` : "The machine tried, and it failed.";
+    case "unknown":
+      return "Not supported by this app version. Nothing ran.";
     case "expired":
       return "The machine didn't pick it up within a minute. Nothing ran. Send it again if you still need it.";
     case "cancelled":

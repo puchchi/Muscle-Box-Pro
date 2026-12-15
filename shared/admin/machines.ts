@@ -122,7 +122,8 @@ export type OrderFilters = {
   sn?: string;
   goodsName?: string;
   payMethod?: "free" | "redeem" | "qr";
-  status?: "created" | "unknown" | "made" | "failed";
+  status?: "created" | "unknown" | "made" | "failed" | "cancelled";
+  madeAfterRefund?: "true";
   from?: string;
   to?: string;
 } & OwnerFilters;
@@ -203,4 +204,4 @@ export type StatFilters = {
   ad?: string;
 } & OwnerFilters;
 
-export type MachineFileKind = "logs" | "crashes";
+export type MachineFileKind = "logs" | "crashes" | "events" | "orders";

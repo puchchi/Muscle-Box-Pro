@@ -30,7 +30,7 @@ import {
   TextFilter,
   type Problem,
 } from "./machines/MachinesUi";
-import { PAY_METHOD_LABEL, STATUS_LABEL, STATUS_PILL_CLASS, UNKNOWN_HINT } from "./machines/orderLabels";
+import { CANCELLED_HINT, NEEDS_REVIEW_HINT, NEEDS_REVIEW_LABEL, PAY_METHOD_LABEL, STATUS_LABEL, STATUS_PILL_CLASS, UNKNOWN_HINT } from "./machines/orderLabels";
 import { Pill } from "./AdminUi";
 import { saveCsv } from "./machines/csv";
 import { istToday, ORDERS_EXPORT_MAX, ordersCsv } from "./machines/statsRules";
@@ -49,13 +49,14 @@ type Draft = {
   goodsName: string;
   payMethod: string;
   status: string;
+  review: string;
   from: string;
   to: string;
   franchiseId: string;
   partnerId: string;
 };
 
-const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", from: "", to: "", franchiseId: "", partnerId: "" };
+const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", review: "", from: "", to: "", franchiseId: "", partnerId: "" };
 
 function toFilters(d: Draft): OrderFilters {
   return {
@@ -64,6 +65,7 @@ function toFilters(d: Draft): OrderFilters {
     goodsName: d.goodsName.trim() || undefined,
     payMethod: (d.payMethod || undefined) as OrderFilters["payMethod"],
     status: (d.status || undefined) as OrderFilters["status"],
+    madeAfterRefund: d.review === "true" ? "true" : undefined,
     from: d.from || undefined,
     to: d.to || undefined,
     franchiseId: d.franchiseId || undefined,
@@ -174,6 +176,16 @@ function Orders({ session }: { session: MachineViewer }) {
           options={[{ value: "", label: "All" }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))]}
           testId="filter-status"
         />
+        <SelectFilter
+          label="Review"
+          value={draft.review}
+          onChange={set("review")}
+          options={[
+            { value: "", label: "All" },
+            { value: "true", label: NEEDS_REVIEW_LABEL },
+          ]}
+          testId="filter-review"
+        />
         <OwnerSelectFilters
           choices={choices}
           franchiseId={draft.franchiseId}
@@ -228,11 +240,18 @@ function Orders({ session }: { session: MachineViewer }) {
                   {order.redeemCode && <span className="block font-mono text-xs text-muted-foreground">{order.redeemCode}</span>}
                 </Cell>
                 <Cell className="max-w-[16rem]">
-                  <span title={order.status === "unknown" ? UNKNOWN_HINT : undefined}>
+                  <span title={order.status === "unknown" ? UNKNOWN_HINT : order.status === "cancelled" ? CANCELLED_HINT : undefined}>
                     <Pill className={STATUS_PILL_CLASS[order.status]} testId={`status-${order.orderId}`}>
                       {STATUS_LABEL[order.status]}
                     </Pill>
                   </span>
+                  {order.madeAfterRefund && (
+                    <span title={NEEDS_REVIEW_HINT} className="ml-1.5">
+                      <Pill className="bg-amber-400/15 text-amber-200" testId={`review-${order.orderId}`}>
+                        {NEEDS_REVIEW_LABEL}
+                      </Pill>
+                    </span>
+                  )}
                   <StatusDetail order={order} />
                 </Cell>
               </tr>

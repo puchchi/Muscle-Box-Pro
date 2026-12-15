@@ -28,10 +28,13 @@ import {
   STATUS_CLASS,
   STATUS_LABEL,
   UNKNOWN_HINT,
+  CANCELLED_HINT,
+  NEEDS_REVIEW_HINT,
+  NEEDS_REVIEW_LABEL,
 } from "./machines/orderLabels";
 import { FranchiseLink, PartnerLink } from "./machines/ownerBits";
 
-const STEP_LABEL: Record<string, string> = { created: "Created", made: "Made", dispensed: "Dispensed", failed: "Failed" };
+const STEP_LABEL: Record<string, string> = { created: "Created", made: "Made", dispensed: "Dispensed", failed: "Failed", cancelled: "Cancelled" };
 
 export default function AdminMachineOrderDetail({ orderId }: { orderId: string }) {
   const guard = useMachineGuard();
@@ -106,8 +109,18 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                 <dd className={`text-sm font-semibold ${STATUS_CLASS[order.status]}`} data-testid="order-status">
                   {STATUS_LABEL[order.status]}
                   {order.status === "unknown" && <span className="block text-xs font-normal">{UNKNOWN_HINT}</span>}
+                  {order.status === "cancelled" && <span className="block text-xs font-normal">{CANCELLED_HINT}</span>}
                 </dd>
               </div>
+              {order.madeAfterRefund && (
+                <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                  <dt className="text-sm text-muted-foreground">{NEEDS_REVIEW_LABEL}</dt>
+                  <dd className="text-sm text-amber-200" data-testid="order-review">
+                    {NEEDS_REVIEW_HINT}
+                    {order.madeAfterRefundAt && <span className="block text-xs text-muted-foreground">Noticed {formatIstStamp(order.madeAfterRefundAt)}</span>}
+                  </dd>
+                </div>
+              )}
               <Field label="Dispensed" value={order.dispensed ? "Yes" : "No"} />
               <Field label="Failure reason" value={order.failReason} />
               <Field label="Order time" value={formatIstStamp(order.createdAt)} />

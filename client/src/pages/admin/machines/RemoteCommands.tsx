@@ -9,7 +9,7 @@ import { Card, Pill } from "../AdminUi";
 import { TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
 import { useCan } from "./viewer";
-import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, type CommandSpec } from "./remoteRules";
+import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, takesLogDate, type CommandSpec } from "./remoteRules";
 
 const problemWithFields = <T,>(result: MachineCall<T>): Problem | null =>
   result.ok
@@ -55,7 +55,7 @@ export function RemoteCommands({ sn }: { sn: string }) {
 
   function argsFor(spec: CommandSpec): CommandArgs | undefined {
     if (spec.name === "clean") return { times: Number(times), grounds };
-    if (spec.name === "uploadLog") return logDate ? { date: logDate } : {};
+    if (takesLogDate(spec.name)) return logDate ? { date: logDate } : {};
     return undefined;
   }
 
@@ -166,7 +166,7 @@ export function RemoteCommands({ sn }: { sn: string }) {
                   </label>
                 </div>
               )}
-              {group.commands.some((c) => c.name === "uploadLog") && (
+              {group.commands.some((c) => takesLogDate(c.name)) && (
                 <div className="mb-3 max-w-[14rem] text-sm">
                   <label htmlFor="log-date" className="mb-1 block text-muted-foreground">
                     Log date <span className="text-muted-foreground">(empty for today)</span>

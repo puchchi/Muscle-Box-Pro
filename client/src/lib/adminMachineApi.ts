@@ -269,6 +269,9 @@ export const fetchLogFiles = (sn: string, page: number, pageSize: number) =>
 export const fetchCrashFiles = (sn: string, page: number, pageSize: number) =>
   call(crashFilesSchema, "GET", `/machines/${seg(sn)}/files${queryString({ kind: "crashes", page, pageSize })}`);
 
+export const fetchStoredFiles = (sn: string, kind: "events" | "orders", page: number, pageSize: number) =>
+  call(logFilesSchema, "GET", `/machines/${seg(sn)}/files${queryString({ kind, page, pageSize })}`);
+
 export const fetchMachineFile = (sn: string, kind: MachineFileKind, name: string, withText = false) =>
   call(machineFileSchema, "GET", `/machines/${seg(sn)}/files/${kind}/${seg(name)}${queryString({ text: withText ? 1 : undefined })}`);
 
