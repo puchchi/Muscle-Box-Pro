@@ -34,3 +34,6 @@ export const reportedLists = (machine: MachineSync) =>
   });
 
 export const isOffline = (machine: MachineSync) => machine.overall === "offline";
+
+// A session that ended or a feature switched off hides the panel; it is not something to report.
+export const isQuietRefusal = (code: string) => code === "invalid_token" || code === "forbidden";

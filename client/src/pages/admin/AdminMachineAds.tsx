@@ -13,6 +13,8 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import { AdForm, AdPreview, mediaOfAd } from "./machines/AdForm";
+import { AdsLivePanel } from "./machines/AdsLivePanel";
+import { machineOpsConfigured } from "@/lib/adminOpsApi";
 import { whereShown } from "./machines/adRules";
 import { APP_START_NOTE, appStartNotice, formatBytes } from "./machines/mediaBits";
 import {
@@ -115,6 +117,10 @@ function Ads({ session }: { session: MachineViewer }) {
         <div className="mb-4">
           <SuccessPanel testId="ads-notice">{notice}</SuccessPanel>
         </div>
+      )}
+
+      {session.can.has("dataSync.view") && machineOpsConfigured() && (
+        <AdsLivePanel adNames={new Map(rows.map((ad) => [ad.adId, ad.name]))} auto={session.role === "partner"} />
       )}
 
       <FilterBar

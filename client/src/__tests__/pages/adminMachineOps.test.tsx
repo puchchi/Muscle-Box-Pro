@@ -52,6 +52,7 @@ import AdminDeviceSettings from "@/pages/admin/AdminDeviceSettings";
 import { MachineTimelineTab } from "@/pages/admin/machines/MachineTimelineTab";
 import { MachineDeviceSettingsTab } from "@/pages/admin/machines/MachineDeviceSettingsTab";
 import { MachineSyncStrip } from "@/pages/admin/machines/syncBits";
+import { AdsLivePanel } from "@/pages/admin/machines/AdsLivePanel";
 
 const ok = <T,>(data: T) => ({ ok: true, data });
 const fail = (code: string, message: string) => ({ ok: false, error: { code, message }, issues: [] });
@@ -264,5 +265,81 @@ describe("Is it live on the machine", () => {
     await userEvent.type(screen.getByTestId("filter-sync-machine"), "Pune");
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
     await vi.waitFor(() => expect(api.fetchFleetSync).toHaveBeenLastCalledWith("Pune"));
+  });
+});
+
+describe("Partner access to sync status", () => {
+  it.each([
+    ["a session that ended", "invalid_token"],
+    ["the feature switched off", "forbidden"],
+    ["a machine that is not theirs", "not_found"],
+  ])("hides the machine strip without an error for %s", async (_label, code) => {
+    api.fetchMachineSync.mockResolvedValue(fail(code, "No."));
+    render(<MachineSyncStrip sn="SN1" />);
+    await vi.waitFor(() => expect(api.fetchMachineSync).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByTestId("machine-sync")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("sync-error")).not.toBeInTheDocument();
+  });
+
+  it("still reports an error that is not a refusal", async () => {
+    api.fetchMachineSync.mockResolvedValue(fail("network", "We couldn't reach the server."));
+    render(<MachineSyncStrip sn="SN1" />);
+    expect(await screen.findByTestId("sync-error")).toBeInTheDocument();
+  });
+
+  it("refreshes the strip only when asked", async () => {
+    api.fetchMachineSync.mockResolvedValue(ok({ machine: machineSyncSchema.parse({ sn: "SN1", overall: "live", lists: {} }) }));
+    render(<MachineSyncStrip sn="SN1" />);
+    await userEvent.click(await screen.findByTestId("button-sync-refresh"));
+    expect(api.fetchMachineSync).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Ads: are they live on the machines", () => {
+  const listOf = (over: object) => ({ status: "live", currentVersion: "v1", reportedVersion: "v1", loadedAt: at, ...over });
+  const machines = [
+    machineSyncSchema.parse({ sn: "A", machineName: "Pune", online: true, overall: "waiting", lists: { ads: listOf({ status: "waiting", missing: ["ad2"], playing: ["ad1"] }) } }),
+    machineSyncSchema.parse({ sn: "B", machineName: "Noida", online: false, overall: "offline", lists: { ads: listOf({ status: "live", playing: ["ad1"] }) } }),
+  ];
+  const names = new Map([["ad1", "Summer sale"], ["ad2", "Festival"]]);
+
+  it("loads for a partner, maps ad ids to names, and greys out an offline machine", async () => {
+    api.fetchFleetSync.mockResolvedValue(ok(fleetSyncSchema.parse({ items: machines, counts: {} })));
+    render(<AdsLivePanel adNames={names} auto />);
+    expect(await screen.findByTestId("ads-live-state-A")).toHaveTextContent("Waiting");
+    expect(api.fetchFleetSync).toHaveBeenCalledWith("");
+    expect(screen.getByTestId("ads-live-waiting-A")).toHaveTextContent("older version");
+    expect(screen.getByTestId("ads-live-missing-A")).toHaveTextContent("Festival");
+    expect(screen.getByTestId("ads-live-playing-A")).toHaveTextContent("Summer sale");
+    expect(screen.getByTestId("ads-live-A")).toHaveTextContent("Last loaded 2026-12-14");
+    const offline = screen.getByTestId("ads-live-B");
+    expect(offline).toHaveClass("opacity-60");
+    expect(screen.getByTestId("ads-live-state-B")).toHaveTextContent("Offline");
+    expect(screen.queryByTestId("ads-live-playing-B")).not.toBeInTheDocument();
+  });
+
+  it("falls back to the id for an ad not on this page", async () => {
+    api.fetchFleetSync.mockResolvedValue(ok(fleetSyncSchema.parse({ items: [machines[0]], counts: {} })));
+    render(<AdsLivePanel adNames={new Map()} auto />);
+    expect(await screen.findByTestId("ads-live-missing-A")).toHaveTextContent("ad2");
+  });
+
+  it("waits for a click when it is not automatic, and reads again only on Refresh", async () => {
+    api.fetchFleetSync.mockResolvedValue(ok(fleetSyncSchema.parse({ items: machines, counts: {} })));
+    render(<AdsLivePanel adNames={names} auto={false} />);
+    expect(api.fetchFleetSync).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId("button-ads-live-refresh"));
+    await screen.findByTestId("ads-live-A");
+    await userEvent.click(screen.getByTestId("button-ads-live-refresh"));
+    expect(api.fetchFleetSync).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["invalid_token", "forbidden"])("disappears without an error on %s", async (code) => {
+    api.fetchFleetSync.mockResolvedValue(fail(code, "No."));
+    render(<AdsLivePanel adNames={names} auto />);
+    await vi.waitFor(() => expect(api.fetchFleetSync).toHaveBeenCalled());
+    await vi.waitFor(() => expect(screen.queryByTestId("ads-live")).not.toBeInTheDocument());
+    expect(screen.queryByTestId("ads-live-error")).not.toBeInTheDocument();
   });
 });

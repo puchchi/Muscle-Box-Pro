@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchMachineSync } from "@/lib/adminOpsApi";
 import type { MachineSync } from "@shared/admin/opsSchema";
 import { Pill } from "../AdminUi";
 import { formatIstStamp, problemOf, ProblemPanel, type Problem } from "./MachinesUi";
-import { isOffline, reportedLists, SYNC_LIST_LABEL, SYNC_OFFLINE_NOTE, SYNC_STATE_LABEL, syncHint } from "./syncRules";
+import { isOffline, isQuietRefusal, reportedLists, SYNC_LIST_LABEL, SYNC_OFFLINE_NOTE, SYNC_STATE_LABEL, syncHint } from "./syncRules";
 
 export function SyncChips({ machine, testId }: { machine: MachineSync; testId: string }) {
   const offline = isOffline(machine);
@@ -33,19 +33,25 @@ export function SyncChips({ machine, testId }: { machine: MachineSync; testId: s
 export function MachineSyncStrip({ sn }: { sn: string }) {
   const [machine, setMachine] = useState<MachineSync | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    let live = true;
-    fetchMachineSync(sn).then((result) => {
-      if (!live) return;
-      if (result.ok) setMachine(result.data.machine);
-      else setProblem(problemOf(result));
-    });
-    return () => {
-      live = false;
-    };
+  const load = useCallback(async () => {
+    setLoading(true);
+    const result = await fetchMachineSync(sn);
+    setLoading(false);
+    if (result.ok) {
+      setProblem(null);
+      setMachine(result.data.machine);
+    } else if (isQuietRefusal(result.error.code) || result.error.code === "not_found") setHidden(true);
+    else setProblem(problemOf(result));
   }, [sn]);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (hidden) return null;
   if (problem) return <ProblemPanel problem={problem} testId="sync-error" />;
   if (!machine) return null;
   return (
@@ -55,6 +61,9 @@ export function MachineSyncStrip({ sn }: { sn: string }) {
         <span className="text-xs text-muted-foreground">
           {isOffline(machine) ? SYNC_OFFLINE_NOTE : machine.reportedAt ? `Machine reported ${formatIstStamp(machine.reportedAt)}.` : "The machine has not reported its lists yet."}
         </span>
+        <button type="button" onClick={() => void load()} disabled={loading} className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50" data-testid="button-sync-refresh">
+          Refresh
+        </button>
       </div>
       <SyncChips machine={machine} testId="machine-sync-chips" />
     </section>
