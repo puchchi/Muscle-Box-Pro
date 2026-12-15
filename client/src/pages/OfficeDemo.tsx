@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, CheckCircle2, LoaderCircle, Plus } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, LoaderCircle, Plus } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/footer/index";
 import { Button } from "@/components/ui/button";
@@ -203,12 +203,15 @@ export default function OfficeDemo() {
                             <FormField control={form.control} name="workplaceType" render={({ field }) => (
                               <FormItem>
                                 <FormLabel className="text-sm">Workplace type</FormLabel>
-                                <FormControl>
-                                  <select {...field} value={field.value ?? ""} required className={`${inputClass} w-full cursor-pointer px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
-                                    <option value="" disabled>Choose your workplace</option>
-                                    {WORKPLACE_TYPES.map((value) => <option key={value} value={value}>{WORKPLACE_LABELS[value]}</option>)}
-                                  </select>
-                                </FormControl>
+                                <div className="relative">
+                                  <FormControl>
+                                    <select {...field} value={field.value ?? ""} required className={`${inputClass} w-full cursor-pointer appearance-none px-3 pr-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60`}>
+                                      <option value="" disabled>Choose your workplace</option>
+                                      {WORKPLACE_TYPES.map((value) => <option key={value} value={value}>{WORKPLACE_LABELS[value]}</option>)}
+                                    </select>
+                                  </FormControl>
+                                  <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                                </div>
                                 <FormMessage className="text-sm" />
                               </FormItem>
                             )} />
