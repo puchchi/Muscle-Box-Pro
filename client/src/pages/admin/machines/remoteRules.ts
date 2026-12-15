@@ -42,14 +42,27 @@ export const COMMAND_PERMISSION: Record<CommandName, Permission> = {
   syncNow: "remote.reload.edit",
 };
 
-export const allowedCommandGroups = (can: (p: Permission) => boolean) =>
-  COMMAND_GROUPS.map((g) => ({ ...g, commands: g.commands.filter((c) => can(COMMAND_PERMISSION[c.name])) })).filter(
-    (g) => g.commands.length > 0,
-  );
+export type CommandChannel = "mqtt" | "http";
 
-export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyArray<CommandSpec> }> = [
+export const allowedCommandGroups = (can: (p: Permission) => boolean, channel?: CommandChannel) =>
+  COMMAND_GROUPS.filter((g) => channel === undefined || g.channel === channel)
+    .map((g) => ({ ...g, commands: g.commands.filter((c) => can(COMMAND_PERMISSION[c.name])) }))
+    .filter((g) => g.commands.length > 0);
+
+export const COMMAND_GROUPS: ReadonlyArray<{ title: string; channel: CommandChannel; commands: ReadonlyArray<CommandSpec> }> = [
+  {
+    title: "Logs, settings and sync",
+    channel: "http",
+    commands: [
+      { name: "uploadLog", label: "Upload log" },
+      { name: "uploadLogs", label: "Fetch logs" },
+      { name: "uploadSettings", label: "Fetch settings" },
+      { name: "syncNow", label: "Sync now" },
+    ],
+  },
   {
     title: "Cleaning",
+    channel: "mqtt",
     commands: [
       { name: "clean", label: "Clean pipes" },
       { name: "resetTrack", label: "Reset track" },
@@ -57,6 +70,7 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
   },
   {
     title: "Door and lock",
+    channel: "mqtt",
     commands: [
       { name: "doorOpen", label: "Open door" },
       { name: "doorClose", label: "Close door" },
@@ -74,6 +88,7 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
   },
   {
     title: "Water",
+    channel: "mqtt",
     commands: [
       { name: "addWater", label: "Add water" },
       { name: "empty", label: "Empty" },
@@ -81,11 +96,8 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
   },
   {
     title: "App",
+    channel: "mqtt",
     commands: [
-      { name: "uploadLog", label: "Upload log" },
-      { name: "uploadLogs", label: "Fetch logs" },
-      { name: "uploadSettings", label: "Fetch settings" },
-      { name: "syncNow", label: "Sync now" },
       { name: "reloadAll", label: "Re-read everything" },
       {
         name: "restartApp",

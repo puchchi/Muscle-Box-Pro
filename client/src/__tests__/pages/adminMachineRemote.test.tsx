@@ -77,11 +77,16 @@ describe("remote control rules", () => {
 });
 
 describe("MQTT card", () => {
-  it("hides commands until connected", () => {
+  it("offers the no-MQTT commands always, and the MQTT ones and live status only once connected", () => {
     render(<MachineRemoteTab machine={machineWith({ ...connected, state: "no_certificate", certificate: null, online: false })} onReload={vi.fn()} />);
     expect(screen.getByTestId("mqtt-state")).toHaveTextContent("Not set up");
-    expect(screen.getByTestId("remote-needs-mqtt")).toBeInTheDocument();
+    expect(screen.getByTestId("remote-needs-mqtt")).toHaveTextContent("once the machine is connected over MQTT");
+    const http = screen.getByTestId("card-remote-commands-http");
+    expect(within(http).getByTestId("button-command-uploadLogs")).toBeInTheDocument();
+    expect(within(http).getByTestId("button-command-syncNow")).toBeInTheDocument();
+    expect(within(http).queryByTestId("button-command-reboot")).not.toBeInTheDocument();
     expect(screen.queryByTestId("card-remote-commands")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-remote-live")).not.toBeInTheDocument();
     expect(screen.queryByTestId("button-mqtt-revoke")).not.toBeInTheDocument();
   });
 

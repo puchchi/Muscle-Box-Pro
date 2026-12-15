@@ -9,7 +9,7 @@ import { Card, Pill } from "../AdminUi";
 import { TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
 import { useCan } from "./viewer";
-import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, sendRefusal, takesLogDate, type CommandSpec } from "./remoteRules";
+import { allowedCommandGroups, COMMAND_POLL_MS, COMMAND_STATE_LABEL, commandLabel, commandOutcome, sendRefusal, takesLogDate, type CommandChannel, type CommandSpec } from "./remoteRules";
 
 const problemWithFields = <T,>(result: MachineCall<T>): Problem | null =>
   result.ok
@@ -19,8 +19,21 @@ const problemWithFields = <T,>(result: MachineCall<T>): Problem | null =>
         issues: [...Object.entries(result.error.fieldErrors ?? {}).map(([k, v]) => `${k}: ${v}`), ...result.issues],
       };
 
-export function RemoteCommands({ sn }: { sn: string }) {
-  const groups = allowedCommandGroups(useCan());
+const CARD_COPY: Record<CommandChannel, { title: string; note: string; testId: string }> = {
+  http: {
+    title: "Commands, no MQTT needed",
+    note: "Picked up the next time the machine checks in, so they can take a little longer. One at a time.",
+    testId: "card-remote-commands-http",
+  },
+  mqtt: {
+    title: "Commands over MQTT",
+    note: "One at a time. The machine runs a command only when it is idle, and says why when it can't.",
+    testId: "card-remote-commands",
+  },
+};
+
+export function RemoteCommands({ sn, channel }: { sn: string; channel: CommandChannel }) {
+  const groups = allowedCommandGroups(useCan(), channel);
   const [current, setCurrent] = useState<RemoteCommand | null>(null);
   const [wasBusy, setWasBusy] = useState(false);
   const [sending, setSending] = useState(false);
@@ -102,7 +115,7 @@ export function RemoteCommands({ sn }: { sn: string }) {
   const disabled = sending || active;
 
   return (
-    <Card title="Commands" note="One at a time. The machine runs a command only when it is idle, and says why when it can't." testId="card-remote-commands">
+    <Card title={CARD_COPY[channel].title} note={CARD_COPY[channel].note} testId={CARD_COPY[channel].testId}>
       <div className="space-y-5 px-4 py-4 sm:px-5">
         {current && (
           <div className="rounded-xl border border-border bg-secondary/40 px-4 py-3" data-testid="remote-command" aria-live="polite">
