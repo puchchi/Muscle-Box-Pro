@@ -349,7 +349,6 @@ export default function Franchise() {
               */}
               <div className="lg:col-span-7 hero-rise">
                 <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary-ink text-xs font-medium mb-5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                   For operators and investors
                 </span>
                 {/*
