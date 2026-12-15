@@ -16,6 +16,7 @@ import {
 import type { MachineGoodsPatch } from "@shared/admin/machines";
 import type { AvailableGood, MachineGood } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
+import { ConsoleLink } from "./ConsoleLink";
 import { RatingLink } from "./RatingLink";
 import { useCan } from "./viewer";
 import { hasTwoDecimalsAtMost, parseNumber } from "./formBits";
@@ -62,6 +63,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
   const canList = can("machineGoods.listing.edit");
   const canPrice = can("machineGoods.price.edit");
   const canSort = can("machineGoods.sort.edit");
+  const canOpen = can("goodsLibrary.edit");
   const showPrice = can("machineGoods.price.view");
   const showSort = can("machineGoods.sort.view");
   const columns = 6 + (canList ? 1 : 0) + (showSort ? 1 : 0) + (showPrice ? 3 : 0);
@@ -311,7 +313,17 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
                   </Cell>
                   <Cell className="font-mono text-xs">{good.no}</Cell>
                   <Cell className="min-w-[8rem]">
-                    {good.name}
+                    {canOpen ? (
+                      <ConsoleLink
+                        href={`/goods/${encodeURIComponent(good.goodsId)}`}
+                        className="rounded font-semibold text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        data-testid={`good-link-${good.goodsId}`}
+                      >
+                        {good.name}
+                      </ConsoleLink>
+                    ) : (
+                      good.name
+                    )}
                     {good.nameEn && good.nameEn !== good.name && (
                       <span className="block text-xs text-muted-foreground">{good.nameEn}</span>
                     )}

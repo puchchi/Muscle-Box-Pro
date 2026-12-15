@@ -35,8 +35,10 @@ vi.mock("next/link", () => ({
 }));
 
 import { goodSchema, machineGoodSchema } from "@shared/admin/machinesSchema";
+import { adminViewer, type Permission } from "@shared/admin/viewerSchema";
 import AdminMachineGoods from "@/pages/admin/AdminMachineGoods";
 import { MachineGoodsTab } from "@/pages/admin/machines/MachineGoodsTab";
+import { ViewerProvider } from "@/pages/admin/machines/viewer";
 
 const libraryWire = {
   goodsId: "g1",
@@ -123,5 +125,27 @@ describe("machine goods Rating column", () => {
     expect(rated).toHaveTextContent("★ 5.0 (1)");
     expect(rated).toHaveAttribute("href", "/admin/feedback?type=review&sn=SN+1");
     expect(rated).toHaveAccessibleName("Rated 5.0 out of 5 from 1 review. Open reviews.");
+  });
+});
+
+describe("machine goods drink name", () => {
+  const items = () => ({ ok: true, data: { items: [machineGoodSchema.parse({ ...machineWire, goodsId: "g 1" })] } });
+
+  it("opens the drink in the library for someone who can edit it", async () => {
+    mockFetchMachineGoods.mockResolvedValue(items());
+    render(<MachineGoodsTab sn="SN 1" />);
+    expect(await screen.findByRole("link", { name: "Mango" })).toHaveAttribute("href", "/admin/goods/g%201");
+  });
+
+  it("is plain text for someone who may not", async () => {
+    mockFetchMachineGoods.mockResolvedValue(items());
+    const viewer = { ...adminViewer("A", "a@x.in"), can: new Set<Permission>(["machineGoods.view"]) };
+    render(
+      <ViewerProvider value={viewer}>
+        <MachineGoodsTab sn="SN 1" />
+      </ViewerProvider>,
+    );
+    await screen.findByTestId("row-good-g 1");
+    expect(screen.queryByRole("link", { name: "Mango" })).not.toBeInTheDocument();
   });
 });
