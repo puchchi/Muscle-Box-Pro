@@ -18,7 +18,11 @@ import { MachineStockTab } from "./machines/MachineStockTab";
 import { MachineVoicesTab } from "./machines/MachineVoicesTab";
 import { MachineOwnerTab } from "./machines/MachineOwnerTab";
 import { MachineRemoteTab } from "./machines/MachineRemoteTab";
+import { MachineTimelineTab } from "./machines/MachineTimelineTab";
+import { MachineDeviceSettingsTab } from "./machines/MachineDeviceSettingsTab";
+import { MachineSyncStrip } from "./machines/syncBits";
 import { machineIotConfigured } from "@/lib/machineIotApi";
+import { machineOpsConfigured } from "@/lib/adminOpsApi";
 
 const REMOTE_PERMISSIONS: Permission[] = [
   "remote.mqtt.edit",
@@ -41,13 +45,18 @@ const TABS = [
   { id: "voices", label: "Voice prompts", needs: ["machineVoices.view"] },
   { id: "pin", label: "PINs", needs: ["pins.operator.view", "pins.factory.view"] },
   { id: "remote", label: "Remote control", needs: REMOTE_PERMISSIONS },
+  { id: "timeline", label: "Timeline", needs: ["alerts.view"] },
+  { id: "device", label: "Device settings", needs: ["deviceSettings.view"] },
 ] as const satisfies ReadonlyArray<{ id: string; label: string; needs: ReadonlyArray<Permission> }>;
 
 type TabId = (typeof TABS)[number]["id"];
 
 export const visibleTabs = (viewer: MachineViewer) =>
   TABS.filter(
-    (t) => (t.id !== "remote" || machineIotConfigured()) && t.needs.some((p: Permission) => viewer.can.has(p)),
+    (t) =>
+      (t.id !== "remote" || machineIotConfigured()) &&
+      (!(["timeline", "device"] as string[]).includes(t.id) || machineOpsConfigured()) &&
+      t.needs.some((p: Permission) => viewer.can.has(p)),
   );
 
 export const ONLINE_WINDOW_MS = 3 * 60 * 1000;
@@ -165,6 +174,7 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
 
       {machine && (
         <>
+          {can("dataSync.view") && machineOpsConfigured() && <MachineSyncStrip sn={machine.sn} />}
           <div className="mb-5 flex flex-wrap gap-1" role="tablist" aria-label="Machine">
             {tabs.map((entry) => {
               const active = entry.id === tab;
@@ -195,6 +205,8 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
           {tab === "voices" && <MachineVoicesTab sn={machine.sn} onSaved={() => void reload()} />}
           {tab === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
           {tab === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
+          {tab === "timeline" && <MachineTimelineTab sn={machine.sn} />}
+          {tab === "device" && <MachineDeviceSettingsTab sn={machine.sn} />}
         </>
       )}
     </MachinesShell>

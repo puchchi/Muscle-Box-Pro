@@ -48,6 +48,12 @@ describe("matchConsoleRoute", () => {
     expect(matchConsoleRoute(["SN01", "files"])?.route.id).toBe("machine-files");
   });
 
+  it("keeps the ops pages ahead of a machine serial", () => {
+    expect(matchConsoleRoute(["alerts"])?.route.id).toBe("alerts");
+    expect(matchConsoleRoute(["sync"])?.route.id).toBe("sync");
+    expect(matchConsoleRoute(["device-settings"])?.route.id).toBe("device-settings");
+  });
+
   it("matches nothing deeper than a page knows", () => {
     expect(matchConsoleRoute(["orders", "O1", "extra"])).toBeNull();
     expect(matchConsoleRoute(["SN01", "other"])).toBeNull();

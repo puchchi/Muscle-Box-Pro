@@ -10,6 +10,7 @@ import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
   BarChart3,
+  BellRing,
   Boxes,
   Building2,
   ClipboardList,
@@ -25,9 +26,11 @@ import {
   Package,
   Percent,
   QrCode,
+  RefreshCw,
   ScrollText,
   ShoppingBag,
   Smartphone,
+  SlidersHorizontal,
   Sparkles,
   Ticket,
   UserCog,
@@ -43,7 +46,7 @@ import { useNewFeedbackCount } from "./newFeedbackCount";
 import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
 
-type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true };
+type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true; ops?: true };
 
 export type PortalSection = "overview" | "record" | "account" | "partners" | "inbox" | "leads" | "documents";
 
@@ -76,6 +79,9 @@ const GROUPS = [
       { href: "/", label: "Machines", id: "machines", icon: CupSoda, needs: "machines.list.view" },
       { href: "/statistics", label: "Reports", id: "statistics", icon: BarChart3, needs: "stats.view" },
       { href: "/logs", label: "Machine logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
+      { href: "/alerts", label: "Alerts", id: "alerts", icon: BellRing, needs: "alerts.view", ops: true },
+      { href: "/sync", label: "Live on machines", id: "sync", icon: RefreshCw, needs: "dataSync.view", ops: true },
+      { href: "/device-settings", label: "Machine settings", id: "deviceSettings", icon: SlidersHorizontal, needs: "deviceSettings.view", ops: true },
       { href: "/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
       { href: "/apps", label: "App updates", id: "apps", icon: Smartphone, needs: "apps.view" },
     ],
@@ -135,6 +141,7 @@ function ShellBrand({ role }: { role: ViewerRole }) {
 }
 
 const shopConfigured = apiBaseUrl("shopAdmin") !== null;
+const opsConfigured = apiBaseUrl("machineOps") !== null;
 
 const allows = (viewer: MachineViewer, needs: NavItem["needs"]) =>
   needs === undefined || (Array.isArray(needs) ? needs : [needs]).some((p) => viewer.can.has(p));
@@ -145,7 +152,7 @@ const visibleGroups = (viewer: MachineViewer) => [
   ...GROUPS.map((g) => ({
     label: g.label,
     items: (g.items as ReadonlyArray<NavItem>)
-      .filter((s) => (!s.shop || shopConfigured) && allows(viewer, s.needs))
+      .filter((s) => (!s.shop || shopConfigured) && (!s.ops || opsConfigured) && allows(viewer, s.needs))
       .map((s) => ({ ...s, href: consoleHref(viewer.role, s.href) })),
   })).filter((g) => g.items.length > 0),
 ];

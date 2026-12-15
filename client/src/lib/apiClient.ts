@@ -137,7 +137,7 @@ export const IS_PRODUCTION_API = hostnameOf(MBP_API_BASE_URL) === PRODUCTION_API
  *
  * In sandbox they are three different `execute-api` hosts, which cannot be derived from each other.
  */
-export type ApiTarget = "onboarding" | "franchiseAdmin" | "franchiseWizard" | "machineAdmin" | "machineIot" | "shop" | "shopAdmin";
+export type ApiTarget = "onboarding" | "franchiseAdmin" | "franchiseWizard" | "machineAdmin" | "machineIot" | "machineOps" | "shop" | "shopAdmin";
 
 /** The base path each stack is mapped onto where there is a custom domain to map onto. */
 const BASE_PATHS: Record<ApiTarget, string> = {
@@ -146,6 +146,7 @@ const BASE_PATHS: Record<ApiTarget, string> = {
   franchiseWizard: "/franchise-wizard",
   machineAdmin: "/machine-admin",
   machineIot: "/machine-iot",
+  machineOps: "/machine-ops",
   shop: "/shop",
   shopAdmin: "/shop-admin",
 };
@@ -169,6 +170,13 @@ function resolveBase(target: ApiTarget, explicit: string | undefined): string | 
   return `${MBP_API_BASE_URL}${BASE_PATHS[target]}`;
 }
 
+// Sandbox only: MbpMachineOps is not in production yet, so the production host must not be guessed.
+// Switch to resolveBase() when it is.
+function explicitBase(explicit: string | undefined): string | null {
+  const configured = explicit?.replace(/\/+$/, "");
+  return configured ? configured : null;
+}
+
 const BASE_URLS: Record<ApiTarget, string | null> = {
   onboarding: MBP_API_BASE_URL,
   franchiseAdmin: resolveBase("franchiseAdmin", process.env.NEXT_PUBLIC_MBP_FRANCHISE_API_URL),
@@ -178,6 +186,7 @@ const BASE_URLS: Record<ApiTarget, string | null> = {
   ),
   machineAdmin: resolveBase("machineAdmin", process.env.NEXT_PUBLIC_MBP_MACHINE_ADMIN_API_URL),
   machineIot: resolveBase("machineIot", process.env.NEXT_PUBLIC_MBP_MACHINE_IOT_API_URL),
+  machineOps: explicitBase(process.env.NEXT_PUBLIC_MBP_MACHINE_OPS_API_URL),
   shop: resolveBase("shop", process.env.NEXT_PUBLIC_MBP_SHOP_API_URL),
   shopAdmin: resolveBase("shopAdmin", process.env.NEXT_PUBLIC_MBP_SHOP_ADMIN_API_URL),
 };
@@ -189,6 +198,7 @@ const BASE_URL_VARS: Record<ApiTarget, string> = {
   franchiseWizard: "NEXT_PUBLIC_MBP_FRANCHISE_WIZARD_API_URL",
   machineAdmin: "NEXT_PUBLIC_MBP_MACHINE_ADMIN_API_URL",
   machineIot: "NEXT_PUBLIC_MBP_MACHINE_IOT_API_URL",
+  machineOps: "NEXT_PUBLIC_MBP_MACHINE_OPS_API_URL",
   shop: "NEXT_PUBLIC_MBP_SHOP_API_URL",
   shopAdmin: "NEXT_PUBLIC_MBP_SHOP_ADMIN_API_URL",
 };
@@ -782,7 +792,7 @@ export async function machineApiRequest<T>(
   method: ApiMethod,
   path: string,
   body?: unknown,
-  api: "machineAdmin" | "machineIot" = "machineAdmin",
+  api: "machineAdmin" | "machineIot" | "machineOps" = "machineAdmin",
 ): Promise<MachineAdminResult<T>> {
   const outcome = await rawRequest(method, path, { api, body });
   if (outcome.kind === "ok") return { ok: true, data: outcome.data as T };

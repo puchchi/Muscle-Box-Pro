@@ -63,7 +63,7 @@ describe("Machine menu groups", () => {
     const ids = (g: HTMLElement) => within(g).getAllByRole("link").map((a) => a.dataset.testid?.replace("machines-tab-", ""));
     expect(groups.map(ids)).toEqual([
       ["overview", "partners", "inbox", "leads", "documents"],
-      ["machines", "statistics", "logs", "operators", "apps"],
+      ["machines", "statistics", "logs", "alerts", "sync", "deviceSettings", "operators", "apps"],
       ["orders", "shopOrders", "customers", "redeemCodes", "feedback"],
       ["inventory", "costs", "assets"],
       ["goods", "materials", "discounts", "newProducts"],
