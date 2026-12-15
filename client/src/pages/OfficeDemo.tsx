@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, CheckCircle2, ChevronDown, LoaderCircle, Plus } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, ClipboardCheck, FileText, LoaderCircle, MessagesSquare, Plus } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/footer/index";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { OfficeBreadcrumb, OfficeMachinePreview } from "@/components/marketing/o
 import { SkipLink } from "@/components/marketing/pageChrome";
 import { submitOfficeEnquiry } from "@/lib/officeEnquiryApi";
 import { COMPANY } from "@shared/company";
+import { MACHINE_SPEC } from "@shared/machine/spec";
 import { OFFICE_PARTNERSHIP } from "@shared/partnership/office";
 import {
   FUNDING_LABELS, FUNDING_PREFERENCES, WORKPLACE_LABELS, WORKPLACE_TYPES,
@@ -28,9 +30,9 @@ const NEXT_STEPS = [
   "Review a tailored proposal before agreeing a setup.",
 ];
 const RECEIPT_STEPS = [
-  "We review your workplace details.",
-  "We talk through the machine, menu and funding with you.",
-  "You review a tailored proposal before agreeing anything.",
+  { Icon: ClipboardCheck, text: "We review your workplace details" },
+  { Icon: MessagesSquare, text: "We talk through the machine, menu and funding with you" },
+  { Icon: FileText, text: "You review a tailored proposal before agreeing anything" },
 ];
 const inputClass = "h-12 rounded-xl border border-border bg-background text-base";
 const fields = [
@@ -93,48 +95,76 @@ export default function OfficeDemo() {
       <Navbar />
       <main id="main" className="flex-1 pt-16">
         {receipt ? (
-          <section className="relative overflow-hidden border-b border-border bg-muted/40 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-            <div className="pointer-events-none absolute left-1/2 top-24 h-[360px] w-[560px] -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/10 to-primary/10 blur-[90px]" aria-hidden="true" />
-            <div className="relative mx-auto max-w-3xl">
-              <OfficeBreadcrumb demo />
-              <div ref={feedback} role="status" tabIndex={-1} className="mt-4 rounded-3xl border border-border bg-card p-6 text-center shadow-md outline-none sm:p-10">
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                  <CheckCircle2 className="h-8 w-8 text-primary" aria-hidden="true" />
-                </span>
-                <h1 className="mt-6 font-display text-[clamp(1.75rem,4vw,2.5rem)] font-black uppercase leading-none text-balance">
-                  Your request is{" "}
-                  <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">received</span>
-                </h1>
-                <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">Our team will contact you to discuss your workplace and the next steps.</p>
-                <div className="mx-auto mt-7 max-w-sm rounded-2xl border border-border bg-muted/50 px-5 py-4">
-                  <p className="text-sm text-muted-foreground">Your reference</p>
-                  <p className="mt-1 break-all font-display text-xl font-black tracking-wide tabular-nums">{receipt.reference}</p>
-                </div>
-                {receipt.emailed === true && <p className="mt-4 text-sm text-muted-foreground">We have also sent an acknowledgement to your email.</p>}
-                {receipt.emailed === false && <p className="mx-auto mt-4 max-w-md text-sm text-muted-foreground">Your request is saved, but we could not send the acknowledgement email. Keep your reference; there is no need to submit again.</p>}
-                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Button asChild className="min-h-12 cursor-pointer rounded-full border-0 bg-primary-fill px-7 font-bold text-white hover:bg-primary-fill/90">
-                    <Link href="/office-partnership">Back to office partnerships</Link>
-                  </Button>
-                  <Button asChild variant="outline" className="min-h-12 cursor-pointer rounded-full px-6 font-semibold">
-                    <Link href="/specs">Machine specifications</Link>
-                  </Button>
+          <>
+            <section className="relative overflow-hidden bg-background px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
+              <div className="pointer-events-none absolute -right-24 top-10 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-accent/10 to-primary/10 blur-[90px]" aria-hidden="true" />
+              <div className="relative mx-auto max-w-7xl">
+                <OfficeBreadcrumb demo />
+                <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+                  <div ref={feedback} role="status" tabIndex={-1} className="hero-rise outline-none">
+                    <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">
+                      <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                      Request received
+                    </span>
+                    <h1 className="max-w-3xl font-display text-[clamp(2.25rem,4.8vw,3.75rem)] font-black uppercase leading-[0.9] text-balance">
+                      Your request is{" "}
+                      <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">received</span>
+                    </h1>
+                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">Our team will contact you to discuss your workplace and the next steps.</p>
+                    <div className="relative mt-8 max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-md">
+                      <p className="text-sm font-medium text-gray-500">Your reference</p>
+                      <p className="mt-2 break-all font-display text-[clamp(1.5rem,3.5vw,2rem)] font-black leading-none tabular-nums text-foreground">{receipt.reference}</p>
+                      {receipt.emailed === true && <p className="mt-4 border-t border-gray-100 pt-4 text-sm text-muted-foreground">We have also sent an acknowledgement to your email.</p>}
+                      {receipt.emailed === false && <p className="mt-4 border-t border-gray-100 pt-4 text-sm text-muted-foreground">Your request is saved, but we could not send the acknowledgement email. Keep your reference; there is no need to submit again.</p>}
+                    </div>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                      <Button asChild className="h-14 cursor-pointer rounded-full border-0 bg-primary-fill px-7 font-bold text-white shadow-lg shadow-primary/20 hover:bg-primary-fill/90">
+                        <Link href="/office-partnership">Back to office partnerships</Link>
+                      </Button>
+                      <Button asChild variant="outline" className="h-14 cursor-pointer rounded-full border-gray-300 px-7 font-semibold text-gray-800 hover:bg-gray-100">
+                        <Link href="/specs">Machine specifications</Link>
+                      </Button>
+                    </div>
+                  </div>
+                  <figure className="hero-rise relative mx-auto w-full max-w-xs">
+                    <Image
+                      src={MACHINE_SPEC.imageSrc}
+                      alt="Studio view of the MuscleBoxPro protein shake vending machine"
+                      width={1024}
+                      height={1535}
+                      priority
+                      sizes="(min-width: 1024px) 320px, calc(100vw - 32px)"
+                      className="aspect-[2/3] w-full rounded-3xl object-cover shadow-2xl shadow-gray-300/60"
+                    />
+                    <div className="absolute left-3 top-8 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-xl lg:-left-12 lg:top-14 lg:px-5 lg:py-4">
+                      <p className="mb-1 text-xs text-gray-500">Per serving</p>
+                      <p className="font-display text-2xl font-black leading-none text-foreground lg:text-3xl">{MACHINE_SPEC.cupMl} ml</p>
+                    </div>
+                  </figure>
                 </div>
               </div>
-              <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8">
-                <h2 className="text-lg font-semibold">What happens next</h2>
-                <ol className="mt-5 grid gap-5 sm:grid-cols-3">
-                  {RECEIPT_STEPS.map((step, index) => (
-                    <li key={step} className="flex items-start gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-ink" aria-hidden="true">{index + 1}</span>
-                      <span className="text-[15px] leading-snug text-muted-foreground">{step}</span>
+            </section>
+            <section className="bg-muted px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+              <div className="mx-auto max-w-7xl">
+                <span className="mb-3 block text-sm font-medium text-gray-500">What to expect</span>
+                <h2 className="font-display text-[clamp(1.8rem,3.5vw,2.8rem)] font-black uppercase leading-none text-balance">
+                  What happens next
+                </h2>
+                <ol className="mt-10 grid gap-5 md:grid-cols-3">
+                  {RECEIPT_STEPS.map(({ Icon, text }, index) => (
+                    <li key={text} className="group flex gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 transition-colors group-hover:bg-gray-200"><Icon className="h-5 w-5 text-gray-700" aria-hidden="true" /></span>
+                      <div>
+                        <p className="text-sm font-medium text-gray-500">Step {index + 1}</p>
+                        <p className="mt-1 font-semibold leading-snug">{text}</p>
+                      </div>
                     </li>
                   ))}
                 </ol>
-                <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">{OFFICE_PARTNERSHIP.proposalNote}</p>
+                <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">{OFFICE_PARTNERSHIP.proposalNote}</p>
               </div>
-            </div>
-          </section>
+            </section>
+          </>
         ) : (
         <section className="border-b border-border bg-muted/40 px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
           <div className="mx-auto max-w-7xl">
