@@ -149,9 +149,9 @@ export default function Navbar() {
 
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Partnership", items: [
-      { name: "Corporate & offices", path: "/office-partnership", description: "Workplaces and shared spaces", icon: Building2 },
-      { name: "Gyms & fitness centres", path: "/gym-partnership", description: "Gym owners and operators", icon: Dumbbell },
+    { name: "Solutions", items: [
+      { name: "Corporate & offices", path: "/office-partnership", description: "Workplace programmes", icon: Building2 },
+      { name: "Gyms & fitness centres", path: "/gym-partnership", description: "Gym partnerships", icon: Dumbbell },
     ] },
     { name: "Request a demo", items: [
       { name: "Corporate & offices", path: "/office-demo", description: "Explore a workplace programme", icon: Building2 },

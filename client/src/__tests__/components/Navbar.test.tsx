@@ -36,7 +36,7 @@ describe("Navbar", () => {
     render(<Navbar />);
     expect(screen.getAllByText("HOME").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "REQUEST A DEMO" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "PARTNERSHIP" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "SOLUTIONS" })).toBeInTheDocument();
     expect(screen.getAllByText("SPECS").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ADVERTISE").length).toBeGreaterThan(0);
   });
@@ -135,7 +135,7 @@ describe("Navbar", () => {
   });
 
   it.each([
-    ["PARTNERSHIP", "/office-partnership", "/gym-partnership"],
+    ["SOLUTIONS", "/office-partnership", "/gym-partnership"],
     ["REQUEST A DEMO", "/office-demo", "/gym-demo"],
   ])("offers corporate first and gym second under %s, and restores focus on Escape", async (label, office, gym) => {
     mockPathname.mockReturnValue(office);
