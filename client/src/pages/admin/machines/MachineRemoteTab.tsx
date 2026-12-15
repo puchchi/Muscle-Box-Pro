@@ -34,16 +34,11 @@ export function MachineRemoteTab({ machine, onReload }: { machine: Machine; onRe
   return (
     <div className="space-y-5">
       {can("remote.mqtt.edit") ? <MqttCard sn={machine.sn} mqtt={mqtt} onReload={onReload} /> : <MqttStatus mqtt={mqtt} />}
-      {allowedCommandGroups(can, "http").length > 0 && <RemoteCommands sn={machine.sn} channel="http" />}
+      {allowedCommandGroups(can).length > 0 && <RemoteCommands sn={machine.sn} />}
       {mqtt.state === "connected" ? (
-        <>
-          {allowedCommandGroups(can, "mqtt").length > 0 && <RemoteCommands sn={machine.sn} channel="mqtt" />}
-          {can("remote.live.view") && <RemoteLive sn={machine.sn} />}
-        </>
+        can("remote.live.view") && <RemoteLive sn={machine.sn} />
       ) : (
-        <Notice testId="remote-needs-mqtt">
-          Cleaning, door, lock, water, restart and live status appear here once the machine is connected over MQTT.
-        </Notice>
+        <Notice testId="remote-needs-mqtt">Live status appears here once the machine is connected over MQTT.</Notice>
       )}
     </div>
   );

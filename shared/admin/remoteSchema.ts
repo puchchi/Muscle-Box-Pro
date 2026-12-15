@@ -56,10 +56,14 @@ export const COMMAND_NAMES = [
   "uploadSettings",
   "uploadLogs",
   "syncNow",
+  "ping",
+  "checkUpdate",
+  "resendPending",
+  "redownloadMedia",
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
-export type CommandArgs = { times: number; grounds: boolean } | { date: string } | Record<string, never>;
+export type CommandArgs = Record<string, unknown>;
 
 export const commandSchema = z.object({
   id: z.string(),
