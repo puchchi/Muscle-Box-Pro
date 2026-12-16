@@ -318,7 +318,7 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
             </h3>
             <p className="text-muted-foreground max-w-md mx-auto text-sm leading-relaxed">
               Want a combination not listed? Our machines support unlimited customization.
-              Ask your gym staff about custom blend options.
+              Ask about custom blend options when you request a demo.
             </p>
           </motion.div>
         )}

@@ -38,7 +38,7 @@ export default function Hero() {
           >
             {/* Live pill badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/8 border border-primary/20 text-primary-ink text-sm font-semibold mb-8">
-              Now live in gyms across India
+              For workplaces and gyms
             </div>
 
             {/* Headline */}
@@ -49,7 +49,7 @@ export default function Hero() {
               Protein shakes.
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
-                Right in your gym.
+                At work. At the gym.
               </span>
             </h1>
 
@@ -71,21 +71,21 @@ export default function Hero() {
 
             {/* CTAs */}
             <div className="flex gap-3 flex-wrap">
-              <Link href="/gym-demo">
+              <Link href="/office-demo">
                 <Button
                   size="lg"
-                  className="h-14 px-8 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
+                  className="h-14 px-8 rounded-full font-semibold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
                 >
-                  Request a demo
+                  Request an office demo
                 </Button>
               </Link>
-              <Link href="/menu">
+              <Link href="/gym-demo">
                 <Button
                   size="lg"
                   variant="outline"
                   className="h-14 px-8 rounded-full font-semibold text-gray-800 border-gray-300 hover:bg-gray-100 cursor-pointer text-base"
                 >
-                  Explore menu
+                  Request a gym demo
                 </Button>
               </Link>
             </div>

@@ -32,17 +32,17 @@ describe("Hero component", () => {
 
   // Matched on the h1 rather than on the text, because the headline is split across
   // an element boundary for the gradient on its second line.
-  it("leads with the machine being in the gym, not with the product", () => {
+  it("names both places the machine fits, not just the gym", () => {
     render(<Hero />);
     const headline = screen.getByRole("heading", { level: 1 });
     expect(headline).toHaveTextContent(/protein shakes\./i);
-    expect(headline).toHaveTextContent(/right in your gym\./i);
+    expect(headline).toHaveTextContent(/at work\. at the gym\./i);
   });
 
-  it("shows the Request a Demo link pointing to /gym-demo", () => {
+  it("offers a demo for each audience", () => {
     render(<Hero />);
-    const link = screen.getByRole("link", { name: /request a demo/i });
-    expect(link).toHaveAttribute("href", "/gym-demo");
+    expect(screen.getByRole("link", { name: /request an office demo/i })).toHaveAttribute("href", "/office-demo");
+    expect(screen.getByRole("link", { name: /request a gym demo/i })).toHaveAttribute("href", "/gym-demo");
   });
 
   // The consumer USER LOGIN CTA was removed with consumer auth — there are no
