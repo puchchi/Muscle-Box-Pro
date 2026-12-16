@@ -8,8 +8,6 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
-const categories = ["All Blends", "Classic", "Banana", "Chocolate", "Milk-Based", "Premium"];
-
 const quickStats = [
   { val: "60s", label: "blend time" },
   { val: "12", label: "blends" },
@@ -44,30 +42,17 @@ export default function Hero() {
             {/* Headline */}
             <h1
               className="font-display font-black text-foreground leading-[0.88] mb-6 uppercase"
-              style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}
+              style={{ fontSize: "clamp(2.75rem, 5.2vw, 4.5rem)" }}
             >
               Protein shakes.
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
-                At work. At the gym.
-              </span>
+              <span className="block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">At work.</span>{" "}
+              <span className="block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">At the gym.</span>
             </h1>
 
-            <p className="text-muted-foreground text-lg leading-relaxed mb-8 max-w-md">
+            <p className="text-muted-foreground text-lg leading-relaxed mb-10 max-w-md">
               12 fresh protein blends blended in 60 seconds. No staff. No shaker bottles. Just fuel.
             </p>
-
-            {/* Category chips — Airbnb style */}
-            <div className="flex gap-2 flex-wrap mb-10">
-              {categories.map((cat) => (
-                <span
-                  key={cat}
-                  className="px-4 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-200 hover:text-gray-900 transition-colors cursor-pointer select-none"
-                >
-                  {cat}
-                </span>
-              ))}
-            </div>
 
             {/* CTAs */}
             <div className="flex gap-3 flex-wrap">

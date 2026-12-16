@@ -42,82 +42,8 @@ export default function Home() {
       <main>
         <Hero />
 
-        <Features />
-
-        <ShakeVariants limit={3} />
-
-        {/* ── How It Works ── */}
-        <section className="py-24 bg-background relative overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-center mb-16"
-            >
-              <span className="text-sm font-medium text-primary-ink mb-3 block">
-                How it works
-              </span>
-              <h2
-                className="font-display font-black text-foreground leading-none uppercase mb-5"
-                style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}
-              >
-                From machine to{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
-                  muscle in 60 seconds.
-                </span>
-              </h2>
-              <p className="text-muted-foreground text-base leading-relaxed max-w-2xl mx-auto">
-                MuscleBoxPro is a fully automated protein shake vending machine for gyms, offices and other workplaces. People get a freshly blended protein shake in under a minute, with no staff, no mess and no waiting. Every machine stocks 12 high-protein blends, from classic whey chocolate to plant-based vanilla, to suit different dietary preferences and fitness goals.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Smartphone,
-                  step: "01",
-                  title: "Choose & Pay",
-                  desc: "Pick a blend on the touchscreen and pay instantly via UPI, card, or cash. The interface shows macros, ingredients, and allergen info for every shake, so everyone knows exactly what they're fueling with.",
-                },
-                {
-                  icon: RefreshCcw,
-                  step: "02",
-                  title: "Fresh Blend in 60s",
-                  desc: "The machine measures, blends, and serves a fresh, chilled protein shake in under 60 seconds. No pre-mixed powders sitting in scoops. No contamination risk. Every shake is made to order with pre-portioned, sealed ingredient pods for consistent quality every single time.",
-                },
-                {
-                  icon: ShieldCheck,
-                  step: "03",
-                  title: "We Keep It Running",
-                  desc: "Restocking, sanitation, and maintenance are handled on a schedule agreed with you, so you never touch the machine. Gym partners earn a revenue share on every shake sold and can track sales on their dashboard.",
-                },
-              ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.12 }}
-                  className="relative bg-white border border-gray-100 rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-default"
-                >
-                  <span className="text-[3rem] font-display font-black text-gray-100 leading-none absolute top-6 right-6 select-none">
-                    {item.step}
-                  </span>
-                  <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center mb-5">
-                    <item.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="font-bold text-gray-900 text-lg mb-3">{item.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ── Where it fits ── */}
-        <section className="py-24 bg-muted relative overflow-hidden">
+        <section className="py-16 sm:py-20 bg-background border-t border-gray-100 relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -139,8 +65,8 @@ export default function Home() {
             </motion.div>
             <div className="grid gap-6 md:grid-cols-2">
               {[
-                { icon: Building2, title: "Offices and workplaces", text: "A protein break for your team, funded or part-funded by your organisation.", href: "/office-partnership", demo: "/office-demo", cta: "Request an office demo" },
-                { icon: Dumbbell, title: "Gyms and fitness centres", text: "Post-workout nutrition for members, with a revenue share for the gym.", href: "/gym-partnership", demo: "/gym-demo", cta: "Request a gym demo" },
+                { icon: Building2, title: "Offices and workplaces", text: "A protein break for your team, funded or part-funded by your organisation.", href: "/office-partnership", demo: "/office-demo", cta: "Request an office demo", more: "About office programmes" },
+                { icon: Dumbbell, title: "Gyms and fitness centres", text: "Post-workout nutrition for members, with a revenue share for the gym.", href: "/gym-partnership", demo: "/gym-demo", cta: "Request a gym demo", more: "About gym partnerships" },
               ].map((item, i) => (
                 <motion.div
                   key={item.title}
@@ -148,7 +74,7 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="group rounded-2xl border border-gray-100 bg-white p-8 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                  className="group rounded-2xl border border-gray-100 bg-muted/60 p-8 transition-shadow duration-200 hover:shadow-md"
                 >
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/8 transition-colors group-hover:bg-primary/15">
                     <item.icon className="h-6 w-6 text-primary" aria-hidden="true" />
@@ -162,9 +88,83 @@ export default function Home() {
                       </Button>
                     </Link>
                     <Link href={item.href} className="inline-flex min-h-11 items-center rounded font-semibold text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      Learn more
+                      {item.more}
                     </Link>
                   </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Features />
+
+        <ShakeVariants limit={3} />
+
+        {/* ── How It Works ── */}
+        <section className="py-24 bg-muted relative overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-16"
+            >
+              <span className="text-sm font-medium text-primary-ink mb-3 block">
+                How it works
+              </span>
+              <h2
+                className="font-display font-black text-foreground leading-none uppercase mb-5"
+                style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}
+              >
+                From machine to{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
+                  muscle in 60 seconds.
+                </span>
+              </h2>
+              <p className="text-muted-foreground text-base leading-relaxed max-w-2xl mx-auto">
+                A fully automated protein shake machine for gyms, offices and other workplaces. A freshly blended shake in under a minute, with 12 blends from classic whey chocolate to plant-based vanilla.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {[
+                {
+                  icon: Smartphone,
+                  step: "01",
+                  title: "Choose & Pay",
+                  desc: "Pick a blend on the touchscreen and pay with UPI, card, or cash. Macros, ingredients, and allergens are shown for every shake.",
+                },
+                {
+                  icon: RefreshCcw,
+                  step: "02",
+                  title: "Fresh Blend in 60s",
+                  desc: "The machine measures, blends, and serves a chilled shake in under 60 seconds, made to order from pre-portioned, sealed ingredient pods.",
+                },
+                {
+                  icon: ShieldCheck,
+                  step: "03",
+                  title: "We Keep It Running",
+                  desc: "Restocking, sanitation, and maintenance are handled on a schedule agreed with you. Gym partners can track sales on their dashboard.",
+                },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.12 }}
+                  className="relative bg-white border border-gray-100 rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-default"
+                >
+                  <span className="text-[3rem] font-display font-black text-gray-100 leading-none absolute top-6 right-6 select-none">
+                    {item.step}
+                  </span>
+                  <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center mb-5">
+                    <item.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-bold text-gray-900 text-lg mb-3">{item.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -200,11 +200,11 @@ export default function Home() {
             </motion.div>
             <div className="grid lg:grid-cols-2 gap-10 items-start">
               <motion.div
-                initial={{ opacity: 0, x: -24 }}
+                initial={{ opacity: 0, x: 24 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.7 }}
-                className="bg-white rounded-2xl p-8 shadow-md border border-gray-100 relative overflow-hidden"
+                className="lg:order-2 bg-white rounded-2xl p-8 shadow-md border border-gray-100 relative overflow-hidden"
               >
                 <div className="absolute -top-8 -right-8 w-48 h-48 bg-gradient-to-br from-accent/5 to-primary/5 rounded-full blur-[60px]" />
                 <p className="text-sm font-medium text-gray-500 mb-4">Your workplace programme</p>
@@ -237,13 +237,13 @@ export default function Home() {
                   first.
                 </p>
               </motion.div>
-              <div className="space-y-4">
+              <div className="space-y-4 lg:order-1">
                 {OFFICE_PARTNERSHIP.funding.map((item, i) => {
                   const Icon = i === 0 ? Coffee : Handshake;
                   return (
                     <motion.div
                       key={item.title}
-                      initial={{ opacity: 0, x: 24 }}
+                      initial={{ opacity: 0, x: -24 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.5, delay: i * 0.1 }}
