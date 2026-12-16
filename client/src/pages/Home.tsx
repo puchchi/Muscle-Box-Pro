@@ -4,7 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/home/Hero";
 import Features from "@/components/home/Features";
 import ShakeVariants from "@/components/home/ShakeVariants";
-import { Monitor, TrendingUp, Users, Wrench, Heart, Percent, Play, Wifi, Smartphone, ShieldCheck, RefreshCcw, Building2, Dumbbell, Coffee, Handshake } from "lucide-react";
+import { Monitor, TrendingUp, Users, Wrench, Heart, Percent, Play, Wifi, Smartphone, ShieldCheck, RefreshCcw, Building2, Dumbbell, Coffee, Handshake, Check } from "lucide-react";
 import { OFFICE_PARTNERSHIP } from "@shared/partnership/office";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -43,57 +43,66 @@ export default function Home() {
         <Hero />
 
         {/* ── Where it fits ── */}
-        <section className="py-16 sm:py-20 bg-background border-t border-gray-100 relative overflow-hidden">
+        <section className="bg-background pb-16 pt-4 sm:pb-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="mb-12"
+              className="grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 md:divide-x md:divide-gray-200"
             >
-              <span className="text-sm font-medium text-primary-ink mb-3 block">Where it fits</span>
-              <h2
-                className="font-display font-black text-foreground leading-none uppercase"
-                style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}
-              >
-                Two places,{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
-                  one machine.
-                </span>
-              </h2>
-            </motion.div>
-            <div className="grid gap-6 md:grid-cols-2">
               {[
-                { icon: Building2, title: "Offices and workplaces", text: "A protein break for your team, funded or part-funded by your organisation.", href: "/office-partnership", demo: "/office-demo", cta: "Request an office demo", more: "About office programmes" },
-                { icon: Dumbbell, title: "Gyms and fitness centres", text: "Post-workout nutrition for members, with a revenue share for the gym.", href: "/gym-partnership", demo: "/gym-demo", cta: "Request a gym demo", more: "About gym partnerships" },
+                {
+                  icon: Building2,
+                  title: "For offices and workplaces",
+                  text: "A protein break for your team, funded or part-funded by your organisation.",
+                  points: ["No deposit to get started", "Choose how much the company covers", "Restocking and servicing handled for you"],
+                  href: "/office-partnership",
+                  demo: "/office-demo",
+                  cta: "Request an office demo",
+                  more: "About office programmes",
+                },
+                {
+                  icon: Dumbbell,
+                  title: "For gyms and fitness centres",
+                  text: "Post-workout nutrition for members, with a revenue share for the gym.",
+                  points: ["Earn a share of every shake sold", "Track sales on your dashboard", "Restocking and servicing handled for you"],
+                  href: "/gym-partnership",
+                  demo: "/gym-demo",
+                  cta: "Request a gym demo",
+                  more: "About gym partnerships",
+                },
               ].map((item, i) => (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="group rounded-2xl border border-gray-100 bg-muted/60 p-8 transition-shadow duration-200 hover:shadow-md"
-                >
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/8 transition-colors group-hover:bg-primary/15">
-                    <item.icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                <div key={item.title} className={`p-8 sm:p-10 ${i === 1 ? "border-t border-gray-200 bg-muted/50 md:border-t-0" : ""}`}>
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/8">
+                      <item.icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                    </div>
+                    <h2 className="font-display text-xl font-extrabold text-foreground sm:text-2xl">{item.title}</h2>
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900">{item.title}</h3>
-                  <p className="mt-2 text-muted-foreground leading-relaxed">{item.text}</p>
-                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <p className="mt-4 max-w-md text-muted-foreground leading-relaxed">{item.text}</p>
+                  <ul className="mt-6 space-y-3">
+                    {item.points.map((point) => (
+                      <li key={point} className="flex items-start gap-3 text-sm font-medium text-foreground">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
                     <Link href={item.demo}>
                       <Button className="h-12 rounded-full border-0 bg-primary-fill px-6 font-semibold text-white hover:bg-primary-fill/90 cursor-pointer">
                         {item.cta}
                       </Button>
                     </Link>
-                    <Link href={item.href} className="inline-flex min-h-11 items-center rounded font-semibold text-primary-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <Link href={item.href} className="inline-flex min-h-11 items-center rounded font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {item.more}
                     </Link>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
