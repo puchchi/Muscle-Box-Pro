@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Star } from "lucide-react";
 import { Button } from "../ui/button";
 import Link from "next/link";
+import Image from "next/image";
 
 const shakeVariants = [
   {
@@ -237,10 +238,12 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
             >
               {/* Product image */}
               <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
-                <img
+                <Image
                   src={shake.image}
-                  alt={shake.name}
-                  className="w-full h-full object-cover"
+                  alt={`${shake.name} protein shake made with ${shake.ingredients.join(", ").toLowerCase()}`}
+                  fill
+                  sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover"
                 />
 
                 {/* Badge — white pill top-left (Airbnb "Superhost" style) */}

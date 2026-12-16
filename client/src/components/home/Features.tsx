@@ -2,6 +2,7 @@
 
 import { Zap, Leaf, Smartphone } from "lucide-react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const features = [
   {
@@ -115,14 +116,16 @@ export default function Features() {
           transition={{ duration: 0.7 }}
           className="relative rounded-2xl overflow-hidden shadow-lg"
         >
-          <img
-            src="/images/fresh_banana_date_protein_shake_advertising_shot.png"
-            loading="lazy"
-            decoding="async"
-            alt="Fresh protein shake blend with banana and dates"
-            className="w-full object-cover"
-            style={{ height: "360px", objectPosition: "center 40%" }}
-          />
+          <div className="relative h-[360px]">
+            <Image
+              src="/images/fresh_banana_date_protein_shake_advertising_shot.png"
+              alt="A glass of fresh banana and date protein shake, with whole bananas and medjool dates beside it"
+              fill
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className="object-cover"
+              style={{ objectPosition: "center 40%" }}
+            />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
           <div className="absolute inset-0 flex items-center px-8 sm:px-14">
             <div className="max-w-sm">

@@ -352,7 +352,7 @@ export default function Home() {
                         <item.icon size={16} className="text-primary" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-gray-900 mb-0.5">{item.title}</h4>
+                        <h3 className="font-semibold text-gray-900 mb-0.5">{item.title}</h3>
                         <p className="text-muted-foreground text-sm">{item.text}</p>
                       </div>
                     </div>
@@ -363,7 +363,7 @@ export default function Home() {
                   <Button
                     className="h-12 px-7 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer"
                   >
-                    Become a partner
+                    Advertise with us
                   </Button>
                 </Link>
               </motion.div>

@@ -23,15 +23,14 @@ const SAME_AS = [
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.muscleboxpro.com"),
   title: {
-    default: "Protein Shake Vending Machine for Gyms & Offices | MuscleBoxPro",
+    default: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
     template: "%s",
   },
   description:
-    "MuscleBoxPro is a smart protein shake vending machine for gyms, offices and other workplaces. Serve fresh protein blends in 60 seconds with no staff at the machine.",
+    "MuscleBoxPro is a smart protein shake vending machine for gyms and offices. Serve fresh protein blends in 60 seconds, with cashless payments and a separate partnership offer for gyms and for workplaces.",
   keywords: [
     "protein shake vending machine",
     "gym vending machine",
-    "office protein vending machine",
     "smart vending machine for gyms",
     "gym owner revenue",
     "automated fitness vending",
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
       },
     ],
     description:
-    "Discover MuscleBoxPro, the protein shake vending machine for gyms, offices and other workplaces, with fresh blends in 60 seconds.",
+    "Discover MuscleBoxPro, the protein shake vending machine for gyms and offices, with fresh blends in 60 seconds and cashless payments.",
   },
   twitter: {
     card: "summary_large_image",
@@ -104,7 +103,7 @@ export default function RootLayout({
                 height: 520,
               },
               description:
-                "Smart protein shake vending machines for gyms and workplaces, with a separate partnership offer for each. Based in India.",
+                "Smart protein shake vending machines for gyms and offices. Gyms get a revenue-share partnership; workplaces get employer-sponsored or subsidised programmes, agreed in a tailored proposal. Operating across India.",
               email: COMPANY.email,
               address: postalAddressSchema(),
               contactPoint: {
@@ -127,7 +126,7 @@ export default function RootLayout({
               name: COMPANY.brandName,
               alternateName: COMPANY.alternateName,
               description:
-                "Automated protein shake vending machines for gyms, fitness centres and workplaces in India.",
+                "Automated protein shake vending machines for gyms, offices and other workplaces across India.",
               url: "https://www.muscleboxpro.com",
               email: COMPANY.email,
               image: "https://www.muscleboxpro.com/og-image.jpg",

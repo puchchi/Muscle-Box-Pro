@@ -79,7 +79,7 @@ export default function Footer() {
         <div className="grid gap-8 lg:grid-cols-[0.8fr_2.4fr] lg:gap-16">
           <div>
             <span className="mb-5 flex items-center gap-2">
-              <img src="/assets/logo_mini.png" alt="MuscleBoxPro" className="h-8 w-auto flex-shrink-0" />
+              <img src="/assets/logo_mini.png" alt="MuscleBoxPro" width={61} height={32} className="h-8 w-auto flex-shrink-0" />
               <span className="font-display text-lg font-bold tracking-wider text-brand-gradient">MUSCLEBOXPRO</span>
             </span>
             <p className="max-w-xs text-sm leading-relaxed">
@@ -107,7 +107,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 md:gap-x-8 md:gap-y-6">
             {COLUMNS.map((column) => (
               <div key={column.title}>
-                <h4 className={headingClass}>{column.title}</h4>
+                <h3 className={headingClass}>{column.title}</h3>
                 <ul>
                   {column.links.map((link) => (
                     <li key={link.href + link.label}>
@@ -121,7 +121,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 space-y-5 border-t border-gray-200 pt-6 sm:space-y-1 sm:pt-5">
-          <h4 className="text-sm font-semibold text-gray-900">Locations</h4>
+          <h3 className="text-sm font-semibold text-gray-900">Locations</h3>
           <nav aria-label="Office vending guides">
             <DirectoryRow label="Offices">
               {OFFICE_MARKET_PAGES.map((page) => (

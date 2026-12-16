@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import Home from "@/pages/Home";
+import { PAGE_CHANGED_ON } from "@shared/seo/pages";
+
+const HOME_URL = "https://www.muscleboxpro.com";
+const HOME_TITLE = "Protein Shake Vending Machine for Gyms & Offices";
+const HOME_DESCRIPTION =
+  "Protein shake vending machine for gyms and offices. Fresh blends in 60 seconds, with revenue share for gyms and employer-funded programmes for workplaces.";
 
 export const metadata: Metadata = {
-  title: "Protein Shake Vending Machine for Gyms & Offices | MuscleBoxPro",
-  description:
-    "Smart protein shake vending machine for gyms and offices. Serve fresh protein blends in 60 seconds. Employer-funded programmes for workplaces, revenue share for gyms.",
-  alternates: { canonical: "/" },
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: HOME_URL },
   openGraph: {
     type: "website",
-    url: "/",
-    title: "Protein Shake Vending Machine for Gyms & Offices | MuscleBoxPro",
+    url: HOME_URL,
+    title: `${HOME_TITLE} | MuscleBoxPro`,
     description:
       "Discover MuscleBoxPro, the protein shake vending machine for gyms and offices, with fresh blends in 60 seconds and a separate partnership offer for each.",
     images: [
@@ -21,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Protein Shake Vending Machine for Gyms & Offices | MuscleBoxPro",
+    title: `${HOME_TITLE} | MuscleBoxPro`,
     description:
       "Fresh protein shakes on demand, at work and at the gym, with MuscleBoxPro.",
     images: ["/og-image.jpg"],
@@ -32,40 +37,30 @@ const homeWebPageSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "@id": "https://www.muscleboxpro.com/#webpage",
-  name: "Protein Shake Vending Machine for Gyms & Offices | MuscleBoxPro",
-  url: "https://www.muscleboxpro.com/",
+  name: HOME_TITLE,
+  url: HOME_URL,
   description:
     "Automated protein shake vending machines for gyms, offices and other workplaces.",
   inLanguage: "en-IN",
+  dateModified: PAGE_CHANGED_ON["/"],
   isPartOf: { "@id": "https://www.muscleboxpro.com/#website" },
+  primaryImageOfPage: {
+    "@type": "ImageObject",
+    url: "https://www.muscleboxpro.com/og-image.jpg",
+    width: 1200,
+    height: 800,
+  },
 };
 
 const homeServiceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Protein Shake Vending Machine for Gyms & Offices",
-  provider: {
-    "@type": "Organization",
-    name: "MuscleBoxPro",
-    url: "https://www.muscleboxpro.com",
-  },
+  provider: { "@id": "https://www.muscleboxpro.com/#organization" },
   serviceType: "Automated protein vending machine solution for gyms and workplaces",
-  areaServed: [
-    "India",
-    "Delhi",
-    "Mumbai",
-    "Bangalore",
-    "Hyderabad",
-    "Pune",
-    "Chennai",
-    "Ahmedabad",
-    "Kolkata",
-    "Chandigarh",
-    "Gurgaon",
-    "Noida",
-  ],
+  areaServed: { "@type": "Country", name: "India" },
   description:
-    "Smart protein shake vending machines with automated blending and cashless payments, for gyms and for offices, coworking spaces and business parks.",
+    "Smart protein shake vending machines with automated blending and cashless payments, for gyms and for offices, coworking spaces and business parks. Availability is confirmed for each site.",
 };
 
 const homeFaqSchema = {
