@@ -14,7 +14,7 @@
  * fed from here — a `.mjs` config cannot import TypeScript — so it stays manual.
  */
 export const PAGE_CHANGED_ON = {
-  "/": "2026-08-27",
+  "/": "2026-12-16",
   "/office-partnership": "2026-12-14",
   "/office-demo": "2026-12-14",
   "/gym-demo": "2026-03-28",
