@@ -195,6 +195,84 @@ describe("Device settings tab", () => {
   });
 });
 
+describe("ROM vendor service card", () => {
+  const probe = {
+    stubFound: true,
+    interfaceFound: true,
+    methodCount: 81,
+    methods: { reboot: "->void", installApk2: "String,String,String->void", zeta: "->int" },
+    codes: { reboot: 4, installApk2: 20 },
+    rom: "rockchip/rk3566_r/rk3566_r:11/RQ3A.210705.001",
+  };
+  const withProbe = (innohiProbe?: unknown) =>
+    ok(settingsSchema.parse({ sn: "SN1", snapshot: { takenAt: at, takenAtMs: 1, receivedAt: at, hash: "h1", appVersion: "1.2.1", groups: {}, device: { model: "GS805", ...(innohiProbe === undefined ? {} : { innohiProbe }) } }, currentHash: "h1", changedSinceSnapshot: false }));
+
+  beforeEach(() => api.fetchSnapshots.mockResolvedValue(ok(snapshotListSchema.parse({ items: [] }))));
+
+  it("shows the status, the facts and the methods sorted by name, with a dash where there is no code", async () => {
+    api.fetchSettings.mockResolvedValue(withProbe(probe));
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    const card = await screen.findByTestId("settings-vendor");
+    expect(card).toHaveTextContent("As of the snapshot taken 2026-12-14 10:00:00");
+    expect(within(card).getByTestId("probe-status")).toHaveTextContent("Vendor service reachable");
+    expect(within(card).getByTestId("probe-interface")).toHaveTextContent("Yes");
+    expect(within(card).getByTestId("probe-count")).toHaveTextContent("81 methods on the ROM");
+    expect(within(card).getByTestId("probe-rom")).toHaveTextContent("rockchip/rk3566_r");
+    const rows = within(screen.getByTestId("probe-methods")).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual(["installApk2String,String,String->void20", "reboot->void4", "zeta->int-"]);
+    expect(screen.getByTestId("probe-caption")).toHaveTextContent("Only the methods the app uses are listed (3 of 81)");
+    expect(screen.queryByTestId("probe-raw")).not.toBeInTheDocument();
+  });
+
+  it("does not repeat the probe in the plain device facts", async () => {
+    api.fetchSettings.mockResolvedValue(withProbe(probe));
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    await screen.findByTestId("settings-vendor");
+    expect(screen.getByTestId("settings-device")).not.toHaveTextContent("innohiProbe");
+    expect(screen.getByTestId("settings-device")).toHaveTextContent("GS805");
+  });
+
+  it("says not reachable when the stub was not found, and shows nothing for a missing flag", async () => {
+    api.fetchSettings.mockResolvedValue(withProbe({ stubFound: false }));
+    const { unmount } = render(<MachineDeviceSettingsTab sn="SN1" />);
+    expect(await screen.findByTestId("probe-status")).toHaveTextContent("Not reachable");
+    expect(screen.queryByTestId("probe-methods")).not.toBeInTheDocument();
+    unmount();
+    api.fetchSettings.mockResolvedValue(withProbe({ methodCount: 2 }));
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    await screen.findByTestId("settings-vendor");
+    expect(screen.queryByTestId("probe-status")).not.toBeInTheDocument();
+  });
+
+  it("is not shown when the snapshot has no probe", async () => {
+    api.fetchSettings.mockResolvedValue(withProbe());
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    await screen.findByTestId("settings-device");
+    expect(screen.queryByTestId("settings-vendor")).not.toBeInTheDocument();
+  });
+
+  it("keeps keys it does not know in a collapsed Raw block, as plain text", async () => {
+    api.fetchSettings.mockResolvedValue(withProbe({ ...probe, vendor: "<img src=x onerror=alert(1)>", methodCount: "many" }));
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    const raw = await screen.findByTestId("probe-raw");
+    expect(raw).not.toHaveAttribute("open");
+    expect(raw).toHaveTextContent("<img src=x onerror=alert(1)>");
+    expect(raw).toHaveTextContent('"methodCount": "many"');
+    expect(raw.querySelector("img")).toBeNull();
+    expect(screen.getByTestId("probe-caption")).toHaveTextContent("The methods the app uses (3)");
+  });
+
+  it("copies the ROM string when it is clicked", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    api.fetchSettings.mockResolvedValue(withProbe(probe));
+    render(<MachineDeviceSettingsTab sn="SN1" />);
+    await userEvent.click(await screen.findByTestId("probe-rom"));
+    expect(writeText).toHaveBeenCalledWith(probe.rom);
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
+  });
+});
+
 describe("Machine settings across the fleet", () => {
   it("searches one setting and says how many machines never reported", async () => {
     api.fetchSettingsFleet.mockResolvedValue(

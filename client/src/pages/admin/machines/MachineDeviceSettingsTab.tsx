@@ -8,6 +8,7 @@ import type { MachineSettings, SettingEntry, SettingsDiff, SnapshotRow } from "@
 import { Card, Pill } from "../AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, problemOf, ProblemPanel, type Problem } from "./MachinesUi";
 import { WarningPanel } from "./WarningPanel";
+import { VendorServiceCard } from "./VendorServiceCard";
 import { deviceRows, groupLabel, orderedGroups, showValue } from "./deviceSettingsRules";
 import { useCan } from "./viewer";
 
@@ -144,6 +145,8 @@ export function MachineDeviceSettingsTab({ sn }: { sn: string }) {
               </dl>
             </Card>
           )}
+
+          <VendorServiceCard device={snapshot.device} takenAt={snapshot.takenAt} />
 
           {snapshot.packages.length > 0 && (
             <Card title="Installed apps" testId="settings-packages">

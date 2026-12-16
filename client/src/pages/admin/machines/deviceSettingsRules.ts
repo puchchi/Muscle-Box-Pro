@@ -46,7 +46,7 @@ export function formatUptime(seconds: number): string {
 
 export function deviceRows(device: Record<string, unknown>): Array<{ label: string; value: string }> {
   return Object.entries(device)
-    .filter(([, value]) => value !== null && value !== undefined && value !== "")
+    .filter(([key, value]) => key !== "innohiProbe" && value !== null && value !== undefined && value !== "")
     .map(([key, value]) => ({
       label: DEVICE_FACT_LABEL[key] ?? key,
       value: key === "uptimeSeconds" && typeof value === "number" ? formatUptime(value) : typeof value === "object" ? JSON.stringify(value) : String(value),
