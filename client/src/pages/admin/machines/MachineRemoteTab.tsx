@@ -28,20 +28,17 @@ export function useNow(active: boolean, everyMs = 1_000): number {
 export function MachineRemoteTab({ machine, onReload }: { machine: Machine; onReload: () => Promise<Machine | null> }) {
   const can = useCan();
   const mqtt = machine.mqtt;
-  const canCommand = allowedCommandGroups(can).length > 0;
   if (!mqtt) {
     return <Notice testId="remote-no-mqtt">This machine's details don't say whether MQTT is connected. The backend here is older than remote control.</Notice>;
   }
   return (
     <div className="space-y-5">
       {can("remote.mqtt.edit") ? <MqttCard sn={machine.sn} mqtt={mqtt} onReload={onReload} /> : <MqttStatus mqtt={mqtt} />}
+      {allowedCommandGroups(can).length > 0 && <RemoteCommands sn={machine.sn} />}
       {mqtt.state === "connected" ? (
-        <>
-          {canCommand && <RemoteCommands sn={machine.sn} />}
-          {can("remote.live.view") && <RemoteLive sn={machine.sn} />}
-        </>
+        can("remote.live.view") && <RemoteLive sn={machine.sn} />
       ) : (
-        <Notice testId="remote-needs-mqtt">Commands and live status appear here once the machine is connected over MQTT.</Notice>
+        <Notice testId="remote-needs-mqtt">Live status appears here once the machine is connected over MQTT.</Notice>
       )}
     </div>
   );
@@ -53,7 +50,7 @@ function MqttStatus({ mqtt }: { mqtt: MachineMqtt }) {
     <Card title="MQTT" testId="card-mqtt" action={<Pill className={label.className} testId="mqtt-state">{label.text}</Pill>}>
       {mqtt.state !== "connected" && (
         <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5" data-testid="mqtt-ask-team">
-          Remote control needs the machine connected over MQTT. Ask the MBP team to connect it.
+          Live status needs the machine connected over MQTT. Ask the MBP team to connect it.
         </p>
       )}
     </Card>

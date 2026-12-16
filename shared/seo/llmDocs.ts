@@ -38,6 +38,8 @@ import {
   type FranchiseTier,
 } from "../franchise/program";
 import { PARTNERSHIP_FAQ } from "../partnership/faq";
+import { OFFICE_FAQ, OFFICE_PARTNERSHIP } from "../partnership/office";
+import { MACHINE_SPEC, dimensionsSpelled } from "../machine/spec";
 import {
   INDICATIVE_ECONOMICS,
   PARTNERSHIP,
@@ -46,9 +48,62 @@ import {
   workedMonth,
 } from "../partnership/summary";
 import { PAGE_CHANGED_ON } from "./pages";
+import { OFFICE_AREAS_NOTE, OFFICE_SEO_CHANGED_ON, OFFICE_SPEC_ROWS, type OfficeSeoPage } from "./officePages";
 import type { FaqEntry } from "../partnership/faq";
 
 const BASE_URL = "https://www.muscleboxpro.com";
+
+export function officeGuideMarkdown(page: OfficeSeoPage): string {
+  return [
+    frontMatter({
+      title: page.title,
+      canonical: `${BASE_URL}${page.path}`,
+      updated: OFFICE_SEO_CHANGED_ON,
+      publisher: COMPANY.legalName,
+      language: "en-IN",
+    }),
+    `# ${page.title}`,
+    page.intro,
+    `## ${page.answer.question}`,
+    page.answer.text,
+    ...(page.local ? [`## ${page.local.title}`, OFFICE_AREAS_NOTE, bullets(page.local.areas.map((area) => `${area.name}: ${area.note}`))] : []),
+    ...page.sections.flatMap((section) => [`## ${section.title}`, section.body, ...(section.points ? [bullets(section.points)] : [])]),
+    ...(page.local ? [] : ["## Machine specifications at a glance", ["| Specification | Detail |", "| --- | --- |", ...OFFICE_SPEC_ROWS.map(([label, value]) => `| ${label} | ${value} |`)].join("\n")]),
+    "## Frequently asked questions",
+    faqSection(page.faq),
+    `## Request a demo\n\n[Request an office demo](${BASE_URL}/office-demo).`,
+  ].join("\n\n") + "\n";
+}
+
+export function officePartnershipMarkdown(): string {
+  return [
+    frontMatter({
+      title: "MuscleBoxPro Corporate & Office Partnerships",
+      canonical: `${BASE_URL}/office-partnership`,
+      updated: PAGE_CHANGED_ON["/office-partnership"],
+      publisher: COMPANY.legalName,
+      language: "en-IN",
+    }),
+    `# ${OFFICE_PARTNERSHIP.title}`,
+    OFFICE_PARTNERSHIP.description,
+    OFFICE_PARTNERSHIP.proposalNote,
+    "## Workplaces",
+    ...OFFICE_PARTNERSHIP.audiences.map((item) => `### ${item.title}\n\n${item.body}`),
+    "## Funding your programme",
+    ...OFFICE_PARTNERSHIP.funding.map((item) => `### ${item.title}\n\n${item.body}`),
+    "Pricing, eligibility, employee contributions, billing and drink access are agreed in the proposal before a programme starts. Published gym revenue-share terms do not apply automatically.",
+    "## The machine",
+    `${MACHINE_SPEC.model}: ${dimensionsSpelled()}. ${MACHINE_SPEC.cupMl} ml per serving, ${MACHINE_SPEC.displayInches}-inch touchscreen, ${MACHINE_SPEC.canisters} ingredient canisters, ${MACHINE_SPEC.connectivity}.`,
+    `Explore the [menu](${BASE_URL}/menu) and [machine specifications](${BASE_URL}/specs).`,
+    "## Operating arrangements",
+    "Stocking, cleaning, maintenance, support, service schedule and site access are discussed and agreed in the proposal. Share the proposed space, power supply, site contact and facilities requirements.",
+    "## Getting started",
+    ...OFFICE_PARTNERSHIP.steps.map((item) => `### ${item.title}\n\n${item.body}`),
+    "## Frequently asked questions",
+    faqSection([...OFFICE_FAQ]),
+    `## Request a demo\n\n[Request an office demo](${BASE_URL}/office-demo).`,
+  ].join("\n\n") + "\n";
+}
 
 function count(n: number): string {
   return n.toLocaleString("en-IN");

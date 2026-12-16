@@ -29,7 +29,7 @@ open that drink's reviews. The brief already says "if the backend adds".
 **A6. Email support on a new complaint** (decided 2026-10-02: now). When a `complaint` is stored (not a repeated
 `id`), send one email to `contact@muscleboxpro.com`, set in config the way `franchiseLeadsEmail` is. Put in it the
 reason in words, the machine's SN and shop name, the order id with whether it was found, the time, and a link to
-`https://muscleboxpro.com/admin-machines-dashboard/feedback?type=complaint&sn=<sn>`. Leave out the customer's email, phone and
+`https://muscleboxpro.com/admin/feedback?type=complaint&sn=<sn>`. Leave out the customer's email, phone and
 message: they are read on the dashboard, and the email would copy them into another mailbox. A failed send must not
 fail the machine's request.
 

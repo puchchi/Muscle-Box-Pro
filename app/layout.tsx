@@ -14,6 +14,12 @@ import Providers from "@/components/Providers";
 import { COMPANY, postalAddressSchema } from "@shared/company";
 import "@/index.css";
 
+const SAME_AS = [
+  COMPANY.social.instagram,
+  COMPANY.social.linkedin,
+  "https://maps.app.goo.gl/ERqXE85LfseUMBQ6A",
+];
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.muscleboxpro.com"),
   title: {
@@ -88,6 +94,7 @@ export default function RootLayout({
                */
               alternateName: COMPANY.alternateName,
               legalName: COMPANY.legalName,
+              award: `${COMPANY.award.title} (${COMPANY.award.programme}, ${COMPANY.award.publisher})`,
               url: "https://www.muscleboxpro.com",
               logo: {
                 "@type": "ImageObject",
@@ -105,11 +112,7 @@ export default function RootLayout({
                 email: COMPANY.email,
                 availableLanguage: ["English", "Hindi"],
               },
-              sameAs: [
-                "https://www.instagram.com/muscleboxpro",
-                "https://www.linkedin.com/company/muscleboxpro",
-                "https://maps.app.goo.gl/ERqXE85LfseUMBQ6A",
-              ],
+              sameAs: SAME_AS,
             }),
           }}
         />
@@ -135,9 +138,7 @@ export default function RootLayout({
                 "Chandigarh", "Gurgaon", "Noida",
               ],
               openingHours: "Mo-Su 00:00-23:59",
-              sameAs: [
-                "https://maps.app.goo.gl/ERqXE85LfseUMBQ6A",
-              ],
+              sameAs: SAME_AS,
             }),
           }}
         />
@@ -150,6 +151,7 @@ export default function RootLayout({
               "@id": "https://www.muscleboxpro.com/#website",
               name: COMPANY.brandName,
               url: "https://www.muscleboxpro.com",
+              publisher: { "@id": "https://www.muscleboxpro.com/#organization" },
             }),
           }}
         />

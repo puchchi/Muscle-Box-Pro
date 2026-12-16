@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   CheckCircle2,
   XCircle,
-  ArrowRight,
   Zap,
   ShoppingBag,
   UserCheck,
@@ -285,7 +284,7 @@ export default function GymRevenueIdeas() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/gym-demo">
                 <Button size="lg" className="h-12 px-7 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0 shadow-lg shadow-primary/25">
-                  Add the #1 Revenue Stream Free <ArrowRight className="ml-2 w-4 h-4" />
+                  Add the #1 Revenue Stream Free
                 </Button>
               </Link>
             </div>
@@ -420,7 +419,7 @@ export default function GymRevenueIdeas() {
                     <div className="pt-2 flex flex-col sm:flex-row gap-3">
                       <Link href="/gym-demo">
                         <Button size="sm" className="h-9 px-5 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0">
-                          Request Free Machine Demo <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
+                          Request Free Machine Demo
                         </Button>
                       </Link>
                       <Link href="/specs">
@@ -588,7 +587,7 @@ export default function GymRevenueIdeas() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/gym-demo">
                 <Button size="lg" className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 shadow-lg">
-                  Request Free Demo <ArrowRight className="ml-2 w-4 h-4" />
+                  Request Free Demo
                 </Button>
               </Link>
               <Link href="/specs">
@@ -599,7 +598,6 @@ export default function GymRevenueIdeas() {
             </div>
           </motion.div>
         </section>
-
       </main>
       <Footer />
     </div>

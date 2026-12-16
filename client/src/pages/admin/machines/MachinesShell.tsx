@@ -10,12 +10,15 @@ import { consoleHref } from "./consolePaths";
 import {
   ArrowLeft,
   BarChart3,
+  BellRing,
   Boxes,
+  Building2,
   ClipboardList,
   Container,
   CupSoda,
   FileText,
   IndianRupee,
+  Inbox,
   LayoutDashboard,
   Menu,
   MessageSquare,
@@ -23,9 +26,11 @@ import {
   Package,
   Percent,
   QrCode,
+  RefreshCw,
   ScrollText,
   ShoppingBag,
   Smartphone,
+  SlidersHorizontal,
   Sparkles,
   Ticket,
   UserCog,
@@ -41,11 +46,21 @@ import { useNewFeedbackCount } from "./newFeedbackCount";
 import { ConsoleHostContext, useConsoleHost, type ConsoleHostValue, type HostRegistration } from "./consoleHost";
 import { useMachineSignOut, ViewerProvider } from "./viewer";
 
-type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true };
+type NavItem = { href: string; label: string; id: string; icon: LucideIcon; needs?: Permission | Permission[]; shop?: true; ops?: true };
 
-export type PortalSection = "overview" | "record" | "account";
+export type PortalSection = "overview" | "record" | "account" | "partners" | "inbox" | "leads" | "documents";
 
 const PORTAL_GROUPS: Partial<Record<ViewerRole, { label: string; items: ReadonlyArray<NavItem & { id: PortalSection }> }>> = {
+  admin: {
+    label: "Business",
+    items: [
+      { href: "/admin", label: "Overview", id: "overview", icon: LayoutDashboard },
+      { href: "/admin/partners", label: "Partners", id: "partners", icon: Building2 },
+      { href: "/admin/inbox", label: "Inbox", id: "inbox", icon: Inbox },
+      { href: "/admin/leads", label: "Enquiries", id: "leads", icon: MessageSquare },
+      { href: "/admin/documents", label: "Documents", id: "documents", icon: FileText },
+    ],
+  },
   franchise: {
     label: "Your franchise",
     items: [
@@ -64,6 +79,9 @@ const GROUPS = [
       { href: "/", label: "Machines", id: "machines", icon: CupSoda, needs: "machines.list.view" },
       { href: "/statistics", label: "Reports", id: "statistics", icon: BarChart3, needs: "stats.view" },
       { href: "/logs", label: "Machine logs", id: "logs", icon: ScrollText, needs: ["logs.equipment.view", "logs.operations.view"] },
+      { href: "/alerts", label: "Alerts", id: "alerts", icon: BellRing, needs: "alerts.view", ops: true },
+      { href: "/sync", label: "Live on machines", id: "sync", icon: RefreshCw, needs: "dataSync.view", ops: true },
+      { href: "/device-settings", label: "Machine settings", id: "deviceSettings", icon: SlidersHorizontal, needs: "deviceSettings.view", ops: true },
       { href: "/operators", label: "Operators", id: "operators", icon: UserCog, needs: "operators.view" },
       { href: "/apps", label: "App updates", id: "apps", icon: Smartphone, needs: "apps.view" },
     ],
@@ -123,6 +141,7 @@ function ShellBrand({ role }: { role: ViewerRole }) {
 }
 
 const shopConfigured = apiBaseUrl("shopAdmin") !== null;
+const opsConfigured = apiBaseUrl("machineOps") !== null;
 
 const allows = (viewer: MachineViewer, needs: NavItem["needs"]) =>
   needs === undefined || (Array.isArray(needs) ? needs : [needs]).some((p) => viewer.can.has(p));
@@ -133,7 +152,7 @@ const visibleGroups = (viewer: MachineViewer) => [
   ...GROUPS.map((g) => ({
     label: g.label,
     items: (g.items as ReadonlyArray<NavItem>)
-      .filter((s) => (!s.shop || shopConfigured) && allows(viewer, s.needs))
+      .filter((s) => (!s.shop || shopConfigured) && (!s.ops || opsConfigured) && allows(viewer, s.needs))
       .map((s) => ({ ...s, href: consoleHref(viewer.role, s.href) })),
   })).filter((g) => g.items.length > 0),
 ];
@@ -141,7 +160,7 @@ const visibleGroups = (viewer: MachineViewer) => [
 const ALL_ITEMS: ReadonlyArray<NavItem> = GROUPS.flatMap((g) => g.items as ReadonlyArray<NavItem>);
 
 const BACK_LINK: Record<ViewerRole, { href: string; label: string } | null> = {
-  admin: { href: "/admin", label: "Back to admin" },
+  admin: null,
   franchise: null,
   partner: { href: "/partner/dashboard", label: "Back to your dashboard" },
   operator: null,
@@ -167,6 +186,7 @@ type ShellProps = {
   section: MachineSection | PortalSection;
   needs?: NavItem["needs"];
   onSignOut?: () => void;
+  sessionNote?: string;
   children: React.ReactNode;
 };
 
@@ -188,8 +208,8 @@ export function MachinesShell(props: ShellProps) {
 }
 
 // Inside a layout that owns the chrome, a page only says which section it is and renders its content.
-function InHost({ register, session, section, needs, onSignOut, children }: ShellProps & { register: ConsoleHostValue["register"] }) {
-  useLayoutEffect(() => register({ session, section, onSignOut }), [register, session, section, onSignOut]);
+function InHost({ register, session, section, needs, onSignOut, sessionNote, children }: ShellProps & { register: ConsoleHostValue["register"] }) {
+  useLayoutEffect(() => register({ session, section, onSignOut, sessionNote }), [register, session, section, onSignOut, sessionNote]);
   return <ViewerProvider value={session}>{canOpen(session, section, needs) ? children : <NoAccess />}</ViewerProvider>;
 }
 
@@ -207,6 +227,7 @@ export function ConsoleHost({ children }: { children: React.ReactNode }) {
           session={registration?.session ?? BARE_VIEWER}
           section={(registration?.section ?? "machines") as ShellProps["section"]}
           onSignOut={registration?.onSignOut}
+          sessionNote={registration?.sessionNote}
           bare={registration === null}
           gate={false}
         >
@@ -286,7 +307,7 @@ function BackLink({ back, className = "" }: { back: { href: string; label: strin
   );
 }
 
-function Shell({ session, section, needs, onSignOut, bare = false, gate = true, children }: ShellFrameProps) {
+function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, gate = true, children }: ShellFrameProps) {
   const consoleSignOut = useMachineSignOut();
   const handleSignOut = onSignOut ?? consoleSignOut;
   const newFeedback = useNewFeedbackCount(!bare && session.can.has("feedback.view"));
@@ -306,7 +327,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
   const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));
   const crumbItem = crumbGroup?.items.find((item) => item.id === section);
   const roleLabel = session.role === "admin" ? null : roleTitleOf(session);
-  const consoleLabel = session.role === "admin" ? "Vending fleet console" : `${roleLabelOf(session)} console`;
+  const consoleLabel = session.role === "admin" ? "Admin dashboard" : `${roleLabelOf(session)} console`;
 
   useEffect(() => {
     const nav = navRef.current;
@@ -376,7 +397,7 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
             nameTestId="shell-admin"
             leading={menuButton}
             current={session.role === "partner" || session.role === "franchise" ? session.role : undefined}
-            accountMenu={{ email: session.email, accountHref: session.role === "partner" && !viewing ? consoleHref("partner", "/account") : undefined }}
+            accountMenu={{ email: session.email, note: sessionNote, accountHref: session.role === "partner" && !viewing ? consoleHref("partner", "/account") : undefined }}
             crumb={
               section === "account" ? (
                 <Crumb group="Your account" label="Details" />
@@ -393,22 +414,13 @@ function Shell({ session, section, needs, onSignOut, bare = false, gate = true, 
         >
           {allowed ? children : <NoAccess />}
         </main>
-        {!bare && (
-          <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-            {session.role === "admin" && (
-              <p className="text-xs text-muted-foreground" data-testid="admin-api-host">
-                API: {apiBaseUrl("machineAdmin") ?? "not configured"}
-              </p>
-            )}
-          </footer>
-        )}
       </div>
 
       {!bare && (
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetContent side="left" className="dark theme-console flex w-4/5 max-w-xs flex-col gap-0 border-border bg-card p-0 text-foreground">
             <SheetHeader className="px-5 py-5 pr-16 text-left">
-              <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">MBP machines</SheetTitle>
+              <SheetTitle className="font-display text-sm font-black uppercase tracking-tight text-foreground">{session.role === "admin" ? "MBP admin" : "MBP machines"}</SheetTitle>
               <SheetDescription className="text-xs text-muted-foreground">{consoleLabel}</SheetDescription>
               <p className="flex items-center gap-2 pt-2 text-sm font-medium text-foreground" data-testid="drawer-account">
                 <AccountAvatar name={session.name} />

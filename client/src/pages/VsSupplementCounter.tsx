@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  ArrowRight,
   Package,
   TrendingUp,
   ShieldCheck,
@@ -221,7 +220,7 @@ export default function VsSupplementCounter() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/gym-demo">
                 <Button size="lg" className="h-12 px-7 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0 shadow-lg shadow-primary/25 cursor-pointer">
-                  Request Free Demo <ArrowRight className="ml-2 w-4 h-4" />
+                  Request Free Demo
                 </Button>
               </Link>
               <Link href="/protein-shake-vending-machine">
@@ -518,12 +517,11 @@ export default function VsSupplementCounter() {
             </p>
             <Link href="/gym-demo">
               <Button size="lg" className="h-12 px-8 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 shadow-lg cursor-pointer">
-                Request Your Free Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request Your Free Demo
               </Button>
             </Link>
           </motion.div>
         </section>
-
       </main>
       <Footer />
     </div>

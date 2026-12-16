@@ -44,6 +44,14 @@ describe("AboutUs page", () => {
     render(<AboutUs />);
     expect(screen.getByText(/our vision/i)).toBeInTheDocument();
   });
+
+  it("mentions the 2026 award briefly and links to the listing", () => {
+    render(<AboutUs />);
+    expect(screen.getByText(/best automated fitness nutrition solutions provider 2026 - india/i)).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "View the listing" });
+    expect(link).toHaveAttribute("href", "https://apacinsider.digital/winners/blendbox-innovations-llp/");
+    expect(link.getAttribute("rel")).toContain("noopener");
+  });
 });
 
 // ─── HelpCenter ───────────────────────────────────────────────────────────────

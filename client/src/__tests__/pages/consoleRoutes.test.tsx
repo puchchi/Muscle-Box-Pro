@@ -4,7 +4,7 @@ import { render, waitFor } from "@testing-library/react";
 const { mockReplace, guard, pathname } = vi.hoisted(() => ({
   mockReplace: vi.fn(),
   guard: { current: { state: "checking", session: null } as unknown },
-  pathname: { current: "/admin-machines-dashboard/orders" },
+  pathname: { current: "/admin/orders" },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mockReplace }), usePathname: () => pathname.current }));
 vi.mock("@/pages/admin/machines/viewer", () => ({ useMachineGuard: () => guard.current }));
@@ -14,17 +14,20 @@ vi.mock("next/dynamic", () => ({ default: () => () => <p data-testid="page" /> }
 import { ConsolePage } from "@/pages/admin/machines/ConsolePage";
 import { consoleHref } from "@/pages/admin/machines/consolePaths";
 import { matchConsoleRoute } from "@/pages/admin/machines/consoleRoutes";
+import { consoleRoute } from "@/pages/admin/machines/consoleServer";
 
 const viewer = (role: string) => ({ state: "ready", session: { role } });
 
 beforeEach(() => {
   vi.clearAllMocks();
-  pathname.current = "/admin-machines-dashboard/orders";
+  pathname.current = "/admin/orders";
 });
 
 describe("consoleHref", () => {
   it("gives each role its own prefix", () => {
-    expect(consoleHref("admin")).toBe("/admin-machines-dashboard");
+    expect(consoleHref("admin")).toBe("/admin/machines");
+    expect(consoleHref("admin", "/orders")).toBe("/admin/orders");
+    expect(consoleHref("admin", "/?stock=lack")).toBe("/admin/machines?stock=lack");
     expect(consoleHref("franchise", "/orders")).toBe("/franchise/dashboard/console/orders");
     expect(consoleHref("partner", "/")).toBe("/partner/dashboard/console");
     expect(consoleHref("operator", "/?stock=lack")).toBe("/operator/console?stock=lack");
@@ -43,6 +46,12 @@ describe("matchConsoleRoute", () => {
     expect(matchConsoleRoute(["goods", "G1"])?.route.id).toBe("good");
     expect(matchConsoleRoute(["SN01"])).toMatchObject({ route: { id: "machine" }, params: { sn: "SN01" } });
     expect(matchConsoleRoute(["SN01", "files"])?.route.id).toBe("machine-files");
+  });
+
+  it("keeps the ops pages ahead of a machine serial", () => {
+    expect(matchConsoleRoute(["alerts"])?.route.id).toBe("alerts");
+    expect(matchConsoleRoute(["sync"])?.route.id).toBe("sync");
+    expect(matchConsoleRoute(["device-settings"])?.route.id).toBe("device-settings");
   });
 
   it("matches nothing deeper than a page knows", () => {
@@ -71,5 +80,27 @@ describe("ConsolePage", () => {
     const { queryByTestId } = render(<ConsolePage role="admin" routeId="orders" params={{}} />);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/franchise/dashboard/console/orders"));
     expect(queryByTestId("page")).not.toBeInTheDocument();
+  });
+
+  it("sends the admin's machine list to the other role's list, not to a machine called machines", async () => {
+    guard.current = viewer("partner");
+    pathname.current = "/admin/machines";
+    render(<ConsolePage role="admin" routeId="machines" params={{}} />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/partner/dashboard/console"));
+  });
+});
+
+describe("the admin's console route", () => {
+  const titleOf = async (role: "admin" | "partner", slug: string[]) =>
+    (await consoleRoute(role).generateMetadata({ params: Promise.resolve({ slug }) })).title;
+
+  it("reads /admin/machines as the machine list and /admin/machines/<sn> as a machine", async () => {
+    expect(await titleOf("admin", ["machines"])).toBe("Machines | MBP machines");
+    expect(await titleOf("admin", ["machines", "SN01"])).toBe("Machine | MBP machines");
+    expect(await titleOf("admin", ["goods"])).toBe("Drinks | MBP machines");
+  });
+
+  it("leaves other roles' paths alone", async () => {
+    expect(await titleOf("partner", ["machines"])).toBe("Machine | MBP machines");
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import type { ShopCustomer } from "@shared/shop/shopSchema";
 import { fetchMe } from "@/lib/shopApi";
 import { signedInHint } from "@/lib/shopSession";
@@ -95,11 +95,9 @@ export function JoinPage({ sn }: { sn: string | null }) {
           <nav className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="More about our protein shakes" data-testid="join-more">
             <Link href={menuHref(sn) ?? "/drinks"} className={`${TEXT_LINK} min-h-11`}>
               {MEMBER_COPY.buyLink}
-              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             <Link href="/menu" className={`${TEXT_LINK} min-h-11`}>
               {MEMBER_COPY.menuLink}
-              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </nav>
         </section>
@@ -129,7 +127,6 @@ function JoinForm({ sn, view, onJoined }: { sn: string | null; view: View; onJoi
           {MEMBER_COPY.guestLead}{" "}
           <Link href={menu} className={TEXT_LINK} data-testid="join-guest">
             {MEMBER_COPY.guestCta}
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </p>
       )}
@@ -153,7 +150,6 @@ function Member({ sn, customer }: { sn: string | null; customer: ShopCustomer })
         {menu && (
           <Link href={menu} className={PRIMARY_BUTTON} data-testid="join-menu">
             {MEMBER_COPY.doneCta}
-            <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         )}
         <Link href={accountHref(sn)} className={menu ? `${TEXT_LINK} w-full justify-center py-2` : PRIMARY_BUTTON} data-testid="join-account">

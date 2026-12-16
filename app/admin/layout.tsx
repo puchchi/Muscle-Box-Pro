@@ -1,5 +1,5 @@
-import { AdminHost } from "@/pages/admin/AdminShell";
+import { ConsoleHost } from "@/pages/admin/machines/MachinesShell";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <AdminHost>{children}</AdminHost>;
+  return <ConsoleHost>{children}</ConsoleHost>;
 }

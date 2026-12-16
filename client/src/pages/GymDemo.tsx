@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Wrench, TrendingUp, Palette, ArrowRight, Star, AlertCircle, Clock } from "lucide-react";
+import { CheckCircle2, Wrench, TrendingUp, Palette, Star, AlertCircle, Clock } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -217,7 +217,7 @@ export default function GymDemo() {
                         href="/"
                         className="flex-1 h-11 rounded-xl bg-gradient-to-r from-accent to-primary text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer shadow-md shadow-primary/20"
                       >
-                        Back to Home <ArrowRight className="w-4 h-4" />
+                        Back to Home
                       </a>
                     </div>
                   </motion.div>
@@ -345,7 +345,6 @@ export default function GymDemo() {
                           className="w-full h-12 bg-primary text-white font-bold hover:bg-primary/90 transition-colors rounded-xl cursor-pointer shadow-md shadow-primary/20 mt-2"
                         >
                           {isSubmitting ? "Submitting..." : "Submit Request"}
-                          {!isSubmitting && <ArrowRight className="ml-2 w-4 h-4" />}
                         </Button>
                       </form>
                     </Form>
@@ -355,7 +354,6 @@ export default function GymDemo() {
             </motion.div>
           </div>
         </section>
-
       </main>
 
       <Footer />

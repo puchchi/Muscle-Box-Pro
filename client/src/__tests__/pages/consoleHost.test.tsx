@@ -28,7 +28,7 @@ vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => ({
 }));
 
 import { ConsoleHost, MachinesShell } from "@/pages/admin/machines/MachinesShell";
-import { AdminChecking, AdminHost, AdminShell } from "@/pages/admin/AdminShell";
+import { AdminChecking, AdminShell } from "@/pages/admin/AdminShell";
 import type { AdminSession } from "@/lib/adminSession";
 
 const viewer = (can: Permission[]): MachineViewer => ({
@@ -154,49 +154,63 @@ describe("The admin layout", () => {
   it("keeps the sidebar while the page beside it changes, and says where you are", () => {
     pathname.value = "/admin/gyms";
     const { container, rerender } = render(
-      <AdminHost>
+      <ConsoleHost>
         <AdminShell session={session}>gyms page</AdminShell>
-      </AdminHost>,
+      </ConsoleHost>,
     );
     const aside = container.querySelector("aside");
     expect(aside).not.toBeNull();
-    expect(screen.getByTestId("link-partners")).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Admin");
+    expect(screen.getByTestId("machines-tab-partners")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Business");
     expect(screen.getByTestId("shell-crumb")).toHaveTextContent("Partners");
-    expect(screen.getByTestId("link-site-home")).toHaveAttribute("href", "/");
 
     pathname.value = "/admin/leads";
     rerender(
-      <AdminHost>
+      <ConsoleHost>
         <AdminShell session={session}>leads page</AdminShell>
-      </AdminHost>,
+      </ConsoleHost>,
     );
     expect(container.querySelector("aside")).toBe(aside);
-    expect(screen.getByTestId("link-leads")).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId("link-partners")).not.toHaveAttribute("aria-current");
+    expect(screen.getByTestId("machines-tab-leads")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("machines-tab-partners")).not.toHaveAttribute("aria-current");
     expect(screen.getByText("leads page")).toBeInTheDocument();
+  });
+
+  it("puts the business pages and the machine pages in one menu", () => {
+    pathname.value = "/admin";
+    render(
+      <ConsoleHost>
+        <AdminShell session={session}>home</AdminShell>
+      </ConsoleHost>,
+    );
+    expect(screen.getByTestId("machines-tab-overview")).toHaveAttribute("aria-current", "page");
+    const hrefs = ["overview", "partners", "inbox", "leads", "documents", "machines", "goods"].map((id) =>
+      screen.getByTestId(`machines-tab-${id}`).getAttribute("href"),
+    );
+    expect(hrefs).toEqual(["/admin", "/admin/partners", "/admin/inbox", "/admin/leads", "/admin/documents", "/admin/machines", "/admin/goods"]);
+    expect(screen.getByTestId("machines-nav-group-0")).toHaveAccessibleName("Business");
   });
 
   it("draws content only while loading once the sidebar is up, and a whole page before", () => {
     pathname.value = "/admin";
     const { container, rerender } = render(
-      <AdminHost>
+      <ConsoleHost>
         <AdminChecking />
-      </AdminHost>,
+      </ConsoleHost>,
     );
     expect(container.querySelectorAll("aside")).toHaveLength(1);
-    expect(screen.queryByTestId("link-partners")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("machines-tab-partners")).not.toBeInTheDocument();
 
     rerender(
-      <AdminHost>
+      <ConsoleHost>
         <AdminShell session={session}>home</AdminShell>
-      </AdminHost>,
+      </ConsoleHost>,
     );
     const aside = container.querySelector("aside");
     rerender(
-      <AdminHost>
+      <ConsoleHost>
         <AdminChecking />
-      </AdminHost>,
+      </ConsoleHost>,
     );
     expect(container.querySelector("aside")).toBe(aside);
     expect(container.querySelectorAll("aside")).toHaveLength(1);
@@ -205,9 +219,9 @@ describe("The admin layout", () => {
   it("leaves a page with no admin session, like the sign-in, without a sidebar", () => {
     pathname.value = "/admin/login";
     const { container } = render(
-      <AdminHost>
+      <ConsoleHost>
         <p>sign in form</p>
-      </AdminHost>,
+      </ConsoleHost>,
     );
     expect(container.querySelector("aside")).toBeNull();
     expect(screen.getByText("sign in form")).toBeInTheDocument();

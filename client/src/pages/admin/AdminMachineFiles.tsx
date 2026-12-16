@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { fetchBackup, fetchBackups, fetchCrashFiles, fetchLogFiles, fetchMachine, fetchMachineFile, type MachineCall } from "@/lib/adminMachineApi";
+import { fetchBackup, fetchBackups, fetchCrashFiles, fetchLogFiles, fetchMachine, fetchMachineFile, fetchStoredFiles, type MachineCall } from "@/lib/adminMachineApi";
 import type { MachineFileKind } from "@shared/admin/machines";
 import type { BackupPair, BackupRow, CrashFile, LogFile, Machine, MachineFile } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -29,11 +29,14 @@ import {
 import { formatBytes } from "./machines/mediaBits";
 import { saveFile, saveUrl } from "./machines/csv";
 import { diffBackups, groupBackup } from "./machines/backupRules";
+import { EVENT_TONE_CLASS, eventLines } from "./machines/eventFileRules";
 import { WarningPanel } from "./machines/WarningPanel";
 
 const TABS = [
   { id: "logs", label: "Log files" },
   { id: "crashes", label: "Crash reports" },
+  { id: "events", label: "Event files" },
+  { id: "orders", label: "Order files" },
   { id: "backups", label: "Config backups" },
 ] as const;
 
@@ -96,6 +99,8 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
 
       {tab === "logs" && <LogFiles sn={sn} />}
       {tab === "crashes" && <CrashReports sn={sn} />}
+      {tab === "events" && <TextFiles sn={sn} kind="events" />}
+      {tab === "orders" && <TextFiles sn={sn} kind="orders" />}
       {tab === "backups" && <Backups sn={sn} />}
     </MachinesShell>
   );
@@ -289,6 +294,116 @@ function CrashReports({ sn }: { sn: string }) {
             >
               {file.text}
             </pre>
+          </>
+        )}
+      </MachineDialog>
+    </>
+  );
+}
+
+const TEXT_FILE_COPY = {
+  events: {
+    title: "Event file",
+    intro: "Every event the machine recorded, one per line. The machine sends these only when asked with Fetch logs on the Remote control tab. Files are kept for 90 days.",
+    testId: "event-files-table",
+  },
+  orders: {
+    title: "Order file",
+    intro: "The orders the machine recorded, one per line. The machine sends these only when asked with Fetch logs on the Remote control tab. Files are kept for 90 days.",
+    testId: "order-files-table",
+  },
+} as const;
+
+function TextFiles({ sn, kind }: { sn: string; kind: "events" | "orders" }) {
+  const copy = TEXT_FILE_COPY[kind];
+  const fetchPage = useCallback((page: number, size: number) => fetchStoredFiles(sn, kind, page, size), [sn, kind]);
+  const { rows, loading, problem, setProblem, pager } = usePaged<LogFile>(fetchPage);
+  const { busy, download } = useDownload(sn, kind, setProblem);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [file, setFile] = useState<MachineFile | null>(null);
+  const [viewProblem, setViewProblem] = useState<Problem | null>(null);
+
+  async function view(name: string) {
+    setViewing(name);
+    setFile(null);
+    setViewProblem(null);
+    const result = await fetchMachineFile(sn, kind, name, true);
+    if (!result.ok) setViewProblem(problemOf(result));
+    else setFile(result.data.file);
+  }
+
+  return (
+    <>
+      <p className="mb-4 text-sm text-muted-foreground">{copy.intro}</p>
+      <ProblemPanel problem={problem} testId={`${kind}-error`} />
+      <DataTable testId={copy.testId}>
+        <Head>
+          <Col>File name</Col>
+          <Col align="right">Size</Col>
+          <Col>Uploaded</Col>
+          <Col>Operate</Col>
+        </Head>
+        <tbody className="divide-y divide-border/70">
+          {rows.length === 0 ? (
+            <NoData colSpan={4} loading={loading} />
+          ) : (
+            rows.map((f) => (
+              <tr key={f.name} className="hover:bg-secondary/40 transition-colors" data-testid={`row-${kind}-${f.name}`}>
+                <Cell className="font-mono text-xs">{f.name}</Cell>
+                <Cell align="right" className="whitespace-nowrap tabular-nums">{formatBytes(f.size)}</Cell>
+                <Cell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatIstStamp(f.uploadedAt)}</Cell>
+                <Cell>
+                  <span className="flex gap-3">
+                    <button type="button" className={linkClass} onClick={() => void view(f.name)} data-testid={`button-view-${f.name}`}>
+                      View
+                    </button>
+                    <button type="button" className={linkClass} disabled={busy === f.name} onClick={() => void download(f.name)}>
+                      {busy === f.name ? "Preparing…" : "Download"}
+                    </button>
+                  </span>
+                </Cell>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </DataTable>
+      {pager}
+
+      <MachineDialog
+        open={viewing !== null}
+        onClose={() => setViewing(null)}
+        title={copy.title}
+        description={<span className="font-mono text-xs">{viewing}</span>}
+        wide
+        testId={`${kind}-dialog`}
+        footer={
+          file && (
+            <Button type="button" variant="outline" onClick={() => saveUrl(file.url)} className="rounded-xl cursor-pointer">
+              <Download className="h-4 w-4" aria-hidden />
+              Download
+            </Button>
+          )
+        }
+      >
+        <ProblemPanel problem={viewProblem} testId={`${kind}-dialog-error`} />
+        {!file && !viewProblem && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {file && (
+          <>
+            {file.truncated && (
+              <div className="mb-3">
+                <WarningPanel testId={`${kind}-truncated`}>This file is long, so only the start is shown. Download it to see all of it.</WarningPanel>
+              </div>
+            )}
+            <div
+              className="max-h-[55vh] overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-xs leading-relaxed"
+              data-testid={`${kind}-text`}
+            >
+              {eventLines(file.text ?? "").map((line, i) => (
+                <div key={i} className={`whitespace-pre-wrap break-words ${EVENT_TONE_CLASS[line.tone]}`} data-tone={line.tone}>
+                  {line.text}
+                </div>
+              ))}
+            </div>
           </>
         )}
       </MachineDialog>

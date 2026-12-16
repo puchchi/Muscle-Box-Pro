@@ -21,12 +21,14 @@ const ENTRIES: Record<string, Entry> = {
   machines: { Component: page(() => import("../AdminMachines")) },
   "machine-new": { Component: page(() => import("../AdminMachineNew")) },
   account: { Component: page(() => import("../AdminAccount")) },
+  alerts: { Component: page(() => import("../AdminMachineAlerts")) },
   apps: { Component: page(() => import("../AdminMachineApps")) },
   ads: { Component: page(() => import("../AdminMachineAds")) },
   ad: { Component: page(() => import("../AdminMachineAdDetail")), props: (p) => ({ adId: p.adId }) },
   assets: { Component: page(() => import("../AdminMachineAssets")) },
   customers: { Component: page(() => import("../AdminShopCustomers")) },
   customer: { Component: page(() => import("../AdminShopCustomerDetail")), props: (p) => ({ customerId: p.customerId }) },
+  "device-settings": { Component: page(() => import("../AdminDeviceSettings")) },
   discounts: { Component: Promotions, props: () => ({ kind: "discount" }) },
   "discount-new": { Component: PromotionNew, props: () => ({ kind: "discount" }) },
   discount: { Component: PromotionDetail, props: (p) => ({ kind: "discount", promoId: p.promoId }) },
@@ -54,6 +56,7 @@ const ENTRIES: Record<string, Entry> = {
   "shop-orders": { Component: page(() => import("../AdminShopOrders")) },
   "shop-order": { Component: page(() => import("../AdminShopOrderDetail")), props: (p) => ({ orderId: p.orderId }) },
   statistics: { Component: page(() => import("../AdminMachineStatistics")) },
+  sync: { Component: page(() => import("../AdminMachineSync")) },
   voices: { Component: page(() => import("../AdminMachineVoices")) },
   unregistered: { Component: page(() => import("../AdminMachinesUnregistered")) },
   machine: { Component: page(() => import("../AdminMachineDetail")), props: (p) => ({ sn: p.sn }) },
@@ -69,8 +72,10 @@ export function ConsolePage({ role, routeId, params }: { role: ViewerRole; route
 
   useEffect(() => {
     if (!wrongPrefix || viewerRole === null) return;
-    const rest = pathname.startsWith(CONSOLE_BASE[role]) ? pathname.slice(CONSOLE_BASE[role].length) : "";
-    router.replace(`${consoleHref(viewerRole, rest || "/")}${window.location.search}`);
+    const base = CONSOLE_BASE[role];
+    const rest = pathname.startsWith(base) ? pathname.slice(base.length) : "";
+    const path = role === "admin" ? rest.replace(/^\/machines(?=\/|$)/, "") : rest;
+    router.replace(`${consoleHref(viewerRole, path || "/")}${window.location.search}`);
   }, [wrongPrefix, viewerRole, role, pathname, router]);
 
   const entry = ENTRIES[routeId];

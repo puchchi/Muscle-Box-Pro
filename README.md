@@ -35,6 +35,25 @@ npm run check        # tsc
 
 ## Deploy
 
+### Corporate partnership and demo pages
+
+The office SEO cluster starts at `/protein-vending-machine-for-offices`, with a distinct India
+planning guide and eight city enquiry guides. Content and canonical paths live in
+[`shared/seo/officePages.ts`](shared/seo/officePages.ts); a shared server-rendered layout keeps
+the pages aligned with the workplace design. City guides do not claim confirmed service coverage.
+All enquiries use the existing office demo form and endpoint. Flat market URLs are rewritten to
+the static market route; internal slash URLs redirect to the canonical flat form. Unknown markets
+return 404. Sitemap, `llms.txt` and IndexNow include all ten canonical pages.
+The shared footer groups workplace and gym journeys, and lists the office guides and gym cities
+under Locations, preserving every existing link.
+
+`/office-partnership` and `/office-demo` have a separate corporate enquiry journey. The form calls
+`POST /office/enquiries`; admin reads `GET /admin/office-enquiries` from the existing AWS API origin.
+**Backend implementation and deployment are required before the form is released.** See
+[the backend handoff](docs/office-enquiries-backend-requirements.md) for the contract and release checks.
+The existing Supabase gym demo pipeline is unchanged. This feature does not implement employee
+allowances, billing or subsidy enforcement.
+
 **Frontend** — push to Vercel. Set `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel env vars.
 

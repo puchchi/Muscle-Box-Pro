@@ -6,7 +6,7 @@ import PreferredSourceButton from "@/components/seo/PreferredSourceButton";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, TrendingUp, Users, ArrowRight } from "lucide-react";
+import { CheckCircle2, TrendingUp, Users } from "lucide-react";
 import { motion } from "framer-motion";
 
 const faqs = [
@@ -255,7 +255,7 @@ export default function BlogGymRetention() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild size="lg" className="h-11 px-7 rounded-full font-bold bg-white text-primary hover:bg-white/90 border-0 cursor-pointer shadow-lg">
-                <Link href="/gym-demo">Request a Free Demo <ArrowRight className="ml-2 w-4 h-4" /></Link>
+                <Link href="/gym-demo">Request a Free Demo </Link>
               </Button>
               <Button asChild size="lg" className="h-11 px-7 rounded-full font-semibold bg-white/15 text-white border border-white/30 hover:bg-white/25 cursor-pointer">
                 <Link href="/blog/why-gyms-need-vending-machines">Why gyms install machines</Link>
@@ -264,7 +264,6 @@ export default function BlogGymRetention() {
           </div>
 
           <PreferredSourceButton className="mt-8" />
-
         </article>
       </main>
 

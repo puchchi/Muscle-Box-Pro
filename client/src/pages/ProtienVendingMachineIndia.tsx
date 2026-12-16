@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, MapPin, IndianRupee, Zap, Shield, MousePointerClick, RotateCw, CupSoda, ArrowRight } from "lucide-react";
+import { CheckCircle2, MapPin, IndianRupee, Zap, Shield, MousePointerClick, RotateCw, CupSoda } from "lucide-react";
 import Footer from "@/components/footer";
 
 export type CityData = {
@@ -71,7 +71,7 @@ export default function ProteinVendingMachineIndia({
             </p>
             <Link href="/gym-demo">
               <Button size="lg" className="h-12 px-8 rounded-full font-bold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer shadow-lg shadow-primary/30">
-                Request Machine Demo <ArrowRight className="ml-2 w-4 h-4" />
+                Request Machine Demo
               </Button>
             </Link>
           </div>
@@ -340,7 +340,6 @@ export default function ProteinVendingMachineIndia({
               ))}
             </div>
           </div>
-
         </div>
       </section>
 

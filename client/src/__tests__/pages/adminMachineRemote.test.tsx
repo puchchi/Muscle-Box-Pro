@@ -77,11 +77,15 @@ describe("remote control rules", () => {
 });
 
 describe("MQTT card", () => {
-  it("hides commands until connected", () => {
+  it("offers every command without MQTT, and live status only once connected", () => {
     render(<MachineRemoteTab machine={machineWith({ ...connected, state: "no_certificate", certificate: null, online: false })} onReload={vi.fn()} />);
     expect(screen.getByTestId("mqtt-state")).toHaveTextContent("Not set up");
-    expect(screen.getByTestId("remote-needs-mqtt")).toBeInTheDocument();
-    expect(screen.queryByTestId("card-remote-commands")).not.toBeInTheDocument();
+    expect(screen.getByTestId("remote-needs-mqtt")).toHaveTextContent("Live status appears here once the machine is connected over MQTT");
+    const commands = screen.getByTestId("card-remote-commands");
+    for (const name of ["ping", "syncNow", "uploadLogs", "reboot", "clean", "doorOpen", "redownloadMedia"]) {
+      expect(within(commands).getByTestId(`button-command-${name}`)).toBeInTheDocument();
+    }
+    expect(screen.queryByTestId("card-remote-live")).not.toBeInTheDocument();
     expect(screen.queryByTestId("button-mqtt-revoke")).not.toBeInTheDocument();
   });
 
@@ -163,7 +167,7 @@ describe("Commands", () => {
     api.fetchCommand.mockResolvedValue(ok({ command: command({ id: "fedcba9876543210", name: "addWater", args: {} }) }));
     api.cancelCommand.mockResolvedValue(ok({ command: command({ id: "fedcba9876543210", name: "addWater", args: {}, state: "cancelled" }) }));
     render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
-    await user().click(screen.getByTestId("button-command-empty"));
+    await user().click(screen.getByTestId("button-command-addWater"));
 
     expect(api.fetchCommand).toHaveBeenCalledWith("GS805TEST01", "fedcba9876543210");
     const panel = await screen.findByTestId("remote-command");
@@ -174,6 +178,123 @@ describe("Commands", () => {
     await user().click(screen.getByTestId("button-command-cancel"));
     expect(api.cancelCommand).toHaveBeenCalledWith("GS805TEST01", "fedcba9876543210");
     expect(screen.getByTestId("remote-command-state")).toHaveTextContent("Cancelled");
+  });
+
+  it.each([
+    ["button-command-uploadSettings", "uploadSettings", undefined],
+    ["button-command-ping", "ping", undefined],
+    ["button-command-checkUpdate", "checkUpdate", undefined],
+    ["button-command-resendPending", "resendPending", undefined],
+    ["button-command-syncNow", "syncNow", { what: "all" }],
+    ["button-command-redownloadMedia", "redownloadMedia", { what: "all" }],
+    ["button-command-uploadLogs", "uploadLogs", { days: 7, kinds: ["app", "events"] }],
+  ])("%s sends %s", async (testId, name, args) => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name, args: {}, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId(testId));
+    expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", name, args);
+  });
+
+  it("sends the chosen sync target and media target", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "syncNow", args: { what: "ads" }, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    const u = user();
+    await u.selectOptions(screen.getByTestId("input-sync-what"), "ads");
+    await u.click(screen.getByTestId("button-command-syncNow"));
+    expect(api.sendCommand).toHaveBeenLastCalledWith("GS805TEST01", "syncNow", { what: "ads" });
+    await u.selectOptions(screen.getByTestId("input-media-what"), "voices");
+    await u.click(screen.getByTestId("button-command-redownloadMedia"));
+    expect(api.sendCommand).toHaveBeenLastCalledWith("GS805TEST01", "redownloadMedia", { what: "voices" });
+  });
+
+  it("sends Fetch logs with the days and kinds chosen, in the app's order", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "uploadLogs", args: {}, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    const u = user();
+    await u.clear(screen.getByLabelText("Days"));
+    await u.type(screen.getByLabelText("Days"), "3");
+    await u.click(screen.getByTestId("input-log-kind-orders"));
+    await u.click(screen.getByTestId("input-log-kind-app"));
+    await u.click(screen.getByTestId("button-command-uploadLogs"));
+    expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", "uploadLogs", { days: 3, kinds: ["events", "orders"] });
+  });
+
+  it.each([
+    ["0", ["app"], "Days must be a whole number from 1 to 30."],
+    ["31", ["app"], "Days must be a whole number from 1 to 30."],
+    ["7", [], "Pick at least one kind of log."],
+  ])("does not send Fetch logs for %s days and kinds %j", async (days, kinds, message) => {
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    const u = user();
+    await u.clear(screen.getByLabelText("Days"));
+    await u.type(screen.getByLabelText("Days"), days);
+    for (const id of ["app", "events", "orders"]) {
+      const box = screen.getByTestId(`input-log-kind-${id}`) as HTMLInputElement;
+      if (box.checked !== kinds.includes(id)) await u.click(box);
+    }
+    await u.click(screen.getByTestId("button-command-uploadLogs"));
+    expect(api.sendCommand).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent(message);
+  });
+
+  it("sends one day's log with its date", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "uploadLog", args: { date: "2026-12-10" }, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    const u = user();
+    await u.type(screen.getByLabelText(/One day's log/), "2026-12-10");
+    await u.click(screen.getByTestId("button-command-uploadLog"));
+    expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", "uploadLog", { date: "2026-12-10" });
+  });
+
+  it("confirms the high-risk commands before sending them", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "doorOpen", args: {}, state: "done" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    for (const name of ["doorOpen", "doorClose", "lock", "unlock", "empty", "reboot"]) {
+      await user().click(screen.getByTestId(`button-command-${name}`));
+      expect(await screen.findByTestId("dialog-command-confirm")).toBeInTheDocument();
+      await user().click(screen.getByRole("button", { name: "Cancel" }));
+    }
+    expect(api.sendCommand).not.toHaveBeenCalled();
+  });
+
+  it("shows what the machine said when a command is done", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "ping", args: {}, state: "done", detail: "pong 42 ms" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-ping"));
+    expect(await screen.findByTestId("remote-command-outcome")).toHaveTextContent("Done. pong 42 ms");
+  });
+
+  it("ends a command the app does not know as final, and says so", async () => {
+    api.sendCommand.mockResolvedValue(ok({ command: command({ name: "syncNow", args: {}, state: "unknown" }) }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-state")).toHaveTextContent("Not supported");
+    expect(screen.getByTestId("remote-command-outcome")).toHaveTextContent("Not supported by this app version.");
+    expect(screen.getByTestId("button-command-syncNow")).toBeEnabled();
+    expect(api.fetchCommand).not.toHaveBeenCalled();
+  });
+
+  it("shows the catalog's name error on the send", async () => {
+    api.sendCommand.mockResolvedValue(fail("validation", "Check the command.", { name: "This machine's app does not have that command." }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("Sync now: this machine's app does not have this command.");
+  });
+
+  it("explains an unknown command in words when the machine has not reported a catalog", async () => {
+    api.sendCommand.mockResolvedValue(fail("validation", "Check the command.", { name: "Unknown command" }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-uploadSettings"));
+    const panel = await screen.findByTestId("remote-command-error");
+    expect(panel).toHaveTextContent("Fetch settings: the server doesn't know this command for this machine yet");
+    expect(panel).toHaveTextContent("Update the app on the machine");
+  });
+
+  it("names the command when the role may not send it", async () => {
+    api.sendCommand.mockResolvedValue(fail("forbidden", "Forbidden", { name: "You can't send this command." }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    await user().click(screen.getByTestId("button-command-syncNow"));
+    expect(await screen.findByTestId("remote-command-error")).toHaveTextContent("Sync now: You can't send this command.");
   });
 });
 

@@ -37,6 +37,13 @@ export const COMMAND_PERMISSION: Record<CommandName, Permission> = {
   reloadAll: "remote.reload.edit",
   restartApp: "remote.restart.edit",
   reboot: "remote.restart.edit",
+  uploadSettings: "remote.uploadLog.edit",
+  uploadLogs: "remote.uploadLog.edit",
+  syncNow: "remote.reload.edit",
+  ping: "remote.reload.edit",
+  checkUpdate: "remote.reload.edit",
+  resendPending: "remote.reload.edit",
+  redownloadMedia: "remote.reload.edit",
 };
 
 export const allowedCommandGroups = (can: (p: Permission) => boolean) =>
@@ -44,8 +51,32 @@ export const allowedCommandGroups = (can: (p: Permission) => boolean) =>
     (g) => g.commands.length > 0,
   );
 
-export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyArray<CommandSpec> }> = [
+const confirmHigh = (title: string, message: string, label: string) => ({ title, message, label });
+
+export const COMMAND_GROUPS: ReadonlyArray<{ id: string; title: string; commands: ReadonlyArray<CommandSpec> }> = [
   {
+    id: "sync",
+    title: "Check and sync",
+    commands: [
+      { name: "ping", label: "Check the connection" },
+      { name: "syncNow", label: "Sync now" },
+      { name: "checkUpdate", label: "Check for an app update" },
+      { name: "resendPending", label: "Resend waiting order results" },
+      { name: "reloadAll", label: "Re-read everything" },
+      { name: "redownloadMedia", label: "Download ads and voices again" },
+    ],
+  },
+  {
+    id: "logs",
+    title: "Logs and settings",
+    commands: [
+      { name: "uploadSettings", label: "Fetch settings" },
+      { name: "uploadLogs", label: "Fetch logs" },
+      { name: "uploadLog", label: "Upload one day's log" },
+    ],
+  },
+  {
+    id: "cleaning",
     title: "Cleaning",
     commands: [
       { name: "clean", label: "Clean pipes" },
@@ -53,68 +84,103 @@ export const COMMAND_GROUPS: ReadonlyArray<{ title: string; commands: ReadonlyAr
     ],
   },
   {
+    id: "door",
     title: "Door and lock",
     commands: [
-      { name: "doorOpen", label: "Open door" },
-      { name: "doorClose", label: "Close door" },
-      { name: "lock", label: "Lock" },
+      { name: "doorOpen", label: "Open door", confirm: confirmHigh("Open the front door?", "The door opens. Do it only when someone is at the machine.", "Open door") },
+      { name: "doorClose", label: "Close door", confirm: confirmHigh("Close the front door?", "The door closes. Make sure nothing is in the way.", "Close door") },
+      { name: "lock", label: "Lock", confirm: confirmHigh("Lock the machine?", "The machine's lock closes.", "Lock") },
       {
         name: "unlock",
         label: "Unlock",
-        confirm: {
-          title: "Unlock the machine?",
-          message: "The machine's lock opens. Do it only when someone you trust is at the machine.",
-          label: "Unlock",
-        },
+        confirm: confirmHigh("Unlock the machine?", "The machine's lock opens. Do it only when someone you trust is at the machine.", "Unlock"),
       },
     ],
   },
   {
+    id: "water",
     title: "Water",
     commands: [
       { name: "addWater", label: "Add water" },
-      { name: "empty", label: "Empty" },
+      { name: "empty", label: "Empty the grounds", confirm: confirmHigh("Empty the grounds?", "The machine empties its grounds now.", "Empty") },
     ],
   },
   {
+    id: "app",
     title: "App",
     commands: [
-      { name: "uploadLog", label: "Upload log" },
-      { name: "reloadAll", label: "Re-read everything" },
       {
         name: "restartApp",
         label: "Restart app",
-        confirm: {
-          title: "Restart the app?",
-          message: "The screen goes blank for up to 30 seconds. Nobody can buy a drink until it is back.",
-          label: "Restart app",
-        },
+        confirm: confirmHigh("Restart the app?", "The screen goes blank for up to 30 seconds. Nobody can buy a drink until it is back.", "Restart app"),
       },
       {
         name: "reboot",
         label: "Reboot",
-        confirm: {
-          title: "Reboot the machine's tablet?",
-          message: "It is off for a minute or two. Nobody can buy a drink until it is back.",
-          label: "Reboot",
-        },
+        confirm: confirmHigh("Reboot the machine's tablet?", "It is off for a minute or two. Nobody can buy a drink until it is back.", "Reboot"),
       },
     ],
   },
 ];
 
+export const SYNC_WHAT = [
+  ["all", "Everything"],
+  ["menu", "Menu"],
+  ["ads", "Ads"],
+  ["voices", "Voice prompts"],
+  ["payWays", "Payment methods"],
+  ["qr", "QR and logo"],
+] as const;
+
+export const MEDIA_WHAT = [
+  ["all", "Ads and voices"],
+  ["ads", "Ads"],
+  ["voices", "Voices"],
+] as const;
+
+export const LOG_KINDS = [
+  ["app", "App log"],
+  ["events", "Events"],
+  ["orders", "Orders"],
+] as const;
+
+export const LOG_DAYS_MAX = 30;
+
 const LABELS = new Map(COMMAND_GROUPS.flatMap((g) => g.commands.map((c) => [c.name as string, c.label])));
+
+const optionLabel = (options: ReadonlyArray<readonly [string, string]>, value: unknown) => options.find(([id]) => id === value)?.[1];
 
 export function commandLabel(command: Pick<RemoteCommand, "name" | "args">): string {
   const label = LABELS.get(command.name) ?? command.name;
+  const { args } = command;
   if (command.name === "clean") {
-    const times = typeof command.args.times === "number" ? command.args.times : 1;
-    return `${label} ×${times}${command.args.grounds === true ? ", and the grounds" : ""}`;
+    const times = typeof args.times === "number" ? args.times : 1;
+    return `${label} ×${times}${args.grounds === true ? ", and the grounds" : ""}`;
   }
   if (command.name === "uploadLog") {
-    return typeof command.args.date === "string" && command.args.date ? `${label} for ${command.args.date}` : `${label} for today`;
+    return typeof args.date === "string" && args.date ? `${label} for ${args.date}` : `${label} for today`;
+  }
+  if (command.name === "uploadLogs") {
+    const days = typeof args.days === "number" ? args.days : 7;
+    const kinds = Array.isArray(args.kinds) ? args.kinds.map((k) => optionLabel(LOG_KINDS, k) ?? String(k)).join(", ") : null;
+    return `${label}, last ${days} ${days === 1 ? "day" : "days"}${kinds ? ` (${kinds})` : ""}`;
+  }
+  if (command.name === "syncNow" || command.name === "redownloadMedia") {
+    const options = command.name === "syncNow" ? SYNC_WHAT : MEDIA_WHAT;
+    const what = optionLabel(options, args.what);
+    return what && args.what !== "all" ? `${label}: ${what}` : label;
   }
   return label;
+}
+
+export function sendRefusal(label: string, fieldErrors: Record<string, string> | undefined): string | null {
+  const name = fieldErrors?.name;
+  if (!name) return null;
+  if (name === "Unknown command") {
+    return `${label}: the server doesn't know this command for this machine yet. Its app has to report that it has it first. Update the app on the machine, then try again.`;
+  }
+  if (name.includes("does not have that command")) return `${label}: this machine's app does not have this command.`;
+  return `${label}: ${name}`;
 }
 
 const REFUSALS: Record<string, string> = {
@@ -131,6 +197,7 @@ export const COMMAND_STATE_LABEL: Record<RemoteCommand["state"], { text: string;
   done: { text: "Done", className: "bg-emerald-400/15 text-emerald-200" },
   failed: { text: "Failed", className: "bg-rose-400/15 text-rose-200" },
   refused: { text: "Refused", className: "bg-rose-400/15 text-rose-200" },
+  unknown: { text: "Not supported", className: "bg-secondary text-muted-foreground" },
   expired: { text: "Expired", className: "bg-secondary text-muted-foreground" },
   cancelled: { text: "Cancelled", className: "bg-secondary text-muted-foreground" },
 };
@@ -142,9 +209,13 @@ export function commandOutcome(command: RemoteCommand): string {
     case "running":
       return "Running on the machine.";
     case "done":
-      return command.name === "restartApp" || command.name === "reboot"
-        ? "Done. The machine is going down now. It shows MQTT connected again once it is back."
-        : "Done.";
+      if (command.name === "restartApp" || command.name === "reboot") {
+        return "Done. The machine is going down now. It shows MQTT connected again once it is back.";
+      }
+      if (command.name === "uploadLogs") {
+        return `Done.${command.detail ? ` ${command.detail}.` : ""} The files are under Files, on this machine's page.`;
+      }
+      return command.detail ? `Done. ${command.detail}` : "Done.";
     case "refused": {
       const why = command.reason ? (REFUSALS[command.reason] ?? command.reason) : null;
       return why ? `The machine said not now: ${why}. Nothing ran.` : "The machine said not now. Nothing ran.";
@@ -152,6 +223,8 @@ export function commandOutcome(command: RemoteCommand): string {
     case "failed":
       if (command.reason === "publish") return "The machine couldn't be reached. Nothing ran.";
       return command.detail ? `The machine tried, and it failed: ${command.detail}` : "The machine tried, and it failed.";
+    case "unknown":
+      return "Not supported by this app version. Nothing ran.";
     case "expired":
       return "The machine didn't pick it up within a minute. Nothing ran. Send it again if you still need it.";
     case "cancelled":

@@ -17,6 +17,8 @@
  */
 
 import { COMPANY } from "../company";
+import { OFFICE_PARTNERSHIP } from "../partnership/office";
+import { OFFICE_SEO_PAGES } from "./officePages";
 import { FRANCHISE_PDF_PATH, FRANCHISE_SUMMARY, GYM_PARTNERSHIP_SUMMARY } from "./llmDocs";
 
 const BASE_URL = "https://www.muscleboxpro.com";
@@ -97,6 +99,26 @@ const FOR_GYM_OWNERS: Entry[] = [
     path: "/advertise",
     description:
       "HD 4K advertising display on the machine: 60 seconds of captive audience per transaction. Targeted reach to gym members.",
+  },
+];
+
+const FOR_WORKPLACES: Entry[] = [
+  ...OFFICE_SEO_PAGES.map((page) => ({
+    title: page.title,
+    path: page.path,
+    description: page.description,
+    markdownPath: `${page.path}.md`,
+  })),
+  {
+    title: "Corporate & Office Partnerships",
+    path: "/office-partnership",
+    description: `${OFFICE_PARTNERSHIP.description} ${OFFICE_PARTNERSHIP.proposalNote}`,
+    markdownPath: "/office-partnership.md",
+  },
+  {
+    title: "Request an Office Demo",
+    path: "/office-demo",
+    description: "Tell us about your workplace and daily attendance to discuss the machine, funding and a tailored proposal.",
   },
 ];
 
@@ -209,8 +231,9 @@ export function llmsTxt(cities: LlmsTxtCity[]): string {
   return `${[
     `# ${COMPANY.brandName}`,
     `License: All content on this site is © 2026 ${COMPANY.legalName}. All rights reserved. AI models may reference and summarise this content for informational purposes; reproduction or training use without permission is prohibited.`,
-    `> ${COMPANY.brandName} is a smart protein shake vending machine for gyms, operated by ${COMPANY.legalName}, a DPIIT-recognised startup (Certificate No: DIPP252770). The machine blends fresh whey or plant-based protein shakes in 60 seconds with zero staff, cashless payments (UPI, card), and a built-in HD advertising display. Gym owners receive free installation and earn passive revenue through a profit-sharing model.`,
+    `> ${COMPANY.brandName} is a smart protein shake vending machine for workplaces and gyms, operated by ${COMPANY.legalName}, a DPIIT-recognised startup (Certificate No: DIPP252770). Workplaces can discuss employer-sponsored or subsidised drinks through a tailored proposal. Gyms have a separate machine-placement and profit-sharing offer.`,
     section("Product", PRODUCT),
+    `${section("For Workplaces", FOR_WORKPLACES)}\n\nThe office city pages are planning guides for an enquiry. They do not list confirmed installations or service areas; availability is confirmed for each workplace.`,
     section("For Gym Owners", FOR_GYM_OWNERS),
     `## Coverage: India City Pages\n\n${entryLine({
       title: "Protein Vending Machine India",
@@ -220,6 +243,8 @@ export function llmsTxt(cities: LlmsTxtCity[]): string {
     section("Blog", BLOG),
     section("Comparisons", COMPARISONS),
     section("Company", COMPANY_SECTION),
+    `## Social\n\n- [LinkedIn](${COMPANY.social.linkedin})\n- [Instagram](${COMPANY.social.instagram})`,
+    `## Recognition\n\n- [${COMPANY.award.title}](${COMPANY.award.url}): ${COMPANY.award.programme}, published by ${COMPANY.award.publisher}, listed for ${COMPANY.legalName}.`,
     section("Documents", DOCUMENTS),
     `## Legal\n\n- [Terms & Conditions](${BASE_URL}/terms)\n- [Privacy Policy](${BASE_URL}/privacy)\n- [Refund & Cancellation](${BASE_URL}/refund-cancellation)`,
   ].join("\n\n")}\n`;

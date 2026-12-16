@@ -29,8 +29,13 @@ export default function AdminPartnerNew() {
   const search = useSearchParams();
   const initial = search?.get("type") ?? null;
   const [type, setType] = useState<PartnerType>(isType(initial) ? initial : "office");
-  const [values, setValues] = useState({ name: "", email: "", phone: "" });
-  const [sendInvite, setSendInvite] = useState(true);
+  const fromOfficeEnquiry = search?.get("source") === "office-demo";
+  const [values, setValues] = useState(() => ({
+    name: fromOfficeEnquiry ? search?.get("name")?.trim() ?? "" : "",
+    email: fromOfficeEnquiry ? search?.get("email")?.trim() ?? "" : "",
+    phone: fromOfficeEnquiry ? search?.get("phone")?.trim() ?? "" : "",
+  }));
+  const [sendInvite, setSendInvite] = useState(!fromOfficeEnquiry);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -137,4 +142,3 @@ export default function AdminPartnerNew() {
     </AdminShell>
   );
 }
-

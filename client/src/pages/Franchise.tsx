@@ -195,9 +195,9 @@ const headlines = [
  * and never a number the tier card or the headline strip beside it already shows.
  */
 const heroProof = [
-  "Machines, protein, software and gym leads supplied by us",
-  "No separate technical service fee while you recover",
-  "Every machine's numbers on your own dashboard",
+  "Machines, protein, software and gym leads from us",
+  "No technical service fee while you recover",
+  "Every machine's numbers on your dashboard",
 ];
 
 const machineFacts = [
@@ -291,7 +291,7 @@ export default function Franchise() {
       <Navbar />
       {/* Spacer for the fixed navbar, so the sticky jump nav below can pin at top-16. */}
       <div className="h-16 flex-shrink-0" aria-hidden="true" />
-      <SectionNav sections={sections} />
+      <SectionNav sections={sections} width="wide" />
 
       <main id="main" className="flex-1">
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
@@ -306,7 +306,7 @@ export default function Franchise() {
             }}
           />
 
-          <div className="max-w-5xl mx-auto relative z-10">
+          <div className="max-w-7xl mx-auto relative z-10">
             {/*
               Outside `.hero-rise` on purpose. The animation translates its subtree, and a
               breadcrumb that slides is the one element on the page a reader may be
@@ -349,7 +349,6 @@ export default function Franchise() {
               */}
               <div className="lg:col-span-7 hero-rise">
                 <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-primary-ink text-xs font-medium mb-5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
                   For operators and investors
                 </span>
                 {/*
@@ -360,15 +359,14 @@ export default function Franchise() {
                   The `{" "}` is load-bearing all the same: the HTML-to-text pass some
                   crawlers and AI scrapers use would otherwise read "aProtein".
                 */}
-                <h1 className="font-display font-black text-white uppercase text-[clamp(2rem,4vw,3rem)] leading-[0.95] mb-6 text-balance">
+                <h1 className="font-display font-black text-white uppercase text-[clamp(2rem,4.6vw,3.75rem)] leading-[0.95] mb-5 text-balance">
                   Build and operate a{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-primary">
                     protein vending machine franchise
                   </span>
                 </h1>
-                <p className="text-gray-300 text-lg leading-relaxed max-w-xl text-balance">
-                  Develop a territory or a city on our machines, our technology and our protein
-                  pipeline. You run the local network and share in the profit it generates.
+                <p className="text-gray-300 text-lg leading-relaxed max-w-2xl">
+                  Run a territory or a city on our machines and share in the profit.
                 </p>
 
                 {/*
@@ -376,7 +374,7 @@ export default function Franchise() {
                   characters apiece, so in a seven-column measure a wrapping row breaks
                   mid-item and leaves a tick stranded at the far left of the next line.
                 */}
-                <ul className="space-y-2 mt-6">
+                <ul className="space-y-2 mt-5">
                   {heroProof.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-gray-300 text-[15px]">
                       <CheckCircle2
@@ -388,7 +386,7 @@ export default function Franchise() {
                   ))}
                 </ul>
 
-                <div className="flex flex-col sm:flex-row gap-3 mt-9">
+                <div className="flex flex-col sm:flex-row gap-3 mt-7">
                   <Button
                     asChild
                     size="lg"
@@ -396,7 +394,6 @@ export default function Franchise() {
                   >
                     <a href="#apply" data-testid="button-hero-apply">
                       Apply for a franchise
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   </Button>
                   <Button
@@ -467,7 +464,6 @@ export default function Franchise() {
                     className="flex items-center justify-center gap-1.5 text-primary text-sm font-bold mt-4 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:underline"
                   >
                     Compare both tiers in full
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -519,7 +515,7 @@ export default function Franchise() {
           thing on the page to read.
         */}
         <div className="bg-muted/60 border-b border-border px-4 sm:px-6 lg:px-8 py-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-7xl mx-auto">
             <p className="max-w-4xl text-muted-foreground text-sm leading-relaxed flex items-start gap-2">
               <ShieldCheck
                 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5"
@@ -548,7 +544,7 @@ export default function Franchise() {
         </div>
 
         {/* ── The two franchises ───────────────────────────────────────────── */}
-        <Section id="tiers">
+        <Section id="tiers" width="wide">
           <SectionHeading
             eyebrow="The franchises"
             title="Two ways in"
@@ -648,7 +644,6 @@ export default function Franchise() {
                     className="min-h-12 w-full rounded-full font-bold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer transition-colors"
                   >
                     Apply for the {tier.shortName}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -679,7 +674,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── The money ────────────────────────────────────────────────────── */}
-        <Section id="economics" tone="dark">
+        <Section id="economics" tone="dark" width="wide">
           {/*
             The one qualifier the bars below cannot carry, and the thing a reader needs
             before reading "100%". Not a summary of the figure: its groups, row labels and
@@ -936,14 +931,13 @@ export default function Franchise() {
             >
               <a href="#apply">
                 Apply for a franchise
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </Button>
           </div>
         </Section>
 
         {/* ── Who does what ────────────────────────────────────────────────── */}
-        <Section id="network">
+        <Section id="network" width="wide">
           <SectionHeading
             eyebrow="Who does what"
             title="We supply. You operate."
@@ -1050,7 +1044,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── Machines ─────────────────────────────────────────────────────── */}
-        <Section id="ownership" tone="tinted">
+        <Section id="ownership" tone="tinted" width="wide">
           <SectionHeading
             eyebrow="Machines"
             title="The machines stay ours"
@@ -1177,7 +1171,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── Territory & growth ───────────────────────────────────────────── */}
-        <Section id="growth">
+        <Section id="growth" width="wide">
           <SectionHeading
             eyebrow="Territory & growth"
             title="Keep your territory by building it"
@@ -1291,7 +1285,7 @@ export default function Franchise() {
         </Section>
 
         {/* ── How it works ─────────────────────────────────────────────────── */}
-        <Section id="journey" tone="tinted">
+        <Section id="journey" tone="tinted" width="wide">
           <SectionHeading
             eyebrow="How it works"
             title="From application to payouts"
@@ -1380,7 +1374,7 @@ export default function Franchise() {
         />
 
         {/* ── FAQ ──────────────────────────────────────────────────────────── */}
-        <Section id="faq">
+        <Section id="faq" width="wide">
           {/*
             A heading rail beside the questions rather than above them, so the answers
             keep a readable measure without leaving a quarter of the column empty. The
@@ -1671,7 +1665,7 @@ function ApplicationSection({
     // consecutive light sections cannot alternate on two light tones, and of the two ways
     // out this is the one that also puts weight where conviction turns into an enquiry.
     // The white card floating on gray-950 is the same device the worked example uses.
-    <Section id="apply" tone="dark" ref={ref}>
+    <Section id="apply" tone="dark" width="wide" ref={ref}>
       <div className="bg-card rounded-2xl shadow-2xl overflow-hidden grid lg:grid-cols-[22rem_1fr]">
         {/*
           Left rail: what happens next. Light, since the section behind it is now the dark
@@ -1787,7 +1781,6 @@ function ApplicationSection({
                 >
                   <a href="#faq">
                     Read the FAQ
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </Button>
               </div>
@@ -2029,7 +2022,6 @@ function ApplicationSection({
                   className="w-full min-h-12 rounded-full font-bold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer transition-colors"
                 >
                   {isSubmitting ? "Sending…" : "Submit application"}
-                  {!isSubmitting && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
                 </Button>
 
                 <p className="text-muted-foreground text-sm leading-relaxed">

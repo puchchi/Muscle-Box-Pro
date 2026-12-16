@@ -11,10 +11,14 @@ import { MachinePinTab } from "./MachinePinTab";
 import { MachineRemoteTab } from "./MachineRemoteTab";
 import { MachineSettingsTab } from "./MachineSettingsTab";
 import { MachineStockTab } from "./MachineStockTab";
+import { MachineTimelineTab } from "./MachineTimelineTab";
+import { MachineDeviceSettingsTab } from "./MachineDeviceSettingsTab";
+import { MachineSyncStrip } from "./syncBits";
+import { machineOpsConfigured } from "@/lib/adminOpsApi";
 import { MachineVoicesTab } from "./MachineVoicesTab";
 import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
 
-const ORDER = ["stock", "goods", "settings", "owner", "voices", "pin", "remote"];
+const ORDER = ["stock", "goods", "settings", "owner", "voices", "pin", "remote", "timeline", "device"];
 
 export function MachineWorkspace({ sn, session }: { sn: string; session: MachineViewer }) {
   const tabs = [...visibleTabs(session)].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
@@ -71,6 +75,7 @@ export function MachineWorkspace({ sn, session }: { sn: string; session: Machine
         </div>
       )}
       <ProblemPanel problem={problem} testId="workspace-error" />
+      {session.can.has("dataSync.view") && machineOpsConfigured() && <MachineSyncStrip sn={sn} />}
       {tab.id === "stock" && <MachineStockTab sn={sn} />}
       {tab.id === "goods" && <MachineGoodsTab sn={sn} />}
       {tab.id === "voices" && <MachineVoicesTab sn={sn} onSaved={() => void reload()} />}
@@ -78,6 +83,8 @@ export function MachineWorkspace({ sn, session }: { sn: string; session: Machine
       {machine && tab.id === "owner" && <MachineOwnerTab machine={machine} onChanged={() => void reload()} />}
       {machine && tab.id === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
       {machine && tab.id === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
+      {tab.id === "timeline" && <MachineTimelineTab sn={sn} />}
+      {tab.id === "device" && <MachineDeviceSettingsTab sn={sn} />}
     </div>
   );
 }

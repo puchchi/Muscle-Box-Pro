@@ -80,7 +80,7 @@ export function SignOutButton({ onClick }: { onClick: () => void }) {
 const MENU_ITEM =
   "min-h-10 cursor-pointer gap-2.5 rounded-lg px-3 text-foreground focus:bg-secondary focus:text-foreground [&>svg]:text-muted-foreground focus:[&>svg]:text-foreground pointer-coarse:min-h-11";
 
-export type AccountMenuOptions = { accountHref?: string; email?: string | null };
+export type AccountMenuOptions = { accountHref?: string; email?: string | null; note?: string };
 
 export function AccountMenu({
   name,
@@ -88,6 +88,7 @@ export function AccountMenu({
   nameTestId,
   email,
   accountHref,
+  note,
   onSignOut,
 }: AccountMenuOptions & { name: string; role?: string | null; nameTestId?: string; onSignOut: () => void }) {
   return (
@@ -108,6 +109,11 @@ export function AccountMenu({
           <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
           {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
           {role && <span className="block text-xs text-muted-foreground">{role}</span>}
+          {note && (
+            <span className="mt-1 block text-xs text-muted-foreground" data-testid="account-note">
+              {note}
+            </span>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {accountHref && (

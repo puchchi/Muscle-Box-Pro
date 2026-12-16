@@ -40,7 +40,10 @@ export function SkipLink() {
  * introduce; phones get the sticky CTA instead. The rootMargin top matches the two
  * stacked sticky bars, so a section counts as current once its heading clears them.
  */
-export function SectionNav({ sections }: { sections: readonly { id: string; label: string }[] }) {
+export type PageWidth = "reading" | "wide";
+const WIDTH: Record<PageWidth, string> = { reading: "max-w-5xl", wide: "max-w-7xl" };
+
+export function SectionNav({ sections, width = "reading" }: { sections: readonly { id: string; label: string }[]; width?: PageWidth }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const idKey = sections.map((s) => s.id).join(",");
 
@@ -68,7 +71,7 @@ export function SectionNav({ sections }: { sections: readonly { id: string; labe
       aria-label="On this page"
       className="hidden lg:block sticky top-16 z-40 border-b border-border bg-white"
     >
-      <ul className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 h-12">
+      <ul className={`${WIDTH[width]} mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 h-12`}>
         {sections.map((s) => (
           <li key={s.id}>
             <a
@@ -143,10 +146,13 @@ export function StickyCta({
 export function Section({
   id,
   tone,
+  width = "reading",
   ref,
   children,
 }: {
   id: string;
+  /** `wide` matches the navbar and footer (`max-w-7xl`); `reading` is the narrower default. */
+  width?: PageWidth;
   /** `dark` inverts the section; anything inside it must set its own light text colours. */
   tone?: "tinted" | "dark";
   ref?: React.Ref<HTMLElement>;
@@ -166,7 +172,7 @@ export function Section({
       // on desktop, where both are pinned.
       className={`scroll-mt-20 lg:scroll-mt-32 px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 ${surface}`}
     >
-      <div className="max-w-5xl mx-auto">{children}</div>
+      <div className={`${WIDTH[width]} mx-auto`}>{children}</div>
     </section>
   );
 }

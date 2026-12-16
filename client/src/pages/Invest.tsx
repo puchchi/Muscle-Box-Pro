@@ -21,7 +21,6 @@ import {
   Zap,
   BarChart3,
   ShieldCheck,
-  ArrowRight,
   CheckCircle2,
   Clock,
   AlertCircle,
@@ -164,7 +163,7 @@ export default function Invest() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
             <a href="#investor-form">
               <Button size="lg" className="h-12 px-8 rounded-full font-bold bg-gradient-to-r from-accent to-primary text-white hover:opacity-90 border-0 cursor-pointer shadow-lg shadow-primary/25 transition-opacity">
-                Request Pitch Deck <ArrowRight className="ml-2 w-4 h-4" />
+                Request Pitch Deck
               </Button>
             </a>
             <Link href="/specs">
@@ -512,14 +511,12 @@ export default function Invest() {
                             data-testid="button-submit-investor-enquiry"
                           >
                             {isSubmitting ? "Sending..." : "Request Pitch Deck"}
-                            {!isSubmitting && <ArrowRight className="ml-2 w-4 h-4" />}
                           </Button>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
-
               </div>
             </div>
           </div>
@@ -539,7 +536,6 @@ export default function Invest() {
             .
           </p>
         </section>
-
       </main>
       <Footer />
     </div>

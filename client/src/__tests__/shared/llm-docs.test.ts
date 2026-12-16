@@ -209,6 +209,15 @@ describe("llmsTxt", () => {
     expect(txt).toContain("https://www.muscleboxpro.com/franchise.md");
   });
 
+  it("lists the company social profiles", () => {
+    expect(txt).toContain(`[LinkedIn](${COMPANY.social.linkedin})`);
+    expect(txt).toContain(`[Instagram](${COMPANY.social.instagram})`);
+  });
+
+  it("links the award listing on the publisher's own page", () => {
+    expect(txt).toContain(`[${COMPANY.award.title}](${COMPANY.award.url})`);
+  });
+
   it("keeps the five blog Markdown mirrors that already existed", () => {
     for (const slug of [
       "why-gyms-need-vending-machines",

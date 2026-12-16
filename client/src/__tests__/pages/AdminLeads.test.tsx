@@ -53,6 +53,8 @@ const { mockFetchApplications } = vi.hoisted(() => ({ mockFetchApplications: vi.
 vi.mock("@/lib/adminFranchiseApi", () => ({
   fetchFranchiseApplications: mockFetchApplications,
 }));
+const { mockFetchOffice } = vi.hoisted(() => ({ mockFetchOffice: vi.fn() }));
+vi.mock("@/lib/officeEnquiryApi", () => ({ fetchOfficeEnquiries: mockFetchOffice }));
 
 vi.mock("@/lib/queryClient", () => ({
   queryClient: { invalidateQueries: vi.fn().mockResolvedValue(undefined), removeQueries: vi.fn() },
@@ -60,6 +62,7 @@ vi.mock("@/lib/queryClient", () => ({
 
 import AdminLeads from "@/pages/admin/AdminLeads";
 import { franchiseApplicationPageFixture } from "@/test/franchiseApplicationsFixture";
+import { officeEnquiryRecord } from "@/test/officeEnquiryFixture";
 
 const NEW_ID = "3f7c9a1e-5b2d-4068-a5c3-e7f9b2d40681";
 const CONVERTED_ID = "e5147c02-8b6a-4d93-9f21-3c70a5e8b146";
@@ -130,9 +133,50 @@ beforeEach(() => {
     Promise.resolve({ ok: true, data: kind === "campaign" ? CAMPAIGN_PAGE : DEMO_PAGE }),
   );
   mockFetchApplications.mockResolvedValue({ ok: true, data: franchiseApplicationPageFixture() });
+  mockFetchOffice.mockResolvedValue({ ok: true, data: { enquiries: [officeEnquiryRecord], total: 1 } });
 });
 
 describe("AdminLeads", () => {
+  it("loads corporate enquiries only when their separate tab is opened", async () => {
+    const user = userEvent.setup();
+    render(<AdminLeads />);
+    const tab = await screen.findByTestId("tab-leads-office");
+    expect(mockFetchOffice).not.toHaveBeenCalled();
+    await user.click(tab);
+    const row = await screen.findByTestId(`row-lead-${officeEnquiryRecord.id}`);
+    expect(row).toHaveTextContent(officeEnquiryRecord.organisation);
+    expect(row).toHaveTextContent("250 people daily");
+    expect(row).toHaveTextContent("Employer-subsidised");
+    expect(row).toHaveTextContent(officeEnquiryRecord.reference);
+    expect(mockFetchLeads).toHaveBeenCalledTimes(1);
+    expect(mockFetchOffice).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByTestId("tab-leads-demo"));
+    await user.click(screen.getByTestId("tab-leads-office"));
+    expect(mockFetchOffice).toHaveBeenCalledTimes(1);
+  });
+
+  it("carries corporate details to an office account, not to the gym agreement", async () => {
+    const user = userEvent.setup();
+    render(<AdminLeads />);
+    await user.click(await screen.findByTestId("tab-leads-office"));
+    const link = await screen.findByTestId(`lead-next-${officeEnquiryRecord.id}`);
+    expect(link).toHaveTextContent("Add partner");
+    const url = new URL(link.getAttribute("href") ?? "", "https://www.muscleboxpro.com");
+    expect(url.pathname).toBe("/admin/partners/new");
+    expect(url.searchParams.get("type")).toBe("office");
+    expect(url.searchParams.get("name")).toBe(officeEnquiryRecord.organisation);
+    expect(screen.getByTestId("tab-leads-demo")).toBeInTheDocument();
+  });
+
+  it("shows a corporate API failure rather than an empty success state", async () => {
+    mockFetchOffice.mockResolvedValue({ ok: false, error: { code: "network", message: "Corporate enquiries are unavailable." }, issues: [] });
+    const user = userEvent.setup();
+    render(<AdminLeads />);
+    await user.click(await screen.findByTestId("tab-leads-office"));
+    expect(await screen.findByTestId("admin-leads-error")).toHaveTextContent("Corporate enquiries are unavailable.");
+    expect(screen.queryByTestId("admin-leads-empty")).not.toBeInTheDocument();
+  });
+
   it("offers a franchise tab beside the three kinds the leads route names", async () => {
     render(<AdminLeads />);
 

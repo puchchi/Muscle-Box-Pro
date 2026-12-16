@@ -6,7 +6,7 @@ import PreferredSourceButton from "@/components/seo/PreferredSourceButton";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, Tag } from "lucide-react";
+import { Clock, Tag } from "lucide-react";
 
 const posts = [
   {
@@ -155,7 +155,7 @@ export default function Blog() {
                 <div className="flex items-center justify-between">
                   <span className="text-gray-400 text-xs">{featuredPost.date}</span>
                   <span className="inline-flex items-center gap-1.5 text-primary text-sm font-bold group-hover:gap-2.5 transition-colors duration-200">
-                    Read Article <ArrowRight className="w-4 h-4" />
+                    Read Article
                   </span>
                 </div>
               </div>
@@ -209,7 +209,7 @@ export default function Blog() {
                       <div className="flex items-center justify-between mt-auto">
                         <span className="text-gray-400 text-xs">{post.date}</span>
                         <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:gap-2 transition-colors duration-200">
-                          Read <ArrowRight className="w-3.5 h-3.5" />
+                          Read
                         </span>
                       </div>
                     </div>
@@ -244,13 +244,12 @@ export default function Blog() {
                 href="/gym-demo"
                 className="inline-flex items-center gap-2 bg-primary text-white font-bold py-3 px-8 rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer shadow-lg shadow-primary/25"
               >
-                Request a demo <ArrowRight className="w-4 h-4" />
+                Request a demo
               </Link>
             </div>
           </motion.div>
 
           <PreferredSourceButton className="mt-8" />
-
         </div>
       </main>
 

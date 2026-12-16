@@ -25,6 +25,18 @@ export const COMPANY = {
   legalName: "BlendBox Innovations LLP",
   email: "contact@muscleboxpro.com",
 
+  award: {
+    title: "Best Automated Fitness Nutrition Solutions Provider 2026 - India",
+    programme: "APAC Business Awards 2026",
+    publisher: "APAC Insider",
+    url: "https://apacinsider.digital/winners/blendbox-innovations-llp/",
+  },
+
+  social: {
+    instagram: "https://www.instagram.com/muscleboxpro/",
+    linkedin: "https://www.linkedin.com/company/muscleboxpro/",
+  },
+
   address: {
     streetAddress: "Sector 75",
     locality: "Noida",

@@ -143,7 +143,7 @@ Fix, backend first:
   (today `Content-Type, Authorization, X-View-As-Partner`). The frontend must not send it before this is
   deployed, or the browser rejects every console request in the preflight.
 - Frontend, after that: send the header from `apiRequest` (`client/src/lib/apiClient.ts`) using the
-  console the page belongs to (`/admin-machines-dashboard`, `/partner/...`, `/franchise/...`,
+  console the page belongs to (`/admin`, `/partner/...`, `/franchise/...`,
   `/operator/...`).
 
 Until then: use a separate Chrome profile or an incognito window for the second role.

@@ -236,3 +236,13 @@ Everything the backend owes is collected for its agent in [backend-requests.md](
 - [x] The nav checks the session once and drops the hint if the server no longer knows it
 - [x] Tests: hint expiry and corruption, navbar states, sign-in remembering only gym and franchise
 - [ ] Backend: sessions of 30 days, `expiresAt` on gym session ([requirements](partner-session-backend-requirements.md))
+
+## 7. One admin dashboard at `/admin`
+
+The admin's business pages and the machine console are one app with one menu.
+
+- Addresses: `/admin` is the overview, `/admin/partners`, `/admin/inbox`, `/admin/leads` and `/admin/documents` stay as they were, and the machine pages moved under `/admin` too: `/admin/machines`, `/admin/goods`, `/admin/orders`, a machine at `/admin/<sn>`. `/admin/machines/<sn>` also works.
+- Old addresses redirect: `/admin-machines-dashboard/*` and `/machines/*` go to the same page under `/admin`.
+- One menu, with a **Business** group on top (Overview, Partners, Inbox, Enquiries, Documents) above Fleet, Sales, Inventory, Menu and On screen. `app/admin/layout.tsx` is the console host, `app/admin/[...slug]` is the console catch-all for the admin, and the business pages register with the host through `AdminShell`.
+- The old admin sidebar is gone. Its session panel moved into the account menu ("Session ends ..." in IST); the "Back to admin" link is gone because there is nothing to go back to.
+- The other roles are unchanged: `/partner/dashboard/console`, `/franchise/dashboard/console`, `/operator/console`.

@@ -1,6 +1,6 @@
 # Who can do what on a machine
 
-Everything the admin machine console (`/admin-machines-dashboard`) can do today. Admins keep all of it. Franchise, partner (gym, wellness center, office, mall) and operator use the same pages under their own prefix (`/franchise/dashboard/console`, `/partner/dashboard/console`, `/operator/console`); a signed-in user who opens another role's prefix, or the old `/machines` paths, is sent to their own.
+Everything the admin machine console (`/admin`) can do today. Admins keep all of it. Franchise, partner (gym, wellness center, office, mall) and operator use the same pages under their own prefix (`/franchise/dashboard/console`, `/partner/dashboard/console`, `/operator/console`); a signed-in user who opens another role's prefix, or the old `/machines` paths, is sent to their own.
 The **F** (franchise owner), **G** (gym owner) and **O** (operator) columns say what each one gets.
 Reviewed 2026-10-06.
 

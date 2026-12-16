@@ -15,6 +15,8 @@
  */
 export const PAGE_CHANGED_ON = {
   "/": "2026-08-27",
+  "/office-partnership": "2026-12-14",
+  "/office-demo": "2026-12-14",
   "/gym-demo": "2026-03-28",
   "/gym-partnership": "2026-09-04",
   "/franchise": "2026-10-04",
@@ -50,5 +52,12 @@ export const PAGE_CHANGED_ON = {
  * per-city dates would be eleven copies of the same fact.
  */
 export const CITY_PAGES_CHANGED_ON = "2026-03-28";
+
+/**
+ * The ten office guides (`/protein-vending-machine-for-offices` and its India and city
+ * pages) share one date for the same reason the city pages do: they share one content
+ * module, `shared/seo/officePages.ts`, so a per-page date would be ten copies of one fact.
+ */
+export const OFFICE_PAGES_CHANGED_ON = "2026-12-14";
 
 export type IndexablePath = keyof typeof PAGE_CHANGED_ON;

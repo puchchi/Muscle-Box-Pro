@@ -13,6 +13,7 @@ vi.mock("@/lib/adminMachineApi", () => ({
   fetchSetMaterials: vi.fn(),
   uploadGoodsPicture: vi.fn(),
   fetchGoods: mockFetchGoods,
+  fetchAllGoods: vi.fn(async () => ({ ok: true, data: [] })),
   fetchModels: mockFetchModels,
   deleteGood: vi.fn(),
   setGoodListing: vi.fn(),

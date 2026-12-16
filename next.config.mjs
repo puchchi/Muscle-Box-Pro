@@ -75,6 +75,7 @@ function nonProductionApiOrigins() {
     originOf(process.env.NEXT_PUBLIC_MBP_FRANCHISE_WIZARD_API_URL),
     originOf(process.env.NEXT_PUBLIC_MBP_MACHINE_ADMIN_API_URL),
     originOf(process.env.NEXT_PUBLIC_MBP_MACHINE_IOT_API_URL),
+    originOf(process.env.NEXT_PUBLIC_MBP_MACHINE_OPS_API_URL),
     originOf(process.env.NEXT_PUBLIC_MBP_SHOP_API_URL),
     originOf(process.env.NEXT_PUBLIC_MBP_SHOP_ADMIN_API_URL),
   ].filter((origin) => origin !== null && origin !== PRODUCTION_API_ORIGIN);
@@ -175,6 +176,17 @@ function contentSecurityPolicy({ razorpay = false } = {}) {
 // The plain-text copies listed in `shared/seo/llmsTxt.ts`. They are not in the sitemap, so the
 // canonical `Link` header is what keeps them from competing with the page they mirror.
 const MARKDOWN_MIRRORS = [
+  "/office-partnership",
+  "/protein-vending-machine-for-offices",
+  "/protein-vending-machine-for-offices-india",
+  "/protein-vending-machine-for-offices-delhi",
+  "/protein-vending-machine-for-offices-bangalore",
+  "/protein-vending-machine-for-offices-gurgaon",
+  "/protein-vending-machine-for-offices-mumbai",
+  "/protein-vending-machine-for-offices-chennai",
+  "/protein-vending-machine-for-offices-hyderabad",
+  "/protein-vending-machine-for-offices-noida",
+  "/protein-vending-machine-for-offices-pune",
   "/franchise",
   "/gym-partnership",
   "/blog/why-gyms-need-vending-machines",
@@ -187,7 +199,8 @@ const MARKDOWN_MIRRORS = [
 const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
 
 /*
- * Must stay in step with `PAGE_CHANGED_ON` and `CITY_SLUGS` in shared/seo/pages.ts, which
+ * Must stay in step with `PAGE_CHANGED_ON`, `CITY_SLUGS` and the office pages in
+ * shared/seo/officePages.ts (pinned by OfficeSeo.test.tsx), which
  * is what `app/sitemap.ts` publishes. It cannot import them: this is a `.mjs` config, so
  * a TypeScript module is not loadable from here, and that is why the two lists are
  * hand-kept. Seven URLs had already drifted out of this one, including /franchise.
@@ -197,6 +210,18 @@ const INDEXNOW_KEY = "a3f7b2e8d4c1f9a6b5e0d7c3f2a8b1e4";
  */
 const INDEXNOW_URLS = [
   "https://www.muscleboxpro.com/",
+  "https://www.muscleboxpro.com/office-partnership",
+  "https://www.muscleboxpro.com/office-demo",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-india",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-delhi",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-bangalore",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-gurgaon",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-mumbai",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-chennai",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-hyderabad",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-noida",
+  "https://www.muscleboxpro.com/protein-vending-machine-for-offices-pune",
   "https://www.muscleboxpro.com/gym-demo",
   "https://www.muscleboxpro.com/gym-partnership",
   "https://www.muscleboxpro.com/franchise",
@@ -276,6 +301,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/protein-vending-machine-for-offices/:market",
+        destination: "/protein-vending-machine-for-offices-:market",
+        permanent: true,
+      },
+      {
         source: "/protein-vending-machine/:city",
         destination: "/protein-vending-machine-:city",
         permanent: true,
@@ -309,14 +339,26 @@ const nextConfig = {
         destination: "/gym/onboarding/link/:handle",
         permanent: false,
       },
-      { source: "/admin/machines", destination: "/admin-machines-dashboard", permanent: false },
-      { source: "/admin/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
-      { source: "/machines", destination: "/admin-machines-dashboard", permanent: false },
-      { source: "/machines/:path*", destination: "/admin-machines-dashboard/:path*", permanent: false },
+      { source: "/admin-machines-dashboard", destination: "/admin/machines", permanent: false },
+      { source: "/admin-machines-dashboard/:path*", destination: "/admin/:path*", permanent: false },
+      { source: "/machines", destination: "/admin/machines", permanent: false },
+      { source: "/machines/:path*", destination: "/admin/:path*", permanent: false },
     ];
   },
   async rewrites() {
     return [
+      {
+        source: "/protein-vending-machine-for-offices.md",
+        destination: "/office-markdown/offices",
+      },
+      {
+        source: "/protein-vending-machine-for-offices-:market.md",
+        destination: "/office-markdown/:market",
+      },
+      {
+        source: "/protein-vending-machine-for-offices-:market",
+        destination: "/protein-vending-machine-for-offices/:market",
+      },
       {
         source: "/protein-vending-machine-:city",
         destination: "/protein-vending-machine/:city",

@@ -11,6 +11,7 @@ export const STATUS_LABEL: Record<Order["status"], string> = {
   unknown: "Unknown",
   made: "Made",
   failed: "Failed",
+  cancelled: "Cancelled",
 };
 
 export const STATUS_CLASS: Record<Order["status"], string> = {
@@ -18,6 +19,7 @@ export const STATUS_CLASS: Record<Order["status"], string> = {
   unknown: "text-muted-foreground",
   made: "text-emerald-200",
   failed: "text-rose-300",
+  cancelled: "text-muted-foreground",
 };
 
 export const STATUS_PILL_CLASS: Record<Order["status"], string> = {
@@ -25,9 +27,13 @@ export const STATUS_PILL_CLASS: Record<Order["status"], string> = {
   unknown: "bg-secondary text-muted-foreground",
   made: "bg-emerald-400/10 text-emerald-200",
   failed: "bg-rose-400/10 text-rose-300",
+  cancelled: "bg-secondary text-muted-foreground",
 };
 
 export const UNKNOWN_HINT = "The machine never reported the result within 10 minutes.";
+export const CANCELLED_HINT = "The customer walked away before anything was made. No refund, no stock change.";
+export const NEEDS_REVIEW_LABEL = "Needs review";
+export const NEEDS_REVIEW_HINT = "A drink was reported made after the customer was refunded or after the order failed. Nothing is charged again.";
 
 type RefundState = NonNullable<NonNullable<OrderDetail["payment"]>["refund"]>;
 
