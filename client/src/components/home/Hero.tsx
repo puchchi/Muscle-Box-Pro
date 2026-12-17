@@ -59,7 +59,7 @@ export default function Hero() {
               <Link href="/office-demo">
                 <Button
                   size="lg"
-                  className="h-14 px-8 rounded-full font-semibold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
+                  className="h-14 px-8 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base shadow-lg shadow-primary/20"
                 >
                   Request an office demo
                 </Button>

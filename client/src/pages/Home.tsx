@@ -166,7 +166,7 @@ export default function Home() {
                 <Link href="/office-demo">
                   <Button
                     size="lg"
-                    className="w-full h-13 rounded-full font-semibold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer text-base"
+                    className="w-full h-13 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base"
                   >
                     Request an office demo
                   </Button>
@@ -272,7 +272,7 @@ export default function Home() {
                 <Link href="/gym-demo">
                   <Button
                     size="lg"
-                    className="w-full h-13 rounded-full font-semibold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer text-base"
+                    className="w-full h-13 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer text-base"
                   >
                     Request a demo machine
                   </Button>
@@ -361,7 +361,7 @@ export default function Home() {
 
                 <Link href="/advertise">
                   <Button
-                    className="h-12 px-7 rounded-full font-semibold bg-primary-fill text-white hover:bg-primary-fill/90 border-0 cursor-pointer"
+                    className="h-12 px-7 rounded-full font-semibold bg-primary text-white hover:bg-primary/90 border-0 cursor-pointer"
                   >
                     Advertise with us
                   </Button>
