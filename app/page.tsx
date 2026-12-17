@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Home from "@/pages/Home";
+import { PAGE_CHANGED_ON } from "@shared/seo/pages";
+
+const HOME_URL = "https://www.muscleboxpro.com";
+const HOME_TITLE = "Protein Shake Vending Machine for Gyms & Offices";
+const HOME_DESCRIPTION =
+  "Protein shake vending machine for gyms and offices. Fresh blends in 60 seconds, with revenue share for gyms and employer-funded programmes for workplaces.";
 
 export const metadata: Metadata = {
-  title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
-  description:
-    "Smart protein shake vending machine for gyms. Serve fresh protein blends in 60 seconds and earn passive revenue with zero staff or maintenance.",
-  alternates: { canonical: "/" },
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: HOME_URL },
   openGraph: {
     type: "website",
-    url: "/",
-    title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
+    url: HOME_URL,
+    title: `${HOME_TITLE} | MuscleBoxPro`,
     description:
-      "Discover MuscleBoxPro, the premium protein shake vending machine designed to boost gym revenue with zero maintenance and high-resolution advertising displays.",
+      "Discover MuscleBoxPro, the protein shake vending machine for gyms and offices, with fresh blends in 60 seconds and a separate partnership offer for each.",
     images: [
       {
         url: "/og-image.jpg",
@@ -21,9 +26,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
+    title: `${HOME_TITLE} | MuscleBoxPro`,
     description:
-      "Serve fresh protein shakes automatically and create passive gym revenue with MuscleBoxPro.",
+      "Fresh protein shakes on demand, at work and at the gym, with MuscleBoxPro.",
     images: ["/og-image.jpg"],
   },
 };
@@ -32,40 +37,30 @@ const homeWebPageSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "@id": "https://www.muscleboxpro.com/#webpage",
-  name: "Protein Shake Vending Machine for Gyms | MuscleBoxPro",
-  url: "https://www.muscleboxpro.com/",
+  name: HOME_TITLE,
+  url: HOME_URL,
   description:
-    "Automated protein shake vending machines for gyms and fitness centers.",
+    "Automated protein shake vending machines for gyms, offices and other workplaces.",
   inLanguage: "en-IN",
+  dateModified: PAGE_CHANGED_ON["/"],
   isPartOf: { "@id": "https://www.muscleboxpro.com/#website" },
+  primaryImageOfPage: {
+    "@type": "ImageObject",
+    url: "https://www.muscleboxpro.com/og-image.jpg",
+    width: 1200,
+    height: 800,
+  },
 };
 
 const homeServiceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Protein Shake Vending Machine for Gyms",
-  provider: {
-    "@type": "Organization",
-    name: "MuscleBoxPro",
-    url: "https://www.muscleboxpro.com",
-  },
-  serviceType: "Automated protein vending machine solution for gyms",
-  areaServed: [
-    "India",
-    "Delhi",
-    "Mumbai",
-    "Bangalore",
-    "Hyderabad",
-    "Pune",
-    "Chennai",
-    "Ahmedabad",
-    "Kolkata",
-    "Chandigarh",
-    "Gurgaon",
-    "Noida",
-  ],
+  name: "Protein Shake Vending Machine for Gyms & Offices",
+  provider: { "@id": "https://www.muscleboxpro.com/#organization" },
+  serviceType: "Automated protein vending machine solution for gyms and workplaces",
+  areaServed: { "@type": "Country", name: "India" },
   description:
-    "Smart protein shake vending machine system for gyms with automated blending, cashless payments, and recurring revenue support.",
+    "Smart protein shake vending machines with automated blending and cashless payments, for gyms and for offices, coworking spaces and business parks. Availability is confirmed for each site.",
 };
 
 const homeFaqSchema = {
@@ -90,6 +85,14 @@ const homeFaqSchema = {
     },
     {
       "@type": "Question",
+      name: "Can offices and coworking spaces have a protein vending machine?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. Offices, coworking spaces and business parks can enquire about an employer-sponsored or employer-subsidised programme. Pricing, funding and service arrangements are set out in a tailored proposal.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "How does MuscleBoxPro support gym owners?",
       acceptedAnswer: {
         "@type": "Answer",
@@ -101,7 +104,7 @@ const homeFaqSchema = {
       name: "Can protein vending machines be installed across India?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. MuscleBoxPro supports gym deployments across major Indian cities including Delhi, Mumbai, Bangalore, Hyderabad, Pune, Chennai, Ahmedabad, Kolkata, Chandigarh, Gurgaon, and Noida.",
+        text: "Gym deployments are supported across major Indian cities including Delhi, Mumbai, Bangalore, Hyderabad, Pune, Chennai, Ahmedabad, Kolkata, Chandigarh, Gurgaon, and Noida. For offices, availability is confirmed for each workplace.",
       },
     },
   ],

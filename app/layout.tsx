@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "MuscleBoxPro is a smart protein shake vending machine for gyms. Install a Muscle Box Pro at your fitness centre. Serve fresh protein blends in 60 seconds and generate passive revenue with zero staff or maintenance.",
+    "MuscleBoxPro is a smart protein shake vending machine for gyms and offices. Serve fresh protein blends in 60 seconds, with cashless payments and a separate partnership offer for gyms and for workplaces.",
   keywords: [
     "protein shake vending machine",
     "gym vending machine",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
       },
     ],
     description:
-    "Discover MuscleBoxPro, the premium protein shake vending machine designed to boost gym revenue with zero maintenance and high-resolution advertising displays.",
+    "Discover MuscleBoxPro, the protein shake vending machine for gyms and offices, with fresh blends in 60 seconds and cashless payments.",
   },
   twitter: {
     card: "summary_large_image",
@@ -103,7 +103,7 @@ export default function RootLayout({
                 height: 520,
               },
               description:
-                "Smart protein shake vending machines for gyms with zero-maintenance operations and recurring revenue. Operating across India.",
+                "Smart protein shake vending machines for gyms and offices. Gyms get a revenue-share partnership; workplaces get employer-sponsored or subsidised programmes, agreed in a tailored proposal. Operating across India.",
               email: COMPANY.email,
               address: postalAddressSchema(),
               contactPoint: {
@@ -126,7 +126,7 @@ export default function RootLayout({
               name: COMPANY.brandName,
               alternateName: COMPANY.alternateName,
               description:
-                "Automated protein shake vending machines installed in gyms and fitness centers across India.",
+                "Automated protein shake vending machines for gyms, offices and other workplaces across India.",
               url: "https://www.muscleboxpro.com",
               email: COMPANY.email,
               image: "https://www.muscleboxpro.com/og-image.jpg",
