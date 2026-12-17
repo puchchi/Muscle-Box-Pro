@@ -214,7 +214,7 @@ export default function ShakeVariants({ limit }: { limit?: number }) {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                   activeCategory === cat
-                    ? "bg-primary border-primary text-white shadow-sm shadow-primary/20"
+                    ? "bg-primary-fill border-primary-fill text-white"
                     : "border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary-ink"
                 }`}
               >
