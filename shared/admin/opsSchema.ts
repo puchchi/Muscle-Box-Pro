@@ -138,6 +138,31 @@ export const machineSyncSchema = z.object({
 export const machineSyncEnvelopeSchema = z.object({ machine: machineSyncSchema });
 export const fleetSyncSchema = z.object({ items: z.array(machineSyncSchema), counts: z.record(z.number()) });
 
+const gameCount = z.number().int().min(0);
+const gameRate = z.number().nullable();
+
+const gameFigures = z.object({
+  shown: gameCount,
+  touched: gameCount,
+  hidden: gameCount,
+  seconds: gameCount,
+  touchRate: gameRate,
+  hideRate: gameRate,
+  avgSeconds: gameRate,
+});
+
+export const gameStatsSchema = z.object({
+  period: z.enum(["day", "month", "year"]),
+  from: z.string(),
+  to: z.string(),
+  rows: z.array(gameFigures.extend({ period: z.string(), sn: z.string(), deviceExtNo: text, machineName: text, game: z.string() })),
+  byHour: z.array(gameFigures.extend({ hour: z.number().int().min(0).max(23), game: z.string() })),
+  totals: gameFigures,
+});
+
+export type GameStats = z.infer<typeof gameStatsSchema>;
+export type GameFigures = z.infer<typeof gameFigures>;
+
 export type Alert = z.infer<typeof alertSchema>;
 export type TimelineEvent = z.infer<typeof timelineEventSchema>;
 export type SettingEntry = z.infer<typeof settingEntrySchema>;

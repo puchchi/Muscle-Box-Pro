@@ -5,8 +5,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAdStats, fetchOrderStats, fetchSalesStats } from "@/lib/adminMachineApi";
+import { fetchGameStats, machineOpsConfigured } from "@/lib/adminOpsApi";
 import type { StatFilters } from "@shared/admin/machines";
 import { STAT_PERIODS, type AdStats, type OrderStats, type SalesStats, type StatPeriod } from "@shared/admin/machinesSchema";
+import type { GameStats } from "@shared/admin/opsSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
@@ -36,14 +38,19 @@ import {
   adStatsCsv,
   csvName,
   defaultRange,
+  gameStatsCsv,
+  hourLabel,
   istToday,
   shiftDays,
   notReporting,
   orderStatsCsv,
+  percent,
   PERIOD_LABEL,
   periodLabel,
   rangeErrors,
   salesStatsCsv,
+  seconds1,
+  sumByGame,
 } from "./machines/statsRules";
 import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
@@ -52,17 +59,26 @@ const REPORTS = [
   { id: "orders", label: "Order totals" },
   { id: "sales", label: "Sales" },
   { id: "ads", label: "Ads" },
+  { id: "games", label: "Games" },
 ] as const;
 
 type ReportId = (typeof REPORTS)[number]["id"];
 
+// The games report lives on the ops API, which a franchise or operator session may not call.
+const availableReports = (session: MachineViewer) =>
+  REPORTS.filter((r) => r.id !== "games" || (machineOpsConfigured() && (session.role === "admin" || session.role === "partner")));
+
 const QUICK_DAYS = [7, 30, 90] as const;
 
-const reportOf = (raw: string | null): ReportId => (REPORTS.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
+const reportOf = (raw: string | null, reports: ReadonlyArray<{ id: ReportId }>): ReportId => (reports.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
 
-type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; from: string; to: string; franchiseId: string; partnerId: string };
+type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; game: string; from: string; to: string; franchiseId: string; partnerId: string };
 
-type Result = { report: "orders"; data: OrderStats } | { report: "sales"; data: SalesStats } | { report: "ads"; data: AdStats };
+type Result =
+  | { report: "orders"; data: OrderStats }
+  | { report: "sales"; data: SalesStats }
+  | { report: "ads"; data: AdStats }
+  | { report: "games"; data: GameStats };
 
 function toFilters(period: StatPeriod, d: Draft, report: ReportId): StatFilters {
   return {
@@ -70,9 +86,10 @@ function toFilters(period: StatPeriod, d: Draft, report: ReportId): StatFilters 
     from: d.from,
     to: d.to,
     machine: d.machine.trim() || undefined,
-    payMethod: report === "ads" ? undefined : ((d.payMethod || undefined) as StatFilters["payMethod"]),
+    payMethod: report === "orders" || report === "sales" ? ((d.payMethod || undefined) as StatFilters["payMethod"]) : undefined,
     goodsName: report === "sales" ? d.goodsName.trim() || undefined : undefined,
     ad: report === "ads" ? d.ad.trim() || undefined : undefined,
+    game: report === "games" ? d.game.trim() || undefined : undefined,
     franchiseId: d.franchiseId || undefined,
     partnerId: d.partnerId || undefined,
   };
@@ -85,6 +102,10 @@ async function load(report: ReportId, filters: StatFilters) {
   }
   if (report === "sales") {
     const r = await fetchSalesStats(filters);
+    return r.ok ? { ok: true as const, result: { report, data: r.data } as Result } : { ok: false as const, problem: problemOf(r) };
+  }
+  if (report === "games") {
+    const r = await fetchGameStats(filters);
     return r.ok ? { ok: true as const, result: { report, data: r.data } as Result } : { ok: false as const, problem: problemOf(r) };
   }
   const r = await fetchAdStats(filters);
@@ -101,13 +122,15 @@ function Statistics({ session }: { session: MachineViewer }) {
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const search = useSearchParams();
-  const report = reportOf(search?.get("report") ?? null);
+  const reports = availableReports(session);
+  const report = reportOf(search?.get("report") ?? null, reports);
   const [period, setPeriod] = useState<StatPeriod>("day");
   const blank = (p: StatPeriod): Draft => ({
     machine: "",
     payMethod: "",
     goodsName: "",
     ad: "",
+    game: "",
     franchiseId: "",
     partnerId: "",
     ...defaultRange(p, istToday(Date.now())),
@@ -172,7 +195,13 @@ function Statistics({ session }: { session: MachineViewer }) {
     if (!result) return;
     const { from, to } = result.data;
     const csv =
-      result.report === "orders" ? orderStatsCsv(result.data) : result.report === "sales" ? salesStatsCsv(result.data) : adStatsCsv(result.data);
+      result.report === "orders"
+        ? orderStatsCsv(result.data)
+        : result.report === "sales"
+          ? salesStatsCsv(result.data)
+          : result.report === "games"
+            ? gameStatsCsv(result.data)
+            : adStatsCsv(result.data);
     saveCsv(csvName(`${result.report}-${result.data.period}`, from, to), csv);
   }
 
@@ -183,7 +212,7 @@ function Statistics({ session }: { session: MachineViewer }) {
     <MachinesShell session={session} section="statistics">
       <MachinesHeader
         title="Reports"
-        subtitle="Completed orders, drinks sold and ad plays, added up by day, month or year. Dates are IST."
+        subtitle="Completed orders, drinks sold, ad plays and game plays, added up by day, month or year. Dates are IST."
         action={
           <span title={!shown || shown.data.rows.length === 0 ? "Nothing to export yet" : undefined}>
             <Button
@@ -203,7 +232,7 @@ function Statistics({ session }: { session: MachineViewer }) {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1" role="tablist" aria-label="Report">
-          {REPORTS.map((entry) => {
+          {reports.map((entry) => {
             const active = entry.id === report;
             return (
               <button
@@ -248,8 +277,14 @@ function Statistics({ session }: { session: MachineViewer }) {
           apply(period, next);
         }}
       >
-        <TextFilter label="Machine" value={draft.machine} onChange={set("machine")} testId="filter-machine" placeholder="Machine serial" />
-        {report !== "ads" && (
+        <TextFilter
+          label="Machine"
+          value={draft.machine}
+          onChange={set("machine")}
+          testId="filter-machine"
+          placeholder={report === "games" ? "Serial, number or name" : "Machine serial"}
+        />
+        {(report === "orders" || report === "sales") && (
           <SelectFilter
             label="Payment Method"
             value={draft.payMethod}
@@ -267,6 +302,7 @@ function Statistics({ session }: { session: MachineViewer }) {
         />
         {report === "sales" && <TextFilter label="Drink" value={draft.goodsName} onChange={set("goodsName")} testId="filter-goods" />}
         {report === "ads" && <TextFilter label="Program" value={draft.ad} onChange={set("ad")} testId="filter-ad" />}
+        {report === "games" && <TextFilter label="Game" value={draft.game} onChange={set("game")} testId="filter-game" />}
         <FilterRange>
           <TextFilter label="From" type="date" value={draft.from} onChange={set("from")} testId="filter-from" />
           <TextFilter label="To" type="date" value={draft.to} onChange={set("to")} testId="filter-to" />
@@ -287,6 +323,7 @@ function Statistics({ session }: { session: MachineViewer }) {
       {report === "orders" && <OrderReport stats={shown?.report === "orders" ? shown.data : null} loading={loading} />}
       {report === "sales" && <SalesReport stats={shown?.report === "sales" ? shown.data : null} loading={loading} />}
       {report === "ads" && <AdReport stats={shown?.report === "ads" ? shown.data : null} loading={loading} />}
+      {report === "games" && <GameReport stats={shown?.report === "games" ? shown.data : null} loading={loading} />}
     </MachinesShell>
   );
 }
@@ -464,6 +501,112 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
               No backup yet means the machine has not sent its settings, so we cannot tell whether it reports ads.
             </p>
           )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function GameReport({ stats, loading }: { stats: GameStats | null; loading: boolean }) {
+  const byGame = stats ? sumByGame(stats.rows) : [];
+  return (
+    <>
+      <p className="mb-4 text-sm text-muted-foreground" data-testid="games-note">
+        Plays of the games a machine shows while a drink is being made. A machine&apos;s first report only starts the counting, so its earlier plays are not here. Figures lag by about a minute.
+      </p>
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Shown" value={countText(stats?.totals.shown)} testId="total-shown" />
+        <StatCard label="Touched" value={stats ? `${countText(stats.totals.touched)} (${percent(stats.totals.touchRate)})` : "—"} testId="total-touched" />
+        <StatCard label="Hidden" value={stats ? `${countText(stats.totals.hidden)} (${percent(stats.totals.hideRate)})` : "—"} testId="total-hidden" />
+        <StatCard label="Average open" value={stats ? seconds1(stats.totals.avgSeconds) : "—"} testId="total-avg" />
+      </div>
+      <DataTable testId="stats-table">
+        <Head>
+          <Col>Period</Col>
+          <Col>Game</Col>
+          <Col>Machine</Col>
+          <Col>Machine Name</Col>
+          <Col align="right">Shown</Col>
+          <Col align="right">Touched</Col>
+          <Col align="right">Hidden</Col>
+          <Col align="right">Avg open</Col>
+        </Head>
+        <tbody className="divide-y divide-border/70">
+          {!stats || stats.rows.length === 0 ? (
+            <NoData colSpan={8} loading={loading} message="No game plays yet." />
+          ) : (
+            stats.rows.map((r) => (
+              <tr key={`${r.period}-${r.sn}-${r.game}`} className="hover:bg-secondary/40 transition-colors" data-testid={`game-row-${r.period}-${r.sn}-${r.game}`}>
+                <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
+                <Cell className="font-mono text-xs">{r.game}</Cell>
+                <Cell>
+                  <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                </Cell>
+                <Cell>{r.machineName || "—"}</Cell>
+                <Cell align="right" className="tabular-nums">{countText(r.shown)}</Cell>
+                <Cell align="right" className="tabular-nums">
+                  {countText(r.touched)} <span className="text-muted-foreground">({percent(r.touchRate)})</span>
+                </Cell>
+                <Cell align="right" className="tabular-nums">
+                  {countText(r.hidden)} <span className="text-muted-foreground">({percent(r.hideRate)})</span>
+                </Cell>
+                <Cell align="right" className="tabular-nums">{seconds1(r.avgSeconds)}</Cell>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </DataTable>
+
+      {stats && byGame.length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">By game, all machines</h2>
+          <DataTable testId="games-by-game">
+            <Head>
+              <Col>Game</Col>
+              <Col align="right">Shown</Col>
+              <Col align="right">Touch rate</Col>
+              <Col align="right">Hide rate</Col>
+              <Col align="right">Avg open</Col>
+            </Head>
+            <tbody className="divide-y divide-border/70">
+              {byGame.map((g) => (
+                <tr key={g.game} data-testid={`game-total-${g.game}`}>
+                  <Cell className="font-mono text-xs">{g.game}</Cell>
+                  <Cell align="right" className="tabular-nums">{countText(g.shown)}</Cell>
+                  <Cell align="right" className="tabular-nums">{percent(g.touchRate)}</Cell>
+                  <Cell align="right" className="tabular-nums">{percent(g.hideRate)}</Cell>
+                  <Cell align="right" className="tabular-nums">{seconds1(g.avgSeconds)}</Cell>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </div>
+      )}
+
+      {stats && stats.byHour.length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">When games are played</h2>
+          <p className="mb-2 text-xs text-muted-foreground">Hour of day in IST, over the whole range and every machine in it. Most shown first within an hour.</p>
+          <DataTable testId="games-by-hour">
+            <Head>
+              <Col>Hour</Col>
+              <Col>Game</Col>
+              <Col align="right">Shown</Col>
+              <Col align="right">Touched</Col>
+              <Col align="right">Hidden</Col>
+            </Head>
+            <tbody className="divide-y divide-border/70">
+              {stats.byHour.map((h) => (
+                <tr key={`${h.hour}-${h.game}`} data-testid={`game-hour-${h.hour}-${h.game}`}>
+                  <Cell className="whitespace-nowrap tabular-nums">{hourLabel(h.hour)}</Cell>
+                  <Cell className="font-mono text-xs">{h.game}</Cell>
+                  <Cell align="right" className="tabular-nums">{countText(h.shown)}</Cell>
+                  <Cell align="right" className="tabular-nums">{countText(h.touched)}</Cell>
+                  <Cell align="right" className="tabular-nums">{countText(h.hidden)}</Cell>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
         </div>
       )}
     </>
