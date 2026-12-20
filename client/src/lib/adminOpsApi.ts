@@ -2,10 +2,12 @@ import type * as z from "zod";
 import { apiBaseUrl, machineApiRequest, type ApiMethod } from "./apiClient";
 import { queryString, type MachineCall } from "./adminMachineApi";
 import { parseWith } from "@shared/admin/machinesSchema";
+import type { StatFilters } from "@shared/admin/machines";
 import {
   alertEnvelopeSchema,
   alertsSchema,
   fleetSyncSchema,
+  gameStatsSchema,
   machineSyncEnvelopeSchema,
   settingsDiffSchema,
   settingsFleetSchema,
@@ -76,3 +78,18 @@ export const fetchSettingsFleet = (key: string, value: string) => call(settingsF
 export const fetchMachineSync = (sn: string) => call(machineSyncEnvelopeSchema, "GET", `${machine(sn)}/sync`);
 
 export const fetchFleetSync = (machineText: string) => call(fleetSyncSchema, "GET", `/sync${queryString({ machine: machineText })}`);
+
+export const fetchGameStats = (filters: StatFilters) =>
+  call(
+    gameStatsSchema,
+    "GET",
+    `/games${queryString({
+      period: filters.period,
+      from: filters.from,
+      to: filters.to,
+      machine: filters.machine,
+      game: filters.game,
+      partnerId: filters.partnerId,
+      franchiseId: filters.franchiseId,
+    })}`,
+  );

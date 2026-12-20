@@ -1,4 +1,5 @@
 import type { AdStats, Order, OrderStats, SalesStats, StatPeriod } from "@shared/admin/machinesSchema";
+import type { GameFigures, GameStats } from "@shared/admin/opsSchema";
 import { toCsv } from "./csv";
 import { formatIstStamp } from "./MachinesUi";
 import { PAY_METHOD_LABEL, STATUS_LABEL } from "./orderLabels";
@@ -98,3 +99,33 @@ export const csvName = (report: string, from: string, to: string): string => `mb
 export const notReporting = (machines: AdStats["machines"]) => machines.filter((m) => m.adStats === "off");
 
 export const ORDERS_EXPORT_MAX = 10_000;
+
+export const percent = (rate: number | null): string => (rate === null ? "—" : `${(rate * 100).toFixed(1).replace(/\.0$/, "")}%`);
+
+export const seconds1 = (value: number | null): string => (value === null ? "—" : `${value.toFixed(1).replace(/\.0$/, "")} s`);
+
+export const hourLabel = (hour: number): string => `${String(hour).padStart(2, "0")}:00 to ${String(hour).padStart(2, "0")}:59`;
+
+type Counts = Pick<GameFigures, "shown" | "touched" | "hidden" | "seconds">;
+
+export function withRates(c: Counts): GameFigures {
+  const rate = (n: number) => (c.shown === 0 ? null : Math.round((n / c.shown) * 10_000) / 10_000);
+  return { ...c, touchRate: rate(c.touched), hideRate: rate(c.hidden), avgSeconds: c.shown === 0 ? null : Math.round((c.seconds / c.shown) * 10) / 10 };
+}
+
+export function sumByGame(rows: GameStats["rows"]): Array<GameFigures & { game: string }> {
+  const sums = new Map<string, Counts>();
+  for (const r of rows) {
+    const s = sums.get(r.game) ?? { shown: 0, touched: 0, hidden: 0, seconds: 0 };
+    sums.set(r.game, { shown: s.shown + r.shown, touched: s.touched + r.touched, hidden: s.hidden + r.hidden, seconds: s.seconds + r.seconds });
+  }
+  return [...sums]
+    .map(([game, counts]) => ({ game, ...withRates(counts) }))
+    .sort((a, b) => b.shown - a.shown || a.game.localeCompare(b.game));
+}
+
+export const gameStatsCsv = (s: GameStats): string =>
+  toCsv(
+    ["Period", "Machine number", "Machine name", "SN", "Game", "Shown", "Touched", "Hidden", "Seconds open", "Touch rate", "Hide rate", "Avg seconds"],
+    s.rows.map((r) => [r.period, r.deviceExtNo, r.machineName, r.sn, r.game, r.shown, r.touched, r.hidden, r.seconds, percent(r.touchRate), percent(r.hideRate), r.avgSeconds ?? ""]),
+  );

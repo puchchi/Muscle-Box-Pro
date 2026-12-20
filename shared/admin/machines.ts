@@ -202,6 +202,7 @@ export type StatFilters = {
   payMethod?: "free" | "redeem" | "qr";
   goodsName?: string;
   ad?: string;
+  game?: string;
 } & OwnerFilters;
 
 export type MachineFileKind = "logs" | "crashes" | "events" | "orders";
