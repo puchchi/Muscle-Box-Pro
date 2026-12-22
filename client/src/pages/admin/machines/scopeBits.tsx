@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import type { MachineRow } from "@shared/admin/machinesSchema";
 import { inputClass } from "./formBits";
 import { END_QUICK_MONTHS, quickEnd } from "./quickEnd";
-import { useViewer } from "./viewer";
+import { useCan, useViewer } from "./viewer";
+
+export const machineOwnerName = (m: MachineRow) => m.owner?.partnerName || m.owner?.franchiseName || null;
 
 export function FieldError({ error, testId }: { error?: string; testId: string }) {
   if (!error) return null;
@@ -107,10 +109,16 @@ export function MachinePicker({
   testId: string;
 }) {
   const [query, setQuery] = useState("");
+  const showOwner = useCan()("owner.view");
   const picked = useMemo(() => new Set(chosen), [chosen]);
   const q = query.trim().toLowerCase();
   const shown = machines.filter(
-    (m) => !q || m.sn.toLowerCase().includes(q) || (m.deviceExtNo ?? "").toLowerCase().includes(q) || m.name.toLowerCase().includes(q),
+    (m) =>
+      !q ||
+      m.sn.toLowerCase().includes(q) ||
+      (m.deviceExtNo ?? "").toLowerCase().includes(q) ||
+      m.name.toLowerCase().includes(q) ||
+      (showOwner && (machineOwnerName(m) ?? "").toLowerCase().includes(q)),
   );
   const toggle = (sn: string) => onChange(picked.has(sn) ? chosen.filter((s) => s !== sn) : [...chosen, sn]);
 
@@ -120,7 +128,7 @@ export function MachinePicker({
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Find by number, name or SN"
+          placeholder={showOwner ? "Find by number, name, partner or SN" : "Find by number, name or SN"}
           aria-label="Find a machine"
           className="h-9 rounded-lg border-border bg-secondary/50 text-sm"
         />
@@ -134,6 +142,11 @@ export function MachinePicker({
               <span className="min-w-0">
                 <span className="font-semibold text-foreground">{m.deviceExtNo || m.sn}</span>
                 <span className="text-muted-foreground"> · {m.name}</span>
+                {showOwner && (
+                  <span className="block text-xs text-muted-foreground" data-testid={`picker-owner-${m.sn}`}>
+                    {machineOwnerName(m) ?? "MBP stock"}
+                  </span>
+                )}
                 <span className="block font-mono text-xs text-muted-foreground">{m.sn}</span>
               </span>
             </label>

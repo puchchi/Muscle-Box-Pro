@@ -13,6 +13,7 @@ import { fetchShopOrder, refundShopOrder, reissueShopOrder, retryShopRefund, sho
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useCan, useMachineGuard } from "./machines/viewer";
+import { machineOwnerName } from "./machines/scopeBits";
 import { Card, Empty, Field, Fields, SuccessPanel } from "./AdminUi";
 import { ConfirmDialog, formatIstStamp, MachineDialog, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { WarningPanel } from "./machines/WarningPanel";
@@ -333,6 +334,7 @@ function ReissueDialog({
   }, [open, sn, order.pricePaise]);
 
   const machineOptions = machines ?? [];
+  const showOwner = useCan()("owner.view");
   const known = machineOptions.some((m) => m.sn === order.sn);
 
   return (
@@ -373,6 +375,7 @@ function ReissueDialog({
             {machineOptions.map((m) => (
               <option key={m.sn} value={m.sn}>
                 {m.name || m.deviceExtNo || m.sn}
+                {showOwner && machineOwnerName(m) ? ` · ${machineOwnerName(m)}` : ""}
                 {m.online ? "" : " (offline)"}
               </option>
             ))}
