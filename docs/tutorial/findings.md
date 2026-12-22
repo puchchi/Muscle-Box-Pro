@@ -1,0 +1,53 @@
+# Workflow findings
+
+Source-only audit, revision `f91444e4290f3a7125aa59076e0a6fdcb5d6cb5e`.
+No fixes applied. Consequences are **inferred** from read code, not live
+observations. Impact ranks workflow disruption, not security severity.
+Backend enforcement, deployed filters and live role grants were not tested.
+
+## Ranked quick fixes
+
+| Rank / ID | Impact | Problem and affected users | Code evidence | Suggested fix | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 / F1 | High | Ads page admits `ads.view`, but Add/Delete and ad/schedule saves lack `ads.edit` gates. Any admitted read-only partner/franchise/operator sees write affordances; inferred rejection/confusion. This is a UX mismatch, not a proven authorization bypass. | `shared/admin/viewerSchema.ts:86`; `client/src/pages/admin/machines/MachinesShell.tsx:119`; `client/src/pages/admin/AdminMachineAds.tsx:100`, `:178`, `:192`; `client/src/pages/admin/AdminMachineAdDetail.tsx:100`, `:302` | Keep details readable, gate mutations by `ads.edit`, change Edit wording for view-only users, and explain view-as read-only mode. Keep server authorization. | High |
+| 2 / F2 | High | Partner material-set filtering happens after a server page is fetched, while the total subtracts only exclusions on that page. If the server returns mixed sets, inferred short/empty pages and inconsistent counts; users may miss available drinks. | `client/src/pages/admin/AdminMachineGoods.tsx:60`, `:107`, `:115`, `:121`; `client/src/lib/adminMachineApi.ts:213` | Filter the full result before slicing as a frontend correctness fallback, or request server-side set filtering with accurate total. Check whether deployed backend already scopes these rows before calling it an observed defect. | High for code path; conditional runtime impact |
+| 3 / F3 | Medium | Reports switching replaces the entire query with only `report`. Owner scope remains in memory initially but disappears on reload/copied URL. Machine/drink/ad/date/period filters also do not hydrate from URL. Admin entering from owner-specific workflows can lose context. | `client/src/pages/admin/AdminMachineStatistics.tsx:131`, `:147`, `:197`, `:199`; `client/src/pages/admin/AdminMachineOrders.tsx:79` | Preserve existing parameters and serialize/hydrate all applied report filters. Distinguish draft from applied filter state. Do not imply scope changes immediately when only the URL was changed. | High |
+| 4 / F4 | Medium | Reports display machine/drink/ad IDs without detail links. Orders display machine/drink/redeem fields without inspection links. Inferred sidebar round trips, re-entered context and avoidable transcription errors for every role with both view permissions. | `client/src/pages/admin/AdminMachineStatistics.tsx:372`, `:411`, `:461`; `client/src/pages/admin/AdminMachineOrders.tsx:230`, `:242`; `client/src/pages/admin/AdminMachineOrderDetail.tsx:84`, `:103`, `:106` | Add role-aware, permission-gated inspect links and contextual Reports/Orders links. Preserve filters. Keep deleted historical entities as text; do not require edit permission merely to inspect. | High |
+| 5 / F5 | Medium | Order ingredient enrichment silently stops if the machine lookup fails and ignores material lookup errors; the table falls back to IDs. An admitted `orders.view` user cannot tell missing metadata from a denied/network-failed dependent read. | `client/src/pages/admin/AdminMachineOrderDetail.tsx:49`, `:58`, `:60`, `:164` | Preserve the order while showing an explicit secondary metadata error, fallback-ID explanation and retry. Do not block the whole detail behind unrelated material edit permissions. | High |
+| 6 / F6 | Medium | Owner filter choices replace any failed lookup with empty lists, making failed reads look like no owners. Admin filtering Reports/Orders cannot distinguish permission/network/schema error from empty data. | `client/src/pages/admin/machines/ownerBits.tsx:75`, `:84`; `client/src/lib/adminOwnershipApi.ts:132` | Return choices with loading/error state and a visible retry; preserve selected missing owner IDs. | High |
+
+## Changes requiring backend work or a contract decision
+
+| ID | Problem / affected roles | Evidence | Suggested work | Status |
+| --- | --- | --- | --- | --- |
+| B1 | Efficient complete partner-set pagination (F2) | `client/src/lib/adminMachineApi.ts:213`; `AdminMachineGoods.tsx:107` | Confirm `/goods` set scope/filter, filter before pagination, return matching total. Coordinate frontend query shape and backend role/machine scope. | Backend behavior not established |
+| B2 | Machine-order page has refund state but no initiating/reconciliation command; website-order page does | `client/src/pages/admin/AdminMachineOrderDetail.tsx:175`; `client/src/lib/adminMachineApi.ts:242`; `client/src/lib/shopAdminApi.ts:39` | Product decision first. If needed, define machine-order reconciliation/refund endpoints, state machine, audit trail and narrow grants. Do not copy website refund behavior without a contract. | Workflow gap, not necessarily a defect |
+| B3 | Role capabilities and feature deployment cannot be guaranteed by front-end schema | `shared/admin/viewerSchema.ts:130`; `client/src/pages/admin/machines/viewer.tsx:50`; `client/src/lib/adminOpsApi.ts:21` | Obtain approved real `/me` grants and deployment status before recording non-admin tutorials. Backend must enforce each write and machine scope. | Evidence blocker |
+
+## Contextual gaps and alternatives
+
+- Machine Add drinks can select only existing compatible library drinks; no
+  create-drink or repair-set link inside the picker
+  (`client/src/pages/admin/machines/MachineGoodsTab.tsx:505`).
+- Library price and machine price are intentional default/override layers,
+  not duplicate editors of one value
+  (`client/src/pages/admin/machines/MachineGoodsTab.tsx:395`).
+- Ownership can be changed from partner Machines or machine Owner; both entry
+  points should keep terminology and expectedVersion behavior consistent
+  (`client/src/pages/admin/partners/PartnerMachinesTab.tsx:45`;
+  `client/src/lib/adminOwnershipApi.ts:42`).
+
+## Five highest-priority findings
+
+1. F1: Ads read-only users see ungated write controls.
+2. F2: Post-pagination partner-set filtering can hide drinks and miscount totals.
+3. F3: Reports URLs lose scope and cannot reproduce applied filters.
+4. F4: Entity references lack contextual drill-downs.
+5. F5: Order metadata failures are silent.
+
+## Tutorial preparation
+
+Use [the two workflows](workflows/) as source-derived scripts, not measured
+recordings. Confirm actual role grants, safe IDs, service readiness, visible
+controls and outcome data before capture. Do not narrate missing feeds as zero,
+assume a scheduled ad is live, or imply the machine-order page can refund.
