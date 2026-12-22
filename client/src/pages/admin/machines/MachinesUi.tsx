@@ -173,6 +173,46 @@ export function TextFilter({
   );
 }
 
+export function DateTimeFilter({
+  label,
+  value,
+  onChange,
+  testId,
+  defaultTime = "00:00",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  testId: string;
+  defaultTime?: string;
+}) {
+  const [date = "", time = ""] = value.split("T");
+  return (
+    <div className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground" role="group" aria-label={label}>
+      {label}
+      <div className="flex gap-2">
+        <Input
+          type="date"
+          value={date}
+          onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time || defaultTime}` : "")}
+          aria-label={`${label} date`}
+          className={`${filterInputClass} w-40`}
+          data-testid={`${testId}-date`}
+        />
+        <Input
+          type="time"
+          value={time}
+          disabled={!date}
+          onChange={(event) => onChange(`${date}T${event.target.value || defaultTime}`)}
+          aria-label={`${label} time`}
+          className={`${filterInputClass} w-32`}
+          data-testid={`${testId}-time`}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function SelectFilter({
   label,
   value,

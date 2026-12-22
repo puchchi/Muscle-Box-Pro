@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const { mockFetchAd, mockFetchAllMachines } = vi.hoisted(() => ({
@@ -96,9 +96,10 @@ describe("ad schedule End quick picks", () => {
   it("sets End from the row's Start", async () => {
     render(<AdminMachineAdDetail adId="AD1" />);
     await userEvent.click(await screen.findByTestId("end-0-plus-3"));
-    expect(screen.getByTestId("end-0")).toHaveValue("2027-01-05T10:00");
+    expect(screen.getByTestId("end-0-date")).toHaveValue("2027-01-05");
+    expect(screen.getByTestId("end-0-time")).toHaveValue("10:00");
     await userEvent.click(screen.getByTestId("end-0-plus-12"));
-    expect(screen.getByTestId("end-0")).toHaveValue("2027-10-05T10:00");
+    expect(screen.getByTestId("end-0-date")).toHaveValue("2027-10-05");
   });
 
   it("sets End from now on a new row with no Start", async () => {
@@ -106,8 +107,9 @@ describe("ad schedule End quick picks", () => {
     render(<AdminMachineAdDetail adId="AD1" />);
     await userEvent.click(await screen.findByTestId("button-add-row"));
     await userEvent.click(screen.getByTestId("end-1-plus-1"));
-    expect(screen.getByTestId("end-1")).toHaveValue("2026-11-02T10:00");
-    expect(screen.getByTestId("start-1")).toHaveValue("");
+    expect(screen.getByTestId("end-1-date")).toHaveValue("2026-11-02");
+    expect(screen.getByTestId("end-1-time")).toHaveValue("10:00");
+    expect(screen.getByTestId("start-1-date")).toHaveValue("");
   });
 });
 
@@ -122,15 +124,18 @@ describe("promotion End quick picks", () => {
 
   it("sets End from Start", async () => {
     renderForm();
-    await userEvent.type(screen.getByTestId("promotion-start"), "2026-10-31T09:00");
+    fireEvent.change(screen.getByTestId("promotion-start-date"), { target: { value: "2026-10-31" } });
+    fireEvent.change(screen.getByTestId("promotion-start-time"), { target: { value: "09:00" } });
     await userEvent.click(screen.getByTestId("promotion-end-plus-6"));
-    expect(screen.getByTestId("promotion-end")).toHaveValue("2027-04-30T09:00");
+    expect(screen.getByTestId("promotion-end-date")).toHaveValue("2027-04-30");
+    expect(screen.getByTestId("promotion-end-time")).toHaveValue("09:00");
   });
 
   it("sets End from now when Start is empty", async () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-02T04:30:00Z"));
     renderForm();
     await userEvent.click(screen.getByTestId("promotion-end-plus-12"));
-    expect(screen.getByTestId("promotion-end")).toHaveValue("2027-10-02T10:00");
+    expect(screen.getByTestId("promotion-end-date")).toHaveValue("2027-10-02");
+    expect(screen.getByTestId("promotion-end-time")).toHaveValue("10:00");
   });
 });

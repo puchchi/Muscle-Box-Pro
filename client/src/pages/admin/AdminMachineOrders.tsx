@@ -27,6 +27,7 @@ import {
   problemOf,
   ProblemPanel,
   SelectFilter,
+  DateTimeFilter,
   TextFilter,
   type Problem,
 } from "./machines/MachinesUi";
@@ -194,8 +195,8 @@ function Orders({ session }: { session: MachineViewer }) {
           onPartner={set("partnerId")}
         />
         <FilterRange>
-          <TextFilter label="From" type="datetime-local" value={draft.from} onChange={set("from")} testId="filter-from" />
-          <TextFilter label="To" type="datetime-local" value={draft.to} onChange={set("to")} testId="filter-to" />
+          <DateTimeFilter label="From" value={draft.from} onChange={set("from")} testId="filter-from" />
+          <DateTimeFilter label="To" value={draft.to} onChange={set("to")} testId="filter-to" defaultTime="23:59" />
         </FilterRange>
       </FilterBar>
 

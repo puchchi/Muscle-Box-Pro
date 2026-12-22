@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAdStats, fetchOrderStats, fetchSalesStats } from "@/lib/adminMachineApi";
@@ -80,18 +80,28 @@ type Result =
   | { report: "ads"; data: AdStats }
   | { report: "games"; data: GameStats };
 
-function toFilters(period: StatPeriod, d: Draft, report: ReportId): StatFilters {
+function toFilters(period: StatPeriod, d: Draft): StatFilters {
   return {
     period,
     from: d.from,
     to: d.to,
     machine: d.machine.trim() || undefined,
-    payMethod: report === "orders" || report === "sales" ? ((d.payMethod || undefined) as StatFilters["payMethod"]) : undefined,
-    goodsName: report === "sales" ? d.goodsName.trim() || undefined : undefined,
-    ad: report === "ads" ? d.ad.trim() || undefined : undefined,
-    game: report === "games" ? d.game.trim() || undefined : undefined,
+    payMethod: (d.payMethod || undefined) as StatFilters["payMethod"],
+    goodsName: d.goodsName.trim() || undefined,
+    ad: d.ad.trim() || undefined,
+    game: d.game.trim() || undefined,
     franchiseId: d.franchiseId || undefined,
     partnerId: d.partnerId || undefined,
+  };
+}
+
+function scopeFilters(report: ReportId, f: StatFilters): StatFilters {
+  return {
+    ...f,
+    payMethod: report === "orders" || report === "sales" ? f.payMethod : undefined,
+    goodsName: report === "sales" ? f.goodsName : undefined,
+    ad: report === "ads" ? f.ad : undefined,
+    game: report === "games" ? f.game : undefined,
   };
 }
 
@@ -119,11 +129,10 @@ export default function AdminMachineStatistics() {
 }
 
 function Statistics({ session }: { session: MachineViewer }) {
-  const router = useRouter();
   const pathname = usePathname() ?? "";
   const search = useSearchParams();
   const reports = availableReports(session);
-  const report = reportOf(search?.get("report") ?? null, reports);
+  const [report, setReport] = useState<ReportId>(() => reportOf(search?.get("report") ?? null, reports));
   const [period, setPeriod] = useState<StatPeriod>("day");
   const blank = (p: StatPeriod): Draft => ({
     machine: "",
@@ -137,7 +146,7 @@ function Statistics({ session }: { session: MachineViewer }) {
   });
   const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", partnerId: search?.get("partnerId") ?? "" });
   const [draft, setDraft] = useState<Draft>(initial);
-  const [filters, setFilters] = useState<StatFilters>(() => toFilters("day", initial(), report));
+  const [filters, setFilters] = useState<StatFilters>(() => toFilters("day", initial()));
   const choices = useOwnerChoices();
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,7 +155,7 @@ function Statistics({ session }: { session: MachineViewer }) {
   useEffect(() => {
     let live = true;
     setLoading(true);
-    void load(report, filters).then((r) => {
+    void load(report, scopeFilters(report, filters)).then((r) => {
       if (!live) return;
       setLoading(false);
       if (!r.ok) {
@@ -162,13 +171,13 @@ function Statistics({ session }: { session: MachineViewer }) {
     };
   }, [report, filters]);
 
-  function apply(nextPeriod: StatPeriod, nextDraft: Draft, nextReport: ReportId = report) {
+  function apply(nextPeriod: StatPeriod, nextDraft: Draft) {
     const errors = rangeErrors(nextPeriod, nextDraft.from, nextDraft.to);
     if (Object.keys(errors).length > 0) {
       setProblem({ message: "Check the dates.", issues: Object.values(errors) });
       return;
     }
-    setFilters(toFilters(nextPeriod, nextDraft, nextReport));
+    setFilters(toFilters(nextPeriod, nextDraft));
   }
 
   function switchPeriod(next: StatPeriod) {
@@ -186,9 +195,8 @@ function Statistics({ session }: { session: MachineViewer }) {
   }
 
   function switchReport(next: ReportId) {
-    setResult(null);
-    router.replace(`${pathname}?report=${next}`);
-    apply(period, draft, next);
+    setReport(next);
+    window.history.replaceState(null, "", `${pathname}?report=${next}`);
   }
 
   function exportCsv() {

@@ -25,6 +25,7 @@ import {
   problemOf,
   ProblemPanel,
   SelectFilter,
+  DateTimeFilter,
   TextFilter,
   type Problem,
 } from "./machines/MachinesUi";
@@ -160,8 +161,8 @@ function EquipmentLog({ sn }: { sn?: string }) {
           testId="filter-status"
         />
         <FilterRange>
-          <TextFilter label="From" type="datetime-local" value={from} onChange={setFrom} testId="filter-from" />
-          <TextFilter label="To" type="datetime-local" value={to} onChange={setTo} testId="filter-to" />
+          <DateTimeFilter label="From" value={from} onChange={setFrom} testId="filter-from" />
+          <DateTimeFilter label="To" value={to} onChange={setTo} testId="filter-to" defaultTime="23:59" />
         </FilterRange>
       </FilterBar>
 
@@ -273,8 +274,8 @@ function OperationsLog({ sn }: { sn?: string }) {
           testId="filter-type"
         />
         <FilterRange>
-          <TextFilter label="From" type="datetime-local" value={from} onChange={setFrom} testId="filter-from" />
-          <TextFilter label="To" type="datetime-local" value={to} onChange={setTo} testId="filter-to" />
+          <DateTimeFilter label="From" value={from} onChange={setFrom} testId="filter-from" />
+          <DateTimeFilter label="To" value={to} onChange={setTo} testId="filter-to" defaultTime="23:59" />
         </FilterRange>
       </FilterBar>
 

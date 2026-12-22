@@ -29,12 +29,31 @@ export function TimeField({
   error?: string;
   testId: string;
 }) {
+  const [date = "", time = ""] = value.split("T");
   return (
-    <label className="min-w-0 space-y-1.5">
+    <div className="min-w-0 space-y-1.5" role="group" aria-label={label}>
       <span className="block text-sm font-semibold text-muted-foreground">{label}</span>
-      <Input type="datetime-local" value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} data-testid={testId} />
+      <div className="flex gap-2">
+        <Input
+          type="date"
+          value={date}
+          onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time || "00:00"}` : "")}
+          aria-label={`${label} date`}
+          className={`${inputClass} min-w-0 flex-1`}
+          data-testid={`${testId}-date`}
+        />
+        <Input
+          type="time"
+          value={time}
+          disabled={!date}
+          onChange={(event) => onChange(`${date}T${event.target.value || "00:00"}`)}
+          aria-label={`${label} time`}
+          className={`${inputClass} w-32 shrink-0`}
+          data-testid={`${testId}-time`}
+        />
+      </div>
       <FieldError error={error} testId={`error-${testId}`} />
-    </label>
+    </div>
   );
 }
 

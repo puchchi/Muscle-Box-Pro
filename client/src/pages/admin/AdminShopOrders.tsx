@@ -27,6 +27,7 @@ import {
   type Problem,
 } from "./machines/MachinesUi";
 import { istToday } from "./machines/statsRules";
+import { monthLabel, recentMonths } from "./machines/inventoryRules";
 import { SHOP_STATUS_LABEL, withFreeCodes, type FreeCode } from "./machines/shopOrderRules";
 import { CustomerCell, FREE_LABEL, ShopNotConfigured, shopOrderHref, ShopStatusPill, type CustomerLookup } from "./machines/shopBits";
 import { useShopCustomers } from "./machines/useShopCustomers";
@@ -56,6 +57,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
   const seesCustomers = session.can.has("customers.view");
   const search = useSearchParams();
   const thisMonth = istToday(Date.now()).slice(0, 7);
+  const monthOptions = recentMonths(Date.now(), 24).map((m) => ({ value: m, label: monthLabel(m) }));
   const empty: Draft = { month: thisMonth, status: "", sn: "", customerId: "" };
   const [draft, setDraft] = useState<Draft>(() => ({
     ...empty,
@@ -117,7 +119,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
               setFilters(toFilters(empty));
             }}
           >
-            <TextFilter label="Month" type="month" value={draft.month} onChange={set("month")} testId="filter-shop-month" />
+            <SelectFilter label="Month" value={draft.month} onChange={set("month")} options={monthOptions} testId="filter-shop-month" />
             <SelectFilter label="Status" value={draft.status} onChange={set("status")} options={STATUS_OPTIONS} testId="filter-shop-status" />
             <TextFilter label="Machine ID" value={draft.sn} onChange={set("sn")} testId="filter-shop-sn" />
             {seesCustomers && <TextFilter label="Customer ID" value={draft.customerId} onChange={set("customerId")} testId="filter-shop-customer" />}
