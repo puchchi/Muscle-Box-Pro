@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cancelCommand, fetchCommand, sendCommand } from "@/lib/machineIotApi";
+import { cancelCommand, fetchCommand, fetchRecentCommands, sendCommand } from "@/lib/machineIotApi";
 import type { MachineCall } from "@/lib/adminMachineApi";
 import { isFinalState, type CommandArgs, type RemoteCommand } from "@shared/admin/remoteSchema";
 import { Card, Pill } from "../AdminUi";
@@ -48,6 +48,18 @@ export function RemoteCommands({ sn }: { sn: string }) {
   const [mediaWhat, setMediaWhat] = useState("all");
 
   const active = current !== null && !isFinalState(current.state);
+
+  useEffect(() => {
+    let stopped = false;
+    void fetchRecentCommands(sn).then((result) => {
+      if (stopped || !result.ok) return;
+      const running = result.data.commands.find((command) => !isFinalState(command.state));
+      if (running) setCurrent((held) => held ?? running);
+    });
+    return () => {
+      stopped = true;
+    };
+  }, [sn]);
 
   useEffect(() => {
     if (!current || isFinalState(current.state)) return;

@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   revokeMqtt: vi.fn(),
   sendCommand: vi.fn(),
   fetchCommand: vi.fn(),
+  fetchRecentCommands: vi.fn(),
   cancelCommand: vi.fn(),
   openSession: vi.fn(),
   endSession: vi.fn(),
@@ -55,6 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.fetchLive.mockResolvedValue(ok(noLive));
   api.endSession.mockResolvedValue(ok({ session: null }));
+  api.fetchRecentCommands.mockResolvedValue(ok({ commands: [] }));
 });
 
 afterEach(() => {
@@ -136,6 +138,13 @@ describe("MQTT card", () => {
 });
 
 describe("Commands", () => {
+  it("picks up a command that is still running after leaving the tab", async () => {
+    api.fetchRecentCommands.mockResolvedValue(ok({ commands: [command({ state: "running" }), command({ id: "old", state: "done" })] }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
+    expect(await screen.findByTestId("remote-command-state")).toHaveTextContent("Running");
+    expect(screen.getByTestId("button-command-reboot")).toBeDisabled();
+  });
+
   it("sends a clean with its args, and reads it every 2 s until it is final", async () => {
     api.sendCommand.mockResolvedValue(ok({ command: command({ args: { times: 2, grounds: true } }) }));
     api.fetchCommand

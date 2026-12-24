@@ -83,6 +83,7 @@ export const commandSchema = z.object({
 export type RemoteCommand = z.infer<typeof commandSchema>;
 
 export const commandEnvelopeSchema = z.object({ command: commandSchema });
+export const commandListSchema = z.object({ commands: z.array(commandSchema) });
 
 export const remoteSessionSchema = z.object({
   id: z.string(),

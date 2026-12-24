@@ -4,6 +4,7 @@ import type { MachineCall } from "./adminMachineApi";
 import { parseWith } from "@shared/admin/machinesSchema";
 import {
   commandEnvelopeSchema,
+  commandListSchema,
   enrolSchema,
   liveSchema,
   revokeSchema,
@@ -36,6 +37,8 @@ export const revokeMqtt = (sn: string) => call(revokeSchema, "POST", `${machine(
 
 export const sendCommand = (sn: string, name: CommandName, args?: CommandArgs) =>
   call(commandEnvelopeSchema, "POST", `${machine(sn)}/commands`, args ? { name, args } : { name });
+
+export const fetchRecentCommands = (sn: string) => call(commandListSchema, "GET", `${machine(sn)}/commands?limit=10`);
 
 export const fetchCommand = (sn: string, id: string) =>
   call(commandEnvelopeSchema, "GET", `${machine(sn)}/commands/${encodeURIComponent(id)}`);
