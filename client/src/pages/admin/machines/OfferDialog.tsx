@@ -8,7 +8,7 @@ import type { Release } from "@shared/admin/appsSchema";
 import type { MachineRow } from "@shared/admin/machinesSchema";
 import { appVersionLabel } from "./appRules";
 import { hasReported, matchesMachine, MAX_OFFER_MACHINES, offerProblem, offerSummary } from "./appsRules";
-import { MachineDialog, MachineLabel, ProblemPanel, type Problem } from "./MachinesUi";
+import { MachineDialog, MachineLabel, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 
 export function OfferDialog({
   release,
@@ -67,9 +67,7 @@ export function OfferDialog({
       testId="offer-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={request} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-request-offer">
             {saving ? "Saving…" : "Ask for approval"}
           </Button>

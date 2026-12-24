@@ -13,7 +13,7 @@ import {
   type WriteOffReason,
 } from "@shared/admin/inventorySchema";
 import { FormRow, IconButton, NativeSelect, parseNumber, TextInput } from "./formBits";
-import { formatRupees, MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
+import { formatRupees, MachineDialog, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 import {
   emptyReceiptLine,
   entryUnit,
@@ -45,9 +45,7 @@ const itemOptions = (items: InventoryItem[]) => [
 function Footer({ onClose, onSave, saving, label, testId }: { onClose: () => void; onSave: () => void; saving: boolean; label: string; testId: string }) {
   return (
     <>
-      <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-        Cancel
-      </Button>
+      <DialogCancel />
       <Button type="button" onClick={onSave} disabled={saving} className="rounded-xl cursor-pointer" data-testid={testId}>
         {saving ? "Saving…" : label}
       </Button>

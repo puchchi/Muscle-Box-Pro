@@ -34,7 +34,7 @@ import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
 import { FieldError, MachinePicker } from "./machines/scopeBits";
 import { useOwnerChoices } from "./machines/ownerBits";
-import { Cell, Col, DataTable, formatIstStamp, MachineDialog, MachinesHeader, NoData, ProblemPanel, timeAgo, type Problem } from "./machines/MachinesUi";
+import { Cell, Col, DataTable, formatIstStamp, MachineDialog, MachinesHeader, NoData, ProblemPanel, timeAgo, type Problem, DialogCancel } from "./machines/MachinesUi";
 
 export default function AdminMachineOperators() {
   const guard = useMachineGuard();
@@ -561,9 +561,7 @@ function OperatorDialog({
       testId="operator-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={() => void save()} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-operator">
             {saving ? "Saving…" : adding ? "Add operator" : "Save"}
           </Button>
@@ -679,9 +677,7 @@ function PasswordDialog({
       testId="operator-password-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={() => void save()} disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-save-password">
             {busy ? "Saving…" : "Change password"}
           </Button>
@@ -759,9 +755,7 @@ function DisableDialog({
       testId="operator-disable-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" variant="destructive" onClick={() => void confirm()} disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-confirm-disable">
             {busy ? "Working…" : "Turn off"}
           </Button>

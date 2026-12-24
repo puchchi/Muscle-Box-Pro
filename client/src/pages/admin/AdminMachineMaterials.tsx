@@ -46,7 +46,7 @@ import {
   problemOf,
   ProblemPanel,
   SelectFilter,
-  type Problem,
+  type Problem, DialogCancel,
 } from "./machines/MachinesUi";
 import { useLatest, useUrlState } from "./pageState";
 
@@ -564,9 +564,7 @@ function MaterialDialog({
       testId="material-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={save} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-material">
             {saving ? "Saving…" : confirmMove ? "Move and save" : "Save"}
           </Button>

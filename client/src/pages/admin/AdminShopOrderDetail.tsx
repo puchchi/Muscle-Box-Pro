@@ -15,7 +15,7 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useCan, useMachineGuard } from "./machines/viewer";
 import { machineOwnerName } from "./machines/scopeBits";
 import { Card, Empty, Field, Fields, SuccessPanel } from "./AdminUi";
-import { ConfirmDialog, formatIstStamp, MachineDialog, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { ConfirmDialog, formatIstStamp, MachineDialog, MachinesHeader, problemOf, ProblemPanel, type Problem, DialogCancel } from "./machines/MachinesUi";
 import { WarningPanel } from "./machines/WarningPanel";
 import { ReasonDialog, ReasonField } from "./machines/ReasonDialog";
 import { canRefund, canReissue, canRetryRefund, reissueDrinks } from "./machines/shopOrderRules";
@@ -368,9 +368,7 @@ function ReissueDialog({
       testId="dialog-shop-reissue"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button
             type="button"
             onClick={() => onConfirm({ sn, goodsId, reason: trimmed })}

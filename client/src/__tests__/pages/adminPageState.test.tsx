@@ -1,6 +1,8 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useListHref, useRememberedPages, useRememberListAddress, useUnsavedGuard } from "@/pages/admin/pageState";
+import { DialogCancel, MachineDialog } from "@/pages/admin/machines/MachinesUi";
 
 const pressBack = async () => {
   const popped = new Promise((resolve) => window.addEventListener("popstate", resolve, { once: true }));
@@ -65,5 +67,22 @@ describe("list addresses", () => {
     renderHook(() => useRememberListAddress("/admin/things"));
     const { result } = renderHook(() => useListHref("/admin/things"));
     await waitFor(() => expect(result.current).toBe("/admin/things?q=iron"));
+  });
+});
+
+describe("Dialog Cancel button", () => {
+  it("asks before dropping typed input", async () => {
+    const onClose = vi.fn();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(
+      <MachineDialog open dirty onClose={onClose} title="Edit" testId="dialog-edit" footer={<DialogCancel />}>
+        <input />
+      </MachineDialog>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
   });
 });

@@ -11,7 +11,7 @@ import { StatCard, SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
-import { Cell, Col, DataTable, formatRupees, Head, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { Cell, Col, DataTable, formatRupees, Head, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem, DialogCancel } from "./machines/MachinesUi";
 import { inventoryProblem } from "./machines/inventoryBits";
 import { GatedLink, machinePath } from "./machines/entityLinks";
 import { ASSET_STATUS_LABEL, validateAsset, type AssetValues } from "./machines/inventoryRules";
@@ -260,9 +260,7 @@ function AssetDialog({
       testId="asset-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={save} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-asset">
             {saving ? "Saving…" : "Save"}
           </Button>

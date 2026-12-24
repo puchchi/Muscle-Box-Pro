@@ -14,7 +14,7 @@ import { SuccessPanel } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
-import { Cell, Col, DataTable, Head, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { Cell, Col, DataTable, Head, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem, DialogCancel } from "./machines/MachinesUi";
 import { INVENTORY_SUBTITLE, InventoryTabs, inventoryProblem } from "./machines/inventoryBits";
 import {
   DEFAULT_UNIT,
@@ -268,9 +268,7 @@ function ItemDialog({
       testId="item-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={save} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-item">
             {saving ? "Saving…" : "Save"}
           </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, createContext, useContext } from "react";
 import { ConsoleLink } from "./ConsoleLink";
 import { ChevronLeft, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -489,6 +489,16 @@ export function MachineLabel({ deviceExtNo, sn }: { deviceExtNo: string; sn: str
   );
 }
 
+const DialogDismiss = createContext<() => void>(() => {});
+
+export function DialogCancel() {
+  return (
+    <Button type="button" variant="outline" onClick={useContext(DialogDismiss)} className="rounded-xl cursor-pointer">
+      Cancel
+    </Button>
+  );
+}
+
 export function MachineDialog({
   open,
   onClose,
@@ -511,8 +521,11 @@ export function MachineDialog({
   children?: React.ReactNode;
 }) {
   const confirmDiscard = useUnsavedGuard(open && dirty);
+  const dismiss = () => {
+    if (confirmDiscard()) onClose();
+  };
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && confirmDiscard() && onClose()}>
+    <Dialog open={open} onOpenChange={(next) => !next && dismiss()}>
       {/* The portal mounts on body, outside AdminShell, so the console theme has to be set again here. */}
       <DialogContent
         className={`dark theme-console border-border bg-card rounded-2xl max-h-[85vh] overflow-y-auto ${wide ? "sm:max-w-3xl" : ""}`}
@@ -523,7 +536,11 @@ export function MachineDialog({
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {children}
-        {footer && <DialogFooter className="gap-2">{footer}</DialogFooter>}
+        {footer && (
+          <DialogDismiss.Provider value={dismiss}>
+            <DialogFooter className="gap-2">{footer}</DialogFooter>
+          </DialogDismiss.Provider>
+        )}
       </DialogContent>
     </Dialog>
   );

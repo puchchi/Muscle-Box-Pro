@@ -24,7 +24,7 @@ import {
   MachinesHeader,
   NoData,
   ProblemPanel,
-  type Problem,
+  type Problem, DialogCancel,
 } from "./machines/MachinesUi";
 import { INVENTORY_SUBTITLE, InventoryTabs, inventoryProblem } from "./machines/inventoryBits";
 
@@ -268,9 +268,7 @@ function WarehouseDialog({ warehouse, onClose, onSaved }: { warehouse: Warehouse
       testId="warehouse-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={save} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-warehouse">
             {saving ? "Saving…" : "Save"}
           </Button>
