@@ -65,6 +65,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<RedeemCode | null>(null);
+  const [disabling, setDisabling] = useState<RedeemCode | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -104,6 +105,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
     setBusy(c.code);
     const result = await setRedeemCodeDisabled(c.code, !c.disabled, c.version);
     setBusy(null);
+    setDisabling(null);
     if (!result.ok) {
       setProblem(problemOf(result));
       return;
@@ -238,7 +240,13 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
                       {!shop && canEdit && !adminOnlyScope(session.role, c) && (
                         <button
                           type="button"
-                          onClick={() => void toggleDisabled(c)}
+                          onClick={() => {
+                            if (c.disabled) void toggleDisabled(c);
+                            else {
+                              setNotice(null);
+                              setDisabling(c);
+                            }
+                          }}
                           disabled={busy === c.code}
                           className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-60"
                           data-testid={`disable-code-${c.code}`}
@@ -278,6 +286,17 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
         }}
       />
 
+      <ConfirmDialog
+        open={disabling !== null}
+        title={disabling ? `Disable ${disabling.code}?` : "Disable code"}
+        message="Machines refuse it until you enable it again."
+        confirmLabel="Disable"
+        danger
+        busy={busy !== null}
+        onConfirm={() => disabling && void toggleDisabled(disabling)}
+        onClose={() => setDisabling(null)}
+        testId="disable-code"
+      />
       <ConfirmDialog
         open={deleting !== null}
         title={deleting ? `Delete ${deleting.code}?` : "Delete code"}

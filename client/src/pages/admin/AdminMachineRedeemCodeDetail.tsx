@@ -48,6 +48,7 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [confirmingDisable, setConfirmingDisable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [usesProblem, setUsesProblem] = useState<Problem | null>(null);
   const { goods, machines, refsProblem, retryRefs } = useGoodsAndMachines();
@@ -91,6 +92,7 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
     setBusy(true);
     const result = await setRedeemCodeDisabled(code.code, !code.disabled, code.version);
     setBusy(false);
+    setConfirmingDisable(false);
     if (!result.ok) {
       setProblem(problemOf(result));
       return;
@@ -148,7 +150,7 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
           !shop &&
           canEdit && (
             <span className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => void toggleDisabled()} disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-disable-code">
+              <Button type="button" variant="outline" onClick={() => (code.disabled ? void toggleDisabled() : setConfirmingDisable(true))} disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-disable-code">
                 {code.disabled ? "Enable" : "Disable"}
               </Button>
               {code.canDelete && (
@@ -215,6 +217,17 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
         !problem && !refsProblem && <p className="text-sm text-muted-foreground">Loading…</p>
       )}
 
+      <ConfirmDialog
+        open={confirmingDisable}
+        title={code ? `Disable ${code.code}?` : "Disable code"}
+        message="Machines refuse it until you enable it again."
+        confirmLabel="Disable"
+        danger
+        busy={busy}
+        onConfirm={() => void toggleDisabled()}
+        onClose={() => setConfirmingDisable(false)}
+        testId="disable-code"
+      />
       <ConfirmDialog
         open={confirming}
         title={code ? `Delete ${code.code}?` : "Delete code"}

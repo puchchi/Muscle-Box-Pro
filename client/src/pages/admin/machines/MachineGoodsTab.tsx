@@ -83,7 +83,7 @@ export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChan
   const [notice, setNotice] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [confirmUnlist, setConfirmUnlist] = useState(false);
+  const [unlisting, setUnlisting] = useState<string[] | null>(null);
   const latest = useLatest();
   useReportDirty(Object.keys(drafts).length > 0, onDirtyChange);
 
@@ -159,8 +159,8 @@ export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChan
     });
 
   const hiddenDrafts = Object.keys(drafts).filter((id) => !rows.some((r) => r.goodsId === id)).length;
-  const unlist = () => save([...selected].map((goodsId) => ({ goodsId, listed: false })), "Unlisted.");
-  const nothingLeft = !filters.name && filters.listed !== "no" && rows.every((r) => !r.listed || selected.has(r.goodsId));
+  const unlist = (ids: string[]) => save(ids.map((goodsId) => ({ goodsId, listed: false })), "Unlisted.");
+  const nothingLeft = !filters.name && filters.listed !== "no" && rows.every((r) => !r.listed || unlisting?.includes(r.goodsId));
 
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.goodsId));
 
@@ -221,7 +221,7 @@ export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChan
                 size="sm"
                 variant="outline"
                 disabled={selected.size === 0 || busy}
-                onClick={() => setConfirmUnlist(true)}
+                onClick={() => setUnlisting([...selected])}
                 className="rounded-lg cursor-pointer"
                 data-testid="button-batch-unlist"
               >
@@ -387,7 +387,7 @@ export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChan
                         checked={good.listed}
                         disabled={busy}
                         onCheckedChange={(checked) =>
-                          save([{ goodsId: good.goodsId, listed: checked }], checked ? "Listed." : "Unlisted.")
+                          checked ? void save([{ goodsId: good.goodsId, listed: true }], "Listed.") : setUnlisting([good.goodsId])
                         }
                         aria-label={`Listed: ${good.name}`}
                         data-testid={`listed-${good.goodsId}`}
@@ -425,16 +425,16 @@ export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChan
       )}
 
       <ConfirmDialog
-        open={confirmUnlist}
-        title={`Unlist ${selected.size} drink${selected.size === 1 ? "" : "s"}?`}
-        message={`Customers can no longer buy ${selected.size === 1 ? "it" : "them"} on this machine.${nothingLeft ? " Nothing will remain listed, so the machine will have no drinks to sell." : ""}`}
+        open={unlisting !== null}
+        title={`Unlist ${unlisting?.length ?? 0} drink${unlisting?.length === 1 ? "" : "s"}?`}
+        message={`Customers can no longer buy ${unlisting?.length === 1 ? "it" : "them"} on this machine.${nothingLeft ? " Nothing will remain listed, so the machine will have no drinks to sell." : ""}`}
         confirmLabel="Unlist"
         danger
         busy={busy}
-        onClose={() => setConfirmUnlist(false)}
+        onClose={() => setUnlisting(null)}
         onConfirm={async () => {
-          await unlist();
-          setConfirmUnlist(false);
+          if (unlisting) await unlist(unlisting);
+          setUnlisting(null);
         }}
         testId="unlist-goods"
       />

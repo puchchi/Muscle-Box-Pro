@@ -62,6 +62,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Promotion | null>(null);
+  const [pausing, setPausing] = useState<Promotion | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -106,6 +107,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
     setBusy(p.promoId);
     const result = await setPromotionPaused(p.promoId, !p.paused, p.version);
     setBusy(null);
+    setPausing(null);
     if (!result.ok) {
       setProblem(problemOf(result));
       return;
@@ -237,7 +239,13 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
                       {canEdit && !adminOnlyScope(session.role, p) && p.status !== "ended" && (
                         <button
                           type="button"
-                          onClick={() => void togglePaused(p)}
+                          onClick={() => {
+                            if (p.paused) void togglePaused(p);
+                            else {
+                              setNotice(null);
+                              setPausing(p);
+                            }
+                          }}
                           disabled={busy === p.promoId}
                           className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-60"
                           data-testid={`pause-promotion-${p.promoId}`}
@@ -277,6 +285,16 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         }}
       />
 
+      <ConfirmDialog
+        open={pausing !== null}
+        title={pausing ? `Pause ${pausing.name}?` : `Pause ${copy.one}`}
+        message={pausing?.status === "active" ? `It is active now. Pausing stops it until you resume it. ${REFRESH_NOTE}` : "It will not run until you resume it."}
+        confirmLabel="Pause"
+        busy={busy !== null}
+        onConfirm={() => pausing && void togglePaused(pausing)}
+        onClose={() => setPausing(null)}
+        testId="pause-promotion"
+      />
       <ConfirmDialog
         open={deleting !== null}
         title={deleting ? `Delete ${deleting.name}?` : `Delete ${copy.one}`}
