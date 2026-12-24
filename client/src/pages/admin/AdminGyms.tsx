@@ -11,6 +11,7 @@ import type { OnboardingStatus } from "@shared/onboarding/types";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Chip, ErrorPanel, Pill, Th, type TableSort } from "./AdminUi";
+import { useUrlSort, useUrlState } from "./pageState";
 import { formatIstDateTime, STATUS_CLASS, STATUS_LABEL } from "./adminFormat";
 import { STATUS_LADDER, stalledFor } from "./adminFunnel";
 
@@ -36,7 +37,8 @@ import { STATUS_LADDER, stalledFor } from "./adminFunnel";
  * or per month. Worth knowing before this page grows a feature that assumes otherwise.
  */
 
-type SortKey = "name" | "status" | "createdAt" | "updatedAt";
+const SORT_KEYS = ["name", "status", "createdAt", "updatedAt"] as const;
+type SortKey = (typeof SORT_KEYS)[number];
 type Sort = TableSort<SortKey>;
 
 export default function AdminGyms() {
@@ -46,14 +48,15 @@ export default function AdminGyms() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
-  const [filter, setFilter] = useState("");
-  const [status, setStatus] = useState<OnboardingStatus | "all">("all");
+  const [filter, setFilter] = useUrlState("q");
+  const [statusParam, setStatus] = useUrlState("status", "all");
+  const status = STATUS_LADDER.find((value) => value === statusParam) ?? "all";
   /**
    * Null rather than a default column, so the first thing an admin sees is the order the server
    * sent — newest first, which is the only order the index can produce and therefore the only one
    * that stays true across a "Load more".
    */
-  const [sort, setSort] = useState<Sort | null>(null);
+  const [sort, setSort] = useUrlSort(SORT_KEYS);
 
   const load = useCallback(async (from: string | null) => {
     const result = await fetchAdminGymList(from ? { cursor: from } : {});
@@ -113,12 +116,18 @@ export default function AdminGyms() {
   const narrowed = status !== "all" || needle !== "";
 
   function toggleSort(key: SortKey) {
-    setSort((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: key === "name" ? "asc" : "desc" };
-      if (prev.dir === "desc") return { key, dir: "asc" };
-      // Third click clears it, back to the server's own order rather than a third arbitrary one.
-      return null;
-    });
+    if (!sort || sort.key !== key) return setSort({ key, dir: key === "name" ? "asc" : "desc" });
+    // Third click clears it, back to the server's own order rather than a third arbitrary one.
+    setSort(sort.dir === "desc" ? { key, dir: "asc" } : null);
+  }
+
+  const loadFailed = problem !== null && rows.length === 0;
+
+  function retry() {
+    if (cursor) return void handleLoadMore();
+    setIsLoading(true);
+    setProblem(null);
+    void load(null).finally(() => setIsLoading(false));
   }
 
   return (
@@ -134,6 +143,8 @@ export default function AdminGyms() {
           <p className="text-muted-foreground text-sm">
             {isLoading
               ? "Loading…"
+              : loadFailed
+                ? "Gyms could not be loaded."
               : narrowed
                 ? `${visible.length} of ${rows.length} loaded.`
                 : `${rows.length} loaded, newest first.`}
@@ -154,6 +165,7 @@ export default function AdminGyms() {
             issues={problem.issues}
             testId="admin-gyms-error"
             issuesTestId="admin-gyms-issues"
+            onRetry={retry}
           />
         </div>
       )}

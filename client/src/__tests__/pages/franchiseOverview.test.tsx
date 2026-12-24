@@ -118,12 +118,22 @@ describe("Franchise overview", () => {
     expect(screen.queryByTestId("card-terms")).not.toBeInTheDocument();
   });
 
-  it("falls back to the money sent when sales can't be read", async () => {
+  it("says sales couldn't be loaded, and keeps the live layout, when sales can't be read", async () => {
     portal.fetchFranchisePortalSnapshot.mockResolvedValue(snapshot("active"));
     api.fetchSalesStats.mockResolvedValue({ ok: false, error: { code: "invalid_token" } });
     renderDashboard();
-    expect(await screen.findByTestId("metric-confirmed")).toBeInTheDocument();
+    expect(await screen.findByTestId("sales-load-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("metric-confirmed")).not.toBeInTheDocument();
     expect(screen.queryByTestId("metric-sales-month")).not.toBeInTheDocument();
+    expect(screen.getByTestId("sales-load-error-retry")).toBeInTheDocument();
+  });
+
+  it("says machines couldn't be loaded rather than that deployment is planned", async () => {
+    portal.fetchFranchisePortalSnapshot.mockResolvedValue(snapshot("active"));
+    api.fetchMachineSummary.mockResolvedValue({ ok: false, error: { code: "network" } });
+    renderDashboard();
+    expect(await screen.findByTestId("fleet-load-error")).toBeInTheDocument();
+    expect(screen.queryByText(/Deployment is planned/)).not.toBeInTheDocument();
   });
 
   it("shows a franchise that isn't live its instalments, without asking for sales", async () => {

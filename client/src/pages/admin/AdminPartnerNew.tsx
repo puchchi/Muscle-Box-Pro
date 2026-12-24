@@ -59,7 +59,8 @@ export default function AdminPartnerNew() {
       return;
     }
     const id = encodeURIComponent(result.data.partner.partnerId);
-    router.push(`/admin/partners/${id}${inviteNow ? "" : "?tab=onboarding"}`);
+    const unsent = inviteNow && sendInvite && !result.data.inviteSent;
+    router.push(`/admin/partners/${id}${!inviteNow ? "?tab=onboarding" : unsent ? "?tab=login&invite=failed" : ""}`);
   }
 
   return (

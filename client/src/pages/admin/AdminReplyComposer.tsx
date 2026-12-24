@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Eye, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,6 +62,7 @@ export function AdminReplyComposer({
   prefill,
   onSent,
   onClose,
+  onDraftChange,
 }: {
   /** The mailbox this will be sent as, shown because nobody should have to guess. */
   from: string;
@@ -71,6 +72,7 @@ export function AdminReplyComposer({
   /** Called once, after a reply has actually left, so the list can mark the row answered. */
   onSent: (uid: number) => void;
   onClose: () => void;
+  onDraftChange?: (dirty: boolean, sending: boolean) => void;
 }) {
   const [templateKey, setTemplateKey] = useState<string>(templates[0]?.key ?? FREEFORM);
   /**
@@ -126,6 +128,22 @@ export function AdminReplyComposer({
    */
   const key = JSON.stringify([draft, envelope.to, envelope.cc ?? []]);
   const fresh = preview !== null && preview.key === key;
+
+  const dirty =
+    sent === null &&
+    (body.trim() !== "" ||
+      cc.trim() !== "" ||
+      subject !== prefill.subject ||
+      to !== prefill.to.join(", ") ||
+      Object.entries(valuesByTemplate).some(([name, fields]) =>
+        Object.entries(fields).some(([field, value]) => value !== (prefill.defaults[name]?.[field] ?? "")),
+      ));
+  const sending = busy === "send";
+
+  useEffect(() => {
+    onDraftChange?.(dirty, sending);
+    return () => onDraftChange?.(false, false);
+  }, [dirty, sending, onDraftChange]);
 
   function setValue(fieldKey: string, value: string) {
     setValuesByTemplate((prev) => ({ ...prev, [templateKey]: { ...(prev[templateKey] ?? {}), [fieldKey]: value } }));
@@ -207,6 +225,7 @@ export function AdminReplyComposer({
           variant="ghost"
           size="sm"
           onClick={onClose}
+          disabled={sending}
           className="rounded-xl cursor-pointer"
           data-testid="button-cancel-reply"
         >

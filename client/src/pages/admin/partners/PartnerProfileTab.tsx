@@ -15,7 +15,17 @@ export function changedFields(partner: Pick<Partner, "name" | "email" | "phone">
   return Object.fromEntries((Object.keys(next) as (keyof PartnerFields)[]).filter((key) => next[key] !== partner[key]).map((key) => [key, next[key]]));
 }
 
-export function PartnerProfileTab({ partner, onSaved, onReload }: { partner: Partner; onSaved: (partner: Partner) => void; onReload: () => void }) {
+export function PartnerProfileTab({
+  partner,
+  onSaved,
+  onReload,
+  onDirtyChange,
+}: {
+  partner: Partner;
+  onSaved: (partner: Partner) => void;
+  onReload: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const [values, setValues] = useState<PartnerFields>({ name: partner.name, email: partner.email, phone: partner.phone });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
@@ -29,6 +39,13 @@ export function PartnerProfileTab({ partner, onSaved, onReload }: { partner: Par
 
   const changes = changedFields(partner, values);
   const keys = Object.keys(changes) as (keyof PartnerFields)[];
+  const dirty = keys.length > 0;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
+
   const set = (key: keyof PartnerFields) => (value: string) => {
     setSaved(false);
     setValues((v) => ({ ...v, [key]: value }));

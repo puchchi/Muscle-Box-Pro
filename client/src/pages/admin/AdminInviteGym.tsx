@@ -16,6 +16,7 @@ import { adminInviteFormSchema, toAdminInviteBody, type AdminInviteFormInput, ty
 import { createGym } from "@/lib/adminApi";
 import { gymInvitePrefillFrom, type GymInviteSource } from "./gymInviteLink";
 import { useAdminGuard } from "./useAdminGuard";
+import { useUnsavedGuard } from "./pageState";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { formatIstDateTime } from "./adminFormat";
 
@@ -115,8 +116,11 @@ function InviteCreated({ result }: { result: AdminInviteResult }) {
         Gym created
       </h1>
       <p className="text-muted-foreground text-sm mb-6">
-        Send this link to the gym. There is no email sender yet (§8). This is the delivery
-        mechanism.
+        This link was not emailed. Copy it now, or use Resend on the{" "}
+        <Link href={`/admin/gyms/${result.gymId}`} className="text-primary hover:underline">
+          gym page
+        </Link>{" "}
+        to email a new one.
       </p>
 
       <div className="rounded-2xl border border-border bg-card p-4 mb-4">
@@ -244,6 +248,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const confirmLeave = useUnsavedGuard(form.formState.isDirty);
 
   const earlyChargeChoice = useEarlyTerminationChoice(form);
 
@@ -409,7 +414,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
               type="button"
               variant="outline"
               className="h-11 px-6 rounded-xl cursor-pointer"
-              onClick={() => router.push("/admin/gyms")}
+              onClick={() => confirmLeave() && router.push("/admin/gyms")}
               data-testid="button-cancel-invite"
             >
               Cancel

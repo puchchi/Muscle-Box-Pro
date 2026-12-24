@@ -98,12 +98,20 @@ export default function AdminFranchiseDetail({ franchiseId }: { franchiseId: str
       )}
 
       {problem && (
-        <ErrorPanel
-          message={problem.message}
-          issues={problem.issues}
-          testId="franchise-error"
-          issuesTestId="franchise-issues"
-        />
+        <div className="mb-5 space-y-2">
+          <ErrorPanel
+            message={problem.message}
+            issues={problem.issues}
+            testId="franchise-error"
+            issuesTestId="franchise-issues"
+            onRetry={() => void load()}
+          />
+          {franchise && (
+            <p className="text-xs text-amber-200" data-testid="franchise-stale">
+              The refresh failed. What is shown below was loaded before and may be out of date.
+            </p>
+          )}
+        </div>
       )}
 
       {franchise && <FranchiseView franchise={franchise} onChanged={load} />}
@@ -149,6 +157,13 @@ function FranchiseView({
           <Pill className={FRANCHISE_STATUS_CLASS[franchise.status]} testId="franchise-status">
             {FRANCHISE_STATUS_LABEL[franchise.status]}
           </Pill>
+          <Link
+            href={`/admin/partners/${encodeURIComponent(franchise.franchiseId)}`}
+            className="ml-auto text-sm font-semibold text-primary hover:underline"
+            data-testid="link-partner-settings"
+          >
+            Partner settings
+          </Link>
         </div>
         <p className="text-sm text-muted-foreground">
           {franchiseStepLabel(franchise.status)}
@@ -496,6 +511,15 @@ function FranchiseView({
           <Fields>
             <Field label="Application" value={franchise.sourceApplicationId} mono />
           </Fields>
+          <p className="border-t border-border/70 px-4 py-3 sm:px-5">
+            <Link
+              href={`/admin/franchises?view=applications&application=${encodeURIComponent(franchise.sourceApplicationId)}`}
+              className="text-sm font-semibold text-primary hover:underline"
+              data-testid="link-source-application"
+            >
+              Open the application
+            </Link>
+          </p>
         </Card>
       )}
 

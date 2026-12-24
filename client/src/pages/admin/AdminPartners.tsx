@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,37 +12,42 @@ import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Chip, ErrorPanel, Th } from "./AdminUi";
 import { formatIstDateTime } from "./adminFormat";
+import { useLatest, useUrlState } from "./pageState";
 import { PartnerStatusPill, PartnerTypePill } from "./partners/partnerUi";
 
 const isType = (value: string | null): value is PartnerType => PARTNER_TYPES.some((t) => t === value);
 
 export default function AdminPartners() {
   const guard = useAdminGuard();
-  const search = useSearchParams();
-  const initial = search?.get("type") ?? null;
-  const [type, setType] = useState<PartnerType | "all">(isType(initial) ? initial : "all");
-  const [filter, setFilter] = useState("");
+  const [typeParam, setType] = useUrlState("type", "all");
+  const type: PartnerType | "all" = isType(typeParam) ? typeParam : "all";
+  const [filter, setFilter] = useUrlState("q");
   const [rows, setRows] = useState<PartnerRow[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
-  const latest = useRef(0);
+  const ticket = useLatest();
 
   const load = useCallback(
     async (from: string | null) => {
-      const ticket = ++latest.current;
+      const isCurrent = ticket();
       const result = await fetchPartners({ type: type === "all" ? undefined : type, q: filter, cursor: from ?? undefined });
-      if (ticket !== latest.current) return;
+      if (!isCurrent()) return;
       if (!result.ok) {
         setProblem({ message: result.error.message, issues: result.issues });
+        // A failed first page must not leave the previous filter's rows under the new one.
+        if (!from) {
+          setRows([]);
+          setCursor(null);
+        }
         return;
       }
       setProblem(null);
       setRows((prev) => (from ? [...prev, ...result.data.items] : result.data.items));
       setCursor(result.data.nextCursor);
     },
-    [type, filter],
+    [type, filter, ticket],
   );
 
   useEffect(() => {
@@ -65,6 +69,13 @@ export default function AdminPartners() {
     }
   }
 
+  function retry() {
+    if (cursor) return void loadMore();
+    setLoading(true);
+    setProblem(null);
+    void load(null).finally(() => setLoading(false));
+  }
+
   const narrowed = type !== "all" || filter.trim() !== "";
 
   return (
@@ -75,7 +86,7 @@ export default function AdminPartners() {
             Partners
           </h1>
           <p className="text-sm text-muted-foreground">
-            {loading ? "Loading…" : `${rows.length} loaded, newest first.`} Gyms, wellness centers, offices, malls and franchises.
+            {loading ? "Loading…" : problem && rows.length === 0 ? "Partners could not be loaded." : `${rows.length} loaded, newest first.`} Gyms, wellness centers, offices, malls and franchises.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             <Link href="/admin/franchises" className="font-semibold text-primary hover:underline" data-testid="link-franchise-enquiries">
@@ -93,7 +104,7 @@ export default function AdminPartners() {
 
       {problem && (
         <div className="mb-5">
-          <ErrorPanel message={problem.message} issues={problem.issues} testId="admin-partners-error" issuesTestId="admin-partners-issues" />
+          <ErrorPanel message={problem.message} issues={problem.issues} testId="admin-partners-error" issuesTestId="admin-partners-issues" onRetry={retry} />
         </div>
       )}
 

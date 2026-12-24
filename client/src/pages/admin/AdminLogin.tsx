@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
 import { ADMIN_SESSION_QUERY_KEY, fetchAdminSession, signInAsAdmin } from "@/lib/adminSession";
-import { forgetVerifiedSession } from "./useAdminGuard";
+import { forgetVerifiedSession, safeNext } from "./useAdminGuard";
 
 /**
  * The admin front door. Deliberately plain.
@@ -47,6 +47,8 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+const nextPage = () => safeNext(new URLSearchParams(window.location.search).get("next"));
+
 export default function AdminLogin() {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export default function AdminLogin() {
     // this, because almost everyone opening it is not signed in and making them watch a
     // spinner to reach a password field is the wrong order.
     fetchAdminSession().then((session) => {
-      if (session && !cancelled) router.replace("/admin");
+      if (session && !cancelled) router.replace(nextPage());
     });
     return () => {
       cancelled = true;
@@ -81,7 +83,7 @@ export default function AdminLogin() {
 
       forgetVerifiedSession();
       await queryClient.invalidateQueries({ queryKey: ADMIN_SESSION_QUERY_KEY });
-      router.push("/admin");
+      router.push(nextPage());
     } finally {
       setIsSubmitting(false);
     }

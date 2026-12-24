@@ -15,9 +15,11 @@ import { OFFBOARDING_STATE_LABEL, STATUS_CLASS, STATUS_LABEL } from "./adminForm
 export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
   const [network, setNetwork] = useState<FranchiseNetwork | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
+    setProblem(null);
     fetchFranchiseNetwork(franchiseId).then((result) => {
       if (!current) return;
       if (result.ok) setNetwork(result.data);
@@ -26,7 +28,7 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
     return () => {
       current = false;
     };
-  }, [franchiseId]);
+  }, [franchiseId, attempt]);
 
   const query = `franchiseId=${encodeURIComponent(franchiseId)}`;
 
@@ -49,7 +51,7 @@ export function FranchiseNetworkCard({ franchiseId }: { franchiseId: string }) {
     >
       {problem && (
         <div className="px-4 py-3 sm:px-5">
-          <ErrorPanel message={problem} testId="franchise-network-error" />
+          <ErrorPanel message={problem} testId="franchise-network-error" onRetry={() => setAttempt((n) => n + 1)} />
         </div>
       )}
       {network?.overAllocated && (

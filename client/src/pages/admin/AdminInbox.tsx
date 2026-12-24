@@ -11,6 +11,7 @@ import { Card, ErrorPanel, Field, Fields, Notice } from "./AdminUi";
 import { AdminReplyComposer } from "./AdminReplyComposer";
 import { MessageHtml } from "./AdminMessageHtml";
 import { formatIstDateTime } from "./adminFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * The Inbox tab — the shared `contact@` mailbox, and replying to it.
@@ -62,6 +63,10 @@ export default function AdminInbox() {
    */
   const [answered, setAnswered] = useState<ReadonlySet<number>>(new Set());
 
+  const [draft, setDraft] = useState({ dirty: false, sending: false });
+  const confirmLeave = useUnsavedGuard(draft.dirty || draft.sending);
+  const onDraftChange = useCallback((dirty: boolean, sending: boolean) => setDraft({ dirty, sending }), []);
+
   const load = useCallback(async () => {
     setLoading(true);
     const result = await fetchInbox();
@@ -81,6 +86,9 @@ export default function AdminInbox() {
 
   const open = useCallback(
     async (uid: number) => {
+      if (composing) {
+        if (uid === selected || draft.sending || !confirmLeave()) return;
+      }
       setSelected(uid);
       setComposing(false);
       setOpenProblem(null);
@@ -95,7 +103,7 @@ export default function AdminInbox() {
       }
       setOpened((prev) => ({ ...prev, [uid]: result.data }));
     },
-    [opened],
+    [opened, composing, selected, draft.sending, confirmLeave],
   );
 
   if (guard.state !== "ready") return <AdminChecking />;
@@ -294,7 +302,10 @@ export default function AdminInbox() {
                     message={current.message}
                     prefill={current.reply}
                     onSent={(uid) => setAnswered((prev) => new Set(prev).add(uid))}
-                    onClose={() => setComposing(false)}
+                    onDraftChange={onDraftChange}
+                    onClose={() => {
+                      if (!draft.sending && confirmLeave()) setComposing(false);
+                    }}
                   />
                 )}
               </>

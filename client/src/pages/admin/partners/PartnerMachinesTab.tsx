@@ -22,9 +22,11 @@ export function PartnerMachinesTab({ partner, onChanged }: { partner: Partner; o
   const [assigning, setAssigning] = useState(false);
   const [removing, setRemoving] = useState<PartnerMachine | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     const result = await fetchPartnerMachines(partner.partnerId);
+    setLoadFailed(!result.ok);
     if (!result.ok) {
       setProblem({ message: result.error.message, issues: result.issues });
       return;
@@ -61,22 +63,22 @@ export function PartnerMachinesTab({ partner, onChanged }: { partner: Partner; o
 
   return (
     <div className="space-y-4">
-      {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-machines-error" />}
+      {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-machines-error" onRetry={loadFailed ? () => void load() : undefined} />}
       {notice && <SuccessPanel testId="partner-machines-notice">{notice}</SuccessPanel>}
       <Card
         title="Machines"
         note={holdsOne(partner) ? "A gym holds one machine." : undefined}
         testId="card-partner-machines"
         action={
-          <Button type="button" size="sm" onClick={() => setAssigning(true)} disabled={full || partner.status === "disabled"} className="rounded-xl cursor-pointer" data-testid="button-assign">
+          <Button type="button" size="sm" onClick={() => setAssigning(true)} disabled={machines === null || full || partner.status === "disabled"} className="rounded-xl cursor-pointer" data-testid="button-assign">
             <Plus className="h-4 w-4" aria-hidden />
             Assign a machine
           </Button>
         }
       >
-        {machines === null && !problem ? (
-          <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">Loading…</p>
-        ) : machines && machines.length === 0 ? (
+        {machines === null ? (
+          problem ? null : <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">Loading…</p>
+        ) : machines.length === 0 ? (
           <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5" data-testid="partner-machines-empty">
             No machine yet. Assign one from MBP stock.
           </p>
@@ -91,7 +93,7 @@ export function PartnerMachinesTab({ partner, onChanged }: { partner: Partner; o
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
-              {(machines ?? []).map((m) => (
+              {machines.map((m) => (
                 <tr key={m.sn} data-testid={`row-machine-${m.sn}`}>
                   <td className="px-4 py-2.5">
                     <Link href={consoleHref("admin", `/${encodeURIComponent(m.sn)}`)} className="font-mono text-foreground hover:underline" data-testid={`open-machine-${m.sn}`}>

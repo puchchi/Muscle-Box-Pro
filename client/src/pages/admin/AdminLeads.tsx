@@ -17,12 +17,13 @@ import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { ErrorPanel, Notice, Pill } from "./AdminUi";
 import { formatIstDateTime } from "./adminFormat";
+import { useUrlState } from "./pageState";
 import {
   FRANCHISE_TRIAGE_CLASS,
   FRANCHISE_TRIAGE_LABEL,
   franchiseEnquiryWants,
 } from "./adminFranchiseFormat";
-import { inviteHrefForApplication } from "./franchiseInviteLink";
+import { canInviteApplication, inviteHrefForApplication } from "./franchiseInviteLink";
 import { inviteHrefForLead } from "./gymInviteLink";
 import { fetchOfficeEnquiries } from "@/lib/officeEnquiryApi";
 import { partnerHrefForOfficeEnquiry } from "./officePartnerLink";
@@ -125,7 +126,8 @@ type Loaded = {
 
 export default function AdminLeads() {
   const guard = useAdminGuard();
-  const [kind, setKind] = useState<Tab>("demo");
+  const [tabParam, setKind] = useUrlState("tab", "demo");
+  const kind: Tab = Object.hasOwn(TAB_LABEL, tabParam) ? (tabParam as Tab) : "demo";
   /**
    * One entry per tab that has been opened. Not a single `page`, because switching tabs would then
    * throw away a list that has already been paid for and fetch it again on the way back.
@@ -139,7 +141,7 @@ export default function AdminLeads() {
    * leads route to name it would be asking it about a list it does not serve.
    */
   const [leadKinds, setLeadKinds] = useState<LeadKind[] | null>(null);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useUrlState("q");
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
   const load = useCallback(async (which: Tab) => {
@@ -558,7 +560,7 @@ function applicationToRow(row: FranchiseApplicationRow): Row {
     status: row.status,
     next: franchiseId
       ? { href: `/admin/franchises/${franchiseId}`, label: "Its franchise" }
-      : row.status === "new" || row.status === "reviewed"
+      : canInviteApplication(row.status)
         ? { href: inviteHrefForApplication(row), label: "Invite" }
         : null,
   };

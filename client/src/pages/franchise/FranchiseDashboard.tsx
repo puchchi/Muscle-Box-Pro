@@ -305,7 +305,28 @@ const SALES_LABEL = "Sales across your territory";
 async function fetchSalesThisMonth(): Promise<SalesStats | null> {
   const today = istToday(Date.now());
   const result = await fetchSalesStats({ period: "day", from: `${today.slice(0, 8)}01`, to: today });
-  return result.ok ? result.data : null;
+  if (!result.ok) throw new Error(result.error.message);
+  return result.data;
+}
+
+function LoadFailed({ what, onRetry, testId }: { what: string; onRetry: () => void; testId: string }) {
+  return (
+    <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] p-5" role="alert" data-testid={testId}>
+      <p className="flex items-center gap-2.5 text-sm font-bold text-amber-100">
+        <AlertTriangle className="h-4 w-4 flex-shrink-0 text-amber-400" aria-hidden="true" />
+        We couldn&apos;t load your {what}
+      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={onRetry}
+        className="mt-4 h-10 cursor-pointer rounded-xl border-amber-400/30 bg-amber-400/10 px-5 text-sm font-semibold text-amber-100 hover:bg-amber-400/20"
+        data-testid={`${testId}-retry`}
+      >
+        Try again
+      </Button>
+    </div>
+  );
 }
 
 export function SalesPanel({ sales, machines }: { sales: SalesStats; machines?: ReactNode }) {
@@ -376,19 +397,23 @@ export function MachinesMetric({ allocation, fleet }: { allocation: number; flee
 /** The loaded dashboard. Its own component so every derivation below runs against a real snapshot. */
 function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; view: PortalSection }) {
   const { terms, payments, territory, agreement, operations, documents } = snapshot;
-  const { data: fleet } = useQuery({
+  const fleetQuery = useQuery({
     queryKey: FRANCHISE_FLEET_QUERY_KEY,
     queryFn: async () => {
       const result = await fetchMachineSummary();
-      return result.ok ? result.data : null;
+      if (!result.ok) throw new Error(result.error.message);
+      return result.data;
     },
   });
+  const fleet = fleetQuery.data;
   const active = snapshot.onboardingStatus === "active";
-  const { data: sales, isPending: salesPending } = useQuery({
+  const salesQuery = useQuery({
     queryKey: FRANCHISE_SALES_QUERY_KEY,
     queryFn: fetchSalesThisMonth,
     enabled: active,
   });
+  const { data: sales, isPending: salesPending } = salesQuery;
+  const salesFailed = active && !sales && salesQuery.isError;
 
   const confirmed = payments.filter((payment) => payment.verifiedAt !== null);
   const confirmedPaise = confirmed.reduce(
@@ -397,7 +422,7 @@ function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; 
   );
 
   const unbuilt = unbuiltSections(snapshot).filter(
-    (entry) => !entry.section.available && !(sales && entry.label === SALES_LABEL),
+    (entry) => !entry.section.available && !((sales || salesFailed) && entry.label === SALES_LABEL),
   );
   const subtitle = `${franchiseTier(terms.tier).name}${territory ? ` · ${territory.territory}` : ""}`;
 
@@ -427,7 +452,12 @@ function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; 
 
   if (active && salesPending) return <PortalLoading />;
 
-  const machines = <MachinesMetric allocation={terms.machineAllocation} fleet={fleet ?? null} />;
+  const machines =
+    active && !fleet && fleetQuery.isError ? (
+      <LoadFailed what="machines" onRetry={() => void fleetQuery.refetch()} testId="fleet-load-error" />
+    ) : (
+      <MachinesMetric allocation={terms.machineAllocation} fleet={fleet ?? null} />
+    );
 
   return (
     <>
@@ -449,6 +479,11 @@ function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; 
           <SalesPanel sales={sales} machines={machines} />
           <DailySalesChart sales={sales} />
         </>
+      ) : salesFailed ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <LoadFailed what="sales" onRetry={() => void salesQuery.refetch()} testId="sales-load-error" />
+          {machines}
+        </div>
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-3">
@@ -488,7 +523,7 @@ function PortalContent({ snapshot, view }: { snapshot: FranchisePortalSnapshot; 
 
       {active && unbuilt.length > 0 && (
         <div className="mt-6">
-          <ComingSoon sections={unbuilt} salesShown={sales != null} />
+          <ComingSoon sections={unbuilt} salesShown={sales != null || salesFailed} />
         </div>
       )}
     </>

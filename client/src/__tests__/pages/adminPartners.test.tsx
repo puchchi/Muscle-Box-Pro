@@ -36,6 +36,7 @@ const SESSION = { email: "ops@muscleboxpro.com", role: "admin", displayName: "Op
 beforeEach(() => {
   vi.clearAllMocks();
   search.value = "";
+  window.history.replaceState(null, "", "/admin/partners");
   mockFetchSession.mockResolvedValue(SESSION);
 });
 
@@ -107,6 +108,7 @@ describe("the Partners list", () => {
 
   it("starts on the type in the address, which is where the old Gyms and Franchises links land", async () => {
     search.value = "type=franchise";
+    window.history.replaceState(null, "", "/admin/partners?type=franchise");
     mockFetchPartners.mockResolvedValue({ ok: true, data: partnerList() });
     render(<AdminPartners />);
     await waitFor(() => expect(mockFetchPartners).toHaveBeenCalledWith(expect.objectContaining({ type: "franchise" })));

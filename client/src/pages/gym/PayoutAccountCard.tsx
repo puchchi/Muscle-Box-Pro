@@ -78,9 +78,11 @@ import { formatIstDate } from "./istDates";
 export default function PayoutAccountCard({
   formOpen,
   onFormOpenChange,
+  readOnly = false,
 }: {
   formOpen: boolean;
   onFormOpenChange: (open: boolean) => void;
+  readOnly?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
@@ -125,6 +127,7 @@ export default function PayoutAccountCard({
       ) : onFile ? (
         <AccountOnFile
           account={onFile}
+          readOnly={readOnly}
           onChange={() => onFormOpenChange(true)}
           onRemove={() => setConfirmingRemoval(true)}
         />
@@ -133,20 +136,22 @@ export default function PayoutAccountCard({
           <p className="text-sm leading-relaxed text-muted-foreground">
             No account on file. We need one to transfer your payout.
           </p>
-          <Button
-            type="button"
-            onClick={() => onFormOpenChange(true)}
-            className="mt-3 h-10 cursor-pointer rounded-xl px-4 text-sm font-bold"
-            data-testid="button-add-payout-account"
-          >
-            Add bank account
-          </Button>
+          {!readOnly && (
+            <Button
+              type="button"
+              onClick={() => onFormOpenChange(true)}
+              className="mt-3 h-10 cursor-pointer rounded-xl px-4 text-sm font-bold"
+              data-testid="button-add-payout-account"
+            >
+              Add bank account
+            </Button>
+          )}
         </div>
       )}
 
       {/* Rendered whatever the card is showing, so the dashboard's prompt can open it
           without waiting for the query it also depends on. */}
-      <Dialog open={formOpen} onOpenChange={onFormOpenChange}>
+      <Dialog open={formOpen && !readOnly} onOpenChange={onFormOpenChange}>
         {/* `dark` on the content itself, not inherited: a Radix portal mounts on
             `document.body`, outside the `dark` root the portal page scopes to itself, so
             without this the dialog renders in light tokens over a dark page.
@@ -219,10 +224,12 @@ export default function PayoutAccountCard({
  */
 function AccountOnFile({
   account,
+  readOnly,
   onChange,
   onRemove,
 }: {
   account: PayoutAccount;
+  readOnly: boolean;
   onChange: () => void;
   onRemove: () => void;
 }) {
@@ -240,26 +247,28 @@ function AccountOnFile({
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Your payout is transferred here. Updated {formatIstDate(account.updatedAt)}.
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onChange}
-          className="h-9 cursor-pointer rounded-xl border-border bg-secondary/50 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-          data-testid="button-change-payout-account"
-        >
-          Change
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onRemove}
-          className="h-9 cursor-pointer rounded-xl px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-300"
-          data-testid="button-remove-payout-account"
-        >
-          Remove
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onChange}
+            className="h-9 cursor-pointer rounded-xl border-border bg-secondary/50 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+            data-testid="button-change-payout-account"
+          >
+            Change
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onRemove}
+            className="h-9 cursor-pointer rounded-xl px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-300"
+            data-testid="button-remove-payout-account"
+          >
+            Remove
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

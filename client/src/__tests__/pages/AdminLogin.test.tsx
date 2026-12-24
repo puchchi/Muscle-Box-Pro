@@ -105,6 +105,19 @@ describe("AdminLogin", () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin"));
   });
 
+  it("returns to the page that was asked for, and never to one outside the panel", async () => {
+    mockFetchSession.mockResolvedValue(SESSION);
+    window.history.replaceState(null, "", "/admin/login?next=%2Fadmin%2Fgyms%3Fstatus%3Dactive");
+    const { unmount } = render(<AdminLogin />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin/gyms?status=active"));
+    unmount();
+    mockReplace.mockClear();
+    window.history.replaceState(null, "", "/admin/login?next=%2F%2Fevil.example");
+    render(<AdminLogin />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin"));
+    window.history.replaceState(null, "", "/admin/login");
+  });
+
   it("signs in and lands on the admin home", async () => {
     mockSignIn.mockResolvedValue({ ok: true, data: SESSION });
     render(<AdminLogin />);
@@ -319,5 +332,19 @@ describe("AdminHome", () => {
         "No gym is live yet, so there would be nothing to report even with the pipeline built.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("AdminHome, when gyms can't be read", () => {
+  it("shows no counts, and counts them after a retry", async () => {
+    vi.clearAllMocks();
+    forgetVerifiedSession();
+    mockFetchSession.mockResolvedValue(SESSION);
+    mockFetchList.mockResolvedValue({ ok: false, error: { code: "network", message: "No connection" }, issues: [] });
+    render(<AdminHome />);
+    expect(await screen.findByText("Gyms could not be counted.")).toBeInTheDocument();
+    mockFetchList.mockResolvedValue({ ok: true, data: { gyms: [LIST_ROW], nextCursor: null } });
+    await userEvent.setup().click(screen.getByRole("button", { name: /try again|retry/i }));
+    await waitFor(() => expect(screen.queryByText("Gyms could not be counted.")).not.toBeInTheDocument());
   });
 });

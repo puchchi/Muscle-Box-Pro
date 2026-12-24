@@ -43,6 +43,17 @@ function stillValid(session: AdminSession | null): AdminSession | null {
   return Date.parse(session.expiresAt) > Date.now() ? session : null;
 }
 
+/** Where to go after signing in: `next` only when it is a page inside the panel. */
+export function safeNext(next: string | null): string {
+  return next && /^\/admin($|[/?#])/.test(next) && !next.startsWith("/admin/login") ? next : "/admin";
+}
+
+function loginHref(): string {
+  const here = window.location.pathname + window.location.search;
+  const next = safeNext(here);
+  return next === "/admin" ? "/admin/login" : `/admin/login?next=${encodeURIComponent(next)}`;
+}
+
 export function useAdminGuard(): AdminGuard {
   const router = useRouter();
   const [session, setSession] = useState<AdminSession | null>(() => stillValid(verified));
@@ -54,7 +65,7 @@ export function useAdminGuard(): AdminGuard {
       if (!result) {
         verified = null;
         setSession(null);
-        router.replace("/admin/login");
+        router.replace(loginHref());
         return;
       }
       verified = result;

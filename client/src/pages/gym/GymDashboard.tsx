@@ -314,7 +314,7 @@ export default function GymDashboard({ viewAs = false }: { viewAs?: boolean } = 
 
   return (
     <PortalChrome email={email} onSignOut={viewAs ? undefined : handleSignOut}>
-      <PortalContent snapshot={snapshot} />
+      <PortalContent snapshot={snapshot} readOnly={viewAs} />
     </PortalChrome>
   );
 }
@@ -330,7 +330,7 @@ export default function GymDashboard({ viewAs = false }: { viewAs?: boolean } = 
  * section would be indistinguishable at the point where the copy is chosen, which is
  * exactly the distinction this screen exists to keep.
  */
-function PortalContent({ snapshot }: { snapshot: GymPortalSnapshot }) {
+function PortalContent({ snapshot, readOnly }: { snapshot: GymPortalSnapshot; readOnly: boolean }) {
   const { terms, sales, adRevenue, electricity, statements } = snapshot;
 
   // Whether an absent figure may read 0 — see `neverInstalled`.
@@ -393,7 +393,7 @@ function PortalContent({ snapshot }: { snapshot: GymPortalSnapshot }) {
 
       {!preInstall && <MachineConsoleLink body="See how your machine is doing and what it has sold." />}
 
-      {needsPayoutAccount && (
+      {needsPayoutAccount && !readOnly && (
         <PayoutAccountPrompt
           onAdd={() => {
             setTab("account");
@@ -484,6 +484,7 @@ function PortalContent({ snapshot }: { snapshot: GymPortalSnapshot }) {
             <PayoutAccountCard
               formOpen={addingPayoutAccount}
               onFormOpenChange={setAddingPayoutAccount}
+              readOnly={readOnly}
             />
             <MachineCard machine={snapshot.machine} />
             <StatementsCard statements={statements} agreement={snapshot.agreement} />

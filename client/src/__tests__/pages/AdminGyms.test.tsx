@@ -58,6 +58,7 @@ const SESSION = {
 };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/admin/gyms");
   vi.clearAllMocks();
   mockFetchSession.mockResolvedValue(SESSION);
   mockSignOut.mockResolvedValue(undefined);
@@ -239,7 +240,7 @@ describe("AdminGyms", () => {
   it("sends an unauthenticated visitor to the login page without ever calling the list", async () => {
     mockFetchSession.mockResolvedValue(null);
     render(<AdminGyms />);
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin/login"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/admin/login?next=%2Fadmin%2Fgyms"));
     expect(mockFetchList).not.toHaveBeenCalled();
   });
 });

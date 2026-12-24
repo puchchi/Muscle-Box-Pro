@@ -79,6 +79,8 @@ export default function AdminHome() {
   const [isLoading, setIsLoading] = useState(true);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
   const load = useCallback(async () => {
     const collected: AdminGymListRow[] = [];
     let cursor: string | null = null;
@@ -112,7 +114,7 @@ export default function AdminHome() {
     return () => {
       cancelled = true;
     };
-  }, [guard.state, load]);
+  }, [guard.state, load, attempt]);
 
   if (guard.state !== "ready") return <AdminChecking />;
   const { session } = guard;
@@ -124,6 +126,13 @@ export default function AdminHome() {
   const stalled = stalledGyms(rows, now);
   const recent = recentlyActive(rows);
   const newThisWeek = invitedSince(rows, now, 7);
+  const nothingLoaded = problem !== null && rows.length === 0;
+
+  function retry() {
+    setIsLoading(true);
+    setProblem(null);
+    setAttempt((n) => n + 1);
+  }
 
   return (
     <AdminShell session={session}>
@@ -138,6 +147,8 @@ export default function AdminHome() {
           <p className="text-sm text-muted-foreground" data-testid="admin-home-scope">
             {isLoading
               ? "Counting gyms…"
+              : nothingLoaded
+                ? "Gyms could not be counted."
               : complete
                 ? `All ${funnel.counted} ${funnel.counted === 1 ? "gym" : "gyms"}.`
                 : `First ${funnel.counted} gyms. Every figure below is a floor, not a total.`}
@@ -158,73 +169,78 @@ export default function AdminHome() {
             issues={problem.issues}
             testId="admin-home-error"
             issuesTestId="admin-home-issues"
+            onRetry={retry}
           />
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="Active" value={funnel.active} tone="good" loading={isLoading} testId="stat-active" />
-        <Tile label="Signed, not live" value={funnel.committed} tone="warn" loading={isLoading} testId="stat-committed" />
-        <Tile
-          label="In onboarding"
-          value={funnel.counted - funnel.active - funnel.committed}
-          loading={isLoading}
-          testId="stat-onboarding"
-        />
-        <Tile label="Invited in the last 7 days" value={newThisWeek} loading={isLoading} testId="stat-invited-week" />
-      </div>
+      {!nothingLoaded && (
+        <>
+          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Tile label="Active" value={funnel.active} tone="good" loading={isLoading} testId="stat-active" />
+            <Tile label="Signed, not live" value={funnel.committed} tone="warn" loading={isLoading} testId="stat-committed" />
+            <Tile
+              label="In onboarding"
+              value={funnel.counted - funnel.active - funnel.committed}
+              loading={isLoading}
+              testId="stat-onboarding"
+            />
+            <Tile label="Invited in the last 7 days" value={newThisWeek} loading={isLoading} testId="stat-invited-week" />
+          </div>
 
-      <div className="mb-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <Stalled gyms={stalled} isLoading={isLoading} counted={funnel.counted} />
-        </div>
-        <Funnel summary={funnel} isLoading={isLoading} />
-      </div>
-
-      <div className="mb-6">
-        <Card
-          title="Recent activity"
-          note="Most recently changed first."
-          testId="card-recent"
-          action={
-            <Link
-              href="/admin/gyms"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              data-testid="link-all-gyms"
-            >
-              All gyms
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden />
-            </Link>
-          }
-        >
-          {recent.length === 0 ? (
-            <p className="px-5 py-4 text-sm text-muted-foreground" data-testid="recent-none">
-              {isLoading ? "Loading…" : "No gyms yet. Inviting one is the first step of onboarding."}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <Head>
-                  <Col>Gym</Col>
-                  <Col className="hidden sm:table-cell">Stage</Col>
-                  <Col align="right">Last change</Col>
-                </Head>
-                <tbody className="divide-y divide-border/70" data-testid="list-recent">
-                  {recent.map((row) => (
-                    <GymRow key={row.gymId} row={row} testId={`recent-gym-${row.gymId}`}>
-                      <Cell align="right" className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-                        {formatIstDateTime(row.updatedAt)}
-                      </Cell>
-                    </GymRow>
-                  ))}
-                </tbody>
-              </table>
+          <div className="mb-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-2">
+              <Stalled gyms={stalled} isLoading={isLoading} counted={funnel.counted} />
             </div>
-          )}
-        </Card>
-      </div>
+            <Funnel summary={funnel} isLoading={isLoading} />
+          </div>
 
-      <Trading live={funnel.active} isLoading={isLoading} />
+          <div className="mb-6">
+            <Card
+              title="Recent activity"
+              note="Most recently changed first."
+              testId="card-recent"
+              action={
+                <Link
+                  href="/admin/gyms"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                  data-testid="link-all-gyms"
+                >
+                  All gyms
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                </Link>
+              }
+            >
+              {recent.length === 0 ? (
+                <p className="px-5 py-4 text-sm text-muted-foreground" data-testid="recent-none">
+                  {isLoading ? "Loading…" : "No gyms yet. Inviting one is the first step of onboarding."}
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <Head>
+                      <Col>Gym</Col>
+                      <Col className="hidden sm:table-cell">Stage</Col>
+                      <Col align="right">Last change</Col>
+                    </Head>
+                    <tbody className="divide-y divide-border/70" data-testid="list-recent">
+                      {recent.map((row) => (
+                        <GymRow key={row.gymId} row={row} testId={`recent-gym-${row.gymId}`}>
+                          <Cell align="right" className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                            {formatIstDateTime(row.updatedAt)}
+                          </Cell>
+                        </GymRow>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <Trading live={funnel.active} isLoading={isLoading} />
+        </>
+      )}
     </AdminShell>
   );
 }

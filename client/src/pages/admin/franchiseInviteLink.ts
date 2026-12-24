@@ -126,3 +126,5 @@ export function invitePrefillFrom(params: URLSearchParams | null): InvitePrefill
     partnerId,
   };
 }
+
+export const canInviteApplication = (status: string) => status === "new" || status === "reviewed";

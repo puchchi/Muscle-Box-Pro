@@ -18,12 +18,13 @@ import { fetchFranchiseApplications, triageFranchiseApplication } from "@/lib/ad
 import { Chip, ErrorPanel, FormActions, Notice, Pill, StatCard, SuccessPanel } from "./AdminUi";
 import { AreaField } from "./adminFields";
 import { formatIstDateTime } from "./adminFormat";
+import { useUrlState } from "./pageState";
 import {
   FRANCHISE_TRIAGE_CLASS,
   FRANCHISE_TRIAGE_LABEL,
   franchiseEnquiryWants,
 } from "./adminFranchiseFormat";
-import { inviteHrefForApplication } from "./franchiseInviteLink";
+import { canInviteApplication, inviteHrefForApplication } from "./franchiseInviteLink";
 
 /**
  * The enquiry backlog — everything that came in through `/franchise`, and what we decided about it.
@@ -81,7 +82,7 @@ export default function AdminFranchiseApplications({
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useUrlState("application");
   const [saved, setSaved] = useState<string | null>(null);
 
   const load = useCallback(
@@ -116,7 +117,7 @@ export default function AdminFranchiseApplications({
 
   function switchTo(next: FranchiseTriageStatus | "all") {
     if (next === status) return;
-    setExpanded(null);
+    setExpanded("");
     setSaved(null);
     setStatus(next);
   }
@@ -227,6 +228,12 @@ export default function AdminFranchiseApplications({
         </p>
       )}
 
+      {expanded && !isLoading && rows.length > 0 && !rows.some((row) => row.applicationId === expanded) && (
+        <Notice testId="application-not-listed">
+          Application {expanded} is not among the enquiries loaded here.
+        </Notice>
+      )}
+
       {rows.length > 0 && (
         <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
@@ -272,11 +279,11 @@ export default function AdminFranchiseApplications({
                   row={row}
                   isOpen={expanded === row.applicationId}
                   onToggle={() =>
-                    setExpanded((prev) => (prev === row.applicationId ? null : row.applicationId))
+                    setExpanded(expanded === row.applicationId ? "" : row.applicationId)
                   }
                   onTriaged={(message) => {
                     setSaved(message);
-                    setExpanded(null);
+                    setExpanded("");
                     void load(status);
                   }}
                 />
@@ -367,7 +374,7 @@ function ApplicationRows({
               Its franchise
             </Link>
           ) : (
-            !terminal && (
+            canInviteApplication(row.status) && (
               <Button
                 asChild
                 variant="outline"

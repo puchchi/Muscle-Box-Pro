@@ -12,6 +12,7 @@ import type { Partner } from "@shared/admin/partners";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { ErrorPanel } from "./AdminUi";
+import { useUnsavedGuard } from "./pageState";
 import { PartnerStatusPill, PartnerTypePill } from "./partners/partnerUi";
 import { PartnerProfileTab } from "./partners/PartnerProfileTab";
 import { PartnerFeaturesTab } from "./partners/PartnerFeaturesTab";
@@ -46,6 +47,8 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
   const [partner, setPartner] = useState<Partner | null>(null);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
   const [tab, setTab] = useState<string>(search?.get("tab") ?? "profile");
+  const [dirty, setDirty] = useState(false);
+  const confirmLeave = useUnsavedGuard(dirty);
 
   const load = useCallback(async () => {
     const result = await fetchPartner(partnerId);
@@ -66,6 +69,8 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
   const tabs = partner ? tabsFor(partner) : [];
   const active = tabs.some((t) => t.id === tab) ? tab : "profile";
   const open = (next: string) => {
+    if (next === active || !confirmLeave()) return;
+    setDirty(false);
     setTab(next);
     router.replace(`/admin/partners/${encodeURIComponent(partnerId)}?tab=${next}`, { scroll: false });
   };
@@ -125,22 +130,22 @@ export default function AdminPartnerDetail({ partnerId }: { partnerId: string })
             ))}
           </TabsList>
           <TabsContent value="profile">
-            <PartnerProfileTab partner={partner} onSaved={setPartner} onReload={() => void load()} />
+            <PartnerProfileTab partner={partner} onSaved={setPartner} onReload={() => void load()} onDirtyChange={setDirty} />
           </TabsContent>
           <TabsContent value="machines">
             <PartnerMachinesTab partner={partner} onChanged={() => void load()} />
           </TabsContent>
           <TabsContent value="features">
-            <PartnerFeaturesTab partner={partner} onChanged={setPartner} />
+            <PartnerFeaturesTab partner={partner} onChanged={setPartner} onDirtyChange={setDirty} />
           </TabsContent>
           <TabsContent value="material-set">
-            <PartnerMaterialSetTab partner={partner} onChanged={setPartner} />
+            <PartnerMaterialSetTab partner={partner} onChanged={setPartner} onDirtyChange={setDirty} />
           </TabsContent>
           <TabsContent value="onboarding">
             <PartnerOnboardingTab partner={partner} />
           </TabsContent>
           <TabsContent value="login">
-            <PartnerLoginTab partner={partner} onChanged={setPartner} />
+            <PartnerLoginTab partner={partner} onChanged={setPartner} inviteFailed={search?.get("invite") === "failed"} />
           </TabsContent>
         </Tabs>
       )}

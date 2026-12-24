@@ -128,17 +128,22 @@ function GymFranchiseDialog({
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [listFailed, setListFailed] = useState(false);
+  const [allocationFailed, setAllocationFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!open) return;
     setChoice("");
     setProblem(null);
     setStale(false);
+    setListFailed(false);
     fetchActiveFranchises().then((result) => {
-      if (result.ok) setFranchises(result.data);
-      else setProblem({ message: result.error.message, issues: result.issues });
+      if (result.ok) return setFranchises(result.data);
+      setListFailed(true);
+      setProblem({ message: result.error.message, issues: result.issues });
     });
-  }, [open]);
+  }, [open, attempt]);
 
   const target = choice === NONE ? null : choice;
   const unchanged = choice === "" || target === gym.franchiseId;
@@ -146,10 +151,13 @@ function GymFranchiseDialog({
 
   useEffect(() => {
     setAllocation(null);
+    setAllocationFailed(false);
     if (!target || unchanged || !gym.liveDeviceNo) return;
     let current = true;
     fetchFranchiseNetwork(target).then((result) => {
-      if (current && result.ok) setAllocation(allocationNote(result.data, 1));
+      if (!current) return;
+      if (result.ok) setAllocation(allocationNote(result.data, 1));
+      else setAllocationFailed(true);
     });
     return () => {
       current = false;
@@ -172,7 +180,7 @@ function GymFranchiseDialog({
   }
 
   const options = [
-    { value: "", label: franchises ? "Choose" : "Loading…" },
+    { value: "", label: franchises ? "Choose" : listFailed ? "Couldn't load" : "Loading…" },
     { value: NONE, label: "None. Make the gym MBP-direct." },
     ...(franchises ?? []).map((f) => ({ value: f.franchiseId, label: f.name })),
   ];
@@ -195,6 +203,11 @@ function GymFranchiseDialog({
         <FormRow label="Franchise" htmlFor="gym-franchise-select" hint="Only active franchises are listed.">
           <NativeSelect id="gym-franchise-select" value={choice} onChange={setChoice} disabled={!franchises} options={options} />
         </FormRow>
+        {listFailed && !franchises && (
+          <Button type="button" variant="outline" onClick={() => setAttempt((n) => n + 1)} className="rounded-xl cursor-pointer" data-testid="button-retry-franchises">
+            Try again
+          </Button>
+        )}
         {!unchanged && gym.liveDeviceNo && (
           <WarningPanel testId="gym-franchise-machine-note">
             {target
@@ -203,6 +216,9 @@ function GymFranchiseDialog({
           </WarningPanel>
         )}
         {allocation && <WarningPanel testId="gym-franchise-allocation-note">{allocation}</WarningPanel>}
+        {allocationFailed && (
+          <WarningPanel testId="gym-franchise-allocation-unchecked">Could not check the franchise&apos;s machine allocation.</WarningPanel>
+        )}
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
             Cancel

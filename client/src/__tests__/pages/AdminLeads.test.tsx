@@ -126,6 +126,7 @@ async function openFranchiseTab() {
 }
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/admin/leads");
   vi.clearAllMocks();
   mockFetchSession.mockResolvedValue(SESSION);
   mockSignOut.mockResolvedValue(undefined);

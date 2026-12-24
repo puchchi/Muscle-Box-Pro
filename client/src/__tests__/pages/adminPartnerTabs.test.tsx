@@ -77,6 +77,14 @@ describe("the partner's Machines tab", () => {
     expect(await screen.findByTestId("partner-machines-empty")).toBeInTheDocument();
   });
 
+  it("won't offer to assign while the partner's machines are unknown", async () => {
+    api.fetchPartnerMachines.mockResolvedValue({ ok: false, error: { code: "network", message: "No connection" }, issues: [] });
+    render(<PartnerMachinesTab partner={partner()} onChanged={vi.fn()} />);
+    await screen.findByText("No connection");
+    expect(screen.getByTestId("button-assign")).toBeDisabled();
+    expect(screen.queryByTestId("partner-machines-empty")).not.toBeInTheDocument();
+  });
+
   it("assigns a machine from MBP stock to an office with nothing more to fill in", async () => {
     const user = userEvent.setup();
     const onChanged = vi.fn();
@@ -166,6 +174,16 @@ describe("the partner's Material set tab", () => {
     api.fetchMaterialSets.mockResolvedValue({ ok: false, error: { code: "not_found", message: "Not found" }, issues: [] });
     render(<PartnerMaterialSetTab partner={partner()} onChanged={vi.fn()} />);
     expect(await screen.findByTestId("partner-set-unsupported")).toBeInTheDocument();
+  });
+
+  it("reports a failed load with a retry, not as an unsupported backend", async () => {
+    const user = userEvent.setup();
+    api.fetchMaterialSets.mockResolvedValueOnce({ ok: false, error: { code: "network", message: "No connection" }, issues: [] });
+    render(<PartnerMaterialSetTab partner={partner()} onChanged={vi.fn()} />);
+    expect(await screen.findByTestId("partner-set-load-error")).toHaveTextContent("No connection");
+    expect(screen.queryByTestId("partner-set-unsupported")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("partner-set-load-error-retry"));
+    await waitFor(() => expect(screen.queryByTestId("partner-set-load-error")).not.toBeInTheDocument());
   });
 
   it("warns before moving the partner's machines to another set, then says what changed", async () => {

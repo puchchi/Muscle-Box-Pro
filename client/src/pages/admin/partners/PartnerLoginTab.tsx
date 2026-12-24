@@ -13,11 +13,23 @@ import { PartnerStatusPill } from "./partnerUi";
 export const canResendInvite = (partner: Pick<Partner, "status" | "partnerType">): boolean =>
   partner.status !== "disabled" && !hasOnboarding(partner.partnerType) && partner.status !== "active";
 
-export function PartnerLoginTab({ partner, onChanged }: { partner: Partner; onChanged: (partner: Partner) => void }) {
+const emailNotSent = (email: string) => `The invite email to ${email} did not send. Send it again from here.`;
+
+export function PartnerLoginTab({
+  partner,
+  onChanged,
+  inviteFailed = false,
+}: {
+  partner: Partner;
+  onChanged: (partner: Partner) => void;
+  inviteFailed?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
+  const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(
+    inviteFailed ? { message: emailNotSent(partner.email), issues: [] } : null,
+  );
   const disabled = partner.status === "disabled";
   const own = hasOnboarding(partner.partnerType);
 
@@ -27,8 +39,12 @@ export function PartnerLoginTab({ partner, onChanged }: { partner: Partner; onCh
     const result = await resendPartnerInvite(partner.partnerId);
     setBusy(false);
     if (!result.ok) return setProblem({ message: result.error.message, issues: result.issues });
-    setProblem(null);
-    setNotice(`Invite sent to ${partner.email}.`);
+    if (result.data.inviteSent) {
+      setProblem(null);
+      setNotice(`Invite sent to ${partner.email}.`);
+    } else {
+      setProblem({ message: emailNotSent(partner.email), issues: [] });
+    }
     onChanged(result.data.partner);
   }
 

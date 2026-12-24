@@ -20,6 +20,7 @@ import {
 import { createFranchise } from "@/lib/adminFranchiseApi";
 import { invitePrefillFrom, type InviteSource } from "./franchiseInviteLink";
 import { useAdminGuard } from "./useAdminGuard";
+import { useUnsavedGuard } from "./pageState";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { NumberField, SelectField, TextField } from "./adminFields";
 import { formatInr, formatIstDateTime } from "./adminFormat";
@@ -183,6 +184,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminFranchiseInviteRes
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const confirmLeave = useUnsavedGuard(form.formState.isDirty);
 
   const tier = form.watch("tier");
 
@@ -384,7 +386,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminFranchiseInviteRes
               type="button"
               variant="outline"
               className="h-11 px-6 rounded-xl cursor-pointer"
-              onClick={() => router.push("/admin/franchises")}
+              onClick={() => confirmLeave() && router.push("/admin/franchises")}
               data-testid="button-cancel-franchise-invite"
             >
               Cancel

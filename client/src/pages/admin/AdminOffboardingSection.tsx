@@ -41,6 +41,7 @@ import {
   terminateGym,
 } from "@/lib/adminApi";
 import { Card, Empty, ErrorPanel, Field, Fields, FormActions, Pill, SuccessPanel } from "./AdminUi";
+import { ConfirmDialog } from "./machines/MachinesUi";
 import { AreaField, DateField, NumberField, SelectField, TextField } from "./adminFields";
 import {
   DEDUCTION_KIND_LABEL,
@@ -72,8 +73,7 @@ import {
  *
  * `settled` is genuinely terminal: unlike the onboarding ladder there is no step past it and no way
  * back down. Terminating also disables the gym's logins. So each form states what it is about to do
- * before its submit button, in the sentence a confirm dialog would have contained — a dialog would
- * put that sentence behind a click, which is the click people stop reading.
+ * before its submit button, and the two that close things off ask once more.
  *
  * The settlement is the sharpest case: it *records* a payable that a human then pays from the
  * Razorpay dashboard, since no code in the onboarding service has a refund path. `payoutStatus` comes
@@ -481,6 +481,7 @@ function TerminateForm({
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  const [pending, setPending] = useState<AdminTerminateForm | null>(null);
   const cause = form.watch("cause");
   const noticeEffectiveAt = gym.offboarding?.notice?.effectiveAt ?? null;
   const needsReason = cause
@@ -512,7 +513,7 @@ function TerminateForm({
       <FormFrame
         problem={problem}
         isSaving={isSaving}
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(setPending)}
         onCancel={onCancel}
         submitLabel="Terminate"
         testId="terminate"
@@ -539,6 +540,19 @@ function TerminateForm({
           }
         />
       </FormFrame>
+      <ConfirmDialog
+        open={pending !== null}
+        title={`Terminate ${gym.details.tradeName || gym.details.legalEntityName || gym.slug}?`}
+        message="The gym's logins are disabled and there is no way back."
+        confirmLabel="Terminate"
+        danger
+        onConfirm={() => {
+          if (pending) void onSubmit(pending);
+          setPending(null);
+        }}
+        onClose={() => setPending(null)}
+        testId="confirm-terminate"
+      />
     </Form>
   );
 }
@@ -667,6 +681,7 @@ function SettlementForm({
   const lines = useFieldArray({ control: form.control, name: "deductions" });
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [pending, setPending] = useState<AdminSettlementForm | null>(null);
 
   const typed = form.watch("deductions");
   const deducting = (typed ?? []).reduce(
@@ -706,7 +721,7 @@ function SettlementForm({
       <FormFrame
         problem={problem}
         isSaving={isSaving}
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(setPending)}
         onCancel={onCancel}
         submitLabel="Record the settlement"
         testId="settlement"
@@ -799,6 +814,19 @@ function SettlementForm({
           )}
         </div>
       </FormFrame>
+      <ConfirmDialog
+        open={pending !== null}
+        title={`Record the settlement for ${gym.details.tradeName || gym.details.legalEntityName || gym.slug}?`}
+        message="This closes the offboarding and can't be undone. It does not pay the gym."
+        confirmLabel="Record"
+        danger
+        onConfirm={() => {
+          if (pending) void onSubmit(pending);
+          setPending(null);
+        }}
+        onClose={() => setPending(null)}
+        testId="confirm-settlement"
+      />
     </Form>
   );
 }

@@ -11,6 +11,7 @@ import { Card, ErrorPanel, SuccessPanel } from "../AdminUi";
 import { FormRow, NativeSelect } from "../machines/formBits";
 import { consoleHref } from "../machines/consolePaths";
 import { ConfirmDialog } from "../machines/MachinesUi";
+import { useLatest } from "../pageState";
 
 export function changeWarning(partner: Pick<Partner, "machineCount">, to: string): string {
   const n = partner.machineCount;
@@ -18,7 +19,15 @@ export function changeWarning(partner: Pick<Partner, "machineCount">, to: string
   return `${where} will take powder names, jar sizes and calibrations from ${to}. Recipes that use another set are unlisted from them. Levels are kept, but check them after refilling.`;
 }
 
-export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner; onChanged: (partner: Partner) => void }) {
+export function PartnerMaterialSetTab({
+  partner,
+  onChanged,
+  onDirtyChange,
+}: {
+  partner: Partner;
+  onChanged: (partner: Partner) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const [models, setModels] = useState<MachineModel[]>([]);
   const [modelId, setModelId] = useState("");
   const [sets, setSets] = useState<MaterialSet[] | null>(null);
@@ -28,19 +37,37 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
 
+  const [loadProblem, setLoadProblem] = useState<{ message: string; issues: string[] } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const ticket = useLatest();
+
   useEffect(() => {
     fetchModels().then((result) => {
-      if (!result.ok) return setProblem({ message: result.error.message, issues: result.issues });
+      if (!result.ok) return setLoadProblem({ message: result.error.message, issues: result.issues });
       setModels(result.data.items);
       setModelId(result.data.items[0]?.id ?? "");
     });
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     if (!modelId) return;
+    const isCurrent = ticket();
     setSets(null);
-    fetchMaterialSets(modelId).then((result) => setSets(result.ok ? result.data.items : []));
-  }, [modelId]);
+    setLoadProblem(null);
+    fetchMaterialSets(modelId).then((result) => {
+      if (!isCurrent()) return;
+      if (!result.ok) {
+        if (result.error.code === "not_found") return setSets([]);
+        return setLoadProblem({ message: result.error.message, issues: result.issues });
+      }
+      setSets(result.data.items);
+    });
+  }, [modelId, attempt, ticket]);
+
+  function retry() {
+    setLoadProblem(null);
+    setAttempt((n) => n + 1);
+  }
 
   useEffect(() => {
     setChoice(partner.materialSet?.setId ?? "");
@@ -48,6 +75,12 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
 
   const unchanged = choice === (partner.materialSet?.setId ?? "");
   const chosenName = sets?.find((s) => s.setId === choice)?.name ?? "the global set";
+  const dirty = sets !== null && !unchanged;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   async function save() {
     setBusy(true);
@@ -75,6 +108,7 @@ export function PartnerMaterialSetTab({ partner, onChanged }: { partner: Partner
 
   return (
     <div className="max-w-2xl space-y-4">
+      {loadProblem && <ErrorPanel message={loadProblem.message} issues={loadProblem.issues} testId="partner-set-load-error" onRetry={retry} />}
       {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-set-error" />}
       {notice && <SuccessPanel testId="partner-set-notice">{notice}</SuccessPanel>}
       <Card title="Ingredient set" note="The powders, jar sizes and calibrations this partner's machines use." testId="card-partner-set">

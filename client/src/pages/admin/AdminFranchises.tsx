@@ -11,6 +11,7 @@ import AdminFranchiseApplications from "./AdminFranchiseApplications";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Chip, ErrorPanel, Notice, Pill, StatCard, Th, type TableSort } from "./AdminUi";
+import { useLatest, useUrlSort, useUrlState } from "./pageState";
 import { formatIstDateTime } from "./adminFormat";
 import {
   FRANCHISE_GROUPS,
@@ -51,13 +52,15 @@ import {
  * that knows what a franchise is worth.
  */
 
-type SortKey = "name" | "status" | "createdAt" | "updatedAt";
+const SORT_KEYS = ["name", "status", "createdAt", "updatedAt"] as const;
+type SortKey = (typeof SORT_KEYS)[number];
 type Sort = TableSort<SortKey>;
 type View = "all" | "review" | "applications";
 
 export default function AdminFranchises() {
   const guard = useAdminGuard();
-  const [view, setView] = useState<View>("all");
+  const [viewParam, setView] = useUrlState("view", "all");
+  const view: View = viewParam === "review" || viewParam === "applications" ? viewParam : "all";
   /** Null until the enquiries view has been opened, so its chip shows no number rather than a wrong one. */
   const [applicationCount, setApplicationCount] = useState<number | null>(null);
   const [rows, setRows] = useState<AdminFranchiseListRow[]>([]);
@@ -65,16 +68,21 @@ export default function AdminFranchises() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
-  const [filter, setFilter] = useState("");
-  const [group, setGroup] = useState<FranchiseGroupId | "all">("all");
+  const [filter, setFilter] = useUrlState("q");
+  const [groupParam, setGroup] = useUrlState("group", "all");
+  const group: FranchiseGroupId | "all" = FRANCHISE_GROUPS.find((entry) => entry.id === groupParam)?.id ?? "all";
   /** Null rather than a default column, for `AdminGyms`'s reason: the server's order is the honest one. */
-  const [sort, setSort] = useState<Sort | null>(null);
+  const [sort, setSort] = useUrlSort(SORT_KEYS);
+  const [, setApplication] = useUrlState("application");
+  const ticket = useLatest();
 
   const load = useCallback(
     async (which: View, from: string | null) => {
+      const isCurrent = ticket();
       const result = await fetchAdminFranchiseList(
         which === "review" ? { queue: "review" } : from ? { cursor: from } : {},
       );
+      if (!isCurrent()) return;
       if (!result.ok) {
         setProblem({ message: result.error.message, issues: result.issues });
         return;
@@ -83,7 +91,7 @@ export default function AdminFranchises() {
       setRows((prev) => (from ? [...prev, ...result.data.franchises] : result.data.franchises));
       setCursor(result.data.nextCursor);
     },
-    [],
+    [ticket],
   );
 
   useEffect(() => {
@@ -113,6 +121,9 @@ export default function AdminFranchises() {
 
   function switchTo(next: View) {
     if (next === view) return;
+    // Supersedes a request still in flight for the view being left.
+    ticket();
+    setApplication("");
     // Everything narrowing the old view is cleared: a group chip left selected from the full list
     // would silently hide half of a queue that is meant to be everything waiting on us.
     setGroup("all");
@@ -151,11 +162,17 @@ export default function AdminFranchises() {
   const showingApplications = view === "applications";
 
   function toggleSort(key: SortKey) {
-    setSort((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: key === "name" ? "asc" : "desc" };
-      if (prev.dir === "desc") return { key, dir: "asc" };
-      return null;
-    });
+    if (!sort || sort.key !== key) return setSort({ key, dir: key === "name" ? "asc" : "desc" });
+    setSort(sort.dir === "desc" ? { key, dir: "asc" } : null);
+  }
+
+  const loadFailed = problem !== null && rows.length === 0;
+
+  function retry() {
+    if (cursor) return void handleLoadMore();
+    setIsLoading(true);
+    setProblem(null);
+    void load(view, null).finally(() => setIsLoading(false));
   }
 
   return (
@@ -173,6 +190,8 @@ export default function AdminFranchises() {
               ? "Enquiries from the form on /franchise, and what we decided about each one."
               : isLoading
                 ? "Loading…"
+                : loadFailed
+                  ? "Franchises could not be loaded."
                 : view === "review"
                   ? `${rows.length} waiting on a decision or a bank check, longest first.`
                   : narrowed
@@ -195,6 +214,7 @@ export default function AdminFranchises() {
             issues={problem.issues}
             testId="admin-franchises-error"
             issuesTestId="admin-franchises-issues"
+            onRetry={retry}
           />
         </div>
       )}
@@ -204,7 +224,7 @@ export default function AdminFranchises() {
             is on screen then, and "All franchises 0" is a false claim rather than an unknown one. */}
         <Chip
           label="All franchises"
-          count={showingApplications ? undefined : view === "all" ? rows.length : 0}
+          count={showingApplications || loadFailed ? undefined : view === "all" ? rows.length : 0}
           selected={view === "all"}
           onClick={() => switchTo("all")}
           testId="view-all"
@@ -212,7 +232,11 @@ export default function AdminFranchises() {
         <Chip
           label="Review queue"
           count={
-            showingApplications ? undefined : view === "review" ? rows.length : summary.counts.waiting
+            showingApplications || loadFailed
+              ? undefined
+              : view === "review"
+                ? rows.length
+                : summary.counts.waiting
           }
           selected={view === "review"}
           onClick={() => switchTo("review")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { fetchPartnerFeatureCatalog, setPartnerFeatures } from "@/lib/partnersApi";
@@ -13,19 +13,30 @@ export const sameFeatures = (a: ReadonlyArray<string>, b: ReadonlyArray<string>)
 export const featuresToSend = (selected: ReadonlySet<string>, catalog: ReadonlyArray<Pick<PartnerFeature, "key">>): string[] =>
   catalog.map((f) => f.key).filter((key) => selected.has(key));
 
-export function PartnerFeaturesTab({ partner, onChanged }: { partner: Partner; onChanged: (partner: Partner) => void }) {
+export function PartnerFeaturesTab({
+  partner,
+  onChanged,
+  onDirtyChange,
+}: {
+  partner: Partner;
+  onChanged: (partner: Partner) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const [catalog, setCatalog] = useState<PartnerFeature[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set(partner.features));
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
 
-  useEffect(() => {
-    fetchPartnerFeatureCatalog().then((result) => {
+  const load = useCallback(() => {
+    setProblem(null);
+    void fetchPartnerFeatureCatalog().then((result) => {
       if (!result.ok) return setProblem({ message: result.error.message, issues: result.issues });
       setCatalog(result.data.items);
     });
   }, []);
+
+  useEffect(() => load(), [load]);
 
   useEffect(() => {
     setSelected(new Set(partner.features));
@@ -33,6 +44,13 @@ export function PartnerFeaturesTab({ partner, onChanged }: { partner: Partner; o
 
   const send = featuresToSend(selected, catalog ?? []);
   const unchanged = sameFeatures(send, partner.features.filter((key) => catalog?.some((f) => f.key === key)));
+
+  const dirty = catalog !== null && !unchanged;
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   function toggle(key: string, on: boolean) {
     setNotice(null);
@@ -56,7 +74,7 @@ export function PartnerFeaturesTab({ partner, onChanged }: { partner: Partner; o
 
   return (
     <div className="max-w-2xl space-y-4">
-      {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-features-error" />}
+      {problem && <ErrorPanel message={problem.message} issues={problem.issues} testId="partner-features-error" onRetry={catalog === null ? load : undefined} />}
       {notice && <SuccessPanel testId="partner-features-notice">{notice}</SuccessPanel>}
       <Card
         title="Features"

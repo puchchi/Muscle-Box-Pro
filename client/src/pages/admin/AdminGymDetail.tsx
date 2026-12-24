@@ -107,12 +107,20 @@ export default function AdminGymDetail({ gymId }: { gymId: string }) {
       )}
 
       {problem && (
-        <ErrorPanel
-          message={problem.message}
-          issues={problem.issues}
-          testId="gym-error"
-          issuesTestId="gym-issues"
-        />
+        <div className="mb-5 space-y-2">
+          <ErrorPanel
+            message={problem.message}
+            issues={problem.issues}
+            testId="gym-error"
+            issuesTestId="gym-issues"
+            onRetry={() => void load()}
+          />
+          {gym && (
+            <p className="text-xs text-amber-200" data-testid="gym-stale">
+              The refresh failed. What is shown below was loaded before and may be out of date.
+            </p>
+          )}
+        </div>
       )}
 
       {gym && <GymView gym={gym} onChanged={load} />}
@@ -148,6 +156,13 @@ function GymView({ gym, onChanged }: { gym: AdminGymView; onChanged: () => void 
           <Pill className={STATUS_CLASS[gym.status]} testId="gym-status">
             {STATUS_LABEL[gym.status]}
           </Pill>
+          <Link
+            href={`/admin/partners/${encodeURIComponent(gym.gymId)}`}
+            className="ml-auto text-sm font-semibold text-primary hover:underline"
+            data-testid="link-partner-settings"
+          >
+            Partner settings
+          </Link>
         </div>
         <p className="text-sm text-muted-foreground">
           On step {gym.currentStep}: {STEP_LABEL[gym.currentStep]}

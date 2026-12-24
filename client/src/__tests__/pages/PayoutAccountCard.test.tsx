@@ -371,3 +371,17 @@ describe("removing the account", () => {
     expect(screen.getByTestId("payout-account-summary")).toBeInTheDocument();
   });
 });
+
+describe("PayoutAccountCard, viewed by an admin", () => {
+  it("shows the account with nothing that would change it", async () => {
+    mockFetch.mockResolvedValue(ACCOUNT);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PayoutAccountCard formOpen={false} onFormOpenChange={vi.fn()} readOnly />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(/4417/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /add|change|remove/i })).not.toBeInTheDocument();
+  });
+});

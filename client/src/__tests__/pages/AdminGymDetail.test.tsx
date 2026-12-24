@@ -598,6 +598,23 @@ describe("AdminGymDetail — offboarding", () => {
     expect(await screen.findByText("Choose a cause.")).toBeInTheDocument();
     expect(mockTerminate).not.toHaveBeenCalled();
   });
+
+  it("asks once more before it terminates", async () => {
+    mockFetchView.mockResolvedValue({ ok: true, data: adminGymFixture() });
+    mockTerminate.mockResolvedValue({ ok: true, data: { loginsDisabled: true } });
+    render(<AdminGymDetail gymId="gym_01HQZX9K2M4N6P8R" />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByTestId("button-open-terminate"));
+    await user.selectOptions(screen.getByLabelText("Cause"), "gym_breach");
+    await user.type(screen.getByLabelText(/^Reason/), "Unpaid fees under the agreement.");
+    await user.click(screen.getByTestId("button-save-terminate"));
+
+    const confirm = await screen.findByTestId("confirm-terminate-confirm");
+    expect(mockTerminate).not.toHaveBeenCalled();
+    await user.click(confirm);
+    await waitFor(() => expect(mockTerminate).toHaveBeenCalledTimes(1));
+  });
 });
 
 describe("AdminGymDetail — the franchise card", () => {
