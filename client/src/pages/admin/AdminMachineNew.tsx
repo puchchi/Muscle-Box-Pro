@@ -19,6 +19,7 @@ import {
   type Problem,
 } from "./machines/MachinesUi";
 import { consoleHref } from "./machines/consolePaths";
+import { useUnsavedGuard } from "./pageState";
 
 export default function AdminMachineNew() {
   const guard = useMachineGuard();
@@ -31,6 +32,9 @@ function NewMachine({ session }: { session: MachineViewer }) {
   const fixedSn = useSearchParams()?.get("sn")?.trim() || undefined;
   const [models, setModels] = useState<MachineModel[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+
+  const [dirty, setDirty] = useState(false);
+  const confirmLeave = useUnsavedGuard(dirty);
 
   const loadModels = useCallback(async () => {
     setProblem(null);
@@ -73,7 +77,8 @@ function NewMachine({ session }: { session: MachineViewer }) {
               models={models}
               submitLabel="Add machine"
               fixedSn={fixedSn}
-              onCancel={() => router.push(consoleHref(session.role))}
+              onDirtyChange={setDirty}
+              onCancel={() => confirmLeave() && router.push(consoleHref(session.role))}
               onSubmit={async (input) => {
                 const result = await createMachine(input as MachineCreateInput);
                 if (result.ok)

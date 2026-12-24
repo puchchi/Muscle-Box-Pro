@@ -8,6 +8,7 @@ import { Card, Field, Fields, FormActions, SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "./formBits";
 import { formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
 import { useCan } from "./viewer";
+import { useReportDirty } from "./useReportDirty";
 
 const OPEN_PIN = "000000";
 
@@ -32,10 +33,14 @@ type PinCardProps = {
   changedBy: string | null;
   save: (pin: string, confirmPin: string) => Promise<MachineCall<unknown>>;
   onChanged: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 };
 
-export function MachinePinTab({ machine, onChanged }: { machine: Machine; onChanged: () => void }) {
+export function MachinePinTab({ machine, onChanged, onDirtyChange }: { machine: Machine; onChanged: () => void; onDirtyChange?: (dirty: boolean) => void }) {
   const can = useCan();
+  const [operatorDirty, setOperatorDirty] = useState(false);
+  const [factoryDirty, setFactoryDirty] = useState(false);
+  useReportDirty(operatorDirty || factoryDirty, onDirtyChange);
   return (
     <div className="space-y-5">
       {can("pins.operator.view") && (
@@ -49,6 +54,7 @@ export function MachinePinTab({ machine, onChanged }: { machine: Machine; onChan
           canChange={can("pins.operator.edit")}
           changedAt={machine.pinChangedAt}
           changedBy={machine.pinChangedBy}
+          onDirtyChange={setOperatorDirty}
           save={(pin, confirmPin) => setMachinePin(machine.sn, pin, confirmPin)}
           onChanged={onChanged}
         />
@@ -64,6 +70,7 @@ export function MachinePinTab({ machine, onChanged }: { machine: Machine; onChan
           canChange={can("pins.factory.edit")}
           changedAt={machine.factoryPinChangedAt}
           changedBy={machine.factoryPinChangedBy}
+          onDirtyChange={setFactoryDirty}
           save={(pin, confirmPin) => setFactoryPin(machine.sn, pin, confirmPin)}
           onChanged={onChanged}
         />
@@ -72,13 +79,14 @@ export function MachinePinTab({ machine, onChanged }: { machine: Machine; onChan
   );
 }
 
-function PinCard({ id, title, note, savedNote, unsetNote, isSet, canChange, changedAt, changedBy, save, onChanged }: PinCardProps) {
+function PinCard({ id, title, note, savedNote, unsetNote, isSet, canChange, changedAt, changedBy, save, onChanged, onDirtyChange }: PinCardProps) {
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  useReportDirty(canChange && (pin !== "" || confirmPin !== ""), onDirtyChange);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();

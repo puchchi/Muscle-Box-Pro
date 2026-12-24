@@ -94,7 +94,7 @@ export function MachineWorkspace({ sn, session }: { sn: string; session: Machine
       {tab.id === "voices" && <MachineVoicesTab sn={sn} onSaved={() => void reload()} onDirtyChange={setDirty} />}
       {machine && tab.id === "settings" && <MachineSettingsTab machine={machine} models={models} online={online} onReload={reload} onSaved={keepMqtt} onDirtyChange={setDirty} />}
       {machine && tab.id === "owner" && <MachineOwnerTab machine={machine} onChanged={() => void reload()} />}
-      {machine && tab.id === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
+      {machine && tab.id === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} onDirtyChange={setDirty} />}
       {machine && tab.id === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
       {tab.id === "timeline" && <MachineTimelineTab sn={sn} />}
       {tab.id === "device" && <MachineDeviceSettingsTab sn={sn} />}

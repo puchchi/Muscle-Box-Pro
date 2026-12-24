@@ -221,7 +221,7 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
           {tab === "goods" && <MachineGoodsTab sn={machine.sn} onDirtyChange={setDirty} />}
           {tab === "stock" && <MachineStockTab sn={machine.sn} onDirtyChange={setDirty} />}
           {tab === "voices" && <MachineVoicesTab sn={machine.sn} onSaved={() => void reload()} onDirtyChange={setDirty} />}
-          {tab === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
+          {tab === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} onDirtyChange={setDirty} />}
           {tab === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
           {tab === "timeline" && <MachineTimelineTab sn={machine.sn} />}
           {tab === "device" && <MachineDeviceSettingsTab sn={machine.sn} />}

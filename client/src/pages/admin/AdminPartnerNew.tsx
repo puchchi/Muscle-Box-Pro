@@ -12,6 +12,7 @@ import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Card, ErrorPanel, FormActions } from "./AdminUi";
 import { FormRow, TextInput } from "./machines/formBits";
+import { useUnsavedGuard } from "./pageState";
 
 const isType = (value: string | null): value is PartnerType => PARTNER_TYPES.some((t) => t === value);
 
@@ -30,15 +31,19 @@ export default function AdminPartnerNew() {
   const initial = search?.get("type") ?? null;
   const [type, setType] = useState<PartnerType>(isType(initial) ? initial : "office");
   const fromOfficeEnquiry = search?.get("source") === "office-demo";
-  const [values, setValues] = useState(() => ({
+  const [initialValues] = useState(() => ({
     name: fromOfficeEnquiry ? search?.get("name")?.trim() ?? "" : "",
     email: fromOfficeEnquiry ? search?.get("email")?.trim() ?? "" : "",
     phone: fromOfficeEnquiry ? search?.get("phone")?.trim() ?? "" : "",
   }));
+  const [values, setValues] = useState(initialValues);
   const [sendInvite, setSendInvite] = useState(!fromOfficeEnquiry);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
   const [saving, setSaving] = useState(false);
+  useUnsavedGuard(
+    type !== (isType(initial) ? initial : "office") || sendInvite === fromOfficeEnquiry || JSON.stringify(values) !== JSON.stringify(initialValues),
+  );
 
   if (guard.state !== "ready") return <AdminChecking />;
 

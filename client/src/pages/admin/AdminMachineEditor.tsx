@@ -23,6 +23,7 @@ import {
   formatInr,
   formatIstDateTime,
 } from "./adminFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * The unit, and the one form that assigns, edits or replaces it.
@@ -207,6 +208,7 @@ function MachineForm({
     },
     mode: "onBlur",
   });
+  const confirmLeave = useUnsavedGuard(form.formState.isDirty);
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -309,7 +311,7 @@ function MachineForm({
           <Button
             type="button"
             variant="outline"
-            onClick={onCancel}
+            onClick={() => confirmLeave() && onCancel()}
             className="h-10 px-5 rounded-xl cursor-pointer"
             data-testid="button-cancel-machine"
           >
