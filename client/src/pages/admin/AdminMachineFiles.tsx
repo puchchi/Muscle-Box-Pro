@@ -10,6 +10,7 @@ import type { BackupPair, BackupRow, CrashFile, LogFile, Machine, MachineFile } 
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { useUrlState } from "./pageState";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { machineIotConfigured } from "@/lib/machineIotApi";
 import { useMachineGuard } from "./machines/viewer";
@@ -114,7 +115,9 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
 }
 
 function usePaged<T>(fetchPage: (page: number, pageSize: number) => Promise<MachineCall<{ items: T[]; total: number }>>) {
-  const [page, setPage] = useState(1);
+  const [pageParam, setPageParam] = useUrlState("page", "1");
+  const page = Math.max(1, Number(pageParam) || 1);
+  const setPage = useCallback((next: number) => setPageParam(String(next)), [setPageParam]);
   const [pageSize, setPageSize] = useState(20);
   const [rows, setRows] = useState<T[]>([]);
   const [total, setTotal] = useState(0);

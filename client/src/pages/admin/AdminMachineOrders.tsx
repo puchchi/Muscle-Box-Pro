@@ -39,7 +39,7 @@ import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerCellText, OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
 import { GatedLink, machinePath } from "./machines/entityLinks";
 import { readUrlParam, writeUrlParams } from "./machines/urlParams";
-import { useLatest } from "./pageState";
+import { useLatest, useRememberListAddress } from "./pageState";
 
 export default function AdminMachineOrders() {
   const guard = useMachineGuard();
@@ -113,6 +113,8 @@ function Orders({ session }: { session: MachineViewer }) {
     const applied: Partial<Record<keyof Draft, string>> = { ...filters, review: filters.madeAfterRefund };
     writeUrlParams(Object.fromEntries(Object.entries(URL_PARAMS).map(([key, param]) => [param, applied[key as keyof Draft] ?? ""])));
   }, [filters]);
+
+  useRememberListAddress("/orders");
 
   async function exportCsv() {
     setExporting(true);

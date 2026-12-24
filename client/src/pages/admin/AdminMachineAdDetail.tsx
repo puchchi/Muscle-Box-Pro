@@ -15,7 +15,7 @@ import { useMachineGuard, useViewer } from "./machines/viewer";
 import { Card, Pill, SuccessPanel } from "./AdminUi";
 import { AdForm, AdPreview, mediaOfAd } from "./machines/AdForm";
 import { MachineLinks } from "./machines/entityLinks";
-import { DISCARD_MESSAGE, useUnsavedGuard } from "./pageState";
+import { DISCARD_MESSAGE, useUnsavedGuard, useListHref } from "./pageState";
 import { inputClass } from "./machines/formBits";
 import { appStartNotice } from "./machines/mediaBits";
 import { EndField, FieldError, MachinePicker, TimeField } from "./machines/scopeBits";
@@ -46,6 +46,7 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
   const [formDirty, setFormDirty] = useState(false);
   const [schedulesDirty, setSchedulesDirty] = useState(false);
   const canEdit = session.can.has("ads.edit");
+  const listHref = useListHref("/ads");
   useUnsavedGuard(formDirty || schedulesDirty);
 
   const load = useCallback(async () => {
@@ -89,7 +90,7 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
         action={<ActivityLinks report={{ report: "ads", ad: adId }} />}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <ConsoleLink href="/ads" className="text-primary hover:underline">
+            <ConsoleLink href={listHref} className="text-primary hover:underline">
               Ads
             </ConsoleLink>
             <span aria-hidden>/</span>

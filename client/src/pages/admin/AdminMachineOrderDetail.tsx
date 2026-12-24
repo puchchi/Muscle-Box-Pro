@@ -7,6 +7,7 @@ import type { OrderDetail } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { useListHref } from "./pageState";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, Empty, Field, Fields, Pill } from "./AdminUi";
 import {
@@ -44,6 +45,7 @@ export default function AdminMachineOrderDetail({ orderId }: { orderId: string }
 }
 
 function OrderPage({ session, orderId }: { session: MachineViewer; orderId: string }) {
+  const listHref = useListHref("/orders");
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [names, setNames] = useState<Map<string, string>>(new Map());
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -89,7 +91,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
         title="Order"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
-            <ConsoleLink href="/orders" className="text-primary hover:underline">
+            <ConsoleLink href={listHref} className="text-primary hover:underline">
               Machine orders
             </ConsoleLink>
             <span aria-hidden>/</span>

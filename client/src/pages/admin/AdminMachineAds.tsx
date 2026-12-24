@@ -10,6 +10,8 @@ import type { Ad } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { useRememberListAddress } from "./pageState";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
 import { useMachineGuard } from "./machines/viewer";
 import { SuccessPanel } from "./AdminUi";
 import { AdForm, AdPreview, mediaOfAd } from "./machines/AdForm";
@@ -44,9 +46,9 @@ export default function AdminMachineAds() {
 
 function Ads({ session }: { session: MachineViewer }) {
   const router = useRouter();
-  const [draftName, setDraftName] = useState("");
-  const [name, setName] = useState("");
-  const [page, setPage] = useState(1);
+  const [draftName, setDraftName] = useState(() => readUrlParam("name"));
+  const [name, setName] = useState(() => readUrlParam("name"));
+  const [page, setPage] = useState(() => Math.max(1, Number(readUrlParam("page")) || 1));
   const [pageSize, setPageSize] = useState(20);
   const [rows, setRows] = useState<Ad[]>([]);
   const [total, setTotal] = useState(0);
@@ -71,6 +73,12 @@ function Ads({ session }: { session: MachineViewer }) {
     setRows(result.data.items);
     setTotal(result.data.total);
   }, [name, page, pageSize]);
+
+  useEffect(() => {
+    writeUrlParams({ name, page: page > 1 ? String(page) : "" });
+  }, [name, page]);
+
+  useRememberListAddress("/ads");
 
   useEffect(() => {
     void load();
