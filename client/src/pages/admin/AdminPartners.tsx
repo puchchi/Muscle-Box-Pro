@@ -89,7 +89,7 @@ export default function AdminPartners() {
             {loading ? "Loading…" : problem && rows.length === 0 ? "Partners could not be loaded." : `${rows.length} loaded, newest first.`} Gyms, wellness centers, offices, malls and franchises.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            <Link href="/admin/franchises" className="font-semibold text-primary hover:underline" data-testid="link-franchise-enquiries">
+            <Link href="/admin/franchises?view=applications" className="font-semibold text-primary hover:underline" data-testid="link-franchise-enquiries">
               Franchise enquiries and applications
             </Link>
           </p>

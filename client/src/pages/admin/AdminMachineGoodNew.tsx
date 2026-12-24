@@ -8,6 +8,7 @@ import type { MachineModel } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { setFlash } from "./machines/flash";
 import { useMachineGuard } from "./machines/viewer";
 import { GoodEditor } from "./machines/GoodEditor";
 import { MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
@@ -51,7 +52,10 @@ function NewGood({ session }: { session: MachineViewer }) {
           models={models}
           onSubmit={async (input) => {
             const result = await createGood(input);
-            if (result.ok) router.push(consoleHref(session.role, "/goods"));
+            if (result.ok) {
+              setFlash({ notice: `${input.name} created.` });
+              router.push(consoleHref(session.role, "/goods"));
+            }
             return result;
           }}
         />

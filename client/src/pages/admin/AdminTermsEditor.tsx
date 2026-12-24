@@ -233,7 +233,7 @@ function TermsForm({
           <NumberField
             control={form.control}
             name="electricityInrPerBlock"
-            label="Electricity charge, per block"
+            label="Electricity reimbursement, per block"
             prefix="₹"
           />
           <NumberField

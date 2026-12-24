@@ -337,7 +337,7 @@ function InviteForm({ onCreated }: { onCreated: (result: AdminInviteResult) => v
             <NumberField form={form} name="terms.milestoneCups" label="Milestone (cups)" />
             <NumberField form={form} name="terms.milestoneNetProfitInr" label="Milestone (net profit, ₹)" description="§6.1's profit test: cumulative Net Profit, not gross sales." />
             <NumberField form={form} name="terms.advertisingGymSharePct" label="Advertising, gym share (%)" />
-            <NumberField form={form} name="terms.electricityInrPerBlock" label="Electricity charge (₹ per block)" />
+            <NumberField form={form} name="terms.electricityInrPerBlock" label="Electricity reimbursement (₹ per block)" />
             <NumberField form={form} name="terms.electricityCupsPerBlock" label="Electricity block size (cups)" />
             <NumberField form={form} name="terms.electricityReviewWindowMonths" label="Electricity review window (months)" />
             <NumberField form={form} name="terms.settlementDaysAfterMonthEnd" label="Settlement (days after month end)" />

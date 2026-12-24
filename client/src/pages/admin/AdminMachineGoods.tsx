@@ -16,6 +16,7 @@ import type { Good, MachineModel } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { takeFlash } from "./machines/flash";
 import { ComingSoonPill } from "./machines/ComingSoonField";
 import { RatingLink } from "./machines/RatingLink";
 import { recipeSetOf } from "./machines/calibration";
@@ -114,6 +115,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
     const sets = [...named].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
     setSetOptions(global ? [{ value: GLOBAL_SET, label: "Global" }, ...sets] : sets);
   }, [showSetFilter]);
+
+  useEffect(() => {
+    const flash = takeFlash();
+    if (flash) setNotice(flash.notice);
+  }, []);
 
   useEffect(() => {
     void loadLookups();
