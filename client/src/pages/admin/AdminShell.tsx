@@ -37,7 +37,7 @@ export function AdminShell({ session, children }: { session: AdminSession; child
   return <ViewerProvider value={viewer}>{children}</ViewerProvider>;
 }
 
-function ContentSkeleton() {
+export function ContentSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8" aria-hidden>
       <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />

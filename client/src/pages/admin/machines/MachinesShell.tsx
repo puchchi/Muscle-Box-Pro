@@ -4,6 +4,8 @@ import { currentViewAs } from "@/lib/viewAs";
 import { hasOnboarding } from "@shared/admin/partnerTypes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ContentSkeleton } from "../AdminShell";
 import { ConsoleLink } from "./ConsoleLink";
 import { AccountAvatar, Crumb, ShellLogo, ShellTopBar } from "../ShellTopBar";
 import { consoleHref } from "./consolePaths";
@@ -245,12 +247,14 @@ function NavGroups({
   section,
   newFeedback,
   onNavigate,
+  onLeave,
   roomy = false,
 }: {
   groups: VisibleGroup[];
   section: MachineSection | PortalSection;
   newFeedback: number;
   onNavigate?: () => void;
+  onLeave: (href: string) => void;
   roomy?: boolean;
 }) {
   return (
@@ -267,6 +271,7 @@ function NavGroups({
                 key={id}
                 href={href}
                 onClick={onNavigate}
+                onNavigate={() => onLeave(href)}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   roomy ? "min-h-11" : "py-1.5 pointer-coarse:min-h-11"
@@ -323,6 +328,13 @@ function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, 
       ? null
       : BACK_LINK[session.role];
   const navRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  // Shows the skeleton from the click itself; the route's loading.tsx only appears once the server answers.
+  const [leaving, setLeaving] = useState<string | null>(null);
+  if (leaving !== null && leaving !== pathname) setLeaving(null);
+  const leave = (href: string) => {
+    if (href !== pathname) setLeaving(pathname);
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const crumbGroup = groups.find((g) => g.items.some((item) => item.id === section));
   const crumbItem = crumbGroup?.items.find((item) => item.id === section);
@@ -377,7 +389,7 @@ function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, 
           </div>
 
           <nav ref={navRef} aria-label="Machine console" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
-            <NavGroups groups={groups} section={section} newFeedback={newFeedback} />
+            <NavGroups groups={groups} section={section} newFeedback={newFeedback} onLeave={leave} />
           </nav>
 
           {back && (
@@ -412,7 +424,13 @@ function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, 
           tabIndex={-1}
           className={bare ? "contents" : "focus:outline-none mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"}
         >
-          {allowed ? children : <NoAccess />}
+          {leaving !== null && (
+            <div role="status" aria-busy="true" data-testid="page-loading">
+              <span className="sr-only">Loading</span>
+              <ContentSkeleton />
+            </div>
+          )}
+          <div className={leaving !== null ? "hidden" : "contents"}>{allowed ? children : <NoAccess />}</div>
         </main>
       </div>
 
@@ -428,7 +446,7 @@ function Shell({ session, section, needs, onSignOut, sessionNote, bare = false, 
               </p>
             </SheetHeader>
             <nav aria-label="Machine console menu" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
-              <NavGroups groups={groups} section={section} newFeedback={newFeedback} roomy onNavigate={() => setMenuOpen(false)} />
+              <NavGroups groups={groups} section={section} newFeedback={newFeedback} onLeave={leave} roomy onNavigate={() => setMenuOpen(false)} />
             </nav>
             {back && (
               <div className="border-t border-border px-3 py-3">

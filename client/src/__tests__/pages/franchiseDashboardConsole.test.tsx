@@ -12,7 +12,7 @@ const { mockReplace, mockSignOut, api, franchise } = vi.hoisted(() => ({
     fetchFranchiseSession: vi.fn(),
   },
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: mockReplace }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/franchise/dashboard", useRouter: () => ({ push: vi.fn(), replace: mockReplace }) }));
 vi.mock("@/lib/adminMachineApi", () => api);
 vi.mock("@/lib/franchiseSession", () => franchise);
 vi.mock("@/lib/franchisePortalApi", async (importOriginal) => ({

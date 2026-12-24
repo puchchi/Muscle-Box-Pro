@@ -11,7 +11,7 @@ const { api, franchise, portal } = vi.hoisted(() => ({
   },
   portal: { fetchFranchisePortalSnapshot: vi.fn() },
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/franchise/dashboard", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/lib/adminMachineApi", () => api);
 vi.mock("@/lib/franchiseSession", () => franchise);
 vi.mock("@/lib/franchisePortalApi", async (importOriginal) => ({
