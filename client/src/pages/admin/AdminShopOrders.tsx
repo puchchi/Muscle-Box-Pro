@@ -9,6 +9,7 @@ import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { fetchShopOrders, shopAdminConfigured } from "@/lib/shopAdminApi";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { GatedLink } from "./machines/entityLinks";
 import { useMachineGuard } from "./machines/viewer";
 import {
   Cell,
@@ -242,9 +243,9 @@ function FreeRow({ free, lookup, onOnly }: { free: FreeCode; lookup: CustomerLoo
       <Cell align="right" className="whitespace-nowrap">Free</Cell>
       <Cell className="whitespace-nowrap font-mono text-xs">
         {free.code ? (
-          <ConsoleLink href={`/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
+          <GatedLink need="redeemCodes.view" href={`/redeem-codes/${encodeURIComponent(free.code)}`} className="text-foreground hover:text-primary hover:underline">
             {free.code}
-          </ConsoleLink>
+          </GatedLink>
         ) : (
           <span className="font-sans text-muted-foreground">Being made</span>
         )}

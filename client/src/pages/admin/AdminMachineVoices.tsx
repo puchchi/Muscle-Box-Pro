@@ -46,6 +46,7 @@ function VoicesPage({ session }: { session: MachineViewer }) {
 
   const canEdit = session.can.has("voiceDefaults.edit");
   const canOpenMachines = session.can.has("machines.list.view");
+  const canOpenOverride = canOpenMachines && session.can.has("machineVoices.view");
   const dirty = canEdit && data !== null && files !== null && JSON.stringify(toPositionsInput(files)) !== JSON.stringify(toPositionsInput(data.defaults.positions));
   useUnsavedGuard(dirty);
 
@@ -167,13 +168,15 @@ function VoicesPage({ session }: { session: MachineViewer }) {
                           {o.positions.length === 1 ? "Position" : "Positions"} {o.positions.join(", ")}
                         </Cell>
                         <Cell>
-                          <ConsoleLink
-                            href={`/${encodeURIComponent(o.sn)}?tab=voices`}
-                            className="text-xs font-semibold text-primary hover:underline"
-                            data-testid={`edit-override-${o.sn}`}
-                          >
-                            Edit
-                          </ConsoleLink>
+                          {canOpenOverride && (
+                            <ConsoleLink
+                              href={`/${encodeURIComponent(o.sn)}?tab=voices`}
+                              className="text-xs font-semibold text-primary hover:underline"
+                              data-testid={`edit-override-${o.sn}`}
+                            >
+                              Edit
+                            </ConsoleLink>
+                          )}
                         </Cell>
                       </tr>
                     ))

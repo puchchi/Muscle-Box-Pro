@@ -21,6 +21,7 @@ import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { Chip, Pill } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
+import { GatedLink } from "./machines/entityLinks";
 import { useLatest, useUnsavedGuard, useUrlState } from "./pageState";
 import { useCan, useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, inputClass } from "./machines/formBits";
@@ -310,7 +311,9 @@ function ContactIcons({ item }: { item: Feedback }) {
 }
 
 function OrderRef({ item }: { item: Feedback }) {
+  const can = useCan();
   if (!item.orderId) return <span className="text-muted-foreground">—</span>;
+  if (item.orderLinked && !can("orders.view")) return <span data-testid={`order-${item.id}`}>{item.orderId}</span>;
   if (item.orderLinked) {
     return (
       <ConsoleLink
@@ -456,13 +459,11 @@ function FeedbackDialog({
           <Detail label="Order">
             {current.orderId ? (
               current.orderLinked ? (
-                <ConsoleLink
-                  href={`/orders/${encodeURIComponent(current.orderId)}`}
-                  className="font-mono text-xs text-primary hover:underline"
-                  data-testid="feedback-order"
-                >
-                  {current.orderId}
-                </ConsoleLink>
+                <span className="font-mono text-xs">
+                  <GatedLink need="orders.view" href={`/orders/${encodeURIComponent(current.orderId)}`} testId="feedback-order">
+                    {current.orderId}
+                  </GatedLink>
+                </span>
               ) : (
                 <span data-testid="feedback-order">
                   <span className="font-mono text-xs">{current.orderId}</span>
