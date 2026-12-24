@@ -6,8 +6,8 @@ import { RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AdminReadResult } from "@/lib/adminApi";
-import { fetchLeads } from "@/lib/adminLeadsApi";
-import { fetchFranchiseApplications } from "@/lib/adminFranchiseApi";
+import { fetchLeads, searchLeads } from "@/lib/adminLeadsApi";
+import { fetchFranchiseApplications, searchFranchiseApplications } from "@/lib/adminFranchiseApi";
 import type { Lead, LeadKind } from "@shared/admin/leads";
 import type {
   FranchiseApplicationRow,
@@ -25,7 +25,9 @@ import {
 } from "./adminFranchiseFormat";
 import { canInviteApplication, inviteHrefForApplication } from "./franchiseInviteLink";
 import { inviteHrefForLead } from "./gymInviteLink";
-import { fetchOfficeEnquiries } from "@/lib/officeEnquiryApi";
+import { LoadMore } from "./machines/MachinesUi";
+import { mergeMatches, MIN_SEARCH, useServerSearch } from "./useServerSearch";
+import { fetchOfficeEnquiries, searchOfficeEnquiries } from "@/lib/officeEnquiryApi";
 import { partnerHrefForOfficeEnquiry } from "./officePartnerLink";
 import { FUNDING_LABELS, WORKPLACE_LABELS, type OfficeEnquiryRecord } from "@shared/validation/officeEnquiry";
 
@@ -120,8 +122,9 @@ type Loaded = {
   rows: Row[];
   /** Rows in the collection, not rows here. `null` when the source could not tell us. */
   total: number | null;
-  /** The source said its answer went short. Franchise only; the leads route is not bounded that way. */
+  /** The source said its answer went short and there is no cursor to the rest. */
   capped: boolean;
+  nextCursor: string | null;
 };
 
 export default function AdminLeads() {
@@ -165,6 +168,25 @@ export default function AdminLeads() {
     void load(kind);
   }, [guard.state, kind, pages, problems, load]);
 
+  const search = useServerSearch<Row>(filter, (query, cursor) => searchTab(kind, query, cursor), kind);
+
+  async function loadMore(which: Tab, from: string) {
+    setLoading(which);
+    const result = await fetchTab(which, from);
+    if (!result.ok) {
+      setProblems((prev) => ({ ...prev, [which]: { message: result.error.message, issues: result.issues } }));
+    } else {
+      setProblems((prev) => ({ ...prev, [which]: undefined }));
+      setPages((prev) => {
+        const held = prev[which]?.rows ?? [];
+        const rows = [...held, ...result.data.page.rows];
+        const total = result.data.page.nextCursor || result.data.page.capped ? result.data.page.total : rows.length;
+        return { ...prev, [which]: { ...result.data.page, rows, total } };
+      });
+    }
+    setLoading((current) => (current === which ? null : current));
+  }
+
   if (guard.state !== "ready") return <AdminChecking />;
 
   const page = pages[kind];
@@ -172,7 +194,8 @@ export default function AdminLeads() {
   const isLoading = loading === kind;
   const needle = filter.trim().toLowerCase();
   const rows = page?.rows ?? [];
-  const visible = needle === "" ? rows : rows.filter((lead) => matches(lead, needle));
+  const visible = needle === "" ? rows : mergeMatches(rows.filter((lead) => matches(lead, needle)), search.items, (lead) => lead.id);
+  const more = search.searched ? search.cursor : needle === "" ? (page?.nextCursor ?? null) : null;
   const showsTriage = kind === "franchise";
   const showsAction = kind === "franchise" || kind === "demo" || kind === "office";
 
@@ -200,12 +223,17 @@ export default function AdminLeads() {
               ? "Loading…"
               : page === undefined
                 ? "Nothing loaded yet."
-                : countLine(page, visible.length, needle !== "")}
+                : search.searched
+                  ? `${visible.length}${search.cursor ? "+" : ""} matching ${visible.length === 1 ? "enquiry" : "enquiries"}.`
+                  : countLine(page, visible.length, needle !== "")}
           </p>
         </div>
         <Button
           variant="outline"
-          onClick={() => void load(kind)}
+          onClick={() => {
+            void load(kind);
+            search.refresh();
+          }}
           disabled={isLoading}
           className="rounded-xl cursor-pointer"
           data-testid="button-refresh-leads"
@@ -281,8 +309,11 @@ export default function AdminLeads() {
             />
           </div>
           <p className="text-xs text-muted-foreground mt-1.5">
-            Filters the {rows.length} loaded {rows.length === 1 ? "enquiry" : "enquiries"} only. There
-            is no search on the API.
+            {search.searched
+              ? "Searching every enquiry of this kind."
+              : search.failed
+                ? `Couldn't search every enquiry. Showing matches among the ${rows.length} loaded.`
+                : `Filters the ${rows.length} loaded. Type ${MIN_SEARCH} or more characters to search every enquiry.`}
           </p>
         </div>
       )}
@@ -444,9 +475,18 @@ export default function AdminLeads() {
 
       {needle !== "" && visible.length === 0 && rows.length > 0 && (
         <p className="text-sm text-muted-foreground" data-testid="admin-leads-no-match">
-          Nothing in the {rows.length} loaded {rows.length === 1 ? "enquiry" : "enquiries"} matches
+          {search.searched
+            ? "No enquiry matches "
+            : `Nothing in the ${rows.length} loaded ${rows.length === 1 ? "enquiry" : "enquiries"} matches `}
           “{filter.trim()}”.
         </p>
+      )}
+
+      {more && (
+        <LoadMore
+          onClick={() => (search.searched ? void search.loadMore() : void loadMore(kind, more))}
+          loading={search.searched ? search.loadingMore : isLoading}
+        />
       )}
 
       {page !== undefined && (
@@ -467,26 +507,35 @@ export default function AdminLeads() {
  */
 async function fetchTab(
   which: Tab,
+  cursor?: string,
 ): Promise<AdminReadResult<{ page: Loaded; kinds: LeadKind[] | null }>> {
   if (which === "office") {
-    const result = await fetchOfficeEnquiries();
+    const result = await (cursor ? fetchOfficeEnquiries(cursor) : fetchOfficeEnquiries());
     if (!result.ok) return result;
     return {
       ok: true,
-      data: { page: { rows: result.data.enquiries.map(officeEnquiryToRow), total: result.data.total, capped: false }, kinds: null },
+      data: {
+        page: {
+          rows: result.data.enquiries.map(officeEnquiryToRow),
+          total: result.data.total,
+          capped: result.data.capped ?? false,
+          nextCursor: result.data.nextCursor ?? null,
+        },
+        kinds: null,
+      },
     };
   }
   if (which !== "franchise") {
-    const result = await fetchLeads(which);
+    const result = await (cursor ? fetchLeads(which, cursor) : fetchLeads(which));
     if (!result.ok) return result;
     const rows = result.data.leads.map(leadToRow);
     return {
       ok: true,
-      data: { page: { rows, total: result.data.total, capped: false }, kinds: result.data.kinds },
+      data: { page: { rows, total: result.data.total, capped: false, nextCursor: result.data.nextCursor ?? null }, kinds: result.data.kinds },
     };
   }
 
-  const result = await fetchFranchiseApplications({ limit: FRANCHISE_LIMIT });
+  const result = await fetchFranchiseApplications({ limit: FRANCHISE_LIMIT, ...(cursor ? { cursor } : {}) });
   if (!result.ok) return result;
   const rows = result.data.applications.map(applicationToRow);
   return {
@@ -494,10 +543,31 @@ async function fetchTab(
     data: {
       // `null` when the slab was the binding constraint, because then the length is a fact about the
       // request and not about the backlog. `capped` says so in words underneath.
-      page: { rows, total: result.data.capped ? null : rows.length, capped: result.data.capped },
+      page: {
+        rows,
+        total: result.data.capped || result.data.nextCursor ? null : rows.length,
+        capped: result.data.capped,
+        nextCursor: result.data.nextCursor ?? null,
+      },
       kinds: null,
     },
   };
+}
+
+async function searchTab(which: Tab, query: string, cursor: string | null) {
+  if (which === "office") {
+    const result = await searchOfficeEnquiries(query, cursor);
+    if (!result.ok) return { ok: false as const };
+    return { ok: true as const, items: result.data.enquiries.map(officeEnquiryToRow), nextCursor: result.data.nextCursor };
+  }
+  if (which !== "franchise") {
+    const result = await searchLeads(which, query, cursor);
+    if (!result.ok) return { ok: false as const };
+    return { ok: true as const, items: result.data.leads.map(leadToRow), nextCursor: result.data.nextCursor };
+  }
+  const result = await searchFranchiseApplications({ query, limit: FRANCHISE_LIMIT, cursor });
+  if (!result.ok) return { ok: false as const };
+  return { ok: true as const, items: result.data.applications.map(applicationToRow), nextCursor: result.data.nextCursor };
 }
 
 function leadToRow(lead: Lead): Row {

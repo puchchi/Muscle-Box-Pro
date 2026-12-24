@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,11 +14,14 @@ import {
   type FranchiseTriageForm,
   type FranchiseTriageStatus,
 } from "@shared/admin/franchiseApplications";
-import { fetchFranchiseApplications, triageFranchiseApplication } from "@/lib/adminFranchiseApi";
+import { searchFranchiseApplications, fetchFranchiseApplications, triageFranchiseApplication } from "@/lib/adminFranchiseApi";
 import { Chip, ErrorPanel, FormActions, Notice, Pill, StatCard, SuccessPanel } from "./AdminUi";
 import { AreaField } from "./adminFields";
 import { formatIstDateTime } from "./adminFormat";
 import { useUrlState } from "./pageState";
+import { LoadMore } from "./machines/MachinesUi";
+import { mergeMatches, useServerSearch } from "./useServerSearch";
+import { Input } from "@/components/ui/input";
 import {
   FRANCHISE_TRIAGE_CLASS,
   FRANCHISE_TRIAGE_LABEL,
@@ -79,7 +82,13 @@ export default function AdminFranchiseApplications({
     applications: FranchiseApplicationRow[];
     scanned: number;
     capped: boolean;
+    nextCursor?: string | null;
   } | null>(null);
+  const pagesLoaded = useRef(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [find, setFind] = useState("");
+  const statusNow = useRef(status);
+  statusNow.current = status;
   const [isLoading, setIsLoading] = useState(true);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
   const [expanded, setExpanded] = useUrlState("application");
@@ -87,10 +96,14 @@ export default function AdminFranchiseApplications({
 
   const load = useCallback(
     async (which: FranchiseTriageStatus | "all") => {
-      const result = await fetchFranchiseApplications({
-        limit: PAGE_LIMIT,
-        ...(which === "all" ? {} : { status: which }),
-      });
+      const query = { limit: PAGE_LIMIT, ...(which === "all" ? {} : { status: which }) };
+      let result = await fetchFranchiseApplications(query);
+      for (let read = 1; read < pagesLoaded.current && result.ok && result.data.nextCursor; read++) {
+        const next = await fetchFranchiseApplications({ ...query, cursor: result.data.nextCursor });
+        result = next.ok
+          ? { ok: true, data: { ...next.data, applications: [...result.data.applications, ...next.data.applications] } }
+          : next;
+      }
       if (!result.ok) {
         setProblem({ message: result.error.message, issues: result.issues });
         return;
@@ -119,11 +132,56 @@ export default function AdminFranchiseApplications({
     if (next === status) return;
     setExpanded("");
     setSaved(null);
+    pagesLoaded.current = 1;
     setStatus(next);
+  }
+
+  const search = useServerSearch<FranchiseApplicationRow>(
+    find,
+    async (query, cursor) => {
+      const result = await searchFranchiseApplications({
+        query,
+        cursor,
+        limit: PAGE_LIMIT,
+        ...(status === "all" ? {} : { status }),
+      });
+      return result.ok
+        ? { ok: true, items: result.data.applications, nextCursor: result.data.nextCursor }
+        : { ok: false };
+    },
+    status,
+  );
+
+  async function loadMore(cursor: string) {
+    const which = status;
+    setLoadingMore(true);
+    const result = await fetchFranchiseApplications({ limit: PAGE_LIMIT, cursor, ...(which === "all" ? {} : { status: which }) });
+    setLoadingMore(false);
+    if (statusNow.current !== which) return;
+    if (!result.ok) {
+      setProblem({ message: result.error.message, issues: result.issues });
+      return;
+    }
+    setProblem(null);
+    pagesLoaded.current += 1;
+    const applications = [...(page?.applications ?? []), ...result.data.applications];
+    setPage({ ...result.data, applications });
+    if (which === "all") onLoaded?.(applications.length);
   }
 
   const rows = page?.applications ?? [];
   const untouched = rows.filter((row) => row.status === "new").length;
+  const needle = find.trim().toLowerCase();
+  const visible = needle
+    ? mergeMatches(
+        rows.filter((row) =>
+          [row.name, row.email, row.mobile, row.company, row.reference].some((value) => value?.toLowerCase().includes(needle)),
+        ),
+        search.items,
+        (row) => row.applicationId,
+      )
+    : rows;
+  const more = search.searched ? search.cursor : needle ? null : (page?.nextCursor ?? null);
 
   return (
     <div data-testid="franchise-applications">
@@ -146,7 +204,10 @@ export default function AdminFranchiseApplications({
         <Button
           type="button"
           variant="outline"
-          onClick={() => void load(status)}
+          onClick={() => {
+            void load(status);
+            search.refresh();
+          }}
           disabled={isLoading}
           className="ml-auto h-9 rounded-xl cursor-pointer"
           data-testid="button-refresh-applications"
@@ -234,7 +295,28 @@ export default function AdminFranchiseApplications({
         </Notice>
       )}
 
-      {rows.length > 0 && (
+      {(rows.length > 0 || find) && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Input
+            type="search"
+            value={find}
+            onChange={(event) => setFind(event.target.value)}
+            placeholder="Find by name, email, phone or company"
+            aria-label="Find an enquiry"
+            className="h-9 w-72 rounded-lg border-border bg-card text-sm"
+            data-testid="applications-find"
+          />
+          {needle && (
+            <span className="text-xs text-muted-foreground" data-testid="applications-find-count">
+              {search.searched
+                ? `${visible.length}${search.cursor ? "+" : ""} matching`
+                : `${visible.length} of ${rows.length} loaded${search.failed ? ". Couldn't search the rest." : ""}`}
+            </span>
+          )}
+        </div>
+      )}
+
+      {visible.length > 0 && (
         <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-secondary/50 border-b border-border">
@@ -273,7 +355,7 @@ export default function AdminFranchiseApplications({
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
-              {rows.map((row) => (
+              {visible.map((row) => (
                 <ApplicationRows
                   key={row.applicationId}
                   row={row}
@@ -285,12 +367,20 @@ export default function AdminFranchiseApplications({
                     setSaved(message);
                     setExpanded("");
                     void load(status);
+                    search.refresh();
                   }}
                 />
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {more && (
+        <LoadMore
+          onClick={() => (search.searched ? void search.loadMore() : void loadMore(more))}
+          loading={search.searched ? search.loadingMore : loadingMore}
+        />
       )}
     </div>
   );

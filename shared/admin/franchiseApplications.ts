@@ -79,6 +79,7 @@ export type FranchiseApplicationPage = {
    * longer in the answer. It is a fact worth showing rather than a metric worth hiding.
    */
   capped: boolean;
+  nextCursor?: string | null;
 };
 
 export const franchiseTriageFormSchema = z

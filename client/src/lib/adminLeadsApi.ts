@@ -14,7 +14,7 @@ import { apiRequest } from "./apiClient";
 import type { AdminReadResult } from "./adminApi";
 import { parseLeadPage } from "@shared/admin/leadsSchema";
 import type { LeadKind, LeadPage } from "@shared/admin/leads";
-import type { OnboardingError } from "@shared/onboarding/types";
+import type { OnboardingError, OnboardingResult } from "@shared/onboarding/types";
 
 /**
  * One page of one kind, newest first.
@@ -24,9 +24,17 @@ import type { OnboardingError } from "@shared/onboarding/types";
  * tabs are still drawn from the `kinds` the response carries rather than from this type: the server's
  * list is the one that decides what exists.
  */
-export async function fetchLeads(kind: LeadKind, limit?: number): Promise<AdminReadResult<LeadPage>> {
-  const suffix = limit === undefined ? "" : `?limit=${limit}`;
-  const result = await apiRequest<unknown>("GET", `/admin/leads/${encodeURIComponent(kind)}${suffix}`);
+export async function fetchLeads(kind: LeadKind, cursor?: string | null): Promise<AdminReadResult<LeadPage>> {
+  const suffix = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return readLeads(await apiRequest<unknown>("GET", `/admin/leads/${encodeURIComponent(kind)}${suffix}`));
+}
+
+/** POST, so a name or email never lands in a URL. */
+export async function searchLeads(kind: LeadKind, query: string, cursor: string | null): Promise<AdminReadResult<LeadPage>> {
+  return readLeads(await apiRequest<unknown>("POST", `/admin/leads/${encodeURIComponent(kind)}/search`, { body: { query, limit: 100, cursor } }));
+}
+
+function readLeads(result: OnboardingResult<unknown>): AdminReadResult<LeadPage> {
   if (!result.ok) return { ok: false, error: result.error, issues: [] };
 
   const parsed = parseLeadPage(result.data);

@@ -54,4 +54,5 @@ export type LeadPage = {
   kinds: LeadKind[];
   leads: Lead[];
   total: number | null;
+  nextCursor?: string | null;
 };

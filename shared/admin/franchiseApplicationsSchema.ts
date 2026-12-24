@@ -58,6 +58,7 @@ export const franchiseApplicationPageSchema = z.object({
   applications: z.array(application),
   scanned: z.number().int().min(0),
   capped: z.boolean(),
+  nextCursor: z.string().nullable().optional(),
 });
 
 export const _franchiseApplicationPageTypeCheck =

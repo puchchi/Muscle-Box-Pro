@@ -53,4 +53,6 @@ export type OfficeEnquiryRecord = z.infer<typeof officeEnquiryRecordSchema>;
 export const officeEnquiryPageSchema = z.object({
   enquiries: z.array(officeEnquiryRecordSchema),
   total: z.number().int().nonnegative().nullable(),
+  nextCursor: z.string().nullable().optional(),
+  capped: z.boolean().optional(),
 });

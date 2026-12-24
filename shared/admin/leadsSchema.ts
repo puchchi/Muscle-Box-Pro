@@ -58,6 +58,7 @@ export const leadPageSchema = z.object({
   leads: z.array(lead),
   /** Null when PostgREST answered without a `Content-Range`. See `LeadPage.total`. */
   total: z.number().int().min(0).nullable(),
+  nextCursor: z.string().nullable().optional(),
 });
 
 export const _leadPageTypeCheck = leadPageSchema satisfies z.ZodType<LeadPage>;

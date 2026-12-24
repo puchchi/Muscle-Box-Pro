@@ -124,15 +124,14 @@ export type FranchiseApplicationQuery = {
   limit?: number;
   /** Omitted means every status. `new` is the working queue and means no triage row at all. */
   status?: FranchiseTriageStatus;
+  cursor?: string | null;
 };
 
 /**
  * The enquiry backlog, joined to whatever triage we hold.
  *
- * Unpaged, and there is no cursor to ask for: the handler reads a bounded slab of a table keyed by the
- * applicant's email and joins in memory, so a bigger `limit` is the only lever and `capped` on the
- * response is how the screen learns the slab was the binding constraint. `limit` is clamped server-side
- * rather than refused, so a value out of range costs nothing.
+ * Each page is a bounded slab of a table keyed by the applicant's email, joined to triage in memory.
+ * `nextCursor` reaches the rest; without one, `capped` means the slab was the limit.
  */
 export async function fetchFranchiseApplications(
   query: FranchiseApplicationQuery = {},
@@ -140,13 +139,24 @@ export async function fetchFranchiseApplications(
   const params = new URLSearchParams();
   if (query.limit !== undefined) params.set("limit", String(query.limit));
   if (query.status !== undefined) params.set("status", query.status);
+  if (query.cursor) params.set("cursor", query.cursor);
   const encoded = params.toString();
 
-  const result = await apiRequest<unknown>(
-    "GET",
-    `${APPLICATIONS}${encoded.length > 0 ? `?${encoded}` : ""}`,
-    FRANCHISE_ADMIN,
+  return readApplications(
+    await apiRequest<unknown>("GET", `${APPLICATIONS}${encoded.length > 0 ? `?${encoded}` : ""}`, FRANCHISE_ADMIN),
   );
+}
+
+/** POST, so a name or email never lands in a URL. */
+export async function searchFranchiseApplications(
+  query: FranchiseApplicationQuery & { query: string },
+): Promise<AdminReadResult<FranchiseApplicationPage>> {
+  return readApplications(
+    await apiRequest<unknown>("POST", `${APPLICATIONS}/search`, { ...FRANCHISE_ADMIN, body: query }),
+  );
+}
+
+function readApplications(result: OnboardingResult<unknown>): AdminReadResult<FranchiseApplicationPage> {
   if (!result.ok) return { ok: false, error: result.error, issues: [] };
 
   const parsed = parseFranchiseApplicationPage(result.data);

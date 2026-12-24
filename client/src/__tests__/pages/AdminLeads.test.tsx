@@ -46,8 +46,8 @@ vi.mock("@/lib/adminSession", () => ({
   signOutAsAdmin: mockSignOut,
 }));
 
-const { mockFetchLeads } = vi.hoisted(() => ({ mockFetchLeads: vi.fn() }));
-vi.mock("@/lib/adminLeadsApi", () => ({ fetchLeads: mockFetchLeads }));
+const { mockFetchLeads, mockSearchLeads } = vi.hoisted(() => ({ mockFetchLeads: vi.fn(), mockSearchLeads: vi.fn() }));
+vi.mock("@/lib/adminLeadsApi", () => ({ fetchLeads: mockFetchLeads, searchLeads: mockSearchLeads }));
 
 const { mockFetchApplications } = vi.hoisted(() => ({ mockFetchApplications: vi.fn() }));
 vi.mock("@/lib/adminFranchiseApi", () => ({
@@ -138,6 +138,22 @@ beforeEach(() => {
 });
 
 describe("AdminLeads", () => {
+  it("searches past the loaded page and pages with the cursor", async () => {
+    const found = { ...DEMO_PAGE.leads[0], id: "older", name: "Old Forge", email: "hi@oldforge.in", createdAt: "2025-01-01T00:00:00.000Z" };
+    mockFetchLeads.mockResolvedValue({ ok: true, data: { ...DEMO_PAGE, total: 9, nextCursor: "n2" } });
+    mockSearchLeads.mockResolvedValue({ ok: true, data: { ...DEMO_PAGE, leads: [found], nextCursor: null } });
+    const user = userEvent.setup();
+    render(<AdminLeads />);
+
+    await user.click(await screen.findByTestId("button-load-more"));
+    expect(mockFetchLeads).toHaveBeenLastCalledWith("demo", "n2");
+
+    await user.type(screen.getByTestId("input-filter-leads"), "forge");
+    expect(await screen.findByTestId("row-lead-older")).toBeInTheDocument();
+    expect(mockSearchLeads).toHaveBeenLastCalledWith("demo", "forge", null);
+    expect(screen.getByTestId("admin-leads-count")).toHaveTextContent("1 matching enquiry.");
+  });
+
   it("loads corporate enquiries only when their separate tab is opened", async () => {
     const user = userEvent.setup();
     render(<AdminLeads />);
