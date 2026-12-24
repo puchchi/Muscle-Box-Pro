@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { PAGE_SIZES } from "@shared/admin/machines";
 import type { MachineCall } from "@/lib/adminMachineApi";
 import { ErrorPanel } from "../AdminUi";
+import { useUnsavedGuard } from "../pageState";
 
 export const REFRESH_NOTE = "Sent to the machine. It updates within about a minute while online.";
 
@@ -89,11 +90,11 @@ export function problemOf<T>(result: MachineCall<T>): Problem | null {
 
 export type Problem = { message: string; issues: string[] };
 
-export function ProblemPanel({ problem, testId }: { problem: Problem | null; testId: string }) {
+export function ProblemPanel({ problem, testId, onRetry }: { problem: Problem | null; testId: string; onRetry?: () => void }) {
   if (!problem) return null;
   return (
     <div className="mb-4">
-      <ErrorPanel message={problem.message} issues={problem.issues} testId={testId} />
+      <ErrorPanel message={problem.message} issues={problem.issues} testId={testId} onRetry={onRetry} />
     </div>
   );
 }
@@ -496,8 +497,10 @@ export function MachineDialog({
   footer,
   wide,
   testId,
+  dirty = false,
   children,
 }: {
+  dirty?: boolean;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -507,8 +510,9 @@ export function MachineDialog({
   testId: string;
   children?: React.ReactNode;
 }) {
+  const confirmDiscard = useUnsavedGuard(open && dirty);
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+    <Dialog open={open} onOpenChange={(next) => !next && confirmDiscard() && onClose()}>
       {/* The portal mounts on body, outside AdminShell, so the console theme has to be set again here. */}
       <DialogContent
         className={`dark theme-console border-border bg-card rounded-2xl max-h-[85vh] overflow-y-auto ${wide ? "sm:max-w-3xl" : ""}`}

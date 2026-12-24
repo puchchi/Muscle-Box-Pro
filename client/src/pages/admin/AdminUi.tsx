@@ -97,12 +97,12 @@ export function Field({
   testId,
 }: {
   label: string;
-  value: string | null;
+  value: React.ReactNode;
   mono?: boolean;
   hint?: string;
   testId?: string;
 }) {
-  const shown = value === null || value.trim().length === 0 ? "—" : value;
+  const shown = value == null || (typeof value === "string" && value.trim().length === 0) ? "—" : value;
   return (
     <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
       <dt className="text-sm text-muted-foreground">
@@ -157,11 +157,13 @@ export function ErrorPanel({
   issues = [],
   testId,
   issuesTestId,
+  onRetry,
 }: {
   message: string;
   issues?: string[];
   testId: string;
   issuesTestId?: string;
+  onRetry?: () => void;
 }) {
   return (
     <div
@@ -180,6 +182,16 @@ export function ErrorPanel({
               </li>
             ))}
           </ul>
+        )}
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 min-h-[44px] text-xs font-semibold text-rose-200 underline cursor-pointer"
+            data-testid={`${testId}-retry`}
+          >
+            Try again
+          </button>
         )}
       </div>
     </div>
