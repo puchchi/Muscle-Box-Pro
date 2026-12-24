@@ -95,6 +95,15 @@ describe("unregistered machines", () => {
     await waitFor(() => expect(screen.queryByTestId("row-unregistered-GS805NEW0001")).not.toBeInTheDocument());
   });
 
+  it("hides Dismiss without the right to add machines", async () => {
+    const viewer = adminViewer("Ops", "o@x.in");
+    api.viewer.current = { ...viewer, can: new Set([...viewer.can].filter((p) => p !== "machines.add.edit")) };
+    api.fetchUnregisteredMachines.mockResolvedValue(list([row("GS805NEW0001")]));
+    render(<AdminMachinesUnregistered />);
+    await screen.findByTestId("row-unregistered-GS805NEW0001");
+    expect(screen.queryByTestId("button-dismiss-GS805NEW0001")).not.toBeInTheDocument();
+  });
+
   it("says so when no unknown machine has called", async () => {
     api.fetchUnregisteredMachines.mockResolvedValue(list([]));
     render(<AdminMachinesUnregistered />);

@@ -38,6 +38,7 @@ const dash = (value: string) => value || "—";
 
 function Unregistered({ session }: { session: MachineViewer }) {
   const admin = session.role === "admin";
+  const canDismiss = session.can.has("machines.add.edit");
   const [items, setItems] = useState<UnregisteredMachine[]>([]);
   const [loading, setLoading] = useState(admin);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -128,16 +129,18 @@ function Unregistered({ session }: { session: MachineViewer }) {
                       Register
                     </ConsoleLink>
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setDismissing(m)}
-                    className="ml-1 rounded-lg cursor-pointer"
-                    data-testid={`button-dismiss-${m.sn}`}
-                  >
-                    Dismiss
-                  </Button>
+                  {canDismiss && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setDismissing(m)}
+                      className="ml-1 rounded-lg cursor-pointer"
+                      data-testid={`button-dismiss-${m.sn}`}
+                    >
+                      Dismiss
+                    </Button>
+                  )}
                 </Cell>
               </tr>
             ))
