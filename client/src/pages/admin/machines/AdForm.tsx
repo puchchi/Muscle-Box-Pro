@@ -51,8 +51,10 @@ export function AdForm({
   onSaved,
   onCancel,
   onReload,
+  onDirtyChange,
 }: {
   ad: Ad | null;
+  onDirtyChange?: (dirty: boolean) => void;
   submitLabel: string;
   onSubmit: (input: NonNullable<ReturnType<typeof validateAdFields>["input"]>) => Promise<MachineCall<{ ad: Ad; restartPending?: number }>>;
   onSaved: (ad: Ad, restartPending: number) => void;
@@ -60,6 +62,7 @@ export function AdForm({
   onReload?: () => void;
 }) {
   const [values, setValues] = useState({ name: ad?.name ?? "", description: ad?.description ?? "" });
+  const [baseline, setBaseline] = useState(() => ({ ...values, url: ad?.file.url ?? null }));
   const [file, setFile] = useState<UploadedFile | null>(ad?.file ?? null);
   const [preview, setPreview] = useState<Media | null>(ad ? mediaOfAd(ad) : null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -72,6 +75,10 @@ export function AdForm({
   useEffect(() => () => {
     if (preview?.url.startsWith("blob:")) URL.revokeObjectURL(preview.url);
   }, [preview]);
+
+  const dirty =
+    values.name !== baseline.name || values.description !== baseline.description || (file?.url ?? null) !== baseline.url;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   async function pick(original: File) {
     let picked = original;
@@ -117,6 +124,7 @@ export function AdForm({
     }
     setProblem(null);
     setStale(false);
+    setBaseline({ ...values, url: file?.url ?? null });
     onSaved(result.data.ad, result.data.restartPending ?? 0);
   }
 

@@ -33,6 +33,7 @@ import {
   NEEDS_REVIEW_LABEL,
 } from "./machines/orderLabels";
 import { FranchiseLink, PartnerLink } from "./machines/ownerBits";
+import { GatedLink, machinePath } from "./machines/entityLinks";
 
 const STEP_LABEL: Record<string, string> = { created: "Created", made: "Made", dispensed: "Dispensed", failed: "Failed", cancelled: "Cancelled" };
 
@@ -46,20 +47,41 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [names, setNames] = useState<Map<string, string>>(new Map());
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [namesProblem, setNamesProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [namesAttempt, setNamesAttempt] = useState(0);
 
   useEffect(() => {
-    fetchOrder(orderId).then(async (result) => {
-      if (!result.ok) {
-        setProblem(problemOf(result));
-        return;
-      }
-      setOrder(result.data.order);
-      const machine = await fetchMachine(result.data.order.sn);
-      if (!machine.ok) return;
-      const materials = await fetchMaterials(machine.data.machine.modelId);
-      if (materials.ok) setNames(new Map(materials.data.items.map((m) => [m.materialId, m.name])));
+    let live = true;
+    setProblem(null);
+    fetchOrder(orderId).then((result) => {
+      if (!live) return;
+      if (!result.ok) setProblem(problemOf(result));
+      else setOrder(result.data.order);
     });
-  }, [orderId]);
+    return () => {
+      live = false;
+    };
+  }, [orderId, attempt]);
+
+  const sn = order?.sn;
+  useEffect(() => {
+    if (!sn) return;
+    let live = true;
+    setNamesProblem(null);
+    (async () => {
+      const machine = await fetchMachine(sn);
+      if (!machine.ok) return machine;
+      return fetchMaterials(machine.data.machine.modelId);
+    })().then((result) => {
+      if (!live) return;
+      if (!result.ok) setNamesProblem(problemOf(result));
+      else if ("items" in result.data) setNames(new Map(result.data.items.map((m) => [m.materialId, m.name])));
+    });
+    return () => {
+      live = false;
+    };
+  }, [sn, namesAttempt]);
 
   return (
     <MachinesShell session={session} section="orders">
@@ -75,7 +97,8 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
           </span>
         }
       />
-      <ProblemPanel problem={problem} testId="order-error" />
+      <ProblemPanel problem={problem} testId="order-error" onRetry={() => setAttempt((n) => n + 1)} />
+      {!order && !problem && <p className="text-sm text-muted-foreground" data-testid="order-loading">Loading…</p>}
       {order && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Card title="Order" testId="card-order">
@@ -83,7 +106,15 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               <Field label="Order number" value={order.orderId} mono />
               <Field label="Machine number" value={order.deviceExtNo} />
               <Field label="Machine name" value={order.machineName} />
-              <Field label="Machine ID" value={order.sn} mono />
+              <Field
+                label="Machine ID"
+                value={
+                  <GatedLink need="machines.list.view" href={machinePath(order.sn)} testId="order-machine-link">
+                    {order.sn}
+                  </GatedLink>
+                }
+                mono
+              />
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <dt className="text-sm text-muted-foreground">Gym</dt>
                 <dd className="text-sm text-foreground" data-testid="order-gym">
@@ -100,10 +131,31 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                   )}
                 </dd>
               </div>
-              <Field label="Drink name" value={order.goodsName} />
+              <Field
+                label="Drink name"
+                value={
+                  order.goodsName && order.goodsId ? (
+                    <GatedLink need="goodsLibrary.view" href={`/goods/${encodeURIComponent(order.goodsId)}`} testId="order-drink-link">
+                      {order.goodsName}
+                    </GatedLink>
+                  ) : (
+                    order.goodsName
+                  )
+                }
+              />
               <Field label="Amount" value={formatRupees(order.amountInr)} />
               <Field label="Payment method" value={PAY_METHOD_LABEL[order.payMethod]} />
-              {order.redeemCode && <Field label="Redeem code" value={order.redeemCode} mono />}
+              {order.redeemCode && (
+                <Field
+                  label="Redeem code"
+                  value={
+                    <GatedLink need="redeemCodes.view" href={`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} testId="order-code-link">
+                      {order.redeemCode}
+                    </GatedLink>
+                  }
+                  mono
+                />
+              )}
               <div className="grid items-baseline gap-x-4 px-4 sm:px-5 py-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <dt className="text-sm text-muted-foreground">Order status</dt>
                 <dd className={`text-sm font-semibold ${STATUS_CLASS[order.status]}`} data-testid="order-status">
@@ -145,6 +197,12 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
               {order.materials.length === 0 ? (
                 <Empty testId="materials-empty">The machine hasn't reported what it used.</Empty>
               ) : (
+                <>
+                <ProblemPanel
+                  problem={namesProblem && { ...namesProblem, message: `Couldn't load ingredient names, so material IDs are shown. ${namesProblem.message}` }}
+                  testId="order-names-error"
+                  onRetry={() => setNamesAttempt((n) => n + 1)}
+                />
                 <DataTable testId="order-materials">
                   <Head>
                     <Col>Material</Col>
@@ -163,6 +221,7 @@ function OrderPage({ session, orderId }: { session: MachineViewer; orderId: stri
                     ))}
                   </tbody>
                 </DataTable>
+                </>
               )}
             </Card>
           </div>

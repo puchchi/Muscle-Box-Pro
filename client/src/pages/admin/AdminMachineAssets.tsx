@@ -13,6 +13,7 @@ import { useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, TextInput } from "./machines/formBits";
 import { Cell, Col, DataTable, formatRupees, Head, MachineDialog, MachinesHeader, NoData, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { inventoryProblem } from "./machines/inventoryBits";
+import { GatedLink, machinePath } from "./machines/entityLinks";
 import { ASSET_STATUS_LABEL, validateAsset, type AssetValues } from "./machines/inventoryRules";
 import { istToday } from "./machines/statsRules";
 
@@ -38,17 +39,20 @@ function Assets({ session }: { session: MachineViewer }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ asset: Asset | null } | null>(null);
+  const [warehousesProblem, setWarehousesProblem] = useState<Problem | null>(null);
   const canEdit = session.can.has("assets.edit");
 
   const load = useCallback(async () => {
     const [list, places] = await Promise.all([fetchAssets(), fetchWarehouses()]);
+    if (places.ok) setWarehouses(places.data.items);
+    setWarehousesProblem(places.ok ? null : { message: `Couldn't load the warehouses, so their IDs are shown. ${places.error.message}`, issues: [] });
     if (!list.ok) {
       setProblem(inventoryProblem(list));
-      return;
+      return null;
     }
     setProblem(null);
     setAssets(list.data.items);
-    if (places.ok) setWarehouses(places.data.items);
+    return list.data.items;
   }, []);
 
   useEffect(() => {
@@ -82,7 +86,8 @@ function Assets({ session }: { session: MachineViewer }) {
           )
         }
       />
-      <ProblemPanel problem={problem} testId="assets-error" />
+      <ProblemPanel problem={problem} testId="assets-error" onRetry={() => void load()} />
+      <ProblemPanel problem={warehousesProblem} testId="assets-warehouses-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="assets-notice">{notice}</SuccessPanel>
@@ -121,7 +126,7 @@ function Assets({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {!assets || assets.length === 0 ? (
-            <NoData colSpan={canEdit ? 7 : 6} loading={!assets && !problem} />
+            <NoData colSpan={canEdit ? 7 : 6} loading={!assets && !problem} message={problem ? "Couldn't load the machines." : undefined} />
           ) : (
             assets.map((a) => (
               <tr key={a.assetId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-asset-${a.assetId}`}>
@@ -129,10 +134,10 @@ function Assets({ session }: { session: MachineViewer }) {
                 <Cell>{a.model}</Cell>
                 <Cell>
                   {a.sn ? (
-                    <>
+                    <GatedLink need="machines.list.view" href={machinePath(a.sn)} testId={`asset-machine-${a.assetId}`}>
                       <span className="font-semibold">{a.placement?.machineName || "—"}</span>
                       <span className="block font-mono text-xs text-muted-foreground">{a.sn}</span>
-                    </>
+                    </GatedLink>
                   ) : (
                     <span className="text-muted-foreground">Not enrolled</span>
                   )}
@@ -168,9 +173,14 @@ function Assets({ session }: { session: MachineViewer }) {
 
       {editing && (
         <AssetDialog
-          key={editing.asset?.assetId ?? "new"}
+          key={editing.asset ? `${editing.asset.assetId}-${editing.asset.version}` : "new"}
           asset={editing.asset}
           warehouses={warehouses}
+          onConflict={() => void load()}
+          onReopen={async (assetId) => {
+            const fresh = (await load())?.find((a) => a.assetId === assetId);
+            if (fresh) setEditing({ asset: fresh });
+          }}
           onClose={() => setEditing(null)}
           onSaved={async (serial) => {
             setEditing(null);
@@ -201,15 +211,21 @@ const valuesOf = (asset: Asset | null, warehouses: Warehouse[]): AssetValues => 
 function AssetDialog({
   asset,
   warehouses,
+  onConflict,
+  onReopen,
   onClose,
   onSaved,
 }: {
+  onConflict: () => void;
+  onReopen: (assetId: string) => void;
   asset: Asset | null;
   warehouses: Warehouse[];
   onClose: () => void;
   onSaved: (serial: string) => void;
 }) {
-  const [values, setValues] = useState<AssetValues>(() => valuesOf(asset, warehouses));
+  const [initial] = useState<AssetValues>(() => valuesOf(asset, warehouses));
+  const [values, setValues] = useState<AssetValues>(initial);
+  const [conflict, setConflict] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -225,6 +241,10 @@ function AssetDialog({
     if (!result.ok) {
       setErrors(result.error.fieldErrors ?? {});
       setProblem(inventoryProblem(result));
+      if (asset && result.error.code === "conflict") {
+        setConflict(true);
+        onConflict();
+      }
       return;
     }
     onSaved(result.data.asset.serialNo);
@@ -234,6 +254,7 @@ function AssetDialog({
     <MachineDialog
       open
       wide
+      dirty={JSON.stringify(values) !== JSON.stringify(initial)}
       onClose={onClose}
       title={asset ? `Edit ${asset.serialNo}` : "Add machine"}
       testId="asset-dialog"
@@ -249,6 +270,11 @@ function AssetDialog({
       }
     >
       <ProblemPanel problem={problem} testId="asset-error" />
+      {conflict && asset && (
+        <Button type="button" variant="outline" onClick={() => onReopen(asset.assetId)} className="h-11 rounded-xl cursor-pointer" data-testid="button-reload-record">
+          Load the current record (discards your changes)
+        </Button>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormRow label="Serial number" htmlFor="serialNo" error={errors.serialNo} hint="From the plate on the machine">
           <TextInput id="serialNo" value={values.serialNo} onChange={set("serialNo")} mono />

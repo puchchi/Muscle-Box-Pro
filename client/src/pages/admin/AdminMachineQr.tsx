@@ -12,6 +12,7 @@ import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, SuccessPanel } from "./AdminUi";
 import { FormRow, TextInput } from "./machines/formBits";
+import { useUnsavedGuard } from "./pageState";
 import { ACCEPT, appStartNotice, FileButton, formatBytes, precheckMedia } from "./machines/mediaBits";
 import { formatIstStamp, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 
@@ -99,6 +100,9 @@ export function validateQr(v: Values): { errors: Record<string, string>; input: 
   };
 }
 
+const qrKey = (v: Values) =>
+  JSON.stringify([ref(v.logo), ref(v.memberQr), v.memberTip, ref(v.exchangeQr), v.exchangeTip, v.memberLink, v.exchangeLink, v.instagramLink]);
+
 export default function AdminMachineQr() {
   const guard = useMachineGuard();
   if (guard.state === "checking") return <AdminChecking />;
@@ -114,6 +118,10 @@ function QrPage({ session }: { session: MachineViewer }) {
   const [stale, setStale] = useState(false);
   const [uploading, setUploading] = useState(0);
   const [saving, setSaving] = useState(false);
+
+  const canEdit = session.can.has("qr.edit");
+  const dirty = canEdit && settings !== null && values !== null && qrKey(values) !== qrKey(settings);
+  useUnsavedGuard(dirty);
 
   const load = useCallback(async () => {
     const result = await fetchQrSettings();
@@ -193,6 +201,7 @@ function QrPage({ session }: { session: MachineViewer }) {
                 emptyText="No logo. The header shows none."
                 frame="h-[98px] w-full max-w-[300px]"
                 testId="logo"
+                readOnly={!canEdit}
               />
             </div>
           </Card>
@@ -207,15 +216,16 @@ function QrPage({ session }: { session: MachineViewer }) {
                   fallback={DEFAULT_MEMBER_LINK}
                   onChange={set("memberLink")}
                   error={errors.memberLink}
+                  readOnly={!canEdit}
                 />
-                <TipField id="memberTip" label="Tip under the QR" value={values.memberTip} placeholder={DEFAULT_MEMBER_TIP} onChange={set("memberTip")} error={errors.memberTip} />
+                <TipField id="memberTip" label="Tip under the QR" value={values.memberTip} placeholder={DEFAULT_MEMBER_TIP} onChange={set("memberTip")} error={errors.memberTip} readOnly={!canEdit} />
                 <FormRow
                   label="Instagram page"
                   htmlFor="instagramLink"
                   error={errors.instagramLink}
                   hint="The profile customers follow from Join Members. Leave empty for muscleboxpro."
                 >
-                  <TextInput id="instagramLink" value={values.instagramLink} onChange={set("instagramLink")} placeholder={DEFAULT_INSTAGRAM_LINK} />
+                  <TextInput id="instagramLink" value={values.instagramLink} onChange={set("instagramLink")} placeholder={DEFAULT_INSTAGRAM_LINK} disabled={!canEdit} />
                 </FormRow>
               </div>
             </Card>
@@ -229,6 +239,7 @@ function QrPage({ session }: { session: MachineViewer }) {
                   fallback={DEFAULT_EXCHANGE_LINK}
                   onChange={set("exchangeLink")}
                   error={errors.exchangeLink}
+                  readOnly={!canEdit}
                 />
                 <TipField
                   id="exchangeTip"
@@ -237,16 +248,19 @@ function QrPage({ session }: { session: MachineViewer }) {
                   placeholder={DEFAULT_EXCHANGE_TIP}
                   onChange={set("exchangeTip")}
                   error={errors.exchangeTip}
+                  readOnly={!canEdit}
                 />
               </div>
             </Card>
           </div>
 
-          <div className="flex justify-end">
-            <Button type="button" onClick={() => void save()} disabled={saving || uploading > 0} className="rounded-xl cursor-pointer" data-testid="button-save-qr">
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </div>
+          {canEdit && (
+            <div className="flex justify-end">
+              <Button type="button" onClick={() => void save()} disabled={saving || uploading > 0} className="rounded-xl cursor-pointer" data-testid="button-save-qr">
+                {saving ? "Saving…" : "Save"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </MachinesShell>
@@ -260,6 +274,7 @@ function LinkField({
   fallback,
   onChange,
   error,
+  readOnly,
 }: {
   id: string;
   label: string;
@@ -267,10 +282,11 @@ function LinkField({
   fallback: string;
   onChange: (value: string) => void;
   error?: string;
+  readOnly?: boolean;
 }) {
   return (
     <FormRow label={label} htmlFor={id} error={error} hint="Leave empty for the default.">
-      <TextInput id={id} value={value} onChange={onChange} placeholder={fallback} />
+      <TextInput id={id} value={value} onChange={onChange} placeholder={fallback} disabled={readOnly} />
       <p className="break-all text-xs text-muted-foreground" data-testid={`${id}-target`}>
         Scanning opens <span className="font-mono text-foreground">{scanTarget(value.trim(), fallback)}</span>
       </p>
@@ -285,6 +301,7 @@ function TipField({
   placeholder,
   onChange,
   error,
+  readOnly,
 }: {
   id: string;
   label: string;
@@ -292,10 +309,11 @@ function TipField({
   placeholder: string;
   onChange: (value: string) => void;
   error?: string;
+  readOnly?: boolean;
 }) {
   return (
     <FormRow label={label} htmlFor={id} error={error} hint={`${value.trim().length} of ${TIP_MAX} characters. Leave empty for the tip shown in grey.`}>
-      <TextInput id={id} value={value} onChange={onChange} placeholder={placeholder} />
+      <TextInput id={id} value={value} onChange={onChange} placeholder={placeholder} disabled={readOnly} />
     </FormRow>
   );
 }
@@ -309,6 +327,7 @@ function PictureSlot({
   emptyText,
   frame,
   testId,
+  readOnly,
 }: {
   kind: "logo" | "qr";
   file: UploadedFile | null;
@@ -318,6 +337,7 @@ function PictureSlot({
   emptyText: string;
   frame: string;
   testId: string;
+  readOnly?: boolean;
 }) {
   const [refusal, setRefusal] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -363,7 +383,7 @@ function PictureSlot({
             emptyText
           )}
         </p>
-        <div className="flex gap-2">
+        {!readOnly && <div className="flex gap-2">
           <FileButton
             accept={ACCEPT[kind]}
             onFile={(picked) => void pick(picked)}
@@ -381,7 +401,7 @@ function PictureSlot({
               Remove
             </button>
           )}
-        </div>
+        </div>}
         {shown && (
           <p className="text-xs text-rose-300" role="alert" data-testid={`${testId}-error`}>
             {shown}

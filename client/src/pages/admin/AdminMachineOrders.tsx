@@ -37,6 +37,9 @@ import { saveCsv } from "./machines/csv";
 import { istToday, ORDERS_EXPORT_MAX, ordersCsv } from "./machines/statsRules";
 import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerCellText, OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
+import { GatedLink, machinePath } from "./machines/entityLinks";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
+import { useLatest } from "./pageState";
 
 export default function AdminMachineOrders() {
   const guard = useMachineGuard();
@@ -78,8 +81,8 @@ function Orders({ session }: { session: MachineViewer }) {
   const search = useSearchParams();
   const [draft, setDraft] = useState<Draft>(() => ({
     ...EMPTY,
-    franchiseId: search?.get("franchiseId") ?? "",
-    partnerId: search?.get("partnerId") ?? "",
+    franchiseId: readUrlParam("franchiseId", search),
+    partnerId: readUrlParam("partnerId", search),
   }));
   const [filters, setFilters] = useState<OrderFilters>(() => toFilters(draft));
   const choices = useOwnerChoices();
@@ -90,12 +93,20 @@ function Orders({ session }: { session: MachineViewer }) {
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
 
+  const [retryFrom, setRetryFrom] = useState<{ from: string | null } | null>(null);
+  const latest = useLatest();
+
+  useEffect(() => {
+    writeUrlParams({ franchiseId: filters.franchiseId ?? "", partnerId: filters.partnerId ?? "" });
+  }, [filters]);
+
   async function exportCsv() {
     setExporting(true);
     setExportNote(null);
     const result = await fetchAllOrders(filters, ORDERS_EXPORT_MAX);
     setExporting(false);
     if (!result.ok) {
+      setRetryFrom(null);
       setProblem(problemOf(result));
       return;
     }
@@ -107,10 +118,18 @@ function Orders({ session }: { session: MachineViewer }) {
 
   const page = useCallback(
     async (from: string | null) => {
+      const current = latest();
       setLoading(true);
+      setProblem(null);
+      if (!from) {
+        setRows([]);
+        setCursor(null);
+      }
       const result = await fetchOrders(filters, from);
+      if (!current()) return;
       setLoading(false);
       if (!result.ok) {
+        setRetryFrom({ from });
         setProblem(problemOf(result));
         return;
       }
@@ -118,7 +137,7 @@ function Orders({ session }: { session: MachineViewer }) {
       setRows((r) => (from ? [...r, ...result.data.items] : result.data.items));
       setCursor(result.data.nextCursor);
     },
-    [filters],
+    [filters, latest],
   );
 
   useEffect(() => {
@@ -146,7 +165,7 @@ function Orders({ session }: { session: MachineViewer }) {
           </Button>
         }
       />
-      <ProblemPanel problem={problem} testId="orders-error" />
+      <ProblemPanel problem={problem} testId="orders-error" onRetry={retryFrom ? () => void page(retryFrom.from) : undefined} />
       {exportNote && (
         <div className="mb-4">
           <WarningPanel testId="orders-export-note">{exportNote}</WarningPanel>
@@ -213,7 +232,7 @@ function Orders({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={8} loading={loading} />
+            <NoData colSpan={8} loading={loading} message={problem ? "Couldn't load orders." : undefined} />
           ) : (
             rows.map((order) => (
               <tr key={order.orderId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-order-${order.orderId}`}>
@@ -224,7 +243,9 @@ function Orders({ session }: { session: MachineViewer }) {
                   </ConsoleLink>
                 </Cell>
                 <Cell className="whitespace-nowrap">
-                  <span className="block font-semibold text-foreground">{order.machineName || order.deviceExtNo || order.sn}</span>
+                  <GatedLink need="machines.list.view" href={machinePath(order.sn)} className="block font-semibold text-foreground hover:underline">
+                    {order.machineName || order.deviceExtNo || order.sn}
+                  </GatedLink>
                   {order.machineName && order.deviceExtNo && (
                     <span className="block text-xs text-muted-foreground">{order.deviceExtNo}</span>
                   )}
@@ -233,12 +254,22 @@ function Orders({ session }: { session: MachineViewer }) {
                   <OwnerCellText owner={order} empty="Not assigned" />
                 </Cell>
                 <Cell className="min-w-[12rem]">
-                  {order.goodsName || <span className="font-mono text-xs text-muted-foreground">{order.goodsId || "—"}</span>}
+                  {order.goodsId ? (
+                    <GatedLink need="goodsLibrary.view" href={`/goods/${encodeURIComponent(order.goodsId)}`}>
+                      {order.goodsName || <span className="font-mono text-xs">{order.goodsId}</span>}
+                    </GatedLink>
+                  ) : (
+                    order.goodsName || <span className="font-mono text-xs text-muted-foreground">—</span>
+                  )}
                 </Cell>
                 <Cell align="right" className="whitespace-nowrap tabular-nums">{formatRupees(order.amountInr)}</Cell>
                 <Cell className="whitespace-nowrap">
                   {PAY_METHOD_LABEL[order.payMethod]}
-                  {order.redeemCode && <span className="block font-mono text-xs text-muted-foreground">{order.redeemCode}</span>}
+                  {order.redeemCode && (
+                    <GatedLink need="redeemCodes.view" href={`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} className="block font-mono text-xs text-primary hover:underline">
+                      {order.redeemCode}
+                    </GatedLink>
+                  )}
                 </Cell>
                 <Cell className="max-w-[16rem]">
                   <span title={order.status === "unknown" ? UNKNOWN_HINT : order.status === "cancelled" ? CANCELLED_HINT : undefined}>

@@ -21,6 +21,7 @@ import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { Chip, Pill } from "./AdminUi";
 import { MachinesShell } from "./machines/MachinesShell";
+import { useLatest, useUnsavedGuard, useUrlState } from "./pageState";
 import { useCan, useMachineGuard } from "./machines/viewer";
 import { FormRow, NativeSelect, inputClass } from "./machines/formBits";
 import {
@@ -68,9 +69,14 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
   const [initial] = useState(() => {
     const type = search?.get("type");
     const sn = search?.get("sn") ?? "";
+    const state = search?.get("state") ?? "";
     const linked = isType(type) || sn !== "";
-    return { type: isType(type) ? type : undefined, sn, state: linked ? "" : "new" };
+    const known = (FEEDBACK_STATES as readonly string[]).includes(state);
+    return { type: isType(type) ? type : undefined, sn, state: known ? state : state === "all" || linked ? "" : "new" };
   });
+  const [, setTypeParam] = useUrlState("type");
+  const [, setSnParam] = useUrlState("sn");
+  const [, setStateParam] = useUrlState("state");
   const [stateDraft, setStateDraft] = useState(initial.state);
   const [snDraft, setSnDraft] = useState(initial.sn);
   const [filters, setFilters] = useState<FeedbackFilters>({
@@ -84,14 +90,32 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [open, setOpen] = useState<Feedback | null>(null);
+  const [failedFrom, setFailedFrom] = useState<{ from: string | null } | null>(null);
+  const latest = useLatest();
+  const canOpenMachines = session.can.has("machines.list.view");
+
+  useEffect(() => {
+    setTypeParam(filters.type ?? "");
+    setSnParam(filters.sn ?? "");
+    setStateParam(filters.state === "new" && !filters.type && !filters.sn ? "" : (filters.state ?? (filters.type || filters.sn ? "" : "all")));
+  }, [filters, setTypeParam, setSnParam, setStateParam]);
 
   const page = useCallback(
     async (from: string | null) => {
+      const current = latest();
       setLoading(true);
+      setFailedFrom(null);
+      setProblem(null);
+      if (!from) {
+        setRows([]);
+        setCursor(null);
+      }
       const result = await listFeedback(filters, from);
+      if (!current()) return;
       setLoading(false);
       if (!result.ok) {
         setProblem(problemOf(result));
+        setFailedFrom({ from });
         return;
       }
       setProblem(null);
@@ -100,7 +124,7 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
       setCounts(result.data.counts);
       setNewFeedbackCount(result.data.newCount);
     },
-    [filters],
+    [filters, latest],
   );
 
   useEffect(() => {
@@ -121,7 +145,7 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
         title="Customer feedback"
         subtitle="Messages customers send from a machine's Contact us button, newest first. Times are IST."
       />
-      <ProblemPanel problem={problem} testId="feedback-error" />
+      <ProblemPanel problem={problem} testId="feedback-error" onRetry={failedFrom ? () => void page(failedFrom.from) : undefined} />
 
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Type">
         <Chip
@@ -180,7 +204,7 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={8} loading={loading} />
+            <NoData colSpan={8} loading={loading} message={failedFrom ? "Couldn't load the feedback. Try again above." : undefined} />
           ) : (
             rows.map((item) => (
               <tr
@@ -191,7 +215,18 @@ function FeedbackPage({ session }: { session: MachineViewer }) {
               >
                 <Cell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatIstStamp(item.receivedAt)}</Cell>
                 <Cell className="whitespace-nowrap">
-                  <span className="block font-semibold text-foreground">{item.shopName || item.sn}</span>
+                  {canOpenMachines ? (
+                    <ConsoleLink
+                      href={`/${encodeURIComponent(item.sn)}`}
+                      onClick={(event) => event.stopPropagation()}
+                      className="block font-semibold text-foreground hover:underline"
+                      data-testid={`machine-${item.id}`}
+                    >
+                      {item.shopName || item.sn}
+                    </ConsoleLink>
+                  ) : (
+                    <span className="block font-semibold text-foreground">{item.shopName || item.sn}</span>
+                  )}
                   {item.shopName && <span className="block font-mono text-xs text-muted-foreground">{item.sn}</span>}
                 </Cell>
                 <Cell>
@@ -311,11 +346,20 @@ function FeedbackDialog({
   const [note, setNote] = useState(item.note ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
+    setLoadProblem(null);
     getFeedback(item.id).then((result) => {
-      if (!live || !result.ok) return;
+      if (!live) return;
+      if (!result.ok) {
+        setLoadProblem(problemOf(result));
+        return;
+      }
+      setLoaded(true);
       onChanged(result.data, item);
       setCurrent(result.data);
       setState(result.data.state);
@@ -324,9 +368,13 @@ function FeedbackDialog({
     return () => {
       live = false;
     };
-  }, [item.id]);
+  }, [item.id, attempt]);
 
   const changed = state !== current.state || note.trim() !== (current.note ?? "");
+  const confirmLeave = useUnsavedGuard(canEdit && changed);
+  const close = () => {
+    if (confirmLeave()) onClose();
+  };
 
   async function save() {
     setBusy(true);
@@ -345,21 +393,21 @@ function FeedbackDialog({
   return (
     <MachineDialog
       open
-      onClose={onClose}
+      onClose={close}
       wide
       title={`${TYPE_LABEL[current.type]} from ${current.shopName || current.sn}`}
       description={`Received ${formatIstStamp(current.receivedAt)} IST on ${current.sn}.`}
       testId="feedback-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
+          <Button type="button" variant="outline" onClick={close} className="rounded-xl cursor-pointer">
             Close
           </Button>
           {canEdit && (
             <Button
               type="button"
               onClick={() => void save()}
-              disabled={busy || !changed}
+              disabled={busy || !loaded || !changed}
               className="rounded-xl cursor-pointer"
               data-testid="button-save-feedback"
             >
@@ -370,6 +418,7 @@ function FeedbackDialog({
       }
     >
       <div className="space-y-5 text-sm">
+        <ProblemPanel problem={loadProblem} testId="feedback-load-error" onRetry={() => setAttempt((n) => n + 1)} />
         <ProblemPanel problem={problem} testId="feedback-save-error" />
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <Detail label="Type">
@@ -436,7 +485,7 @@ function FeedbackDialog({
           </p>
         </div>
 
-        <fieldset disabled={!canEdit} className="grid gap-4 sm:grid-cols-[12rem_1fr]">
+        <fieldset disabled={!canEdit || !loaded} className="grid gap-4 sm:grid-cols-[12rem_1fr]">
           <FormRow label="State" htmlFor="feedback-state">
             <NativeSelect
               id="feedback-state"

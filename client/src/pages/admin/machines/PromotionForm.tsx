@@ -11,6 +11,8 @@ import { Card } from "../AdminUi";
 import { FormRow, inputClass, NativeSelect, TextInput } from "./formBits";
 import { EndField, FieldError, MachineScopeField, TimeField } from "./scopeBits";
 import { formatRupees, problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+import { useViewer } from "./viewer";
+import { useUnsavedGuard } from "../pageState";
 import { blankItem, MAX_PROMOTION_ITEMS, PROMOTION_NAME_MAX, validatePromotion, valuesOf, type PromotionValues } from "./promotionRules";
 
 export function PromotionForm({
@@ -32,7 +34,9 @@ export function PromotionForm({
   onSaved: (saved: PromotionSave) => void;
   onReload?: () => void;
 }) {
-  const [values, setValues] = useState<PromotionValues>(() => valuesOf(promotion));
+  const [baseline, setBaseline] = useState<PromotionValues>(() => valuesOf(promotion));
+  const [values, setValues] = useState<PromotionValues>(baseline);
+  const admin = useViewer().role === "admin";
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
@@ -51,6 +55,9 @@ export function PromotionForm({
       .filter((row) => row.goodsId && !byId.has(row.goodsId))
       .map((row) => ({ value: row.goodsId, label: promotion?.items.find((i) => i.goodsId === row.goodsId)?.name ?? row.goodsId })),
   ];
+
+  const comparable = (v: PromotionValues) => JSON.stringify({ ...v, allMachines: admin && v.allMachines });
+  useUnsavedGuard(comparable(values) !== comparable(baseline));
 
   async function save() {
     const checked = validatePromotion(kind, values);
@@ -71,7 +78,9 @@ export function PromotionForm({
     }
     setProblem(null);
     setStale(false);
-    setValues(valuesOf(result.data.promotion));
+    const next = valuesOf(result.data.promotion);
+    setBaseline(next);
+    setValues(next);
     onSaved(result.data);
   }
 

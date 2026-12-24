@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,7 @@ import {
   TextFilter,
   type Problem,
 } from "./machines/MachinesUi";
+import { useLatest, useUrlState, useUrlDraft } from "./pageState";
 
 export default function AdminMachineGoods() {
   const guard = useMachineGuard();
@@ -65,55 +66,78 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
   const [rows, setRows] = useState<Good[]>([]);
   const showSet = rows.some((good) => recipeSetOf(good) !== null);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [pageParam, setPageParam] = useUrlState("page", "1");
+  const page = Math.max(1, Number(pageParam) || 1);
+  const setPage = (next: number) => setPageParam(String(next));
   const [pageSize, setPageSize] = useState(20);
-  const [name, setName] = useState("");
-  const [modelId, setModelId] = useState("");
-  const [listed, setListed] = useState("");
-  const [status, setStatus] = useState("");
-  const [setPick, setSetPick] = useState("");
-  const [filters, setFilters] = useState<Filters>({});
+  const [nameQuery, setNameQuery] = useUrlState("name");
+  const [modelQuery, setModelQuery] = useUrlState("model");
+  const [listedQuery, setListedQuery] = useUrlState("listed");
+  const [statusQuery, setStatusQuery] = useUrlState("status");
+  const [setQuery, setSetQuery] = useUrlState("set");
+  const [name, setName] = useUrlDraft(nameQuery);
+  const [modelId, setModelId] = useUrlDraft(modelQuery);
+  const [listed, setListed] = useUrlDraft(listedQuery);
+  const [status, setStatus] = useUrlDraft(statusQuery);
+  const [setPick, setSetPick] = useUrlDraft(setQuery);
+  const [searchCount, setSearchCount] = useState(0);
+  const filters = useMemo<Filters>(
+    () => ({
+      name: nameQuery || undefined,
+      modelId: modelQuery || undefined,
+      listed: (listedQuery || undefined) as Filters["listed"],
+      comingSoon: (statusQuery || undefined) as Filters["comingSoon"],
+      setId: setQuery || undefined,
+    }),
+    [nameQuery, modelQuery, listedQuery, statusQuery, setQuery],
+  );
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [lookupProblem, setLookupProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
+  const latest = useLatest();
 
-  useEffect(() => {
-    fetchModels().then((result) => {
-      if (result.ok) setModels(result.data.items);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!showSetFilter) return;
-    fetchAllGoods().then((result) => {
-      if (!result.ok) return;
-      const named = new Map<string, string>();
-      let global = false;
-      for (const good of result.data) {
-        const set = recipeSetOf(good);
-        if (set) named.set(set.setId, set.name);
-        else global = true;
-      }
-      const sets = [...named].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
-      setSetOptions(global ? [{ value: GLOBAL_SET, label: "Global" }, ...sets] : sets);
-    });
+  const loadLookups = useCallback(async () => {
+    const [modelsResult, allResult] = await Promise.all([fetchModels(), showSetFilter ? fetchAllGoods() : null]);
+    setLookupProblem(problemOf(modelsResult) ?? (allResult ? problemOf(allResult) : null));
+    if (modelsResult.ok) setModels(modelsResult.data.items);
+    if (!allResult?.ok) return;
+    const named = new Map<string, string>();
+    let global = false;
+    for (const good of allResult.data) {
+      const set = recipeSetOf(good);
+      if (set) named.set(set.setId, set.name);
+      else global = true;
+    }
+    const sets = [...named].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    setSetOptions(global ? [{ value: GLOBAL_SET, label: "Global" }, ...sets] : sets);
   }, [showSetFilter]);
 
+  useEffect(() => {
+    void loadLookups();
+  }, [loadLookups]);
+
   const load = useCallback(async () => {
+    const current = latest();
     setLoading(true);
     const { setId, ...server } = filters;
-    const result = setId ? await fetchAllGoods(server) : await fetchGoods(server, page, pageSize);
+    // A partner's set is not a server filter, so paging the server would give short pages and a wrong total.
+    const whole = Boolean(setId) || scopeSet !== undefined;
+    const result = whole ? await fetchAllGoods(server) : await fetchGoods(server, page, pageSize);
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
       return;
     }
+    setProblem(null);
     const listPage = Array.isArray(result.data) ? null : result.data;
-    const items = listPage ? listPage.items : (result.data as Good[]).filter((g) => (recipeSetOf(g)?.setId ?? GLOBAL_SET) === setId);
+    const items = listPage ? listPage.items : (result.data as Good[]);
+    const inSet = setId ? items.filter((g) => (recipeSetOf(g)?.setId ?? GLOBAL_SET) === setId) : items;
     const wanted = filters.comingSoon;
-    const byStatus = wanted ? items.filter((g) => g.comingSoon === (wanted === "yes")) : items;
+    const byStatus = wanted ? inSet.filter((g) => g.comingSoon === (wanted === "yes")) : inSet;
     const mine = scopeSet === undefined ? byStatus : byStatus.filter((g) => (recipeSetOf(g)?.setId ?? null) === scopeSet);
     if (listPage) {
       setRows(mine);
@@ -122,11 +146,17 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
       setRows(mine.slice((page - 1) * pageSize, page * pageSize));
       setTotal(mine.length);
     }
-  }, [filters, page, pageSize, scopeSet]);
+  }, [filters, page, pageSize, scopeSet, searchCount, latest]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const clearRows = () => {
+    setRows([]);
+    setTotal(0);
+    setLoading(true);
+  };
 
   const modelName = (id: string) => models.find((m) => m.id === id)?.name ?? id;
 
@@ -193,7 +223,12 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="goods-error" />
+      <ProblemPanel problem={problem} testId="goods-error" onRetry={() => void load()} />
+      <ProblemPanel
+        problem={lookupProblem && { ...lookupProblem, message: `Model names or ingredient sets didn't load. ${lookupProblem.message}` }}
+        testId="goods-lookup-error"
+        onRetry={() => void loadLookups()}
+      />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="goods-notice">{notice}</SuccessPanel>
@@ -202,14 +237,14 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
 
       <FilterBar
         onSearch={() => {
-          setFilters({
-            name: name.trim() || undefined,
-            modelId: modelId || undefined,
-            listed: (listed || undefined) as Filters["listed"],
-            comingSoon: (status || undefined) as Filters["comingSoon"],
-            setId: setPick || undefined,
-          });
+          clearRows();
+          setNameQuery(name.trim());
+          setModelQuery(modelId);
+          setListedQuery(listed);
+          setStatusQuery(status);
+          setSetQuery(setPick);
           setPage(1);
+          setSearchCount((n) => n + 1);
         }}
         onReset={() => {
           setName("");
@@ -217,8 +252,14 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
           setListed("");
           setStatus("");
           setSetPick("");
-          setFilters({});
+          clearRows();
+          setNameQuery("");
+          setModelQuery("");
+          setListedQuery("");
+          setStatusQuery("");
+          setSetQuery("");
           setPage(1);
+          setSearchCount((n) => n + 1);
         }}
       >
         <TextFilter label="Name" value={name} onChange={setName} testId="filter-name" placeholder="Search by name" />
@@ -278,7 +319,7 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={showSet ? 9 : 8} loading={loading} />
+            <NoData colSpan={showSet ? 9 : 8} loading={loading} message={problem ? "Couldn't load the drinks." : undefined} />
           ) : (
             rows.map((good) => {
               const editHref = `/goods/${encodeURIComponent(good.goodsId)}`;
@@ -303,13 +344,9 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
                       </span>
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
-                          {canEdit ? (
-                            <ConsoleLink href={editHref} className="font-semibold text-foreground hover:underline">
-                              {good.name}
-                            </ConsoleLink>
-                          ) : (
-                            <span className="font-semibold text-foreground">{good.name}</span>
-                          )}
+                          <ConsoleLink href={editHref} className="font-semibold text-foreground hover:underline">
+                            {good.name}
+                          </ConsoleLink>
                           {good.comingSoon && <ComingSoonPill testId={`coming-soon-${good.goodsId}`} />}
                         </span>
                         {subtitle && <span className="block text-xs text-muted-foreground">{subtitle}</span>}
@@ -369,7 +406,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
         total={total}
         page={page}
         pageSize={pageSize}
-        onPage={setPage}
+        onPage={(next) => {
+          clearRows();
+          setPage(next);
+        }}
         onPageSize={(size) => {
           setPageSize(size);
           setPage(1);

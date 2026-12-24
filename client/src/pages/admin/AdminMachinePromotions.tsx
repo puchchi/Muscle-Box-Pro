@@ -8,10 +8,13 @@ import { deletePromotion, fetchPromotions, setPromotionPaused } from "@/lib/admi
 import { PROMOTION_STATUSES, type Promotion, type PromotionKind, type PromotionStatus } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { adminOnlyScope } from "./machines/scopeBits";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Pill, SuccessPanel } from "./AdminUi";
 import { takeFlash } from "./machines/flash";
+import { useLatest } from "./pageState";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
 import { KIND_COPY, PROMOTION_STATUS_LABEL, savedNotice, whereLabel } from "./machines/promotionRules";
 import {
   Cell,
@@ -44,9 +47,14 @@ export default function AdminMachinePromotions({ kind }: { kind: PromotionKind }
 function Promotions({ session, kind }: { session: MachineViewer; kind: PromotionKind }) {
   const canEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit");
   const copy = KIND_COPY[kind];
-  const [draft, setDraft] = useState({ name: "", status: "", hideEnded: false });
+  const [draft, setDraft] = useState(() => ({
+    name: readUrlParam("name"),
+    status: readUrlParam("status"),
+    hideEnded: readUrlParam("hideEnded") === "1",
+  }));
   const [filters, setFilters] = useState(draft);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => Math.max(1, Number(readUrlParam("page")) || 1));
+  const latest = useLatest();
   const [pageSize, setPageSize] = useState(20);
   const [rows, setRows] = useState<Promotion[]>([]);
   const [total, setTotal] = useState(0);
@@ -57,6 +65,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const current = latest();
     setLoading(true);
     const result = await fetchPromotions(
       kind,
@@ -68,6 +77,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
       page,
       pageSize,
     );
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
@@ -76,7 +86,11 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
     setProblem(null);
     setRows(result.data.items);
     setTotal(result.data.total);
-  }, [kind, filters, page, pageSize]);
+  }, [kind, filters, page, pageSize, latest]);
+
+  useEffect(() => {
+    writeUrlParams({ name: filters.name, status: filters.status, hideEnded: filters.hideEnded ? "1" : "", page: page > 1 ? String(page) : "" });
+  }, [filters, page]);
 
   useEffect(() => {
     void load();
@@ -139,7 +153,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         }
       />
 
-      <ProblemPanel problem={problem} testId="promotions-error" />
+      <ProblemPanel problem={problem} testId="promotions-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="promotions-notice">{notice}</SuccessPanel>
@@ -185,7 +199,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={8} loading={loading} />
+            <NoData colSpan={8} loading={loading} message={problem ? "Couldn't load this list." : undefined} />
           ) : (
             rows.map((p) => {
               const href = `${copy.href}/${encodeURIComponent(p.promoId)}`;
@@ -218,9 +232,9 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
                   <Cell>
                     <span className="flex gap-3 whitespace-nowrap">
                       <ConsoleLink href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-promotion-${p.promoId}`}>
-                        {canEdit ? "Edit" : "View"}
+                        {canEdit && !adminOnlyScope(session.role, p) ? "Edit" : "View"}
                       </ConsoleLink>
-                      {canEdit && p.status !== "ended" && (
+                      {canEdit && !adminOnlyScope(session.role, p) && p.status !== "ended" && (
                         <button
                           type="button"
                           onClick={() => void togglePaused(p)}
@@ -231,7 +245,7 @@ function Promotions({ session, kind }: { session: MachineViewer; kind: Promotion
                           {p.paused ? "Resume" : "Pause"}
                         </button>
                       )}
-                      {canEdit && (
+                      {canEdit && !adminOnlyScope(session.role, p) && (
                         <button
                           type="button"
                           onClick={() => {

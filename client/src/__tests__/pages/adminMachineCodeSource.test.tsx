@@ -70,6 +70,7 @@ const code = (over: Record<string, unknown> = {}) => redeemCodeSchema.parse({ ..
 const shopCode = code({ code: "48213907", serialNo: "S2", source: "shop_purchase", shopOrderId: "so_123", canDelete: false, allMachines: false, sns: ["GS805TEST01"] });
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   mockFetchUses.mockResolvedValue({ ok: true, data: { items: [] } });
 });

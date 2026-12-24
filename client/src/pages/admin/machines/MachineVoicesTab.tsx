@@ -9,9 +9,18 @@ import { Card, SuccessPanel } from "../AdminUi";
 import { appStartNotice } from "./mediaBits";
 import { toPositionsInput, VoiceSlots, type VoiceFiles } from "./VoiceSlots";
 import { formatIstStamp, problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+import { useReportDirty } from "./useReportDirty";
 import { useCan } from "./viewer";
 
-export function MachineVoicesTab({ sn, onSaved }: { sn: string; onSaved: () => void }) {
+export function MachineVoicesTab({
+  sn,
+  onSaved,
+  onDirtyChange,
+}: {
+  sn: string;
+  onSaved: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const [data, setData] = useState<MachineVoices | null>(null);
   const [files, setFiles] = useState<VoiceFiles | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -20,7 +29,11 @@ export function MachineVoicesTab({ sn, onSaved }: { sn: string; onSaved: () => v
   const [stale, setStale] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const canEditDefaults = useCan()("voiceDefaults.edit");
+  const can = useCan();
+  const canEdit = can("machineVoices.edit");
+  const canEditDefaults = can("voiceDefaults.edit");
+  const dirty = canEdit && data !== null && files !== null && JSON.stringify(toPositionsInput(files)) !== JSON.stringify(toPositionsInput(data.override.positions));
+  useReportDirty(dirty, onDirtyChange);
 
   const load = useCallback(async () => {
     const result = await fetchMachineVoices(sn);
@@ -81,7 +94,7 @@ export function MachineVoicesTab({ sn, onSaved }: { sn: string; onSaved: () => v
       >
         {data && files ? (
           <>
-            <VoiceSlots files={files} onChange={setFiles} inherited={data.defaults.positions} errors={errors} onUploading={setUploading} />
+            <VoiceSlots files={files} onChange={setFiles} inherited={data.defaults.positions} errors={errors} onUploading={setUploading} readOnly={!canEdit} />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
               {canEditDefaults ? (
                 <ConsoleLink href="/voices" className="text-xs font-semibold text-primary hover:underline">
@@ -90,9 +103,11 @@ export function MachineVoicesTab({ sn, onSaved }: { sn: string; onSaved: () => v
               ) : (
                 <span />
               )}
-              <Button type="button" onClick={() => void save()} disabled={saving || uploading} className="rounded-xl cursor-pointer" data-testid="button-save-machine-voices">
-                {saving ? "Saving…" : "Save prompts"}
-              </Button>
+              {canEdit && (
+                <Button type="button" onClick={() => void save()} disabled={saving || uploading} className="rounded-xl cursor-pointer" data-testid="button-save-machine-voices">
+                  {saving ? "Saving…" : "Save prompts"}
+                </Button>
+              )}
             </div>
           </>
         ) : (

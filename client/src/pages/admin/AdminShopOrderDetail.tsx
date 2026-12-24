@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { Button } from "@/components/ui/button";
 import { formatInr, type ShopDrink } from "@shared/shop/shopSchema";
@@ -21,6 +21,7 @@ import { ReasonDialog, ReasonField } from "./machines/ReasonDialog";
 import { canRefund, canReissue, canRetryRefund, reissueDrinks } from "./machines/shopOrderRules";
 import { CustomerDetailCell, ShopNotConfigured, ShopStatusPill } from "./machines/shopBits";
 import { useShopCustomers } from "./machines/useShopCustomers";
+import { GatedLink, machinePath } from "./machines/entityLinks";
 
 export default function AdminShopOrderDetail({ orderId }: { orderId: string }) {
   const guard = useMachineGuard();
@@ -38,13 +39,17 @@ function ShopOrderPage({ session, orderId }: { session: MachineViewer; orderId: 
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!configured) return;
-    void fetchShopOrder(orderId).then((result) => {
-      if (result.ok) setOrder(result.data.order);
-      else setProblem(problemOf(result));
-    });
+    setProblem(null);
+    const result = await fetchShopOrder(orderId);
+    if (result.ok) setOrder(result.data.order);
+    else setProblem(problemOf(result));
   }, [orderId, configured]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   async function act(run: () => ReturnType<typeof retryShopRefund>, message: string) {
     setBusy(true);
@@ -54,6 +59,8 @@ function ShopOrderPage({ session, orderId }: { session: MachineViewer; orderId: 
     if (!result.ok) {
       setDone(null);
       setProblem(problemOf(result));
+      const current = await fetchShopOrder(orderId);
+      if (current.ok) setOrder(current.data.order);
       return;
     }
     setProblem(null);
@@ -77,7 +84,10 @@ function ShopOrderPage({ session, orderId }: { session: MachineViewer; orderId: 
         }
       />
       {!configured && <ShopNotConfigured />}
-      <ProblemPanel problem={problem} testId="shop-order-error" />
+      <ProblemPanel problem={problem} testId="shop-order-error" onRetry={() => void load()} />
+      {configured && !order && !problem && (
+        <div className="h-48 animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none" role="status" aria-label="Loading order" data-testid="shop-order-loading" />
+      )}
       {done && (
         <div className="mb-4">
           <SuccessPanel testId="shop-order-done">{done}</SuccessPanel>
@@ -160,7 +170,8 @@ const usedText = (used: boolean | null) => (used === null ? "Not known" : used ?
 
 function OrderCard({ order }: { order: ShopAdminOrder }) {
   const seesCustomers = useCan()("customers.view");
-  const lookup = useShopCustomers([order.customerId]).get(order.customerId ?? "");
+  const shopCustomers = useShopCustomers([order.customerId]);
+  const lookup = shopCustomers.customers.get(order.customerId ?? "");
   return (
     <Card title="Order" testId="card-shop-order">
       <Fields>
@@ -169,9 +180,9 @@ function OrderCard({ order }: { order: ShopAdminOrder }) {
           <ShopStatusPill status={order.status} testId="shop-order-status" />
         </Row>
         <Row label="Machine">
-          <ConsoleLink href={`/${encodeURIComponent(order.sn)}`} className="text-primary hover:underline">
+          <GatedLink need="machines.list.view" href={machinePath(order.sn)}>
             {order.machineName || order.sn}
-          </ConsoleLink>
+          </GatedLink>
           {order.machineName && <span className="block font-mono text-xs text-muted-foreground">{order.sn}</span>}
         </Row>
         <Field label="Drink" value={order.drinkName || order.goodsId} />
@@ -179,9 +190,9 @@ function OrderCard({ order }: { order: ShopAdminOrder }) {
         {seesCustomers && (
           <Row label="Code" testId="shop-order-code">
             {order.code ? (
-              <ConsoleLink href={`/redeem-codes/${encodeURIComponent(order.code)}`} className="font-mono text-primary hover:underline">
+              <GatedLink need="redeemCodes.view" href={`/redeem-codes/${encodeURIComponent(order.code)}`} className="font-mono text-primary hover:underline">
                 {order.code}
-              </ConsoleLink>
+              </GatedLink>
             ) : (
               <span className="text-muted-foreground">None yet</span>
             )}
@@ -191,6 +202,11 @@ function OrderCard({ order }: { order: ShopAdminOrder }) {
         {seesCustomers && (
           <Row label="Customer">
             <CustomerDetailCell customerId={order.customerId} lookup={lookup} />
+            {shopCustomers.failed && (
+              <button type="button" onClick={shopCustomers.retry} className="mt-1 text-xs font-semibold text-amber-300 underline cursor-pointer" data-testid="shop-order-customer-retry">
+                Couldn&apos;t load this customer. Try again
+              </button>
+            )}
           </Row>
         )}
         {order.guestEmail && <Field label="Guest email" value={order.guestEmail} testId="shop-order-guest-email" />}
@@ -307,6 +323,7 @@ function ReissueDialog({
   onConfirm: (target: ReissueRequest) => void;
 }) {
   const [machines, setMachines] = useState<MachineRow[] | null>(null);
+  const [machinesError, setMachinesError] = useState<string | null>(null);
   const [sn, setSn] = useState(order.sn);
   const [menu, setMenu] = useState<MenuState>({ kind: "idle" });
   const [goodsId, setGoodsId] = useState("");
@@ -314,9 +331,12 @@ function ReissueDialog({
   const trimmed = reason.trim();
 
   useEffect(() => {
-    if (!open || machines !== null) return;
-    void fetchAllMachines().then((result) => setMachines(result.ok ? result.data : []));
-  }, [open, machines]);
+    if (!open || machines !== null || machinesError) return;
+    void fetchAllMachines().then((result) => {
+      if (result.ok) setMachines(result.data);
+      else setMachinesError(result.error.message);
+    });
+  }, [open, machines, machinesError]);
 
   useEffect(() => {
     if (!open || !sn) return;
@@ -340,6 +360,7 @@ function ReissueDialog({
   return (
     <MachineDialog
       open={open}
+      dirty={open && reason !== ""}
       onClose={onClose}
       wide
       title="Reissue for another drink"
@@ -362,6 +383,11 @@ function ReissueDialog({
         </>
       }
     >
+      <ProblemPanel
+        problem={machinesError ? { message: `Couldn't load your machines. ${machinesError}`, issues: [] } : null}
+        testId="reissue-machines-error"
+        onRetry={() => setMachinesError(null)}
+      />
       <div className="space-y-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
           Machine

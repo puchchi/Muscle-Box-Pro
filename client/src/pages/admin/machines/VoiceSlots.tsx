@@ -28,12 +28,14 @@ export function VoiceSlots({
   inherited,
   errors,
   onUploading,
+  readOnly,
 }: {
   files: VoiceFiles;
   onChange: (files: VoiceFiles) => void;
   inherited?: VoiceFiles;
   errors: Record<string, string>;
   onUploading: (busy: boolean) => void;
+  readOnly?: boolean;
 }) {
   const [uploading, setUploading] = useState<VoicePosition | null>(null);
   const [refusals, setRefusals] = useState<Partial<Record<VoicePosition, string>>>({});
@@ -103,14 +105,14 @@ export function VoiceSlots({
             </div>
 
             <div className="flex gap-2 md:justify-end">
-              <FileButton
+              {!readOnly && <FileButton
                 accept={ACCEPT.voice}
                 onFile={(file) => void pick(p, file)}
                 disabled={uploading !== null}
                 label={uploading === p ? "Uploading…" : own ? "Replace" : inherited ? "Use own file" : "Upload"}
                 testId={`voice-${p}-upload`}
-              />
-              {own && (
+              />}
+              {!readOnly && own && (
                 <button
                   type="button"
                   onClick={() => onChange({ ...files, [p]: null })}

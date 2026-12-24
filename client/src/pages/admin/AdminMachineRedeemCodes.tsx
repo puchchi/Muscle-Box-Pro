@@ -9,8 +9,11 @@ import { deleteRedeemCode, fetchRedeemCodes, setRedeemCodeDisabled } from "@/lib
 import { CODE_SOURCES, CODE_STATUSES, type CodeStatus, type RedeemCode } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { adminOnlyScope } from "./machines/scopeBits";
 import { MachinesShell } from "./machines/MachinesShell";
-import { useMachineGuard } from "./machines/viewer";
+import { useCan, useMachineGuard } from "./machines/viewer";
+import { useLatest } from "./pageState";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
 import { Pill, SuccessPanel } from "./AdminUi";
 import { takeFlash } from "./machines/flash";
 import { CODE_SOURCE_LABEL, CODE_STATUS_LABEL, isShopCode, validWindow } from "./machines/codeRules";
@@ -46,9 +49,15 @@ export default function AdminMachineRedeemCodes() {
 function RedeemCodes({ session }: { session: MachineViewer }) {
   const canEdit = session.can.has("redeemCodes.edit");
   const search = useSearchParams();
-  const [draft, setDraft] = useState({ q: "", status: "", source: "", shopOrderId: search?.get("shopOrderId") ?? "" });
+  const [draft, setDraft] = useState(() => ({
+    q: readUrlParam("q", search),
+    status: readUrlParam("status", search),
+    source: readUrlParam("source", search),
+    shopOrderId: readUrlParam("shopOrderId", search),
+  }));
   const [filters, setFilters] = useState(draft);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => Math.max(1, Number(readUrlParam("page", search)) || 1));
+  const latest = useLatest();
   const [pageSize, setPageSize] = useState(20);
   const [rows, setRows] = useState<RedeemCode[]>([]);
   const [total, setTotal] = useState(0);
@@ -59,12 +68,14 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const current = latest();
     setLoading(true);
     const result = await fetchRedeemCodes(
       { ...(filters.q ? { q: filters.q } : {}), ...(filters.status ? { status: filters.status as CodeStatus } : {}), ...(filters.source ? { source: filters.source } : {}), ...(filters.shopOrderId ? { shopOrderId: filters.shopOrderId } : {}) },
       page,
       pageSize,
     );
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
@@ -73,7 +84,11 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
     setProblem(null);
     setRows(result.data.items);
     setTotal(result.data.total);
-  }, [filters, page, pageSize]);
+  }, [filters, page, pageSize, latest]);
+
+  useEffect(() => {
+    writeUrlParams({ ...filters, page: page > 1 ? String(page) : "" });
+  }, [filters, page]);
 
   useEffect(() => {
     void load();
@@ -131,7 +146,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="codes-error" />
+      <ProblemPanel problem={problem} testId="codes-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="codes-notice">{notice}</SuccessPanel>
@@ -170,7 +185,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={9} loading={loading} />
+            <NoData colSpan={9} loading={loading} message={problem ? "Couldn't load the codes." : undefined} />
           ) : (
             rows.map((c) => {
               const href = `/redeem-codes/${encodeURIComponent(c.code)}`;
@@ -215,12 +230,12 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
                   <Cell>
                     <span className="flex gap-3 whitespace-nowrap">
                       <ConsoleLink href={href} className="text-xs font-semibold text-primary hover:underline" data-testid={`edit-code-${c.code}`}>
-                        {shop || !canEdit ? "View" : "Edit"}
+                        {shop || !canEdit || adminOnlyScope(session.role, c) ? "View" : "Edit"}
                       </ConsoleLink>
                       <ConsoleLink href={`${href}#usage`} className="text-xs font-semibold text-primary hover:underline" data-testid={`usage-code-${c.code}`}>
                         Usage
                       </ConsoleLink>
-                      {!shop && canEdit && (
+                      {!shop && canEdit && !adminOnlyScope(session.role, c) && (
                         <button
                           type="button"
                           onClick={() => void toggleDisabled(c)}
@@ -231,7 +246,7 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
                           {c.disabled ? "Enable" : "Disable"}
                         </button>
                       )}
-                      {c.canDelete && canEdit && (
+                      {c.canDelete && canEdit && !adminOnlyScope(session.role, c) && (
                         <button
                           type="button"
                           onClick={() => {
@@ -279,7 +294,8 @@ function RedeemCodes({ session }: { session: MachineViewer }) {
 }
 
 function ShopOrderRef({ shopOrderId }: { shopOrderId: string }) {
-  const order = shopAdminConfigured() ? shopOrderOfCode(shopOrderId) : null;
+  const can = useCan();
+  const order = shopAdminConfigured() && can("shopOrders.view") ? shopOrderOfCode(shopOrderId) : null;
   const className = "mt-1 block font-mono text-xs";
   if (!order) return <span className={`${className} text-muted-foreground`}>{shopOrderId}</span>;
   return (

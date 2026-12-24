@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { createRedeemCode } from "@/lib/adminMachineApi";
@@ -12,7 +11,7 @@ import { CodeForm } from "./machines/CodeForm";
 import { setFlash } from "./machines/flash";
 import { codeSavedNotice } from "./machines/codeRules";
 import { useGoodsAndMachines } from "./machines/usePromotionRefs";
-import { MachinesHeader, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { MachinesHeader, ProblemPanel } from "./machines/MachinesUi";
 import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachineRedeemCodeNew() {
@@ -23,8 +22,7 @@ export default function AdminMachineRedeemCodeNew() {
 
 function NewCode({ session }: { session: MachineViewer }) {
   const router = useRouter();
-  const [problem, setProblem] = useState<Problem | null>(null);
-  const { goods, machines } = useGoodsAndMachines(setProblem);
+  const { goods, machines, refsProblem, retryRefs } = useGoodsAndMachines();
 
   return (
     <MachinesShell session={session} section="redeemCodes" needs="redeemCodes.edit">
@@ -36,7 +34,7 @@ function NewCode({ session }: { session: MachineViewer }) {
           </ConsoleLink>
         }
       />
-      <ProblemPanel problem={problem} testId="code-refs-error" />
+      <ProblemPanel problem={refsProblem} testId="code-refs-error" onRetry={retryRefs} />
       {goods ? (
         <CodeForm
           code={null}
@@ -50,7 +48,7 @@ function NewCode({ session }: { session: MachineViewer }) {
           }}
         />
       ) : (
-        !problem && <p className="text-sm text-muted-foreground">Loading…</p>
+        !refsProblem && <p className="text-sm text-muted-foreground">Loading…</p>
       )}
     </MachinesShell>
   );

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Pill } from "./AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, LoadMore, MachinesHeader, NoData, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { customerHref, ShopNotConfigured } from "./machines/shopBits";
+import { useUrlState } from "./pageState";
 
 export default function AdminShopCustomers() {
   const guard = useMachineGuard();
@@ -26,7 +27,7 @@ function Customers({ session }: { session: MachineViewer }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const [find, setFind] = useState("");
+  const [find, setFind] = useUrlState("find");
   const shown = useMemo(() => {
     const q = find.trim().toLowerCase();
     if (!q) return rows;
@@ -61,7 +62,7 @@ function Customers({ session }: { session: MachineViewer }) {
         <ShopNotConfigured />
       ) : (
         <>
-          <ProblemPanel problem={problem} testId="customers-error" />
+          <ProblemPanel problem={problem} testId="customers-error" onRetry={() => void page(rows.length ? cursor : null)} />
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Input
               type="search"
@@ -90,7 +91,7 @@ function Customers({ session }: { session: MachineViewer }) {
             </Head>
             <tbody className="divide-y divide-border/70">
               {shown.length === 0 ? (
-                <NoData colSpan={8} loading={loading} />
+                <NoData colSpan={8} loading={loading} message={problem ? "Couldn't load the customers." : undefined} />
               ) : (
                 shown.map((c) => (
                   <tr key={c.customerId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-customer-${c.customerId}`}>

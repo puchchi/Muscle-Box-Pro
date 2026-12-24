@@ -56,6 +56,8 @@ function Ads({ session }: { session: MachineViewer }) {
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Ad | null>(null);
   const [busy, setBusy] = useState(false);
+  const [addDirty, setAddDirty] = useState(false);
+  const canEdit = session.can.has("ads.edit");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,6 +99,7 @@ function Ads({ session }: { session: MachineViewer }) {
         title="Ads"
         subtitle="Full-screen ads a machine plays after 3 minutes idle on the menu. They play only if the machine's own Play ads switch is on."
         action={
+          canEdit && (
           <Button
             type="button"
             onClick={() => {
@@ -109,10 +112,16 @@ function Ads({ session }: { session: MachineViewer }) {
             <Plus className="h-4 w-4" aria-hidden />
             Add ad
           </Button>
+          )
         }
       />
 
-      <ProblemPanel problem={problem} testId="ads-error" />
+      <ProblemPanel problem={problem} testId="ads-error" onRetry={() => void load()} />
+      {!canEdit && (
+        <p className="mb-4 text-sm text-muted-foreground" data-testid="ads-readonly">
+          You can view ads but not change them.
+        </p>
+      )}
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="ads-notice">{notice}</SuccessPanel>
@@ -149,7 +158,7 @@ function Ads({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={7} loading={loading} />
+            <NoData colSpan={7} loading={loading} message={problem ? "Couldn't load the ads." : undefined} />
           ) : (
             rows.map((ad) => (
               <tr key={ad.adId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-ad-${ad.adId}`}>
@@ -178,7 +187,7 @@ function Ads({ session }: { session: MachineViewer }) {
                       className="text-xs font-semibold text-primary hover:underline"
                       data-testid={`edit-ad-${ad.adId}`}
                     >
-                      Edit
+                      {canEdit ? "Edit" : "View"}
                     </ConsoleLink>
                     <ConsoleLink
                       href={`/ads/${encodeURIComponent(ad.adId)}#where-shown`}
@@ -187,6 +196,7 @@ function Ads({ session }: { session: MachineViewer }) {
                     >
                       Where shown
                     </ConsoleLink>
+                    {canEdit && (
                     <button
                       type="button"
                       onClick={() => {
@@ -198,6 +208,7 @@ function Ads({ session }: { session: MachineViewer }) {
                     >
                       Delete
                     </button>
+                    )}
                   </span>
                 </Cell>
               </tr>
@@ -217,12 +228,26 @@ function Ads({ session }: { session: MachineViewer }) {
       />
 
       {adding && (
-        <MachineDialog open onClose={() => setAdding(false)} title="Add ad" wide testId="add-ad-dialog">
+        <MachineDialog
+          open
+          dirty={addDirty}
+          onClose={() => {
+            setAdding(false);
+            setAddDirty(false);
+          }}
+          title="Add ad"
+          wide
+          testId="add-ad-dialog"
+        >
           <AdForm
             ad={null}
             submitLabel="Add and choose where it shows"
             onSubmit={createAd}
-            onCancel={() => setAdding(false)}
+            onDirtyChange={setAddDirty}
+            onCancel={() => {
+              setAdding(false);
+              setAddDirty(false);
+            }}
             onSaved={(ad) => router.push(consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`))}
           />
         </MachineDialog>

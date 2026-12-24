@@ -63,6 +63,7 @@ const open = (viewer: MachineViewer, machines: number, row: typeof machine = mac
 };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   api.fetchUnregisteredMachines.mockResolvedValue({ ok: true, data: { items: [], total: 0 } });
 });

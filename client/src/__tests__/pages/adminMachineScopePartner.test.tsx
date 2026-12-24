@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MachineScopeField } from "@/pages/admin/machines/scopeBits";
+import { adminOnlyScope, MachineScopeField } from "@/pages/admin/machines/scopeBits";
 import { blankRow } from "@/pages/admin/machines/adRules";
 import { ViewerProvider } from "@/pages/admin/machines/viewer";
 import { adminViewer } from "@shared/admin/viewerSchema";
@@ -29,6 +29,14 @@ describe("machine scope for a partner", () => {
     render(<ViewerProvider value={adminViewer("A", "a@x.in")}>{field(true, onChange)}</ViewerProvider>);
     expect(screen.getByTestId("scope-all")).toBeChecked();
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("a saved all-machines record", () => {
+  it("is read-only for everyone but an admin", () => {
+    for (const role of ["partner", "franchise", "operator"]) expect(adminOnlyScope(role, { allMachines: true })).toBe(true);
+    expect(adminOnlyScope("admin", { allMachines: true })).toBe(false);
+    expect(adminOnlyScope("partner", { allMachines: false })).toBe(false);
   });
 });
 

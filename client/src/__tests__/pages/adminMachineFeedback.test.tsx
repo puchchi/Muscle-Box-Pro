@@ -195,6 +195,7 @@ describe("Feedback detail", () => {
 
   it("saves the state and the note, then shows who changed it", async () => {
     mockList.mockResolvedValue(listed([complaint]));
+    mockGet.mockResolvedValue({ ok: true, data: complaint });
     mockUpdate.mockResolvedValue({
       ok: true,
       data: { ...complaint, state: "replied", note: "Refunded by UPI", updatedAt: "2026-10-01T11:00:00Z", updatedBy: "ops@mbp.in" },

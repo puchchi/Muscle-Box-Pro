@@ -10,6 +10,7 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, SuccessPanel } from "./AdminUi";
+import { useUnsavedGuard } from "./pageState";
 import { appStartNotice } from "./machines/mediaBits";
 import { toPositionsInput, VoiceSlots, type VoiceFiles } from "./machines/VoiceSlots";
 import {
@@ -42,6 +43,11 @@ function VoicesPage({ session }: { session: MachineViewer }) {
   const [stale, setStale] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const canEdit = session.can.has("voiceDefaults.edit");
+  const canOpenMachines = session.can.has("machines.list.view");
+  const dirty = canEdit && data !== null && files !== null && JSON.stringify(toPositionsInput(files)) !== JSON.stringify(toPositionsInput(data.defaults.positions));
+  useUnsavedGuard(dirty);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,12 +120,14 @@ function VoicesPage({ session }: { session: MachineViewer }) {
           >
             {files ? (
               <>
-                <VoiceSlots files={files} onChange={setFiles} errors={errors} onUploading={setUploading} />
-                <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
-                  <Button type="button" onClick={() => void save()} disabled={saving || uploading} className="rounded-xl cursor-pointer" data-testid="button-save-voices">
-                    {saving ? "Saving…" : "Save default prompts"}
-                  </Button>
-                </div>
+                <VoiceSlots files={files} onChange={setFiles} errors={errors} onUploading={setUploading} readOnly={!canEdit} />
+                {canEdit && (
+                  <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
+                    <Button type="button" onClick={() => void save()} disabled={saving || uploading} className="rounded-xl cursor-pointer" data-testid="button-save-voices">
+                      {saving ? "Saving…" : "Save default prompts"}
+                    </Button>
+                  </div>
+                )}
               </>
             ) : (
               <p className="px-5 py-6 text-sm text-muted-foreground">Loading…</p>
@@ -146,7 +154,13 @@ function VoicesPage({ session }: { session: MachineViewer }) {
                     data.overrides.map((o) => (
                       <tr key={o.sn} data-testid={`override-${o.sn}`}>
                         <Cell>
-                          <MachineLabel deviceExtNo={o.deviceExtNo} sn={o.sn} />
+                          {canOpenMachines ? (
+                            <ConsoleLink href={`/${encodeURIComponent(o.sn)}`} className="hover:underline" data-testid={`open-override-${o.sn}`}>
+                              <MachineLabel deviceExtNo={o.deviceExtNo} sn={o.sn} />
+                            </ConsoleLink>
+                          ) : (
+                            <MachineLabel deviceExtNo={o.deviceExtNo} sn={o.sn} />
+                          )}
                         </Cell>
                         <Cell>{o.name}</Cell>
                         <Cell className="tabular-nums text-muted-foreground">

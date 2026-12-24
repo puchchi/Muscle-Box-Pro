@@ -71,6 +71,7 @@ const ok = <T,>(data: T) => ({ ok: true, data });
 const notFound = { ok: false, error: { code: "not_found", message: "Not found", status: 404 } };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   viewer.can = null;
   api.fetchItems.mockResolvedValue(ok({ items: [item(), item({ itemId: "cups", name: "Cups 400 ml", kind: "cup", unit: "pcs", packSize: 50, onHand: -20, low: true, avgCostInr: 1.2 })] }));

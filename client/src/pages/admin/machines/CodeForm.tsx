@@ -10,6 +10,8 @@ import { Card } from "../AdminUi";
 import { FormRow, TextInput } from "./formBits";
 import { FieldError, GoodsPicker, MachineScopeField, TimeField } from "./scopeBits";
 import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+import { useViewer } from "./viewer";
+import { useUnsavedGuard } from "../pageState";
 import { codeValuesOf, generateCode, MAX_USES, THEME_MAX, validateCode, type CodeValues } from "./codeRules";
 
 export function CodeForm({
@@ -30,7 +32,9 @@ export function CodeForm({
   onReload?: () => void;
 }) {
   const isNew = code === null;
-  const [values, setValues] = useState<CodeValues>(() => codeValuesOf(code));
+  const [baseline, setBaseline] = useState<CodeValues>(() => codeValuesOf(code));
+  const [values, setValues] = useState<CodeValues>(baseline);
+  const admin = useViewer().role === "admin";
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
@@ -43,6 +47,9 @@ export function CodeForm({
     ...goods,
     ...(code?.goods ?? []).filter((g) => !known.has(g.goodsId)).map((g) => ({ goodsId: g.goodsId, no: "", name: g.name })),
   ];
+
+  const comparable = (v: CodeValues) => JSON.stringify({ ...v, allMachines: admin && v.allMachines });
+  useUnsavedGuard(comparable(values) !== comparable(baseline));
 
   async function save() {
     const checked = validateCode(values, { isNew, usedCount: code?.usedCount ?? 0 });
@@ -63,7 +70,9 @@ export function CodeForm({
     }
     setProblem(null);
     setStale(false);
-    setValues(codeValuesOf(result.data.code));
+    const next = codeValuesOf(result.data.code);
+    setBaseline(next);
+    setValues(next);
     onSaved(result.data.code);
   }
 

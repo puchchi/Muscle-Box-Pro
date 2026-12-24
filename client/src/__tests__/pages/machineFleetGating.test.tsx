@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 
-const { mockFetchGoods, viewerRef } = vi.hoisted(() => ({
+const { mockFetchGoods, mockFetchAllGoods, viewerRef } = vi.hoisted(() => ({
   mockFetchGoods: vi.fn(),
+  mockFetchAllGoods: vi.fn(async (): Promise<unknown> => ({ ok: true, data: [] })),
   viewerRef: { current: null as MachineViewer | null },
 }));
 vi.mock("@/lib/adminMachineApi", () => ({
   fetchGoods: mockFetchGoods,
-  fetchAllGoods: vi.fn(async () => ({ ok: true, data: [] })),
+  fetchAllGoods: mockFetchAllGoods,
   fetchModels: vi.fn(async () => ({ ok: true, data: { items: [] } })),
   deleteGood: vi.fn(),
   setGoodListing: vi.fn(),
@@ -65,7 +66,7 @@ const good = goodSchema.parse({
 });
 
 describe("Goods library for a viewer who may only look", () => {
-  it("has no new, edit or row menu, and the name is not a link", async () => {
+  it("has no new, edit or row menu, and the name links to the read-only view", async () => {
     viewerRef.current = viewer("franchise", ["goodsLibrary.view"]);
     mockFetchGoods.mockResolvedValue({ ok: true, data: { items: [good], total: 1 } });
     render(<AdminMachineGoods />);
@@ -74,7 +75,7 @@ describe("Goods library for a viewer who may only look", () => {
     expect(screen.queryByTestId("button-new-good")).not.toBeInTheDocument();
     expect(screen.queryByTestId("edit-g1")).not.toBeInTheDocument();
     expect(screen.queryByTestId("more-g1")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Chocolate protein shake" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Chocolate protein shake" })).toBeInTheDocument();
   });
 
   it("keeps them for an editor", async () => {
@@ -93,9 +94,9 @@ describe("Goods library for a partner with its own material set", () => {
 
   it("lists only goods of the partner's set", async () => {
     viewerRef.current = { ...viewer("partner", ["goodsLibrary.view"]), materialSetId: "acme" };
-    mockFetchGoods.mockResolvedValue({
+    mockFetchAllGoods.mockResolvedValue({
       ok: true,
-      data: { items: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null), inSet("other", { setId: "zen", name: "Zen" })], total: 3 },
+      data: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null), inSet("other", { setId: "zen", name: "Zen" })],
     });
     render(<AdminMachineGoods />);
     await screen.findByTestId("row-good-mine");
@@ -105,10 +106,7 @@ describe("Goods library for a partner with its own material set", () => {
 
   it("lists only global goods for a partner on the global set", async () => {
     viewerRef.current = { ...viewer("partner", ["goodsLibrary.view"]), materialSetId: null };
-    mockFetchGoods.mockResolvedValue({
-      ok: true,
-      data: { items: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null)], total: 2 },
-    });
+    mockFetchAllGoods.mockResolvedValue({ ok: true, data: [inSet("mine", { setId: "acme", name: "Acme" }), inSet("global-good", null)] });
     render(<AdminMachineGoods />);
     await screen.findByTestId("row-good-global-good");
     expect(screen.queryByTestId("row-good-mine")).not.toBeInTheDocument();

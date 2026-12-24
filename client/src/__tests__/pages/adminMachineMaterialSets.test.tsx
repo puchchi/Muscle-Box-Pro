@@ -80,6 +80,7 @@ const sets = (extra: Record<string, unknown>[] = []) =>
   });
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   viewerRef.current = viewer(ADMIN);
   api.fetchModels.mockResolvedValue({ ok: true, data: modelsSchema.parse({ items: [{ id: "m", name: "Model", protocol: "1", versions: "2" }] }) });

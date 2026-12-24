@@ -48,6 +48,7 @@ import {
   SelectFilter,
   type Problem,
 } from "./machines/MachinesUi";
+import { useLatest, useUrlState } from "./pageState";
 
 export const RAW_TYPES = ["water", "cup", "powder", "sugar", "ice"] as const;
 const UNITS = ["g", "ml", "pcs"] as const;
@@ -140,10 +141,15 @@ const defaultSetId = (sets: MaterialSet[]): string =>
 
 function Materials({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[]>([]);
-  const [modelId, setModelId] = useState("");
-  const [rows, setRows] = useState<SetMaterial[]>([]);
+  const [modelQuery, setModelQuery] = useUrlState("model");
+  const [setQuery, setSetQuery] = useUrlState("set");
+  const modelId = models.some((m) => m.id === modelQuery) ? modelQuery : (models[0]?.id ?? "");
+  const setId = setQuery === "" ? null : setQuery === "global" ? "" : setQuery;
+  const setSetId = (id: string | null) => setSetQuery(id === null ? "" : id || "global");
+  const [loaded, setLoaded] = useState<{ key: string; items: SetMaterial[] }>({ key: "", items: [] });
+  const key = `${modelId}|${setQuery}`;
+  const rows = loaded.key === key ? loaded.items : [];
   const [sets, setSets] = useState<MaterialSet[]>([]);
-  const [setId, setSetId] = useState<string | null>(null);
   const [setDialog, setSetDialog] = useState<{ renaming: MaterialSet | null } | null>(null);
   const [deleting, setDeleting] = useState<MaterialSet | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -152,37 +158,54 @@ function Materials({ session }: { session: MachineViewer }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const isAdmin = session.role === "admin";
+  const latest = useLatest();
+
+  const loadModels = useCallback(async () => {
+    const result = await fetchModels();
+    if (!result.ok) {
+      setProblem(problemOf(result));
+      setLoading(false);
+      return;
+    }
+    setProblem(null);
+    setModels(result.data.items);
+    if (result.data.items.length === 0) setLoading(false);
+  }, []);
 
   useEffect(() => {
-    fetchModels().then((result) => {
-      if (!result.ok) {
-        setProblem(problemOf(result));
-        setLoading(false);
-        return;
-      }
-      setModels(result.data.items);
-      setModelId((id) => id || result.data.items[0]?.id || "");
-      if (result.data.items.length === 0) setLoading(false);
-    });
-  }, []);
+    void loadModels();
+  }, [loadModels]);
 
   const load = useCallback(async () => {
     if (!modelId) return;
+    const current = latest();
     setLoading(true);
     const setsResult = await fetchMaterialSets(modelId);
+    if (!current()) return;
+    // not_found means this backend has no ingredient sets at all.
+    if (!setsResult.ok && setsResult.error.code !== "not_found") {
+      // Without the sets, the global rows would pass for the viewer's own.
+      setSets([]);
+      setLoaded({ key, items: [] });
+      setLoading(false);
+      setProblem(problemOf(setsResult));
+      return;
+    }
     const nextSets = setsResult.ok ? setsResult.data.items : [];
     setSets(nextSets);
     const chosen = setId ?? defaultSetId(nextSets);
     const open = nextSets.find((s) => s.setId === chosen && !s.isGlobal);
     const result = open ? await fetchSetMaterials(open.setId) : await fetchMaterials(modelId);
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
+      setLoaded({ key, items: [] });
       setProblem(problemOf(result));
       return;
     }
     setProblem(null);
-    setRows(result.data.items);
-  }, [modelId, setId]);
+    setLoaded({ key, items: result.data.items });
+  }, [modelId, setId, key, latest]);
 
   useEffect(() => {
     void load();
@@ -235,7 +258,7 @@ function Materials({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="materials-error" />
+      <ProblemPanel problem={problem} testId="materials-error" onRetry={() => void (modelId ? load() : loadModels())} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="materials-notice">{notice}</SuccessPanel>
@@ -254,7 +277,9 @@ function Materials({ session }: { session: MachineViewer }) {
                 label="Model"
                 value={modelId}
                 onChange={(id) => {
-                  setModelId(id);
+                  setSets([]);
+                  setEditing(null);
+                  setModelQuery(id);
                   setSetId(null);
                 }}
                 options={models.map((m) => ({ value: m.id, label: m.name }))}
@@ -320,7 +345,11 @@ function Materials({ session }: { session: MachineViewer }) {
             </Head>
             <tbody className="divide-y divide-border/70">
               {rows.length === 0 ? (
-                <NoData colSpan={calibrated ? 9 : 8} loading={loading} />
+                <NoData
+                  colSpan={calibrated ? 9 : 8}
+                  loading={!problem && (loading || loaded.key !== key)}
+                  message={problem ? "Couldn't load the ingredients." : undefined}
+                />
               ) : (
                 rows.map((m) => (
                   <tr key={m.materialId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-material-${m.materialId}`}>
@@ -472,7 +501,7 @@ function MaterialDialog({
   onClose: () => void;
   onSaved: (name: string, machinesUpdated: number) => void;
 }) {
-  const [values, setValues] = useState<Values>(() => ({
+  const [initial] = useState<Values>(() => ({
     name: material?.name ?? "",
     position: material?.position ?? "",
     rawType: material?.rawType ?? "powder",
@@ -483,6 +512,7 @@ function MaterialDialog({
     tests: emptyTests(),
     enabled: material?.enabled ?? true,
   }));
+  const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [confirmMove, setConfirmMove] = useState(false);
@@ -528,6 +558,7 @@ function MaterialDialog({
   return (
     <MachineDialog
       open
+      dirty={JSON.stringify(values) !== JSON.stringify(initial)}
       onClose={onClose}
       title={material ? `Edit ${material.name}` : "Add ingredient"}
       testId="material-dialog"

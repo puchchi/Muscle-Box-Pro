@@ -8,6 +8,7 @@ import { deleteRedeemCode, fetchRedeemCode, fetchRedeemUses, setRedeemCodeDisabl
 import type { RedeemCode, RedeemUse } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { ADMIN_ONLY_SCOPE_NOTE, adminOnlyScope } from "./machines/scopeBits";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, Field, Fields, Pill, SuccessPanel } from "./AdminUi";
@@ -30,6 +31,7 @@ import {
   type Problem,
 } from "./machines/MachinesUi";
 import { consoleHref } from "./machines/consolePaths";
+import { GatedLink, MachineLinks, machinePath } from "./machines/entityLinks";
 
 export default function AdminMachineRedeemCodeDetail({ code }: { code: string }) {
   const guard = useMachineGuard();
@@ -38,7 +40,7 @@ export default function AdminMachineRedeemCodeDetail({ code }: { code: string })
 }
 
 function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: string }) {
-  const canEdit = session.can.has("redeemCodes.edit");
+  const mayEdit = session.can.has("redeemCodes.edit");
   const router = useRouter();
   const [code, setCode] = useState<RedeemCode | null>(null);
   const [uses, setUses] = useState<RedeemUse[] | null>(null);
@@ -47,7 +49,9 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { goods, machines } = useGoodsAndMachines(setProblem);
+  const [usesProblem, setUsesProblem] = useState<Problem | null>(null);
+  const { goods, machines, refsProblem, retryRefs } = useGoodsAndMachines();
+  const canEdit = mayEdit && !(code !== null && adminOnlyScope(session.role, code));
 
   const load = useCallback(async () => {
     const [codeResult, usesResult] = await Promise.all([fetchRedeemCode(codeId), fetchRedeemUses(codeId)]);
@@ -55,11 +59,19 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
       setProblem(problemOf(codeResult));
       return;
     }
-    setProblem(usesResult.ok ? null : problemOf(usesResult));
+    setProblem(null);
     setCode(codeResult.data.code);
+    setUsesProblem(problemOf(usesResult));
     if (usesResult.ok) setUses(usesResult.data.items);
     setLoadCount((n) => n + 1);
   }, [codeId]);
+
+  async function loadUses() {
+    setUsesProblem(null);
+    const result = await fetchRedeemUses(codeId);
+    setUsesProblem(problemOf(result));
+    if (result.ok) setUses(result.data.items);
+  }
 
   useEffect(() => {
     const flash = takeFlash();
@@ -86,7 +98,6 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
     setProblem(null);
     setNotice(code.disabled ? codeSavedNotice(result.data.code, "Enabled.") : "Disabled. Machines refuse it from now on.");
     setCode(result.data.code);
-    setLoadCount((n) => n + 1);
   }
 
   async function confirmDelete() {
@@ -157,7 +168,8 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
         }
       />
 
-      <ProblemPanel problem={problem} testId="code-error" />
+      <ProblemPanel problem={problem} testId="code-error" onRetry={code ? undefined : () => void load()} />
+      {canEdit && !shop && <ProblemPanel problem={refsProblem} testId="code-refs-error" onRetry={retryRefs} />}
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="code-notice">{notice}</SuccessPanel>
@@ -167,12 +179,17 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
       {code && shop ? (
         <div className="space-y-5">
           <ShopCodeCard code={code} />
-          <UsageCard uses={uses} />
+          <UsageCard uses={uses} problem={usesProblem} onRetry={() => void loadUses()} />
         </div>
       ) : code && !canEdit ? (
         <div className="space-y-5">
+          {mayEdit && adminOnlyScope(session.role, code) && (
+            <p className="text-sm text-muted-foreground" data-testid="code-admin-only">
+              {ADMIN_ONLY_SCOPE_NOTE}
+            </p>
+          )}
           <CodeSummaryCard code={code} />
-          <UsageCard uses={uses} />
+          <UsageCard uses={uses} problem={usesProblem} onRetry={() => void loadUses()} />
         </div>
       ) : code && goods ? (
         <div className="space-y-5">
@@ -192,10 +209,10 @@ function CodeDetail({ session, codeId }: { session: MachineViewer; codeId: strin
             }}
             onReload={() => void load()}
           />
-          <UsageCard uses={uses} />
+          <UsageCard uses={uses} problem={usesProblem} onRetry={() => void loadUses()} />
         </div>
       ) : (
-        !problem && <p className="text-sm text-muted-foreground">Loading…</p>
+        !problem && !refsProblem && <p className="text-sm text-muted-foreground">Loading…</p>
       )}
 
       <ConfirmDialog
@@ -218,9 +235,22 @@ function ShopCodeCard({ code }: { code: RedeemCode }) {
     <Card title="From the website shop" note="Only the shop changes this code, when it refunds or reissues the order." testId="card-shop-code">
       <Fields>
         <Field label="Source" value={CODE_SOURCE_LABEL[code.source].text} testId="shop-code-source" />
-        <Field label="Shop order" value={code.shopOrderId} mono testId="shop-code-order" />
+        <Field
+          label="Shop order"
+          value={
+            code.shopOrderId ? (
+              <GatedLink need="shopOrders.view" href={`/shop-orders/${encodeURIComponent(code.shopOrderId)}`}>
+                {code.shopOrderId}
+              </GatedLink>
+            ) : (
+              code.shopOrderId
+            )
+          }
+          mono
+          testId="shop-code-order"
+        />
         <Field label="Drinks" value={code.goods.map((g) => g.name).join(", ")} />
-        <Field label="Machines" value={code.allMachines ? "All machines" : code.sns.join(", ")} mono={!code.allMachines} />
+        <Field label="Machines" value={code.allMachines ? "All machines" : <MachineLinks sns={code.sns} />} mono={!code.allMachines} />
         <Field label="Valid" value={validWindow(code, formatIstStamp)} />
       </Fields>
     </Card>
@@ -233,17 +263,19 @@ function CodeSummaryCard({ code }: { code: RedeemCode }) {
       <Fields>
         <Field label="Theme" value={code.theme || "None"} />
         <Field label="Drinks" value={code.goods.map((g) => g.name).join(", ")} />
-        <Field label="Machines" value={code.allMachines ? "All machines" : code.sns.join(", ")} mono={!code.allMachines} />
+        <Field label="Machines" value={code.allMachines ? "All machines" : <MachineLinks sns={code.sns} />} mono={!code.allMachines} />
         <Field label="Valid" value={validWindow(code, formatIstStamp)} />
       </Fields>
     </Card>
   );
 }
 
-function UsageCard({ uses }: { uses: RedeemUse[] | null }) {
+function UsageCard({ uses, problem, onRetry }: { uses: RedeemUse[] | null; problem: Problem | null; onRetry: () => void }) {
   return (
     <Card title="Usage" note="Each drink this code got. A use is given back when the machine fails to make the drink." id="usage" testId="card-code-usage">
       <div className="p-4 sm:p-5">
+        <ProblemPanel problem={problem} testId="code-uses-error" onRetry={onRetry} />
+        {!(problem && uses === null) && (
         <DataTable testId="code-uses-table">
           <Head>
             <Col>When</Col>
@@ -260,13 +292,17 @@ function UsageCard({ uses }: { uses: RedeemUse[] | null }) {
                 <tr key={u.orderId} data-testid={`use-${u.orderId}`}>
                   <Cell className="whitespace-nowrap text-xs tabular-nums">{formatIstStamp(u.at)}</Cell>
                   <Cell>
-                    <MachineLabel deviceExtNo={u.deviceExtNo ?? ""} sn={u.sn} />
+                    <GatedLink need="machines.list.view" href={machinePath(u.sn)} className="hover:underline">
+                      <MachineLabel deviceExtNo={u.deviceExtNo ?? ""} sn={u.sn} />
+                    </GatedLink>
                   </Cell>
                   <Cell>{u.goodsName}</Cell>
                   <Cell>
-                    <ConsoleLink href={`/orders/${encodeURIComponent(u.orderId)}`} className="font-mono text-xs text-primary hover:underline">
-                      {u.orderId}
-                    </ConsoleLink>
+                    <span className="font-mono text-xs">
+                      <GatedLink need="orders.view" href={`/orders/${encodeURIComponent(u.orderId)}`}>
+                        {u.orderId}
+                      </GatedLink>
+                    </span>
                   </Cell>
                   <Cell className="text-xs">
                     {u.returned ? (
@@ -283,6 +319,7 @@ function UsageCard({ uses }: { uses: RedeemUse[] | null }) {
             )}
           </tbody>
         </DataTable>
+        )}
       </div>
     </Card>
   );

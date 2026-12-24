@@ -19,10 +19,13 @@ import { SuccessPanel } from "../AdminUi";
 import { ConsoleLink } from "./ConsoleLink";
 import { RatingLink } from "./RatingLink";
 import { useCan } from "./viewer";
+import { useReportDirty } from "./useReportDirty";
+import { useLatest } from "../pageState";
 import { hasTwoDecimalsAtMost, parseNumber } from "./formBits";
 import {
   Cell,
   Col,
+  ConfirmDialog,
   DataTable,
   FilterBar,
   formatRupees,
@@ -57,7 +60,7 @@ export function checkRowDraft(draft: Draft): { patch: Omit<MachineGoodsPatch, "g
   return { patch, errors };
 }
 
-export function MachineGoodsTab({ sn }: { sn: string }) {
+export function MachineGoodsTab({ sn, onDirtyChange }: { sn: string; onDirtyChange?: (dirty: boolean) => void }) {
   const can = useCan();
   const canAdd = can("machineGoods.add.edit");
   const canList = can("machineGoods.listing.edit");
@@ -79,18 +82,29 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [confirmUnlist, setConfirmUnlist] = useState(false);
+  const latest = useLatest();
+  useReportDirty(Object.keys(drafts).length > 0, onDirtyChange);
 
   const load = useCallback(async () => {
+    const current = latest();
     setLoading(true);
+    setLoadFailed(false);
     const result = await fetchMachineGoods(sn, filters);
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
+      setRows([]);
+      setSelected(new Set());
+      setLoadFailed(true);
       setProblem(problemOf(result));
       return;
     }
+    setProblem(null);
     setRows(result.data.items);
     setSelected(new Set());
-  }, [sn, filters]);
+  }, [sn, filters, latest]);
 
   useEffect(() => {
     void load();
@@ -133,17 +147,26 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
     }
     setRowErrors(errors);
     if (Object.keys(errors).length > 0 || patches.length === 0) return;
-    if (await save(patches, "Prices and order saved.")) setDrafts({});
+    if (await save(patches, "Prices and order saved."))
+      setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([id]) => !patches.some((p) => p.goodsId === id))));
   }
 
   const edit = (good: MachineGood, key: keyof Draft) => (value: string) =>
-    setDrafts((d) => ({ ...d, [good.goodsId]: { ...draftOf(good), [key]: value } }));
+    setDrafts((d) => {
+      const next = { ...d, [good.goodsId]: { ...draftOf(good), [key]: value } };
+      if (next[good.goodsId].price === priceText(good) && next[good.goodsId].sort === String(good.sort)) delete next[good.goodsId];
+      return next;
+    });
+
+  const hiddenDrafts = Object.keys(drafts).filter((id) => !rows.some((r) => r.goodsId === id)).length;
+  const unlist = () => save([...selected].map((goodsId) => ({ goodsId, listed: false })), "Unlisted.");
+  const nothingLeft = !filters.name && filters.listed !== "no" && rows.every((r) => !r.listed || selected.has(r.goodsId));
 
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.goodsId));
 
   return (
     <div>
-      <ProblemPanel problem={problem} testId="machine-goods-error" />
+      <ProblemPanel problem={problem} testId="machine-goods-error" onRetry={loadFailed ? () => void load() : undefined} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="machine-goods-saved">{notice}</SuccessPanel>
@@ -198,7 +221,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
                 size="sm"
                 variant="outline"
                 disabled={selected.size === 0 || busy}
-                onClick={() => save([...selected].map((goodsId) => ({ goodsId, listed: false })), "Unlisted.")}
+                onClick={() => setConfirmUnlist(true)}
                 className="rounded-lg cursor-pointer"
                 data-testid="button-batch-unlist"
               >
@@ -209,7 +232,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
           {selected.size > 0 && <span className="text-xs text-muted-foreground">{selected.size} selected</span>}
           {(canPrice || canSort) && (
             <span className="ml-auto flex items-center gap-2">
-              {changed.length > 0 && (
+              {(changed.length > 0 || hiddenDrafts > 0) && (
                 <Button
                   type="button"
                   size="sm"
@@ -236,6 +259,12 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
             </span>
           )}
         </div>
+      )}
+
+      {hiddenDrafts > 0 && (
+        <p className="mb-2 text-xs text-amber-300" data-testid="goods-hidden-drafts">
+          {hiddenDrafts} unsaved change{hiddenDrafts === 1 ? " is" : "s are"} on drinks hidden by the filter. Reset the filter to save {hiddenDrafts === 1 ? "it" : "them"}.
+        </p>
       )}
 
       <DataTable testId="machine-goods-table">
@@ -268,7 +297,7 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={columns} loading={loading} />
+            <NoData colSpan={columns} loading={loading} message={loadFailed ? "Couldn't load the drinks. Try again above." : undefined} />
           ) : (
             rows.map((good) => {
               const draft = draftOf(good);
@@ -394,6 +423,21 @@ export function MachineGoodsTab({ sn }: { sn: string }) {
           Leave Machine price empty to use the library price. Lower Sort comes first on the machine.
         </p>
       )}
+
+      <ConfirmDialog
+        open={confirmUnlist}
+        title={`Unlist ${selected.size} drink${selected.size === 1 ? "" : "s"}?`}
+        message={`Customers can no longer buy ${selected.size === 1 ? "it" : "them"} on this machine.${nothingLeft ? " Nothing will remain listed, so the machine will have no drinks to sell." : ""}`}
+        confirmLabel="Unlist"
+        danger
+        busy={busy}
+        onClose={() => setConfirmUnlist(false)}
+        onConfirm={async () => {
+          await unlist();
+          setConfirmUnlist(false);
+        }}
+        testId="unlist-goods"
+      />
 
       {canAdd && (
         <GoodsPicker

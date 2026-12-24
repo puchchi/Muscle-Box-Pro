@@ -157,6 +157,10 @@ export function MachinePicker({
   );
 }
 
+export const adminOnlyScope = (role: string, record: { allMachines: boolean }) => role !== "admin" && record.allMachines;
+
+export const ADMIN_ONLY_SCOPE_NOTE = "This applies to all machines, so only an admin can change it.";
+
 export function MachineScopeField({
   name,
   allMachines,

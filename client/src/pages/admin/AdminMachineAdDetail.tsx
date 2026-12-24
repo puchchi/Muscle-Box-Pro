@@ -12,7 +12,9 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard, useViewer } from "./machines/viewer";
 import { Card, Pill, SuccessPanel } from "./AdminUi";
-import { AdForm } from "./machines/AdForm";
+import { AdForm, AdPreview, mediaOfAd } from "./machines/AdForm";
+import { MachineLinks } from "./machines/entityLinks";
+import { DISCARD_MESSAGE, useUnsavedGuard } from "./pageState";
 import { inputClass } from "./machines/formBits";
 import { appStartNotice } from "./machines/mediaBits";
 import { EndField, FieldError, MachinePicker, TimeField } from "./machines/scopeBits";
@@ -25,7 +27,7 @@ import {
   type ScheduleRow,
   type ScheduleState,
 } from "./machines/adRules";
-import { formatIstStamp, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { ConfirmDialog, formatIstStamp, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 
 export default function AdminMachineAdDetail({ adId }: { adId: string }) {
   const guard = useMachineGuard();
@@ -39,6 +41,11 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadCount, setLoadCount] = useState(0);
+  const [machinesProblem, setMachinesProblem] = useState<Problem | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
+  const [schedulesDirty, setSchedulesDirty] = useState(false);
+  const canEdit = session.can.has("ads.edit");
+  useUnsavedGuard(formDirty || schedulesDirty);
 
   const load = useCallback(async () => {
     const result = await fetchAd(adId);
@@ -51,13 +58,22 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
     setLoadCount((n) => n + 1);
   }, [adId]);
 
+  const loadMachines = useCallback(async () => {
+    const result = await fetchAllMachines();
+    setMachinesProblem(problemOf(result));
+    if (result.ok) setMachines(result.data);
+  }, []);
+
   useEffect(() => {
     void load();
-    fetchAllMachines().then((result) => {
-      if (result.ok) setMachines(result.data);
-      else setProblem(problemOf(result));
-    });
-  }, [load]);
+    void loadMachines();
+  }, [load, loadMachines]);
+
+  // Reloading remounts both cards, so the other card's edits need consent.
+  const reload = (otherDirty: boolean) => {
+    if (otherDirty && !window.confirm(DISCARD_MESSAGE)) return;
+    void load();
+  };
 
   useEffect(() => {
     if (loadCount === 1 && window.location.hash === "#where-shown") {
@@ -86,14 +102,17 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="ad-error" />
+      <ProblemPanel problem={problem} testId="ad-error" onRetry={ad ? undefined : () => void load()} />
+      <ProblemPanel problem={machinesProblem} testId="ad-machines-error" onRetry={() => void loadMachines()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="ad-notice">{notice}</SuccessPanel>
         </div>
       )}
 
-      {ad && (
+      {ad && !canEdit && <AdReadOnly ad={ad} />}
+
+      {ad && canEdit && (
         <div className="space-y-5">
           <Card title="Ad details" testId="card-ad">
             <div className="p-4 sm:p-5">
@@ -102,7 +121,8 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
                 ad={ad}
                 submitLabel="Save ad"
                 onSubmit={(input) => updateAd(ad.adId, input, ad.version)}
-                onReload={() => void load()}
+                onReload={() => reload(schedulesDirty)}
+                onDirtyChange={setFormDirty}
                 onSaved={(saved, restartPending) => {
                   setAd(saved);
                   setNotice(saved.schedules.length > 0 ? appStartNotice(restartPending) : "Saved.");
@@ -115,7 +135,8 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
             key={`schedules-${loadCount}`}
             ad={ad}
             machines={machines}
-            onReload={() => void load()}
+            onReload={() => reload(formDirty)}
+            onDirtyChange={setSchedulesDirty}
             onSaved={(saved, restartPending) => {
               setAd(saved);
               setNotice(appStartNotice(restartPending));
@@ -133,6 +154,43 @@ const STATE_LABEL: Record<ScheduleState, { text: string; className: string }> = 
   ended: { text: "Ended", className: "bg-secondary text-muted-foreground" },
 };
 
+function AdReadOnly({ ad }: { ad: Ad }) {
+  const now = Date.now();
+  return (
+    <div className="space-y-5" data-testid="ad-readonly">
+      <p className="text-sm text-muted-foreground">You can view ads but not change them.</p>
+      <Card title="Ad details" testId="card-ad">
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
+          <AdPreview media={mediaOfAd(ad)} width={144} />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold text-foreground">{ad.name}</p>
+            <p className="mt-1 text-muted-foreground">{ad.description || "No description."}</p>
+          </div>
+        </div>
+      </Card>
+      <Card id="where-shown" title="Where shown" note="Times are India time (IST)." testId="card-where-shown">
+        {ad.schedules.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground sm:p-5">Not shown on any machine.</p>
+        ) : (
+          <ul className="divide-y divide-border/70">
+            {ad.schedules.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-3 p-4 text-sm sm:px-5">
+                <Pill className={STATE_LABEL[scheduleState(s, now)].className}>{STATE_LABEL[scheduleState(s, now)].text}</Pill>
+                <span className="text-foreground">{s.allMachines ? "All machines" : <MachineLinks sns={s.sns} />}</span>
+                <span className="text-muted-foreground">
+                  {formatIstStamp(s.startAt)} to {formatIstStamp(s.endAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+const comparable = (rows: ScheduleRow[]) => JSON.stringify(rows.map(({ key: _key, ...row }) => row));
+
 const asIst = (value: string) => (value ? `${value}:00+05:30` : null);
 
 function ScheduleCard({
@@ -140,13 +198,18 @@ function ScheduleCard({
   machines,
   onSaved,
   onReload,
+  onDirtyChange,
 }: {
   ad: Ad;
   machines: MachineRow[];
+  onDirtyChange: (dirty: boolean) => void;
   onSaved: (ad: Ad, restartPending: number) => void;
   onReload: () => void;
 }) {
-  const [rows, setRows] = useState<ScheduleRow[]>(() => rowsOf(ad.schedules));
+  const [baseline, setBaseline] = useState<ScheduleRow[]>(() => rowsOf(ad.schedules));
+  const [rows, setRows] = useState<ScheduleRow[]>(baseline);
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
@@ -157,13 +220,22 @@ function ScheduleCard({
   const update = (key: string, patch: Partial<ScheduleRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
-  async function save() {
+  const dirty = comparable(rows) !== comparable(baseline);
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+
+  async function save(confirmed = false) {
+    setStatus(null);
     const checked = validateSchedules(rows);
     setErrors(checked.errors);
     if (!checked.input) {
       setProblem({ message: "Some rows need fixing.", issues: [] });
       return;
     }
+    if (!confirmed && checked.input.length === 0 && ad.schedules.length > 0) {
+      setConfirmEmpty(true);
+      return;
+    }
+    setConfirmEmpty(false);
     setSaving(true);
     const result = await setAdSchedules(ad.adId, checked.input, ad.version);
     setSaving(false);
@@ -175,7 +247,10 @@ function ScheduleCard({
     }
     setProblem(null);
     setStale(false);
-    setRows(rowsOf(result.data.ad.schedules));
+    const next = rowsOf(result.data.ad.schedules);
+    setBaseline(next);
+    setRows(next);
+    setStatus("Saved.");
     onSaved(result.data.ad, result.data.restartPending ?? 0);
   }
 
@@ -299,12 +374,28 @@ function ScheduleCard({
           </Button>
           <div className="flex items-center gap-3">
             <p className="hidden text-xs text-muted-foreground sm:block">Lower play order plays first.</p>
+            {(status || problem) && (
+              <p className={`text-sm ${problem ? "text-rose-300" : "text-emerald-200"}`} role="status" data-testid="schedules-status">
+                {problem ? problem.message : status}
+              </p>
+            )}
             <Button type="button" onClick={() => void save()} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-schedules">
               {saving ? "Saving…" : "Save where shown"}
             </Button>
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmEmpty}
+        title="Stop showing this ad?"
+        message="There are no rows left, so saving takes the ad off every machine."
+        confirmLabel="Stop showing"
+        danger
+        busy={saving}
+        onConfirm={() => void save(true)}
+        onClose={() => setConfirmEmpty(false)}
+        testId="empty-schedules"
+      />
     </Card>
   );
 }

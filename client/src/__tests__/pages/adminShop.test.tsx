@@ -78,6 +78,7 @@ const order = (over: Record<string, unknown> = {}, usedCount = 0) =>
 const ok = <T,>(data: T) => ({ ok: true, data });
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   m.search.mockImplementation(() => new URLSearchParams());
   m.fetchAllMachines.mockResolvedValue(ok([]));

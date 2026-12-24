@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAdStats, fetchOrderStats, fetchSalesStats } from "@/lib/adminMachineApi";
@@ -54,6 +54,8 @@ import {
 } from "./machines/statsRules";
 import { WarningPanel } from "./machines/WarningPanel";
 import { OwnerSelectFilters, useOwnerChoices } from "./machines/ownerBits";
+import { GatedLink, machinePath } from "./machines/entityLinks";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
 
 const REPORTS = [
   { id: "orders", label: "Order totals" },
@@ -73,6 +75,20 @@ const QUICK_DAYS = [7, 30, 90] as const;
 const reportOf = (raw: string | null, reports: ReadonlyArray<{ id: ReportId }>): ReportId => (reports.some((r) => r.id === raw) ? (raw as ReportId) : "orders");
 
 type Draft = { machine: string; payMethod: string; goodsName: string; ad: string; game: string; from: string; to: string; franchiseId: string; partnerId: string };
+
+const URL_PARAMS: Record<keyof Draft, string> = {
+  machine: "machine",
+  payMethod: "pay",
+  goodsName: "drink",
+  ad: "ad",
+  game: "game",
+  from: "from",
+  to: "to",
+  franchiseId: "franchiseId",
+  partnerId: "partnerId",
+};
+
+const periodOf = (raw: string): StatPeriod => ((STAT_PERIODS as readonly string[]).includes(raw) ? (raw as StatPeriod) : "day");
 
 type Result =
   | { report: "orders"; data: OrderStats }
@@ -129,11 +145,10 @@ export default function AdminMachineStatistics() {
 }
 
 function Statistics({ session }: { session: MachineViewer }) {
-  const pathname = usePathname() ?? "";
   const search = useSearchParams();
   const reports = availableReports(session);
-  const [report, setReport] = useState<ReportId>(() => reportOf(search?.get("report") ?? null, reports));
-  const [period, setPeriod] = useState<StatPeriod>("day");
+  const [report, setReport] = useState<ReportId>(() => reportOf(readUrlParam("report", search) || null, reports));
+  const [period, setPeriod] = useState<StatPeriod>(() => periodOf(readUrlParam("period", search)));
   const blank = (p: StatPeriod): Draft => ({
     machine: "",
     payMethod: "",
@@ -144,9 +159,18 @@ function Statistics({ session }: { session: MachineViewer }) {
     partnerId: "",
     ...defaultRange(p, istToday(Date.now())),
   });
-  const initial = (): Draft => ({ ...blank("day"), franchiseId: search?.get("franchiseId") ?? "", partnerId: search?.get("partnerId") ?? "" });
-  const [draft, setDraft] = useState<Draft>(initial);
-  const [filters, setFilters] = useState<StatFilters>(() => toFilters("day", initial()));
+  const [initial] = useState(() => {
+    const start = periodOf(readUrlParam("period", search));
+    const next = blank(start);
+    for (const [key, param] of Object.entries(URL_PARAMS) as [keyof Draft, string][]) {
+      next[key] = readUrlParam(param, search) || next[key];
+    }
+    if (Object.keys(rangeErrors(start, next.from, next.to)).length > 0) Object.assign(next, defaultRange(start, istToday(Date.now())));
+    return { period: start, draft: next };
+  });
+  const [draft, setDraft] = useState<Draft>(initial.draft);
+  const [filters, setFilters] = useState<StatFilters>(() => toFilters(initial.period, initial.draft));
+  const [attempt, setAttempt] = useState(0);
   const choices = useOwnerChoices();
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(true);
@@ -155,20 +179,40 @@ function Statistics({ session }: { session: MachineViewer }) {
   useEffect(() => {
     let live = true;
     setLoading(true);
-    void load(report, scopeFilters(report, filters)).then((r) => {
-      if (!live) return;
-      setLoading(false);
-      if (!r.ok) {
-        setProblem(r.problem);
-        setResult(null);
-        return;
-      }
-      setProblem(null);
-      setResult(r.result);
-    });
+    setProblem(null);
+    load(report, scopeFilters(report, filters))
+      .catch(() => ({ ok: false as const, problem: { message: "Couldn't load this report.", issues: [] } }))
+      .then((r) => {
+        if (!live) return;
+        setLoading(false);
+        if (!r.ok) {
+          setProblem(r.problem);
+          setResult(null);
+          return;
+        }
+        setProblem(null);
+        setResult(r.result);
+      });
     return () => {
       live = false;
     };
+  }, [report, filters, attempt]);
+
+  useEffect(() => {
+    const range = defaultRange(filters.period, istToday(Date.now()));
+    writeUrlParams({
+      report: report === "orders" ? "" : report,
+      period: filters.period === "day" ? "" : filters.period,
+      machine: filters.machine ?? "",
+      pay: filters.payMethod ?? "",
+      drink: filters.goodsName ?? "",
+      ad: filters.ad ?? "",
+      game: filters.game ?? "",
+      franchiseId: filters.franchiseId ?? "",
+      partnerId: filters.partnerId ?? "",
+      from: filters.from === range.from ? "" : (filters.from ?? ""),
+      to: filters.to === range.to ? "" : (filters.to ?? ""),
+    });
   }, [report, filters]);
 
   function apply(nextPeriod: StatPeriod, nextDraft: Draft) {
@@ -192,11 +236,6 @@ function Statistics({ session }: { session: MachineViewer }) {
     const next = { ...draft, from: shiftDays(today, -(days - 1)), to: today };
     setDraft(next);
     apply(period, next);
-  }
-
-  function switchReport(next: ReportId) {
-    setReport(next);
-    window.history.replaceState(null, "", `${pathname}?report=${next}`);
   }
 
   function exportCsv() {
@@ -248,7 +287,7 @@ function Statistics({ session }: { session: MachineViewer }) {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => switchReport(entry.id)}
+                onClick={() => setReport(entry.id)}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                   active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                 }`}
@@ -326,12 +365,12 @@ function Statistics({ session }: { session: MachineViewer }) {
         </FilterRange>
       </FilterBar>
 
-      <ProblemPanel problem={problem} testId="stats-error" />
+      <ProblemPanel problem={problem} testId="stats-error" onRetry={() => setAttempt((n) => n + 1)} />
 
-      {report === "orders" && <OrderReport stats={shown?.report === "orders" ? shown.data : null} loading={loading} />}
-      {report === "sales" && <SalesReport stats={shown?.report === "sales" ? shown.data : null} loading={loading} />}
-      {report === "ads" && <AdReport stats={shown?.report === "ads" ? shown.data : null} loading={loading} />}
-      {report === "games" && <GameReport stats={shown?.report === "games" ? shown.data : null} loading={loading} />}
+      {report === "orders" && <OrderReport failed={Boolean(problem) && !shown} stats={shown?.report === "orders" ? shown.data : null} loading={loading} />}
+      {report === "sales" && <SalesReport failed={Boolean(problem) && !shown} stats={shown?.report === "sales" ? shown.data : null} loading={loading} />}
+      {report === "ads" && <AdReport failed={Boolean(problem) && !shown} stats={shown?.report === "ads" ? shown.data : null} loading={loading} />}
+      {report === "games" && <GameReport failed={Boolean(problem) && !shown} stats={shown?.report === "games" ? shown.data : null} loading={loading} />}
     </MachinesShell>
   );
 }
@@ -342,7 +381,7 @@ function Totals({ children }: { children: React.ReactNode }) {
 
 const countText = (n: number | undefined) => (n === undefined ? "—" : n.toLocaleString("en-IN"));
 
-function OrderReport({ stats, loading }: { stats: OrderStats | null; loading: boolean }) {
+function OrderReport({ stats, loading, failed }: { failed: boolean; stats: OrderStats | null; loading: boolean }) {
   return (
     <>
       <Totals>
@@ -359,13 +398,15 @@ function OrderReport({ stats, loading }: { stats: OrderStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={5} loading={loading} message="No completed orders in this period. They appear here as your machines sell." />
+            <NoData colSpan={5} loading={loading} message={failed ? "Couldn't load this report." : "No completed orders in this period. They appear here as your machines sell."} />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}`} className="hover:bg-secondary/40 transition-colors">
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
-                  <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  <GatedLink need="machines.list.view" href={machinePath(r.sn)} className="hover:underline">
+                    <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  </GatedLink>
                 </Cell>
                 <Cell>{r.machineName || "—"}</Cell>
                 <Cell align="right" className="tabular-nums">{countText(r.orders)}</Cell>
@@ -379,7 +420,7 @@ function OrderReport({ stats, loading }: { stats: OrderStats | null; loading: bo
   );
 }
 
-function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: boolean }) {
+function SalesReport({ stats, loading, failed }: { failed: boolean; stats: SalesStats | null; loading: boolean }) {
   return (
     <>
       <Totals>
@@ -397,17 +438,21 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={6} loading={loading} message="No drinks made in this period. Sales appear here as your machines sell." />
+            <NoData colSpan={6} loading={loading} message={failed ? "Couldn't load this report." : "No drinks made in this period. Sales appear here as your machines sell."} />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.goodsId}`} className="hover:bg-secondary/40 transition-colors">
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
-                  {r.goodsName}
+                  <GatedLink need="goodsLibrary.view" href={`/goods/${encodeURIComponent(r.goodsId)}`} testId={`stats-drink-${r.goodsId}`}>
+                    {r.goodsName}
+                  </GatedLink>
                   <span className="block font-mono text-xs text-muted-foreground">{r.goodsId}</span>
                 </Cell>
                 <Cell>
-                  <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  <GatedLink need="machines.list.view" href={machinePath(r.sn)} className="hover:underline">
+                    <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  </GatedLink>
                 </Cell>
                 <Cell>{r.machineName || "—"}</Cell>
                 <Cell align="right" className="tabular-nums">{countText(r.drinks)}</Cell>
@@ -421,7 +466,7 @@ function SalesReport({ stats, loading }: { stats: SalesStats | null; loading: bo
   );
 }
 
-function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean }) {
+function AdReport({ stats, loading, failed }: { failed: boolean; stats: AdStats | null; loading: boolean }) {
   const off = stats ? notReporting(stats.machines) : [];
   const unknown = stats ? stats.machines.filter((m) => m.adStats === "unknown") : [];
   return (
@@ -452,17 +497,25 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={7} loading={loading} message="No ad plays in this period." />
+            <NoData colSpan={7} loading={loading} message={failed ? "Couldn't load this report." : "No ad plays in this period."} />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.adId}`} className="hover:bg-secondary/40 transition-colors">
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell>
-                  {r.adName ?? <span className="text-muted-foreground">Deleted ad</span>}
+                  {r.adName ? (
+                    <GatedLink need="ads.view" href={`/ads/${encodeURIComponent(r.adId)}`} testId={`stats-ad-${r.adId}`}>
+                      {r.adName}
+                    </GatedLink>
+                  ) : (
+                    <span className="text-muted-foreground">Deleted ad</span>
+                  )}
                   <span className="block font-mono text-xs text-muted-foreground">{r.adId}</span>
                 </Cell>
                 <Cell>
-                  <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  <GatedLink need="machines.list.view" href={machinePath(r.sn)} className="hover:underline">
+                    <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  </GatedLink>
                 </Cell>
                 <Cell>{r.machineName || "—"}</Cell>
                 <Cell align="right" className="tabular-nums">{countText(r.plays)}</Cell>
@@ -515,7 +568,7 @@ function AdReport({ stats, loading }: { stats: AdStats | null; loading: boolean 
   );
 }
 
-function GameReport({ stats, loading }: { stats: GameStats | null; loading: boolean }) {
+function GameReport({ stats, loading, failed }: { failed: boolean; stats: GameStats | null; loading: boolean }) {
   const byGame = stats ? sumByGame(stats.rows) : [];
   return (
     <>
@@ -541,14 +594,16 @@ function GameReport({ stats, loading }: { stats: GameStats | null; loading: bool
         </Head>
         <tbody className="divide-y divide-border/70">
           {!stats || stats.rows.length === 0 ? (
-            <NoData colSpan={8} loading={loading} message="No game plays yet." />
+            <NoData colSpan={8} loading={loading} message={failed ? "Couldn't load this report." : "No game plays yet."} />
           ) : (
             stats.rows.map((r) => (
               <tr key={`${r.period}-${r.sn}-${r.game}`} className="hover:bg-secondary/40 transition-colors" data-testid={`game-row-${r.period}-${r.sn}-${r.game}`}>
                 <Cell className="whitespace-nowrap">{periodLabel(r.period)}</Cell>
                 <Cell className="font-mono text-xs">{r.game}</Cell>
                 <Cell>
-                  <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  <GatedLink need="machines.list.view" href={machinePath(r.sn)} className="hover:underline">
+                    <MachineLabel deviceExtNo={r.deviceExtNo} sn={r.sn} />
+                  </GatedLink>
                 </Cell>
                 <Cell>{r.machineName || "—"}</Cell>
                 <Cell align="right" className="tabular-nums">{countText(r.shown)}</Cell>

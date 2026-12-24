@@ -31,6 +31,8 @@ import { monthLabel, recentMonths } from "./machines/inventoryRules";
 import { SHOP_STATUS_LABEL, withFreeCodes, type FreeCode } from "./machines/shopOrderRules";
 import { CustomerCell, FREE_LABEL, ShopNotConfigured, shopOrderHref, ShopStatusPill, type CustomerLookup } from "./machines/shopBits";
 import { useShopCustomers } from "./machines/useShopCustomers";
+import { useLatest } from "./pageState";
+import { readUrlParam, writeUrlParams } from "./machines/urlParams";
 import { Pill } from "./AdminUi";
 import { Button } from "@/components/ui/button";
 
@@ -60,9 +62,10 @@ function ShopOrders({ session }: { session: MachineViewer }) {
   const monthOptions = recentMonths(Date.now(), 24).map((m) => ({ value: m, label: monthLabel(m) }));
   const empty: Draft = { month: thisMonth, status: "", sn: "", customerId: "" };
   const [draft, setDraft] = useState<Draft>(() => ({
-    ...empty,
-    sn: search?.get("sn") ?? "",
-    customerId: seesCustomers ? (search?.get("customerId") ?? "") : "",
+    month: readUrlParam("month", search) || empty.month,
+    status: readUrlParam("status", search),
+    sn: readUrlParam("sn", search),
+    customerId: seesCustomers ? readUrlParam("customerId", search) : "",
   }));
   const [filters, setFilters] = useState<ShopOrderFilters>(() => toFilters(draft));
   const [rows, setRows] = useState<ShopAdminOrder[]>([]);
@@ -70,12 +73,30 @@ function ShopOrders({ session }: { session: MachineViewer }) {
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
   const configured = shopAdminConfigured();
+  const latest = useLatest();
+
+  const apply = (next: Draft) => {
+    setDraft(next);
+    setFilters(toFilters(next));
+    writeUrlParams({
+      month: next.month === empty.month ? "" : next.month,
+      status: next.status,
+      sn: next.sn.trim(),
+      customerId: next.customerId.trim(),
+    });
+  };
 
   const page = useCallback(
     async (from: string | null) => {
       if (!configured) return;
+      const current = latest();
+      if (!from) {
+        setRows([]);
+        setCursor(null);
+      }
       setLoading(true);
       const result = await fetchShopOrders(filters, from);
+      if (!current()) return;
       setLoading(false);
       if (!result.ok) {
         setProblem(problemOf(result));
@@ -85,20 +106,18 @@ function ShopOrders({ session }: { session: MachineViewer }) {
       setRows((r) => (from ? [...r, ...result.data.items] : result.data.items));
       setCursor(result.data.nextCursor);
     },
-    [filters, configured],
+    [filters, configured, latest],
   );
 
   useEffect(() => {
     void page(null);
   }, [page]);
 
-  const customers = useShopCustomers([...rows.map((o) => o.customerId), filters.customerId]);
+  const { customers, failed: lookupFailed, retry: retryLookups } = useShopCustomers([...rows.map((o) => o.customerId), filters.customerId]);
   const list = withFreeCodes(rows, customers, filters, cursor !== null, Date.now());
 
   const onlyCustomer = (customerId: string | null) => {
-    const next = { ...draft, customerId: customerId ?? "" };
-    setDraft(next);
-    setFilters(toFilters(next));
+    apply({ ...draft, customerId: customerId ?? "" });
   };
   const filtered = filters.customerId ? customers.get(filters.customerId) : undefined;
 
@@ -111,13 +130,15 @@ function ShopOrders({ session }: { session: MachineViewer }) {
         <ShopNotConfigured />
       ) : (
         <>
-          <ProblemPanel problem={problem} testId="shop-orders-error" />
+          <ProblemPanel problem={problem} testId="shop-orders-error" onRetry={() => void page(null)} />
+          <ProblemPanel
+            problem={lookupFailed && seesCustomers ? { message: "Couldn't load some customers, so their emails and free codes may be missing.", issues: [] } : null}
+            testId="shop-orders-customers-error"
+            onRetry={retryLookups}
+          />
           <FilterBar
-            onSearch={() => setFilters(toFilters(draft))}
-            onReset={() => {
-              setDraft(empty);
-              setFilters(toFilters(empty));
-            }}
+            onSearch={() => apply(draft)}
+            onReset={() => apply(empty)}
           >
             <SelectFilter label="Month" value={draft.month} onChange={set("month")} options={monthOptions} testId="filter-shop-month" />
             <SelectFilter label="Status" value={draft.status} onChange={set("status")} options={STATUS_OPTIONS} testId="filter-shop-status" />
@@ -149,7 +170,7 @@ function ShopOrders({ session }: { session: MachineViewer }) {
             </Head>
             <tbody className="divide-y divide-border/70">
               {list.length === 0 ? (
-                <NoData colSpan={seesCustomers ? 8 : 6} loading={loading} />
+                <NoData colSpan={seesCustomers ? 8 : 6} loading={loading} message={problem ? "Couldn't load the orders." : undefined} />
               ) : (
                 list.map((row) => {
                   if (row.kind === "free") {

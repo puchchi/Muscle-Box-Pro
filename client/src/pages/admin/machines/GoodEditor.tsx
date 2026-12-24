@@ -14,6 +14,7 @@ import { ComingSoonField } from "./ComingSoonField";
 import { GoodsGallery, MAX_GALLERY } from "./GoodsGallery";
 import { useCropper } from "./ImageCropDialog";
 import { ServeTempField } from "./ServeTempField";
+import { useUnsavedGuard } from "../pageState";
 import { backendKnowsGrams, gramsFromUnits, gramsPerUnitOf, needsConstant, recipeSetOf, unitsFromGrams } from "./calibration";
 
 const MAX_LINES = 20;
@@ -48,6 +49,8 @@ const isCup = (m: Material) => m.rawType.toLowerCase().includes("cup");
 
 let nextKey = 1;
 
+const comparable = (draft: { lines: Line[] }) => JSON.stringify({ ...draft, lines: draft.lines.map(({ key: _key, ...line }) => line) });
+
 function linesOf(good: Good | null): Line[] {
   if (!good) return [{ key: nextKey++, materialId: "", amount: "", waterType: "1" }];
   return good.recipe.map((line) => ({
@@ -57,6 +60,14 @@ function linesOf(good: Good | null): Line[] {
     waterType: line.waterType === 2 ? "2" : "1",
     saved: line.qty > 0 && !line.waterQty && !line.kqty ? { qty: line.qty, grams: line.grams ?? null } : undefined,
   }));
+}
+
+function withGrams(lines: Line[], materials: Material[]): Line[] {
+  return lines.map((line) => {
+    const perUnit = gramsPerUnitOf(materials.find((m) => m.materialId === line.materialId));
+    if (!line.saved || perUnit === null) return line;
+    return { ...line, saved: undefined, amount: String(line.saved.grams ?? gramsFromUnits(line.saved.qty, perUnit)) };
+  });
 }
 
 export function checkPicture(file: { type: string; size: number }, dims: { width: number; height: number } | null): string | null {
@@ -211,13 +222,25 @@ export function GoodEditor({
   const [saved, setSaved] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const cropper = useCropper(MIN_PICTURE_PX);
+  const [setsProblem, setSetsProblem] = useState<Problem | null>(null);
+  const [setsAttempt, setSetsAttempt] = useState(0);
+  const draft = { values, lines, details, serveTemp, comingSoon, image, media };
+  const [baseline, setBaseline] = useState(draft);
+  useUnsavedGuard(comparable(draft) !== comparable(baseline));
 
   useEffect(() => {
     if (!values.modelId) return;
     let live = true;
     setSetsLoaded(false);
+    setSetsProblem(null);
     fetchMaterialSets(values.modelId).then((result) => {
       if (!live) return;
+      // not_found means this backend has no ingredient sets at all.
+      if (!result.ok && result.error.code !== "not_found") {
+        setSets([]);
+        setSetsProblem(problemOf(result));
+        return;
+      }
       const items = result.ok ? result.data.items : [];
       setSets(items);
       if (items.length > 0 && !items.some((s) => s.isGlobal)) setSetId((current) => current || items[0]!.setId);
@@ -226,7 +249,7 @@ export function GoodEditor({
     return () => {
       live = false;
     };
-  }, [values.modelId]);
+  }, [values.modelId, setsAttempt]);
 
   useEffect(() => {
     if (!values.modelId || !setsLoaded) return;
@@ -242,13 +265,8 @@ export function GoodEditor({
   }, [values.modelId, setId, setsLoaded]);
 
   useEffect(() => {
-    setLines((ls) =>
-      ls.map((line) => {
-        const perUnit = gramsPerUnitOf(materials.find((m) => m.materialId === line.materialId));
-        if (!line.saved || perUnit === null) return line;
-        return { ...line, saved: undefined, amount: String(line.saved.grams ?? gramsFromUnits(line.saved.qty, perUnit)) };
-      }),
-    );
+    setLines((ls) => withGrams(ls, materials));
+    setBaseline((b) => ({ ...b, lines: withGrams(b.lines, materials) }));
   }, [materials]);
 
   useEffect(() => () => {
@@ -296,6 +314,7 @@ export function GoodEditor({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setSaved(null);
+    if (setsProblem) return;
     const checked = validateGood(values, lines, image, materials, details, serveTemp, comingSoon, media, sets.length > 0 ? setId || null : undefined);
     setErrors(checked.errors);
     if (!checked.input) {
@@ -314,6 +333,7 @@ export function GoodEditor({
     setProblem(null);
     setStale(false);
     const n = result.data.machinesUpdated;
+    setBaseline(draft);
     if (!creating) {
       setSaved(n ? `Saved. ${n} machine${n === 1 ? "" : "s"} list this. ${REFRESH_NOTE}` : "Saved.");
     }
@@ -329,6 +349,11 @@ export function GoodEditor({
   return (
     <form onSubmit={submit} noValidate className="space-y-5" data-testid="good-form">
       <ProblemPanel problem={problem} testId="good-error" />
+      <ProblemPanel
+        problem={setsProblem && { ...setsProblem, message: `Couldn't load the ingredient sets, so this drink can't be saved yet. ${setsProblem.message}` }}
+        testId="good-sets-error"
+        onRetry={() => setSetsAttempt((n) => n + 1)}
+      />
       {stale && onReload && (
         <Button type="button" variant="outline" size="sm" onClick={onReload} className="rounded-xl cursor-pointer" data-testid="button-reload-good">
           Reload
@@ -571,9 +596,14 @@ export function GoodEditor({
       </Card>
 
       <FormActions className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_-16px_24px_-8px_hsl(var(--background))]">
-        <Button type="submit" disabled={saving || uploading || galleryUploading} className="rounded-xl cursor-pointer" data-testid="button-save-good">
+        <Button type="submit" disabled={saving || uploading || galleryUploading || setsProblem !== null} className="rounded-xl cursor-pointer" data-testid="button-save-good">
           {saving ? "Saving…" : creating ? "Create drink" : "Save"}
         </Button>
+        {(saved || problem || setsProblem) && (
+          <p className={`text-sm ${problem || setsProblem ? "text-rose-300" : "text-emerald-200"}`} role="status" data-testid="good-save-status">
+            {setsProblem ? "Ingredient sets didn't load." : problem ? problem.message : "Saved."}
+          </p>
+        )}
       </FormActions>
     </form>
   );

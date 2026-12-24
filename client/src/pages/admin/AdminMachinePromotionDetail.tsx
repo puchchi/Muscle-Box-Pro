@@ -8,6 +8,7 @@ import { deletePromotion, fetchPromotion, setPromotionPaused, updatePromotion } 
 import type { Promotion, PromotionKind } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { ADMIN_ONLY_SCOPE_NOTE, adminOnlyScope } from "./machines/scopeBits";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Card, Field, Fields, Pill, SuccessPanel } from "./AdminUi";
@@ -18,6 +19,7 @@ import { useGoodsAndMachines } from "./machines/usePromotionRefs";
 import { KIND_COPY, overlapWarning, PROMOTION_STATUS_LABEL, savedNotice } from "./machines/promotionRules";
 import { ConfirmDialog, formatIstStamp, formatRupees, MachinesHeader, problemOf, ProblemPanel, REFRESH_NOTE, type Problem } from "./machines/MachinesUi";
 import { consoleHref } from "./machines/consolePaths";
+import { MachineLinks } from "./machines/entityLinks";
 
 export default function AdminMachinePromotionDetail({ kind, promoId }: { kind: PromotionKind; promoId: string }) {
   const guard = useMachineGuard();
@@ -27,7 +29,7 @@ export default function AdminMachinePromotionDetail({ kind, promoId }: { kind: P
 
 function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; kind: PromotionKind; promoId: string }) {
   const copy = KIND_COPY[kind];
-  const canEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit");
+  const mayEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit");
   const router = useRouter();
   const [promotion, setPromotion] = useState<Promotion | null>(null);
   const [loadCount, setLoadCount] = useState(0);
@@ -36,7 +38,9 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
   const [warning, setWarning] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { goods, machines } = useGoodsAndMachines(setProblem);
+  const { goods, machines, refsProblem, retryRefs } = useGoodsAndMachines();
+  const adminOnly = promotion !== null && adminOnlyScope(session.role, promotion);
+  const canEdit = mayEdit && !adminOnly;
 
   const load = useCallback(async () => {
     const result = await fetchPromotion(promoId);
@@ -73,7 +77,6 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
     setNotice(savedNotice(result.data.promotion, promotion.paused ? "Resumed." : "Paused.", promotion.status === "active"));
     setWarning(overlapWarning(result.data.overlaps));
     setPromotion(result.data.promotion);
-    setLoadCount((n) => n + 1);
   }
 
   async function confirmDelete() {
@@ -143,7 +146,8 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
         }
       />
 
-      <ProblemPanel problem={problem} testId="promotion-error" />
+      <ProblemPanel problem={problem} testId="promotion-error" onRetry={promotion ? undefined : () => void load()} />
+      {canEdit && <ProblemPanel problem={refsProblem} testId="promotion-refs-error" onRetry={retryRefs} />}
       {(notice || warning) && (
         <div className="mb-4 space-y-3">
           {notice && <SuccessPanel testId="promotion-notice">{notice}</SuccessPanel>}
@@ -152,7 +156,14 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
       )}
 
       {promotion && !canEdit ? (
-        <PromotionSummary promotion={promotion} />
+        <>
+          {mayEdit && adminOnly && (
+            <p className="mb-3 text-sm text-muted-foreground" data-testid="promotion-admin-only">
+              {ADMIN_ONLY_SCOPE_NOTE}
+            </p>
+          )}
+          <PromotionSummary promotion={promotion} />
+        </>
       ) : promotion && goods ? (
         <PromotionForm
           key={loadCount}
@@ -174,7 +185,7 @@ function PromotionDetail({ session, kind, promoId }: { session: MachineViewer; k
           onReload={() => void load()}
         />
       ) : (
-        !problem && <p className="text-sm text-muted-foreground">Loading…</p>
+        !problem && !refsProblem && <p className="text-sm text-muted-foreground">Loading…</p>
       )}
 
       <ConfirmDialog
@@ -200,7 +211,7 @@ function PromotionSummary({ promotion }: { promotion: Promotion }) {
         <Field label="Starts" value={promotion.startAt ? formatIstStamp(promotion.startAt) : "No start limit"} />
         <Field label="Ends" value={promotion.endAt ? formatIstStamp(promotion.endAt) : "No end limit"} />
         <Field label="Drinks" value={items.join(", ")} />
-        <Field label="Machines" value={promotion.allMachines ? "All machines" : promotion.sns.join(", ")} mono={!promotion.allMachines} />
+        <Field label="Machines" value={promotion.allMachines ? "All machines" : <MachineLinks sns={promotion.sns} />} mono={!promotion.allMachines} />
       </Fields>
     </Card>
   );

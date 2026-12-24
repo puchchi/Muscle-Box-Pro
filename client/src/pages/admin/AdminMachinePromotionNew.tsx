@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { createPromotion } from "@/lib/adminMachineApi";
@@ -13,7 +12,7 @@ import { PromotionForm } from "./machines/PromotionForm";
 import { setFlash } from "./machines/flash";
 import { useGoodsAndMachines } from "./machines/usePromotionRefs";
 import { KIND_COPY, overlapWarning, savedNotice } from "./machines/promotionRules";
-import { MachinesHeader, ProblemPanel, type Problem } from "./machines/MachinesUi";
+import { MachinesHeader, ProblemPanel } from "./machines/MachinesUi";
 import { consoleHref } from "./machines/consolePaths";
 
 export default function AdminMachinePromotionNew({ kind }: { kind: PromotionKind }) {
@@ -25,8 +24,7 @@ export default function AdminMachinePromotionNew({ kind }: { kind: PromotionKind
 function NewPromotion({ session, kind }: { session: MachineViewer; kind: PromotionKind }) {
   const copy = KIND_COPY[kind];
   const router = useRouter();
-  const [problem, setProblem] = useState<Problem | null>(null);
-  const { goods, machines } = useGoodsAndMachines(setProblem);
+  const { goods, machines, refsProblem, retryRefs } = useGoodsAndMachines();
 
   return (
     <MachinesShell session={session} section={copy.section} needs={kind === "discount" ? "discounts.edit" : "newProducts.edit"}>
@@ -38,7 +36,7 @@ function NewPromotion({ session, kind }: { session: MachineViewer; kind: Promoti
           </ConsoleLink>
         }
       />
-      <ProblemPanel problem={problem} testId="promotion-refs-error" />
+      <ProblemPanel problem={refsProblem} testId="promotion-refs-error" onRetry={retryRefs} />
       {goods ? (
         <PromotionForm
           kind={kind}
@@ -53,7 +51,7 @@ function NewPromotion({ session, kind }: { session: MachineViewer; kind: Promoti
           }}
         />
       ) : (
-        !problem && <p className="text-sm text-muted-foreground">Loading…</p>
+        !refsProblem && <p className="text-sm text-muted-foreground">Loading…</p>
       )}
     </MachinesShell>
   );

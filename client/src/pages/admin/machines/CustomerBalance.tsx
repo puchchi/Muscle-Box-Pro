@@ -50,7 +50,9 @@ export function CustomerBalance({
   payouts,
   onRefund,
   onResolve,
+  canRefund,
 }: {
+  canRefund: boolean;
   balancePaise: number;
   ledger: ShopLedgerEntry[];
   ledgerCursor: string | null;
@@ -69,7 +71,7 @@ export function CustomerBalance({
       title="Balance"
       testId="card-customer-balance"
       action={
-        balancePaise > 0 && (
+        canRefund && balancePaise > 0 && (
           <Button type="button" size="sm" variant="outline" onClick={onRefund} className="rounded-lg cursor-pointer" data-testid="button-refund-balance">
             Refund balance
           </Button>
@@ -172,7 +174,7 @@ export function CustomerBalance({
                   <Cell className="whitespace-nowrap">
                     <Pill className={PAYOUT_LABEL[p.status].className}>{PAYOUT_LABEL[p.status].text}</Pill>
                     {p.error && <span className="mt-1 block text-xs text-muted-foreground">{p.error}</span>}
-                    {p.status === "unknown" && (
+                    {canRefund && p.status === "unknown" && (
                       <Button
                         type="button"
                         size="sm"

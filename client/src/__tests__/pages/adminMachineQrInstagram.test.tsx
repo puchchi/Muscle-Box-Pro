@@ -2,13 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { mockFetch, mockSet } = vi.hoisted(() => ({ mockFetch: vi.fn(), mockSet: vi.fn() }));
+const { mockFetch, mockSet, viewOnly } = vi.hoisted(() => ({ mockFetch: vi.fn(), mockSet: vi.fn(), viewOnly: { current: false } }));
 vi.mock("@/lib/adminMachineApi", () => ({ fetchQrSettings: mockFetch, setQrSettings: mockSet, uploadMachineFile: vi.fn() }));
 vi.mock("@/pages/admin/machines/viewer", async (importOriginal) => {
   const { adminViewer } = await import("@shared/admin/viewerSchema");
   return {
     ...(await importOriginal<typeof import("@/pages/admin/machines/viewer")>()),
-    useMachineGuard: () => ({ state: "ready", session: adminViewer("A", "a@x.in") }),
+    useMachineGuard: () => {
+      const session = adminViewer("A", "a@x.in");
+      if (viewOnly.current) session.can = new Set(["qr.view"]);
+      return { state: "ready", session };
+    },
   };
 });
 vi.mock("@/pages/admin/machines/MachinesShell", () => ({
@@ -33,6 +37,7 @@ const settings = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  viewOnly.current = false;
   mockFetch.mockResolvedValue({ ok: true, data: { settings } });
   mockSet.mockResolvedValue({ ok: true, data: { settings: { ...settings, instagramLink: "" }, restartPending: 0 } });
 });
@@ -54,5 +59,14 @@ describe("QR and logo: Instagram page", () => {
     await vi.waitFor(() => expect(mockSet).toHaveBeenCalled());
     expect(mockSet.mock.calls[0]![0]).toMatchObject({ instagramLink: "" });
     expect(mockSet.mock.calls[0]![1]).toBe(4);
+  });
+});
+
+describe("QR and logo without qr.edit", () => {
+  it("is read-only, with no Save", async () => {
+    viewOnly.current = true;
+    render(<AdminMachineQr />);
+    expect(await screen.findByTestId("input-instagramLink")).toBeDisabled();
+    expect(screen.queryByTestId("button-save-qr")).not.toBeInTheDocument();
   });
 });

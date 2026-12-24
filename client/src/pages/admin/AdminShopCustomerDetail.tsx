@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { formatInr } from "@shared/shop/shopSchema";
 import type { ShopBalanceRefund, ShopCustomerDetail, ShopPayout } from "@shared/admin/shopAdminSchema";
@@ -13,6 +13,7 @@ import { Card, Empty, Field, Fields, SuccessPanel } from "./AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { PartnerLink, FranchiseLink } from "./machines/ownerBits";
 import { CustomerBalance } from "./machines/CustomerBalance";
+import { GatedLink } from "./machines/entityLinks";
 import { ReasonDialog } from "./machines/ReasonDialog";
 import { WarningPanel } from "./machines/WarningPanel";
 import { ShopNotConfigured, shopOrderHref, ShopStatusPill } from "./machines/shopBits";
@@ -48,6 +49,14 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
+  const canRefund = session.can.has("customers.refund.edit");
+
+  // Keeps the failed action's error on screen while showing what the server now holds.
+  const refetch = async () => {
+    const fresh = await fetchShopCustomer(customerId);
+    if (fresh.ok) setDetail(fresh.data);
+  };
+
   const reload = async () => {
     const fresh = await fetchShopCustomer(customerId);
     if (fresh.ok) setDetail(fresh.data);
@@ -62,6 +71,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
     if (!result.ok) {
       setNotice(null);
       setProblem(problemOf(result));
+      await refetch();
       return;
     }
     setProblem(null);
@@ -77,6 +87,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
     if (!result.ok) {
       setNotice(null);
       setProblem(problemOf(result));
+      await refetch();
       return;
     }
     setProblem(null);
@@ -99,13 +110,17 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
     setDetail((d) => d && { ...d, ledger: [...d.ledger, ...result.data.ledger], ledgerCursor: result.data.ledgerCursor });
   };
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!configured) return;
-    void fetchShopCustomer(customerId).then((result) => {
-      if (result.ok) setDetail(result.data);
-      else setProblem(problemOf(result));
-    });
+    setProblem(null);
+    const result = await fetchShopCustomer(customerId);
+    if (result.ok) setDetail(result.data);
+    else setProblem(problemOf(result));
   }, [customerId, configured]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const c = detail?.customer;
 
@@ -124,7 +139,10 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
         }
       />
       {!configured && <ShopNotConfigured />}
-      <ProblemPanel problem={problem} testId="customer-error" />
+      <ProblemPanel problem={problem} testId="customer-error" onRetry={() => void load()} />
+      {configured && !detail && !problem && (
+        <div className="h-48 animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none" role="status" aria-label="Loading customer" data-testid="customer-loading" />
+      )}
       {notice && (
         <div className="mb-4">
           {notice.tone === "done" ? <SuccessPanel testId="customer-done">{notice.text}</SuccessPanel> : <WarningPanel testId="customer-warn">{notice.text}</WarningPanel>}
@@ -176,9 +194,9 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
                 {detail.rewards.map((r) => (
                   <li key={r.n} className="flex justify-between gap-4 px-4 py-2 text-sm sm:px-5">
                     {r.status === "coded" && r.code ? (
-                      <ConsoleLink href={`/redeem-codes/${encodeURIComponent(r.code)}`} className="font-mono text-primary hover:underline">
+                      <GatedLink need="redeemCodes.view" href={`/redeem-codes/${encodeURIComponent(r.code)}`} className="font-mono text-primary hover:underline">
                         {r.code}
-                      </ConsoleLink>
+                      </GatedLink>
                     ) : (
                       <span className="text-muted-foreground">Free drink {r.n}, code being made</span>
                     )}
@@ -241,6 +259,7 @@ function CustomerPage({ session, customerId }: { session: MachineViewer; custome
               loadingLedger={loadingLedger}
               topUps={detail.topUps}
               payouts={detail.payouts}
+              canRefund={canRefund}
               onRefund={() => setDialog({ kind: "refund" })}
               onResolve={(payout) => {
                 setOutcome(null);

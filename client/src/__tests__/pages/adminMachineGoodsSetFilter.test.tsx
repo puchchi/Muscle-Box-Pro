@@ -65,6 +65,7 @@ const all = [
 const role = (kind: "admin" | "franchise" | "partner") => ({ ...adminViewer("A", "a@x.in"), role: kind, materialSetId: kind === "partner" ? "s1" : null });
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
   mockFetchGoods.mockResolvedValue({ ok: true, data: { items: all.slice(0, 2), total: 4 } });
   mockFetchAllGoods.mockResolvedValue({ ok: true, data: all });
@@ -83,7 +84,16 @@ describe("Ingredient set filter on the drinks list", () => {
     render(<AdminMachineGoods />);
     await screen.findByTestId("goods-table");
     expect(screen.queryByTestId("filter-set")).not.toBeInTheDocument();
-    expect(mockFetchAllGoods).not.toHaveBeenCalled();
+  });
+
+  it("filters a partner's set across the whole list, so the total matches the rows", async () => {
+    guard.session = role("partner");
+    render(<AdminMachineGoods />);
+    expect(await screen.findByText("Blaze shake")).toBeInTheDocument();
+    expect(screen.getByText("Blaze two")).toBeInTheDocument();
+    expect(screen.queryByText("Global shake")).not.toBeInTheDocument();
+    expect(screen.getByTestId("pager-total")).toHaveTextContent("2");
+    expect(mockFetchGoods).not.toHaveBeenCalled();
   });
 
   it("shows only the drinks on the chosen set, across every page", async () => {

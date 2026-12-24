@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter } from "next/navigation";
 import { createGood, fetchModels } from "@/lib/adminMachineApi";
@@ -24,12 +24,15 @@ function NewGood({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    fetchModels().then((result) => {
-      if (result.ok) setModels(result.data.items);
-      else setProblem(problemOf(result));
-    });
+  const load = useCallback(async () => {
+    const result = await fetchModels();
+    setProblem(problemOf(result));
+    if (result.ok) setModels(result.data.items);
   }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <MachinesShell session={session} section="goods" needs="goodsLibrary.edit">
@@ -41,7 +44,7 @@ function NewGood({ session }: { session: MachineViewer }) {
           </ConsoleLink>
         }
       />
-      <ProblemPanel problem={problem} testId="new-good-error" />
+      <ProblemPanel problem={problem} testId="new-good-error" onRetry={() => void load()} />
       {models && (
         <GoodEditor
           good={null}
