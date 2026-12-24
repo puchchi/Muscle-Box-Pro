@@ -12,7 +12,7 @@ States: `new-machine-loading`; `new-machine-error` with retry (`:62`). Link "Bac
 
 Validation (`machines/MachineForm.tsx:104-176`): SN 4–64 characters of the allowed pattern; number required, up to 16 letters/digits/hyphens; name required, up to 40; phone up to 20 digits/spaces; address up to 200; latitude and longitude both or neither; hot water 40–98, cold 1–25, min below max. Server errors: `machine-form-error`. `confirm-turn-off` appears only when editing, not when adding.
 
-No unsaved-changes prompt here: the page does not pass `onDirtyChange` to the form ([findings](../findings.md)).
+Leaving with typed input asks "You have unsaved changes. Discard them?", including Cancel.
 
 API: `fetchModels` (`inferred` from the Model list), `createMachine`.
 
@@ -29,11 +29,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Add machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:48` |
-| ProblemPanel | not explicit | new-machine-error | onRetry={() => void loadModels()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:62` |
-| p | Loading… | new-machine-loading | none | !models && !problem | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:64` |
-| Card | Machine | card-new-machine | none | models | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:69` |
-| MachineForm | not explicit | none | onCancel={() => router.push(consoleHref(session.role))}; onSubmit={async (input) => { const result = await createMachine(input as MachineCreateInput); if (result.ok) router.push( consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`), ); return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:71` |
+| MachinesHeader | Add machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:52` |
+| ProblemPanel | not explicit | new-machine-error | onRetry={() => void loadModels()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:66` |
+| p | Loading… | new-machine-loading | none | !models && !problem | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:68` |
+| Card | Machine | card-new-machine | none | models | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:73` |
+| MachineForm | not explicit | none | onDirtyChange={setDirty}; onCancel={() => confirmLeave() && router.push(consoleHref(session.role))}; onSubmit={async (input) => { const result = await createMachine(input as MachineCreateInput); if (result.ok) router.push( consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`), ); return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineNew.tsx:75` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -147,7 +147,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -158,8 +158,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| createMachine | POST | /machines | `client/src/pages/admin/AdminMachineNew.tsx:78` | `client/src/lib/adminMachineApi.ts:149` |
-| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineNew.tsx:37` | `client/src/lib/adminMachineApi.ts:184` |
+| createMachine | POST | /machines | `client/src/pages/admin/AdminMachineNew.tsx:83` | `client/src/lib/adminMachineApi.ts:149` |
+| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineNew.tsx:41` | `client/src/lib/adminMachineApi.ts:184` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 
@@ -167,11 +167,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | / | `client/src/pages/admin/AdminMachineNew.tsx:53` |
-| router.push | consoleHref(session.role) | `client/src/pages/admin/AdminMachineNew.tsx:76` |
-| consoleHref | session.role | `client/src/pages/admin/AdminMachineNew.tsx:76` |
-| router.push | consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`) | `client/src/pages/admin/AdminMachineNew.tsx:80` |
-| consoleHref | session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings` | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| ConsoleLink | / | `client/src/pages/admin/AdminMachineNew.tsx:57` |
+| router.push | consoleHref(session.role) | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| consoleHref | session.role | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| router.push | consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`) | `client/src/pages/admin/AdminMachineNew.tsx:85` |
+| consoleHref | session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings` | `client/src/pages/admin/AdminMachineNew.tsx:86` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |

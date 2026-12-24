@@ -128,37 +128,37 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
-| Card | Bank account | card-payout-account | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:106` |
-| div | not explicit | payout-account-loading | none | account.isPending (true branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:108` |
-| div | not explicit | payout-account-error | none | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:113` |
-| Button | Try again | button-retry-payout-account | onClick={() => account.refetch()} | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:117` |
-| AccountOnFile | not explicit | none | onChange={() => onFormOpenChange(true)}; onRemove={() => setConfirmingRemoval(true)} | onFile (true branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:128` |
-| div | not explicit | payout-account-empty | none | onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:135` |
-| Button | Add bank account | button-add-payout-account | onClick={() => onFormOpenChange(true)} | !readOnly; onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:140` |
-| Dialog | not explicit | none | onOpenChange={onFormOpenChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:154` |
-| PayoutAccountForm | not explicit | none | onCancel={() => onFormOpenChange(false)}; onSaved={async () => { onFormOpenChange(false); await queryClient.invalidateQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY }); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:164` |
-| AlertDialog | not explicit | none | onOpenChange={(open) => { setConfirmingRemoval(open); if (!open) removal.reset(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:175` |
-| FormAlert | not explicit | payout-removal-error | none | removal.isError | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:191` |
-| AlertDialogAction | not explicit | button-confirm-remove-payout-account | onClick={(event) => { event.preventDefault(); removal.mutate(); }} | disabled={removal.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:200` |
-| div | not explicit | payout-account-summary | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:237` |
-| Row | Account holder | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:242` |
-| Row | Account | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:243` |
-| Row | IFSC | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:244` |
-| Row | Type | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:245` |
-| Button | Change | button-change-payout-account | onClick={onChange} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:252` |
-| Button | Remove | button-remove-payout-account | onClick={onRemove} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:261` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:349` |
-| form | not explicit | none | onSubmit={form.handleSubmit((values) => save.mutate(values))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:350` |
-| FormAlert | not explicit | payout-form-error | none | save.isError && !hasFieldErrors | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:362` |
-| Input | not explicit | input-account-holder | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:372` |
-| Input | not explicit | input-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:397` |
-| Input | not explicit | input-confirm-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:422` |
-| Input | not explicit | input-ifsc | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:444` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:467` |
-| input | not explicit | {`radio-account-type-${option}`} | onChange={() => field.onChange(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:482` |
-| Button | Cancel | button-cancel-payout-account | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:513` |
-| Button | not explicit | button-save-payout-account | none | disabled={save.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:522` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:539` |
+| Card | Bank account | card-payout-account | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:113` |
+| div | not explicit | payout-account-loading | none | account.isPending (true branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:115` |
+| div | not explicit | payout-account-error | none | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:120` |
+| Button | Try again | button-retry-payout-account | onClick={() => account.refetch()} | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:124` |
+| AccountOnFile | not explicit | none | onChange={() => onFormOpenChange(true)}; onRemove={() => setConfirmingRemoval(true)} | onFile (true branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:135` |
+| div | not explicit | payout-account-empty | none | onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:142` |
+| Button | Add bank account | button-add-payout-account | onClick={() => onFormOpenChange(true)} | !readOnly; onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:147` |
+| Dialog | not explicit | none | onOpenChange={(open) => (open ? onFormOpenChange(true) : closeForm())} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:161` |
+| PayoutAccountForm | not explicit | none | onCancel={closeForm}; onDirtyChange={setDirty}; onSaved={async () => { onFormOpenChange(false); await queryClient.invalidateQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY }); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:171` |
+| AlertDialog | not explicit | none | onOpenChange={(open) => { setConfirmingRemoval(open); if (!open) removal.reset(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:183` |
+| FormAlert | not explicit | payout-removal-error | none | removal.isError | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:199` |
+| AlertDialogAction | not explicit | button-confirm-remove-payout-account | onClick={(event) => { event.preventDefault(); removal.mutate(); }} | disabled={removal.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:208` |
+| div | not explicit | payout-account-summary | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:245` |
+| Row | Account holder | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:250` |
+| Row | Account | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:251` |
+| Row | IFSC | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:252` |
+| Row | Type | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:253` |
+| Button | Change | button-change-payout-account | onClick={onChange} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:260` |
+| Button | Remove | button-remove-payout-account | onClick={onRemove} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:269` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:361` |
+| form | not explicit | none | onSubmit={form.handleSubmit((values) => save.mutate(values))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:362` |
+| FormAlert | not explicit | payout-form-error | none | save.isError && !hasFieldErrors | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:374` |
+| Input | not explicit | input-account-holder | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:384` |
+| Input | not explicit | input-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:409` |
+| Input | not explicit | input-confirm-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:434` |
+| Input | not explicit | input-ifsc | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:456` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:479` |
+| input | not explicit | {`radio-account-type-${option}`} | onChange={() => field.onChange(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:494` |
+| Button | Cancel | button-cancel-payout-account | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:525` |
+| Button | not explicit | button-save-payout-account | none | disabled={save.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:534` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:551` |
 | div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:31` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:39` |
 | Link | not explicit | link-machine-console | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:68` |
@@ -188,7 +188,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
-| payoutAccountErrorMessage | wrapper; trace body | wrapper; trace body | `client/src/pages/gym/PayoutAccountCard.tsx:191` (dependency candidate) | `client/src/lib/gymPayoutAccountApi.ts:78` |
+| payoutAccountErrorMessage | wrapper; trace body | wrapper; trace body | `client/src/pages/gym/PayoutAccountCard.tsx:199` (dependency candidate) | `client/src/lib/gymPayoutAccountApi.ts:78` |
 | fetchViewer | GET | /me | `client/src/pages/admin/partners/ViewAsFrame.tsx:67` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | fetchPartner | GET | /admin/partners/${seg(partnerId)} | `client/src/pages/admin/partners/ViewAsFrame.tsx:61` (dependency candidate) | `client/src/lib/partnersApi.ts:45` |
 
@@ -237,6 +237,8 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/gym/PayoutAccountCard.tsx`
 - `client/src/pages/gym/portalCards.tsx`
 - `client/src/pages/gym/istDates.ts`
+- `client/src/pages/admin/pageState.ts`
+- `client/src/pages/admin/machines/useReportDirty.ts`
 - `client/src/pages/admin/AdminShell.tsx`
 - `client/src/pages/admin/adminFormat.ts`
 - `client/src/pages/admin/machines/consoleHost.ts`

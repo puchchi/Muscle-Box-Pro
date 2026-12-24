@@ -152,7 +152,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -170,34 +170,32 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AssignMachineDialog | not explicit | none | onClose={() => setAssigning(false)}; onAssigned={async (sn, unlisted) => { setAssigning(false); setNotice(`${sn} assigned.${unlisted > 0 ? ` ${unlisted} recipe${unlisted === 1 ? " was" : "s were"} unlisted because they use another ingredient set.` : ""}`); await load(); onChanged(); }} | assigning | dependency candidate | `client/src/pages/admin/partners/PartnerMachinesTab.tsx:119` |
 | ConfirmDialog | {`Take ${removing?.sn ?? "this machine"} off ${partner.name}?`} | remove-machine-confirm | onConfirm={() => void remove()}; onClose={() => setRemoving(null)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/PartnerMachinesTab.tsx:130` |
 | MachineDialog | {`Assign a machine to ${partner.name}`} | assign-machine-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:88` |
-| form | not explicit | none | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:96` |
-| ProblemPanel | not explicit | assign-machine-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:97` |
-| FormRow | Find a machine | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:98` |
-| TextInput | not explicit | none | onChange={setQuery} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:99` |
-| ul | not explicit | assign-machine-list | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:101` |
-| li | not explicit | assign-machine-search-error | none | searchProblem (true branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:103` |
-| Button | Try again | button-retry-search | onClick={() => setAttempt((n) => n + 1)} | searchProblem (true branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:105` |
-| li | No machine in MBP stock matches. | assign-machine-empty | none | rows.length === 0 (true branch); rows === null (false branch); searchProblem (false branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:112` |
-| input | not explicit | {`pick-machine-${row.sn}`} | onChange={() => pick(row)} | rows.length === 0 (false branch); rows === null (false branch); searchProblem (false branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:119` |
-| p | Showing the first of . Search by serial number to find the others. | assign-machine-more | none | rows !== null && total > rows.length | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:132` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:138` |
-| Button | not explicit | button-assign-machine | none | disabled={!picked \|\| saving} | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:141` |
+| form | not explicit | none | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:97` |
+| ProblemPanel | not explicit | assign-machine-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:98` |
+| FormRow | Find a machine | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:99` |
+| TextInput | not explicit | none | onChange={setQuery} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:100` |
+| ul | not explicit | assign-machine-list | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:102` |
+| li | not explicit | assign-machine-search-error | none | searchProblem (true branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:104` |
+| Button | Try again | button-retry-search | onClick={() => setAttempt((n) => n + 1)} | searchProblem (true branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:106` |
+| li | No machine in MBP stock matches. | assign-machine-empty | none | rows.length === 0 (true branch); rows === null (false branch); searchProblem (false branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:113` |
+| input | not explicit | {`pick-machine-${row.sn}`} | onChange={() => pick(row)} | rows.length === 0 (false branch); rows === null (false branch); searchProblem (false branch) | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:120` |
+| p | Showing the first of . Search by serial number to find the others. | assign-machine-more | none | rows !== null && total > rows.length | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:133` |
+| Button | not explicit | button-assign-machine | none | disabled={!picked \|\| saving} | dependency candidate | `client/src/pages/admin/partners/AssignMachineDialog.tsx:140` |
 | MachineDialog | Move machine | dialog-move-machine | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:144` |
-| form | not explicit | move-machine-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:152` |
-| ProblemPanel | not explicit | move-machine-error | onRetry={ franchisesFailed \|\| partnersFailed ? () => { setProblem(null); setListsAttempt((n) => n + 1); } : undefined } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:153` |
-| Button | Reload | button-move-reload | onClick={onStale} | stale | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:166` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:171` |
-| input | not explicit | {`move-to-${option.value}`} | onChange={() => { setDestination(option.value); setErrors({}); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:181` |
-| FormRow | Franchise | none | none | destination === "franchise" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:203` |
-| NativeSelect | not explicit | none | onChange={setFranchiseId} | destination === "franchise"; disabled={!franchises} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:204` |
-| FormRow | Partner | none | none | destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:219` |
-| NativeSelect | not explicit | none | onChange={(partnerId) => set({ partnerId })} | destination === "partner"; disabled={!partners} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:220` |
-| WarningPanel | not explicit | move-franchise-note | none | franchiseNote; destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:231` |
-| WarningPanel | will no longer have this machine. | move-stock-note | none | destination === "stock" && owner.ownerState === "placed" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:237` |
-| WarningPanel | not explicit | move-allocation-note | none | allocation | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:241` |
-| p | The machine is already there. | move-unchanged | none | unchanged | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:242` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:245` |
-| Button | not explicit | button-move-machine | none | disabled={saving \|\| unchanged} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:248` |
+| form | not explicit | move-machine-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:153` |
+| ProblemPanel | not explicit | move-machine-error | onRetry={ franchisesFailed \|\| partnersFailed ? () => { setProblem(null); setListsAttempt((n) => n + 1); } : undefined } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:154` |
+| Button | Reload | button-move-reload | onClick={onStale} | stale | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:167` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:172` |
+| input | not explicit | {`move-to-${option.value}`} | onChange={() => { setDestination(option.value); setErrors({}); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:182` |
+| FormRow | Franchise | none | none | destination === "franchise" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:204` |
+| NativeSelect | not explicit | none | onChange={setFranchiseId} | destination === "franchise"; disabled={!franchises} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:205` |
+| FormRow | Partner | none | none | destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:220` |
+| NativeSelect | not explicit | none | onChange={(partnerId) => set({ partnerId })} | destination === "partner"; disabled={!partners} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:221` |
+| WarningPanel | not explicit | move-franchise-note | none | franchiseNote; destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:232` |
+| WarningPanel | will no longer have this machine. | move-stock-note | none | destination === "stock" && owner.ownerState === "placed" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:238` |
+| WarningPanel | not explicit | move-allocation-note | none | allocation | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:242` |
+| p | The machine is already there. | move-unchanged | none | unchanged | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:243` |
+| Button | not explicit | button-move-machine | none | disabled={saving \|\| unchanged} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:247` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
 | FormRow | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PlacementFields.tsx:19` |
 | TextInput | not explicit | none | onChange={(model) => set({ model })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PlacementFields.tsx:20` |

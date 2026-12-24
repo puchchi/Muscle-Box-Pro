@@ -29,7 +29,7 @@ opens `confirm-resend` (`input-invited-by-name`, `checkbox-send-invite` on by de
 
 **Terms** (`:77`): `button-edit-terms` "Edit" (locked once
 signed), `button-save-terms` "Save terms", `button-cancel-terms`, `terms-error`/`-saved`.
-No unsaved prompt.
+Leaving with typed input asks "You have unsaved changes. Discard them?", including Cancel.
 
 **Machine** (`card-machine`, `:88`): `button-edit-machine` shows
 "Edit or replace" or, for a pending unit, "Assign a unit". With no unit on file there
@@ -37,7 +37,8 @@ is no button; `machine-none` says to place one from the machine's Owner tab. Fie
 `input-<name>`: Device number, Status, Model, Serial number, Value, Installation date,
 Accessories. `machine-replace-warning`; `button-save-machine` "Save machine" /
 "Replace unit" (no extra confirm), `button-cancel-machine`,
-`machine-error`/`-saved`, `table-machines`. No unsaved prompt.
+`machine-error`/`-saved`, `table-machines`.
+Leaving with typed input asks "You have unsaved changes. Discard them?", including Cancel.
 
 **Activation** (`card-activation`, `:139`): `activation-checks`
 (`activation-check-signed`, `-machine`, `-deposit`); `input-waiver-reason` (10–500
@@ -61,7 +62,8 @@ recovered, settlement. Notice: Received on, Arrived by. Terminate: Cause, Reason
 Recovered on, Condition (no confirm). Settlement: deductions (Kind, Amount, What this
 is; `button-add-deduction`, max 20; `button-remove-deduction-<i>`; `deductions-none`,
 `-total`), then `confirm-settlement` "Record". `table-deductions`,
-`settlement-not-paid` (recording does not pay). No unsaved prompt.
+`settlement-not-paid` (recording does not pay).
+Leaving with typed input asks "You have unsaved changes. Discard them?", including Cancel.
 
 APIs (`adminApi.ts`): `GET /admin/gyms/:id`, terms, machine, `/activate`, invite
 resend/void, `/offboarding/{notice,terminate,machine-recovered,settlement}`;
@@ -173,75 +175,75 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Metric | Security deposit | mirror-deposit | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminGymDashboard.tsx:96` |
 | Metric | Agreement | mirror-agreement | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminGymDashboard.tsx:108` |
 | Notice | There is no ingestion from the machines and no settlement job yet, so there are no figures to show here either. Nothing on this screen can fill these cards in. | mirror-notice | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminGymDashboard.tsx:125` |
-| Card | Terms | card-terms | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:51` |
-| Button | Edit | button-edit-terms | onClick={() => { setSaved(null); setEditing(true); }} | editing (false branch); locked (false branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:69` |
-| TermsForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:86` |
-| SuccessPanel | not explicit | terms-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:99` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:112` |
-| Field | Security deposit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:113` |
-| Field | Term | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:114` |
-| Field | Gym share, before milestone | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:115` |
-| Field | Gym share, after milestone | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:119` |
-| Field | Milestone, cups | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:120` |
-| Field | Milestone, net profit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:122` |
-| Field | Advertising, gym share | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:123` |
-| Field | Electricity | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:124` |
-| Field | Electricity review | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:128` |
-| Field | Settlement | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:129` |
-| Field | Early termination charge | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:136` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:201` |
-| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:202` |
-| ErrorPanel | not explicit | terms-error | none | problem | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:203` |
-| NumberField | Security deposit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:206` |
-| NumberField | Term (months) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:207` |
-| NumberField | Gym share before milestone (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:208` |
-| NumberField | Gym share after milestone (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:213` |
-| NumberField | Milestone (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:218` |
-| NumberField | Milestone (net profit) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:219` |
-| NumberField | Advertising, gym share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:226` |
-| NumberField | Electricity charge, per block | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:231` |
-| NumberField | Electricity block size (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:237` |
-| NumberField | Electricity review window (months) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:242` |
-| NumberField | Settlement (days after month end) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:247` |
-| Radio | Standard: nil, on 30 days' notice | radio-early-termination-zero | onChange={() => earlyCharge.choose("zero")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:266` |
-| Radio | A different amount | radio-early-termination-amount | onChange={() => earlyCharge.choose("amount")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:272` |
-| NumberField | Amount | none | none | earlyCharge.value === "amount" | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:280` |
-| Radio | Not agreed yet | radio-early-termination-unagreed | onChange={() => earlyCharge.choose("unagreed")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:289` |
-| Button | not explicit | button-save-terms | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:299` |
-| Button | Cancel | button-cancel-terms | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:307` |
-| input | not explicit | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:381` |
+| Card | Terms | card-terms | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:52` |
+| Button | Edit | button-edit-terms | onClick={() => { setSaved(null); setEditing(true); }} | editing (false branch); locked (false branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:70` |
+| TermsForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:87` |
+| SuccessPanel | not explicit | terms-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:100` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:113` |
+| Field | Security deposit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:114` |
+| Field | Term | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:115` |
+| Field | Gym share, before milestone | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:116` |
+| Field | Gym share, after milestone | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:120` |
+| Field | Milestone, cups | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:121` |
+| Field | Milestone, net profit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:123` |
+| Field | Advertising, gym share | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:124` |
+| Field | Electricity | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:125` |
+| Field | Electricity review | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:129` |
+| Field | Settlement | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:130` |
+| Field | Early termination charge | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:137` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:203` |
+| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:204` |
+| ErrorPanel | not explicit | terms-error | none | problem | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:205` |
+| NumberField | Security deposit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:208` |
+| NumberField | Term (months) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:209` |
+| NumberField | Gym share before milestone (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:210` |
+| NumberField | Gym share after milestone (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:215` |
+| NumberField | Milestone (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:220` |
+| NumberField | Milestone (net profit) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:221` |
+| NumberField | Advertising, gym share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:228` |
+| NumberField | Electricity charge, per block | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:233` |
+| NumberField | Electricity block size (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:239` |
+| NumberField | Electricity review window (months) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:244` |
+| NumberField | Settlement (days after month end) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:249` |
+| Radio | Standard: nil, on 30 days' notice | radio-early-termination-zero | onChange={() => earlyCharge.choose("zero")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:268` |
+| Radio | A different amount | radio-early-termination-amount | onChange={() => earlyCharge.choose("amount")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:274` |
+| NumberField | Amount | none | none | earlyCharge.value === "amount" | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:282` |
+| Radio | Not agreed yet | radio-early-termination-unagreed | onChange={() => earlyCharge.choose("unagreed")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:291` |
+| Button | not explicit | button-save-terms | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:301` |
+| Button | Cancel | button-cancel-terms | onClick={() => confirmLeave() && onCancel()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:309` |
+| input | not explicit | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:384` |
 | Input | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:58` |
 | Input | not explicit | {`input-${name}`} | onBlur={field.onBlur}; onChange={(event) => { const raw = event.target.value; field.onChange(raw === "" ? undefined : event.target.valueAsNumber); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:109` |
 | Textarea | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:151` |
 | Input | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:191` |
 | select | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:230` |
-| Card | Machine | card-machine | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:67` |
-| Button | not explicit | button-edit-machine | onClick={() => { setSaved(null); setEditing(true); }} | editing \|\| !hasUnit (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:80` |
-| MachineForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:97` |
-| SuccessPanel | not explicit | machine-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:111` |
-| Fields | not explicit | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:115` |
-| Field | Device no. | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:116` |
-| Field | Model | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:121` |
-| Field | Serial | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:122` |
-| Field | Value | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:123` |
-| Field | Accessories | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:124` |
-| Field | Status | none | none | unit; hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:125` |
-| Field | Installed | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:127` |
-| Empty | No machine at this gym. Place one from a machine&apos;s Owner tab in the machine console. | machine-none | none | hasUnit (false branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:130` |
-| table | not explicit | table-machines | none | gym.machines.length > 0 | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:142` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:243` |
-| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:244` |
-| ErrorPanel | not explicit | machine-error | none | problem | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:245` |
-| div | not explicit | machine-replace-warning | none | willReplace | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:248` |
-| TextField | Device number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:261` |
-| SelectField | Status | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:269` |
-| TextField | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:275` |
-| TextField | Serial number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:276` |
-| NumberField | Value | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:283` |
-| DateField | Installation date | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:284` |
-| AreaField | Accessories | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:292` |
-| Button | not explicit | button-save-machine | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:301` |
-| Button | Cancel | button-cancel-machine | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:309` |
+| Card | Machine | card-machine | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:68` |
+| Button | not explicit | button-edit-machine | onClick={() => { setSaved(null); setEditing(true); }} | editing \|\| !hasUnit (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:81` |
+| MachineForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:98` |
+| SuccessPanel | not explicit | machine-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:112` |
+| Fields | not explicit | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:116` |
+| Field | Device no. | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:117` |
+| Field | Model | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:122` |
+| Field | Serial | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:123` |
+| Field | Value | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:124` |
+| Field | Accessories | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:125` |
+| Field | Status | none | none | unit; hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:126` |
+| Field | Installed | none | none | hasUnit (true branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:128` |
+| Empty | No machine at this gym. Place one from a machine&apos;s Owner tab in the machine console. | machine-none | none | hasUnit (false branch); editing (false branch) | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:131` |
+| table | not explicit | table-machines | none | gym.machines.length > 0 | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:143` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:245` |
+| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:246` |
+| ErrorPanel | not explicit | machine-error | none | problem | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:247` |
+| div | not explicit | machine-replace-warning | none | willReplace | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:250` |
+| TextField | Device number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:263` |
+| SelectField | Status | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:271` |
+| TextField | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:277` |
+| TextField | Serial number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:278` |
+| NumberField | Value | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:285` |
+| DateField | Installation date | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:286` |
+| AreaField | Accessories | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:294` |
+| Button | not explicit | button-save-machine | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:303` |
+| Button | Cancel | button-cancel-machine | onClick={() => confirmLeave() && onCancel()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminMachineEditor.tsx:311` |
 | Card | Franchise and machine | card-gym-franchise | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/GymFranchiseCard.tsx:37` |
 | Button | {offboarded ? "An offboarded gym can't join a franchise." : undefined} | button-open-gym-franchise | onClick={() => { setDone(null); setOpen(true); }} | disabled={offboarded} | dependency candidate | `client/src/pages/admin/GymFranchiseCard.tsx:43` |
 | SuccessPanel | not explicit | gym-franchise-saved | none | done | dependency candidate | `client/src/pages/admin/GymFranchiseCard.tsx:61` |
@@ -291,7 +293,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -303,71 +305,71 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | p | Couldn&apos;t load franchises and partners. | owner-choices-error | none | choices?.error | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:128` |
 | button | Try again | owner-choices-retry | onClick={choices.retry} | choices?.error | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:130` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
-| NoticeForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:104` |
-| TerminateForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:105` |
-| RecoveredForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:106` |
-| SettlementForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:107` |
-| Card | Offboarding | card-offboarding | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:111` |
-| Pill | not explicit | offboarding-state | none | record | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:123` |
-| SuccessPanel | not explicit | offboarding-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:131` |
-| Empty | not explicit | offboarding-none | none | !record | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:138` |
-| Actions | not explicit | none | onOpen={setOpen} | open (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:148` |
-| p | Settled. This is the end of the ladder, and of the relationship. | offboarding-complete | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:175` |
-| Button | not explicit | {`button-open-${rung}`} | onClick={() => onOpen(rung)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:196` |
-| Fields | not explicit | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:224` |
-| Field | Notice received | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:225` |
-| Field | Notice effective | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:226` |
-| Field | Arrived by | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:231` |
-| Field | Recorded by | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:232` |
-| Fields | not explicit | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:237` |
-| Field | Terminated | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:238` |
-| Field | Cause | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:243` |
-| Field | Reason | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:247` |
-| Field | Cut the notice short | none | none | record.earlyAgainstNotice !== null; record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:250` |
-| Field | Gym logins | none | none | record.loginsDisabled !== null; record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:257` |
-| Fields | not explicit | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:266` |
-| Field | Machine recovered | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:267` |
-| Field | Unit collected | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:272` |
-| Field | Condition | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:273` |
-| table | not explicit | table-deductions | none | settlement.deductions.length > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:292` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:309` |
-| Field | Deposit held | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:310` |
-| Field | Deducted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:311` |
-| Field | Payable to the gym | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:320` |
-| Field | Shortfall owed to us | none | none | settlement.shortfallPaise > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:322` |
-| Field | Due | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:328` |
-| Field | Recorded by | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:329` |
-| Field | Recorded | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:330` |
-| p | not explicit | settlement-not-paid | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:333` |
-| form | not explicit | none | onSubmit={onSubmit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:367` |
-| ErrorPanel | not explicit | {`${testId}-error`} | none | problem | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:368` |
-| Button | not explicit | {`button-save-${testId}`} | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:374` |
-| Button | Cancel | {`button-cancel-${testId}`} | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:382` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:435` |
-| FormFrame | not explicit | notice | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:436` |
-| DateField | Received on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:446` |
-| TextField | Arrived by | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:453` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:512` |
-| FormFrame | not explicit | terminate | onSubmit={form.handleSubmit(setPending)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:513` |
-| SelectField | Cause | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:522` |
-| AreaField | {needsReason ? "Reason (required)" : "Reason (optional)"} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:529` |
-| ConfirmDialog | {`Terminate ${gym.details.tradeName \|\| gym.details.legalEntityName \|\| gym.slug}?`} | confirm-terminate | onConfirm={() => { if (pending) void onSubmit(pending); setPending(null); }}; onClose={() => setPending(null)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:543` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:609` |
-| FormFrame | not explicit | recovered | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:610` |
-| TextField | Unit collected | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:620` |
-| DateField | Recovered on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:627` |
-| AreaField | Condition | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:635` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:720` |
-| FormFrame | not explicit | settlement | onSubmit={form.handleSubmit(setPending)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:721` |
-| p | No deductions. That is the ordinary settlement: the whole deposit goes back. | deductions-none | none | lines.fields.length === 0 (true branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:745` |
-| div | not explicit | {`deduction-${index}`} | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:751` |
-| SelectField | Kind | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:757` |
-| NumberField | Amount | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:763` |
-| Button | {`Remove deduction ${index + 1}`} | {`button-remove-deduction-${index}`} | onClick={() => lines.remove(index)} | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:769` |
-| AreaField | What this is | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:782` |
-| Button | Add a deduction | button-add-deduction | onClick={() => lines.append(blankDeduction())} | disabled={lines.fields.length >= 20} | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:797` |
-| p | Deducting across . | deductions-total | none | deducting > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:810` |
-| ConfirmDialog | {`Record the settlement for ${gym.details.tradeName \|\| gym.details.legalEntityName \|\| gym.slug}?`} | confirm-settlement | onConfirm={() => { if (pending) void onSubmit(pending); setPending(null); }}; onClose={() => setPending(null)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:817` |
+| NoticeForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:105` |
+| TerminateForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:106` |
+| RecoveredForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:107` |
+| SettlementForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:108` |
+| Card | Offboarding | card-offboarding | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:112` |
+| Pill | not explicit | offboarding-state | none | record | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:124` |
+| SuccessPanel | not explicit | offboarding-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:132` |
+| Empty | not explicit | offboarding-none | none | !record | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:139` |
+| Actions | not explicit | none | onOpen={setOpen} | open (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:149` |
+| p | Settled. This is the end of the ladder, and of the relationship. | offboarding-complete | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:176` |
+| Button | not explicit | {`button-open-${rung}`} | onClick={() => onOpen(rung)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:197` |
+| Fields | not explicit | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:225` |
+| Field | Notice received | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:226` |
+| Field | Notice effective | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:227` |
+| Field | Arrived by | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:232` |
+| Field | Recorded by | none | none | record.notice | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:233` |
+| Fields | not explicit | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:238` |
+| Field | Terminated | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:239` |
+| Field | Cause | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:244` |
+| Field | Reason | none | none | record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:248` |
+| Field | Cut the notice short | none | none | record.earlyAgainstNotice !== null; record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:251` |
+| Field | Gym logins | none | none | record.loginsDisabled !== null; record.terminatedAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:258` |
+| Fields | not explicit | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:267` |
+| Field | Machine recovered | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:268` |
+| Field | Unit collected | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:273` |
+| Field | Condition | none | none | record.machineRecoveredAt | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:274` |
+| table | not explicit | table-deductions | none | settlement.deductions.length > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:293` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:310` |
+| Field | Deposit held | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:311` |
+| Field | Deducted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:312` |
+| Field | Payable to the gym | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:321` |
+| Field | Shortfall owed to us | none | none | settlement.shortfallPaise > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:323` |
+| Field | Due | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:329` |
+| Field | Recorded by | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:330` |
+| Field | Recorded | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:331` |
+| p | not explicit | settlement-not-paid | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:334` |
+| form | not explicit | none | onSubmit={onSubmit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:371` |
+| ErrorPanel | not explicit | {`${testId}-error`} | none | problem | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:372` |
+| Button | not explicit | {`button-save-${testId}`} | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:378` |
+| Button | Cancel | {`button-cancel-${testId}`} | onClick={() => confirmLeave() && onCancel()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:386` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:439` |
+| FormFrame | not explicit | notice | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:440` |
+| DateField | Received on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:451` |
+| TextField | Arrived by | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:458` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:517` |
+| FormFrame | not explicit | terminate | onSubmit={form.handleSubmit(setPending)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:518` |
+| SelectField | Cause | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:528` |
+| AreaField | {needsReason ? "Reason (required)" : "Reason (optional)"} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:535` |
+| ConfirmDialog | {`Terminate ${gym.details.tradeName \|\| gym.details.legalEntityName \|\| gym.slug}?`} | confirm-terminate | onConfirm={() => { if (pending) void onSubmit(pending); setPending(null); }}; onClose={() => setPending(null)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:549` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:615` |
+| FormFrame | not explicit | recovered | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:616` |
+| TextField | Unit collected | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:627` |
+| DateField | Recovered on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:634` |
+| AreaField | Condition | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:642` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:727` |
+| FormFrame | not explicit | settlement | onSubmit={form.handleSubmit(setPending)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:728` |
+| p | No deductions. That is the ordinary settlement: the whole deposit goes back. | deductions-none | none | lines.fields.length === 0 (true branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:753` |
+| div | not explicit | {`deduction-${index}`} | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:759` |
+| SelectField | Kind | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:765` |
+| NumberField | Amount | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:771` |
+| Button | {`Remove deduction ${index + 1}`} | {`button-remove-deduction-${index}`} | onClick={() => lines.remove(index)} | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:777` |
+| AreaField | What this is | none | none | lines.fields.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:790` |
+| Button | Add a deduction | button-add-deduction | onClick={() => lines.append(blankDeduction())} | disabled={lines.fields.length >= 20} | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:805` |
+| p | Deducting across . | deductions-total | none | deducting > 0 | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:818` |
+| ConfirmDialog | {`Record the settlement for ${gym.details.tradeName \|\| gym.details.legalEntityName \|\| gym.slug}?`} | confirm-settlement | onConfirm={() => { if (pending) void onSubmit(pending); setPending(null); }}; onClose={() => setPending(null)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminOffboardingSection.tsx:825` |
 | Card | Activation | card-activation | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/GymActivationCard.tsx:44` |
 | SuccessPanel | not explicit | activation-done | none | done | dependency candidate | `client/src/pages/admin/GymActivationCard.tsx:47` |
 | Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/GymActivationCard.tsx:50` |
@@ -411,16 +413,16 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | resendGymInvite | POST | /admin/gyms/${encodeURIComponent(gymId)}/invite | `client/src/pages/admin/AdminGymDetail.tsx:256` | `client/src/lib/adminApi.ts:223` |
 | voidGymInvite | DELETE | /admin/gyms/${encodeURIComponent(gymId)}/invite | `client/src/pages/admin/AdminGymDetail.tsx:257` | `client/src/lib/adminApi.ts:245` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
-| patchGymTerms | PATCH | /admin/gyms/${encodeURIComponent(gymId)}/terms | `client/src/pages/admin/AdminTermsEditor.tsx:180` (dependency candidate) | `client/src/lib/adminApi.ts:162` |
-| putGymMachine | PUT | /admin/gyms/${encodeURIComponent(gymId)}/machine | `client/src/pages/admin/AdminMachineEditor.tsx:223` (dependency candidate) | `client/src/lib/adminApi.ts:190` |
+| patchGymTerms | PATCH | /admin/gyms/${encodeURIComponent(gymId)}/terms | `client/src/pages/admin/AdminTermsEditor.tsx:182` (dependency candidate) | `client/src/lib/adminApi.ts:162` |
+| putGymMachine | PUT | /admin/gyms/${encodeURIComponent(gymId)}/machine | `client/src/pages/admin/AdminMachineEditor.tsx:225` (dependency candidate) | `client/src/lib/adminApi.ts:190` |
 | fetchActiveFranchises | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/GymFranchiseCard.tsx:141` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:113` |
 | fetchFranchiseNetwork | GET | /admin/franchises/${seg(franchiseId)}/network | `client/src/pages/admin/GymFranchiseCard.tsx:157` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:47` |
 | setGymFranchise | PUT | /admin/gyms/${seg(gymId)}/franchise | `client/src/pages/admin/GymFranchiseCard.tsx:171` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:44` |
 | fetchOwnerChoices | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/ownerBits.tsx:75` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:133` |
-| recordMachineRecovered | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/machine-recovered | `client/src/pages/admin/AdminOffboardingSection.tsx:592` (dependency candidate) | `client/src/lib/adminApi.ts:297` |
-| recordOffboardingNotice | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/notice | `client/src/pages/admin/AdminOffboardingSection.tsx:417` (dependency candidate) | `client/src/lib/adminApi.ts:275` |
-| recordOffboardingSettlement | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/settlement | `client/src/pages/admin/AdminOffboardingSection.tsx:696` (dependency candidate) | `client/src/lib/adminApi.ts:322` |
-| terminateGym | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/terminate | `client/src/pages/admin/AdminOffboardingSection.tsx:495` (dependency candidate) | `client/src/lib/adminApi.ts:286` |
+| recordMachineRecovered | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/machine-recovered | `client/src/pages/admin/AdminOffboardingSection.tsx:598` (dependency candidate) | `client/src/lib/adminApi.ts:297` |
+| recordOffboardingNotice | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/notice | `client/src/pages/admin/AdminOffboardingSection.tsx:421` (dependency candidate) | `client/src/lib/adminApi.ts:275` |
+| recordOffboardingSettlement | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/settlement | `client/src/pages/admin/AdminOffboardingSection.tsx:703` (dependency candidate) | `client/src/lib/adminApi.ts:322` |
+| terminateGym | POST | /admin/gyms/${encodeURIComponent(gymId)}/offboarding/terminate | `client/src/pages/admin/AdminOffboardingSection.tsx:500` (dependency candidate) | `client/src/lib/adminApi.ts:286` |
 | activateGym | POST | /admin/gyms/${encodeURIComponent(gymId)}/activate | `client/src/pages/admin/GymActivationCard.tsx:30` (dependency candidate) | `client/src/lib/adminApi.ts:204` |
 
 ### Related page links
@@ -465,13 +467,13 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/AdminGymDashboard.tsx`
 - `client/src/pages/admin/AdminTermsEditor.tsx`
 - `client/src/pages/admin/adminFields.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/AdminMachineEditor.tsx`
 - `client/src/pages/admin/machines/ownerRules.ts`
 - `client/src/pages/admin/GymFranchiseCard.tsx`
 - `client/src/pages/admin/machines/ConsoleLink.tsx`
 - `client/src/pages/admin/machines/formBits.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
-- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/ownerBits.tsx`
 - `client/src/pages/admin/machines/WarningPanel.tsx`
 - `client/src/pages/admin/AdminOffboardingSection.tsx`

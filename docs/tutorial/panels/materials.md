@@ -145,13 +145,12 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | p | Calibration: | calibration-saved | none | saved (true branch); touched (false branch); result (false branch) | dependency candidate | `client/src/pages/admin/machines/CalibrationTest.tsx:96` |
 | p | not explicit | error-calibration | none | error | dependency candidate | `client/src/pages/admin/machines/CalibrationTest.tsx:105` |
 | MachineDialog | {renaming ? `Rename ${renaming.name}` : "New ingredient set"} | material-set-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:58` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:70` |
-| Button | not explicit | button-save-set | onClick={save} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:73` |
-| ProblemPanel | not explicit | material-set-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:79` |
-| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:80` |
-| TextInput | not explicit | none | onChange={setName} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:81` |
-| FormRow | Start from | none | none | !renaming | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:84` |
-| NativeSelect | not explicit | none | onChange={setCopyFrom} | !renaming | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:85` |
+| Button | not explicit | button-save-set | onClick={save} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:72` |
+| ProblemPanel | not explicit | material-set-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:78` |
+| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:79` |
+| TextInput | not explicit | none | onChange={setName} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:80` |
+| FormRow | Start from | none | none | !renaming | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:83` |
+| NativeSelect | not explicit | none | onChange={setCopyFrom} | !renaming | dependency candidate | `client/src/pages/admin/machines/MaterialSetDialog.tsx:84` |
 | ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
 | ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
@@ -175,7 +174,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |

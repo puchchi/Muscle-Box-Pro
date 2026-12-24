@@ -10,7 +10,7 @@ Live strip `machine-sync` "Live on the machine" (`dataSync.view` + operations co
 
 ## Tabs
 
-`?tab=` selects a tab (`tab-<id>`, `:42-52`); changing tab drops other parameters. Unsaved edits in Settings, Drinks, Stock or Voice prompts prompt "You have unsaved changes. Discard them?" on tab change, link, Back or reload.
+`?tab=` selects a tab (`tab-<id>`, `:42-52`); changing tab drops other parameters. Unsaved edits in Settings, Drinks, Stock, Voice or PINs prompt "You have unsaved changes. Discard them?" on tab change, link, Back or reload.
 
 | Tab | id | Gate |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | MachineGoodsTab | not explicit | none | onDirtyChange={setDirty} | tab === "goods"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:221` |
 | MachineStockTab | not explicit | none | onDirtyChange={setDirty} | tab === "stock"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:222` |
 | MachineVoicesTab | not explicit | none | onSaved={() => void reload()}; onDirtyChange={setDirty} | tab === "voices"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:223` |
-| MachinePinTab | not explicit | none | onChanged={() => void reload()} | tab === "pin"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:224` |
+| MachinePinTab | not explicit | none | onChanged={() => void reload()}; onDirtyChange={setDirty} | tab === "pin"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:224` |
 | MachineRemoteTab | not explicit | none | onReload={reload} | tab === "remote"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:225` |
 | MachineTimelineTab | not explicit | none | none | tab === "timeline"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:226` |
 | MachineDeviceSettingsTab | not explicit | none | none | tab === "device"; machine | root JSX | `client/src/pages/admin/AdminMachineDetail.tsx:227` |
@@ -167,7 +167,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -250,21 +250,21 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Pill | GS enabled | app-gs-enabled | none | machine.gsEnabled | dependency candidate | `client/src/pages/admin/machines/AppPanel.tsx:96` |
 | table | not explicit | none | none | gsApps.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/AppPanel.tsx:104` |
 | tr | not explicit | {`gs-${packageName}`} | none | gsApps.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/AppPanel.tsx:107` |
-| PinCard | Operator PIN | none | onChanged={onChanged} | can("pins.operator.view") | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:42` |
-| PinCard | Factory PIN | none | onChanged={onChanged} | can("pins.factory.view") | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:57` |
-| Card | {`Change ${title.toLowerCase()}`} | {`card-${id}`} | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:107` |
-| form | not explicit | {`${id}-form`} | onSubmit={submit} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:108` |
-| ProblemPanel | not explicit | {`${id}-error`} | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:109` |
-| SuccessPanel | not explicit | {`${id}-saved`} | none | done; canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:110` |
-| FormRow | New PIN | none | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:111` |
-| TextInput | not explicit | none | onChange={setPin} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:112` |
-| FormRow | Confirm PIN | none | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:114` |
-| TextInput | not explicit | none | onChange={setConfirmPin} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:115` |
-| Button | not explicit | {`button-save-${id}`} | none | canChange; disabled={saving} | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:118` |
-| Card | {`Current ${title.toLowerCase()}`} | {`card-${id}-state`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:125` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:126` |
-| Field | PIN set | {`${id}-has`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:127` |
-| Field | Last changed | {`${id}-changed`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:128` |
+| PinCard | Operator PIN | none | onDirtyChange={setOperatorDirty}; onChanged={onChanged} | can("pins.operator.view") | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:47` |
+| PinCard | Factory PIN | none | onDirtyChange={setFactoryDirty}; onChanged={onChanged} | can("pins.factory.view") | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:63` |
+| Card | {`Change ${title.toLowerCase()}`} | {`card-${id}`} | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:115` |
+| form | not explicit | {`${id}-form`} | onSubmit={submit} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:116` |
+| ProblemPanel | not explicit | {`${id}-error`} | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:117` |
+| SuccessPanel | not explicit | {`${id}-saved`} | none | done; canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:118` |
+| FormRow | New PIN | none | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:119` |
+| TextInput | not explicit | none | onChange={setPin} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:120` |
+| FormRow | Confirm PIN | none | none | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:122` |
+| TextInput | not explicit | none | onChange={setConfirmPin} | canChange | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:123` |
+| Button | not explicit | {`button-save-${id}`} | none | canChange; disabled={saving} | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:126` |
+| Card | {`Current ${title.toLowerCase()}`} | {`card-${id}-state`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:133` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:134` |
+| Field | PIN set | {`${id}-has`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:135` |
+| Field | Last changed | {`${id}-changed`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinePinTab.tsx:136` |
 | ProblemPanel | not explicit | machine-goods-error | onRetry={loadFailed ? () => void load() : undefined} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:169` |
 | SuccessPanel | not explicit | machine-goods-saved | none | notice | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:172` |
 | FilterBar | not explicit | none | onSearch={() => setFilters({ name: name.trim() \|\| undefined, listed: (listed \|\| undefined) as "yes" \| "no" \| undefined })}; onReset={() => { setName(""); setListed(""); setFilters({}); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:176` |
@@ -398,21 +398,20 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineOwnerTab.tsx:197` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
 | MachineDialog | Move machine | dialog-move-machine | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:144` |
-| form | not explicit | move-machine-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:152` |
-| ProblemPanel | not explicit | move-machine-error | onRetry={ franchisesFailed \|\| partnersFailed ? () => { setProblem(null); setListsAttempt((n) => n + 1); } : undefined } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:153` |
-| Button | Reload | button-move-reload | onClick={onStale} | stale | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:166` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:171` |
-| input | not explicit | {`move-to-${option.value}`} | onChange={() => { setDestination(option.value); setErrors({}); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:181` |
-| FormRow | Franchise | none | none | destination === "franchise" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:203` |
-| NativeSelect | not explicit | none | onChange={setFranchiseId} | destination === "franchise"; disabled={!franchises} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:204` |
-| FormRow | Partner | none | none | destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:219` |
-| NativeSelect | not explicit | none | onChange={(partnerId) => set({ partnerId })} | destination === "partner"; disabled={!partners} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:220` |
-| WarningPanel | not explicit | move-franchise-note | none | franchiseNote; destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:231` |
-| WarningPanel | will no longer have this machine. | move-stock-note | none | destination === "stock" && owner.ownerState === "placed" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:237` |
-| WarningPanel | not explicit | move-allocation-note | none | allocation | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:241` |
-| p | The machine is already there. | move-unchanged | none | unchanged | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:242` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:245` |
-| Button | not explicit | button-move-machine | none | disabled={saving \|\| unchanged} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:248` |
+| form | not explicit | move-machine-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:153` |
+| ProblemPanel | not explicit | move-machine-error | onRetry={ franchisesFailed \|\| partnersFailed ? () => { setProblem(null); setListsAttempt((n) => n + 1); } : undefined } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:154` |
+| Button | Reload | button-move-reload | onClick={onStale} | stale | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:167` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:172` |
+| input | not explicit | {`move-to-${option.value}`} | onChange={() => { setDestination(option.value); setErrors({}); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:182` |
+| FormRow | Franchise | none | none | destination === "franchise" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:204` |
+| NativeSelect | not explicit | none | onChange={setFranchiseId} | destination === "franchise"; disabled={!franchises} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:205` |
+| FormRow | Partner | none | none | destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:220` |
+| NativeSelect | not explicit | none | onChange={(partnerId) => set({ partnerId })} | destination === "partner"; disabled={!partners} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:221` |
+| WarningPanel | not explicit | move-franchise-note | none | franchiseNote; destination === "partner" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:232` |
+| WarningPanel | will no longer have this machine. | move-stock-note | none | destination === "stock" && owner.ownerState === "placed" | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:238` |
+| WarningPanel | not explicit | move-allocation-note | none | allocation | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:242` |
+| p | The machine is already there. | move-unchanged | none | unchanged | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:243` |
+| Button | not explicit | button-move-machine | none | disabled={saving \|\| unchanged} | dependency candidate | `client/src/pages/admin/machines/MoveMachineDialog.tsx:247` |
 | FormRow | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PlacementFields.tsx:19` |
 | TextInput | not explicit | none | onChange={(model) => set({ model })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PlacementFields.tsx:20` |
 | FormRow | Serial number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PlacementFields.tsx:22` |
@@ -559,8 +558,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | fetchBackups | GET | /machines/${seg(sn)}/backups${queryString({ page, pageSize })} | `client/src/pages/admin/machines/MachineSettingsTab.tsx:16` (dependency candidate) | `client/src/lib/adminMachineApi.ts:278` |
 | updateMachine | PATCH | /machines/${seg(sn)} | `client/src/pages/admin/machines/MachineSettingsTab.tsx:91` (dependency candidate) | `client/src/lib/adminMachineApi.ts:152` |
 | fetchReleases | GET | /apps/releases | `client/src/pages/admin/machines/useReleaseInfo.ts:15` (dependency candidate) | `client/src/lib/appsApi.ts:16` |
-| setFactoryPin | PUT | /machines/${seg(sn)}/factory-pin | `client/src/pages/admin/machines/MachinePinTab.tsx:67` (dependency candidate) | `client/src/lib/adminMachineApi.ts:158` |
-| setMachinePin | PUT | /machines/${seg(sn)}/pin | `client/src/pages/admin/machines/MachinePinTab.tsx:52` (dependency candidate) | `client/src/lib/adminMachineApi.ts:155` |
+| setFactoryPin | PUT | /machines/${seg(sn)}/factory-pin | `client/src/pages/admin/machines/MachinePinTab.tsx:74` (dependency candidate) | `client/src/lib/adminMachineApi.ts:158` |
+| setMachinePin | PUT | /machines/${seg(sn)}/pin | `client/src/pages/admin/machines/MachinePinTab.tsx:58` (dependency candidate) | `client/src/lib/adminMachineApi.ts:155` |
 | addMachineGoods | POST | /machines/${seg(sn)}/goods | `client/src/pages/admin/machines/MachineGoodsTab.tsx:536` (dependency candidate) | `client/src/lib/adminMachineApi.ts:170` |
 | fetchAvailableGoods | GET | /machines/${seg(sn)}/goods/available | `client/src/pages/admin/machines/MachineGoodsTab.tsx:526` (dependency candidate) | `client/src/lib/adminMachineApi.ts:167` |
 | fetchMachineGoods | GET | /machines/${seg(sn)}/goods${queryString(filters)} | `client/src/pages/admin/machines/MachineGoodsTab.tsx:94` (dependency candidate) | `client/src/lib/adminMachineApi.ts:164` |

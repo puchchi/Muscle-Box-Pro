@@ -64,46 +64,46 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | span | quiet | {`quiet-${row.franchiseId}`} | none | quiet !== null && quiet >= 5; visible.length > 0 | root JSX | `client/src/pages/admin/AdminFranchises.tsx:469` |
 | p | Nothing in the loaded matches . | admin-franchises-no-match | none | narrowed && visible.length === 0 && rows.length > 0 | root JSX | `client/src/pages/admin/AdminFranchises.tsx:486` |
 | Button | not explicit | button-load-more | onClick={handleLoadMore} | cursor; disabled={isLoadingMore} | root JSX | `client/src/pages/admin/AdminFranchises.tsx:500` |
-| div | not explicit | franchise-applications | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:187` |
-| Chip | Every enquiry | app-status-all | onClick={() => switchTo("all")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:189` |
-| Chip | {FRANCHISE_TRIAGE_LABEL[option]} | {`app-status-${option}`} | onClick={() => switchTo(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:196` |
-| Button | Refresh | button-refresh-applications | onClick={() => { void load(status); search.refresh(); }} | disabled={isLoading} | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:204` |
-| ErrorPanel | not explicit | applications-error | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:222` |
-| SuccessPanel | not explicit | applications-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:233` |
-| Notice | This list has outgrown the slab the route reads, so the oldest enquiries are no longer in it. rows were scanned. Filter by status to see more of one kind, and treat the totals here as a floor rather than a count. | applications-capped | none | page && page.capped | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:239` |
-| StatCard | New | stat-applications-new | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:249` |
-| StatCard | Loaded | stat-applications-loaded | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:256` |
-| StatCard | Converted | stat-applications-converted | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:262` |
-| Notice | Reviewing and rejecting are notes to ourselves. Neither sends an email and neither is served to the applicant, so a rejected enquiry has not been declined in writing. | applications-privacy-note | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:272` |
-| p | Loading enquiries… | applications-loading | none | isLoading && rows.length === 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:279` |
-| p | not explicit | applications-empty | none | !isLoading && rows.length === 0 && !problem | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:285` |
-| Notice | Application is not among the enquiries loaded here. | application-not-listed | none | expanded && !isLoading && rows.length > 0 && !rows.some((row) => row.applicationId === expanded) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:293` |
-| Input | Find an enquiry | applications-find | onChange={(event) => setFind(event.target.value)} | (rows.length > 0 \|\| find) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:300` |
-| span | not explicit | applications-find-count | none | needle; (rows.length > 0 \|\| find) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:310` |
-| table | not explicit | none | none | visible.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:321` |
-| ApplicationRows | not explicit | none | onToggle={() => setExpanded(expanded === row.applicationId ? "" : row.applicationId) }; onTriaged={(message) => { setSaved(message); setExpanded(""); void load(status); search.refresh(); }} | visible.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:359` |
-| LoadMore | not explicit | none | onClick={() => (search.searched ? void search.loadMore() : void loadMore(more))} | more | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:380` |
-| tr | not explicit | {`row-application-${row.applicationId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:404` |
-| button | not explicit | {`toggle-application-${row.applicationId}`} | onClick={onToggle} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:409` |
-| Pill | not explicit | {`app-status-${row.applicationId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:443` |
-| Link | Its franchise | {`link-converted-${row.applicationId}`} | none | terminal && row.triage?.franchiseId (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:459` |
-| Link | Invite | {`link-convert-${row.applicationId}`} | none | canInviteApplication(row.status); terminal && row.triage?.franchiseId (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:474` |
-| Detail | Wants | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:493` |
-| Detail | Mobile | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:495` |
-| Detail | Company | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:496` |
-| Detail | Background, as written | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:497` |
-| Detail | Application id | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:501` |
-| Detail | Decided by | none | none | row.triage; isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:504` |
-| blockquote | not explicit | {`triage-note-${row.applicationId}`} | none | terminal && row.triage && row.triage.note.trim() !== ""; isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:517` |
-| p | A franchise was created from this enquiry, so its status cannot change. The franchise record is where everything after this lives. | {`triage-closed-${row.applicationId}`} | none | terminal (true branch); isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:525` |
-| TriageForm | not explicit | none | onTriaged={onTriaged} | terminal (false branch); isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:530` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:599` |
-| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:600` |
-| ErrorPanel | not explicit | {`triage-error-${row.applicationId}`} | none | serverError | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:602` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:605` |
-| input | not explicit | {`triage-${option}-${row.applicationId}`} | onChange={() => form.setValue("status", option, { shouldValidate: true })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:619` |
-| AreaField | Note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:633` |
-| Button | not explicit | {`button-triage-${row.applicationId}`} | none | disabled={isSubmitting} | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:651` |
+| div | not explicit | franchise-applications | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:190` |
+| Chip | Every enquiry | app-status-all | onClick={() => confirmLeave() && switchTo("all")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:192` |
+| Chip | {FRANCHISE_TRIAGE_LABEL[option]} | {`app-status-${option}`} | onClick={() => confirmLeave() && switchTo(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:199` |
+| Button | Refresh | button-refresh-applications | onClick={() => { void load(status); search.refresh(); }} | disabled={isLoading} | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:207` |
+| ErrorPanel | not explicit | applications-error | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:225` |
+| SuccessPanel | not explicit | applications-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:236` |
+| Notice | This list has outgrown the slab the route reads, so the oldest enquiries are no longer in it. rows were scanned. Filter by status to see more of one kind, and treat the totals here as a floor rather than a count. | applications-capped | none | page && page.capped | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:242` |
+| StatCard | New | stat-applications-new | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:252` |
+| StatCard | Loaded | stat-applications-loaded | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:259` |
+| StatCard | Converted | stat-applications-converted | none | rows.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:265` |
+| Notice | Reviewing and rejecting are notes to ourselves. Neither sends an email and neither is served to the applicant, so a rejected enquiry has not been declined in writing. | applications-privacy-note | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:275` |
+| p | Loading enquiries… | applications-loading | none | isLoading && rows.length === 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:282` |
+| p | not explicit | applications-empty | none | !isLoading && rows.length === 0 && !problem | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:288` |
+| Notice | Application is not among the enquiries loaded here. | application-not-listed | none | expanded && !isLoading && rows.length > 0 && !rows.some((row) => row.applicationId === expanded) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:296` |
+| Input | Find an enquiry | applications-find | onChange={(event) => setFind(event.target.value)} | (rows.length > 0 \|\| find) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:303` |
+| span | not explicit | applications-find-count | none | needle; (rows.length > 0 \|\| find) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:313` |
+| table | not explicit | none | none | visible.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:324` |
+| ApplicationRows | not explicit | none | onDirtyChange={setTriageDirty}; onToggle={() => confirmLeave() && setExpanded(expanded === row.applicationId ? "" : row.applicationId) }; onTriaged={(message) => { setSaved(message); setExpanded(""); void load(status); search.refresh(); }} | visible.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:362` |
+| LoadMore | not explicit | none | onClick={() => (search.searched ? void search.loadMore() : void loadMore(more))} | more | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:384` |
+| tr | not explicit | {`row-application-${row.applicationId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:410` |
+| button | not explicit | {`toggle-application-${row.applicationId}`} | onClick={onToggle} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:415` |
+| Pill | not explicit | {`app-status-${row.applicationId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:449` |
+| Link | Its franchise | {`link-converted-${row.applicationId}`} | none | terminal && row.triage?.franchiseId (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:465` |
+| Link | Invite | {`link-convert-${row.applicationId}`} | none | canInviteApplication(row.status); terminal && row.triage?.franchiseId (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:480` |
+| Detail | Wants | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:499` |
+| Detail | Mobile | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:501` |
+| Detail | Company | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:502` |
+| Detail | Background, as written | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:503` |
+| Detail | Application id | none | none | isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:507` |
+| Detail | Decided by | none | none | row.triage; isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:510` |
+| blockquote | not explicit | {`triage-note-${row.applicationId}`} | none | terminal && row.triage && row.triage.note.trim() !== ""; isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:523` |
+| p | A franchise was created from this enquiry, so its status cannot change. The franchise record is where everything after this lives. | {`triage-closed-${row.applicationId}`} | none | terminal (true branch); isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:531` |
+| TriageForm | not explicit | none | onTriaged={onTriaged}; onDirtyChange={onDirtyChange} | terminal (false branch); isOpen | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:536` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:608` |
+| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:609` |
+| ErrorPanel | not explicit | {`triage-error-${row.applicationId}`} | none | serverError | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:611` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:614` |
+| input | not explicit | {`triage-${option}-${row.applicationId}`} | onChange={() => form.setValue("status", option, { shouldDirty: true, shouldValidate: true })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:628` |
+| AreaField | Note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:642` |
+| Button | not explicit | {`button-triage-${row.applicationId}`} | none | disabled={isSubmitting} | dependency candidate | `client/src/pages/admin/AdminFranchiseApplications.tsx:660` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
@@ -148,7 +148,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -160,9 +160,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
 | fetchAdminFranchiseList | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchises.tsx:83` | `client/src/lib/adminFranchiseApi.ts:84` |
-| searchFranchiseApplications | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:142` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:151` |
-| fetchFranchiseApplications | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:100` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:136` |
-| triageFranchiseApplication | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:577` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:178` |
+| searchFranchiseApplications | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:145` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:151` |
+| fetchFranchiseApplications | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:103` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:136` |
+| triageFranchiseApplication | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseApplications.tsx:586` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:178` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 
 ### Related page links
@@ -171,8 +171,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | --- | --- | --- |
 | Link | /admin/franchises/new | `client/src/pages/admin/AdminFranchises.tsx:215` |
 | Link | {`/admin/franchises/${row.franchiseId}`} | `client/src/pages/admin/AdminFranchises.tsx:417` |
-| Link | {`/admin/franchises/${row.triage.franchiseId}`} | `client/src/pages/admin/AdminFranchiseApplications.tsx:459` |
-| Link | {inviteHrefForApplication(row)} | `client/src/pages/admin/AdminFranchiseApplications.tsx:474` |
+| Link | {`/admin/franchises/${row.triage.franchiseId}`} | `client/src/pages/admin/AdminFranchiseApplications.tsx:465` |
+| Link | {inviteHrefForApplication(row)} | `client/src/pages/admin/AdminFranchiseApplications.tsx:480` |
 | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
@@ -205,6 +205,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/useServerSearch.ts`
 - `client/src/pages/admin/adminFranchiseFormat.ts`
 - `client/src/pages/admin/franchiseInviteLink.ts`
+- `client/src/pages/admin/machines/useReportDirty.ts`
 - `client/src/pages/admin/AdminShell.tsx`
 - `client/src/pages/admin/machines/consoleHost.ts`
 <!-- /dashboard-workflow-audit:generated -->

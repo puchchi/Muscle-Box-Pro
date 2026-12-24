@@ -33,8 +33,8 @@ Internal note. Decline: Internal note. Submit `button-save-approve|hold|decline`
 **Instalments:** verify "Amount that arrived" (prefilled with expected,
 `verify-difference`, `button-save-verify`); refuse "Why", `button-save-refuse`.
 
-Decision and instalment submits have warning text only: no confirm dialog and no
-unsaved-change prompt. Do not press them in a live recording.
+Decision and instalment submits have warning text only and no confirm dialog.
+Cancel or leaving with typed input does ask first. Do not press them in a live recording.
 
 **Activation** (`:123`): `franchise-activation-context`,
 `checkbox-notify-franchise` (on by default), "Activate franchise" opens inline
@@ -53,8 +53,8 @@ protein and advertising %, `radio-recovery-amount`/`-unagreed`; schedule
 `button-remove-stage-<i>`, `stage-amount-<i>`, `button-clear-schedule` "Mark it not
 agreed", `schedule-total`. `button-save-franchise-terms` "Save terms",
 `button-cancel-franchise-terms`; no-op says "Nothing changed, so nothing was sent.";
-`franchise-terms-error`/`-saved`; read view `table-schedule`/`schedule-none`. No
-unsaved prompt.
+`franchise-terms-error`/`-saved`; read view `table-schedule`/`schedule-none`.
+Leaving with typed input asks "You have unsaved changes. Discard them?".
 
 **Invite link** (`:202`): "Send a new link" opens
 `confirm-resend` (`input-invited-by-name`, `checkbox-send-invite` on by default,
@@ -180,133 +180,133 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
 | button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
 | span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
-| ApproveForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:89` |
-| HoldForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:91` |
-| DeclineForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:92` |
-| Card | Territory and decision | card-decision | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:96` |
-| Pill | not explicit | decision-outcome | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:103` |
-| SuccessPanel | not explicit | decision-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:120` |
-| Fields | not explicit | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:125` |
-| Field | Tier proposed | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:126` |
-| Field | State proposed | none | none | territory.proposedDistricts.length > 0 (true branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:129` |
-| Field | { territory.proposedDistricts.length === 1 ? "District proposed" : "Districts proposed" } | territory-districts | none | territory.proposedDistricts.length > 0 (true branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:130` |
-| Field | Territory proposed | none | none | territory.proposedDistricts.length > 0 (false branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:141` |
-| Field | Pin codes | territory-pincodes | none | territory.proposedPincodes.length > 0; territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:144` |
-| Field | Notes on the area | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:152` |
-| Field | Existing relationships | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:157` |
-| Field | Proposed | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:158` |
-| Empty | No territory proposed yet. Step 2 is where this comes from. | territory-none | none | territory (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:161` |
-| Fields | not explicit | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:174` |
-| Field | Tier | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:175` |
-| Field | Territory | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:179` |
-| Field | Boundary | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:180` |
-| Field | Excluded | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:181` |
-| Field | Granted | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:186` |
-| Fields | not explicit | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:195` |
-| Field | Decided | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:196` |
-| Field | Decided by | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:197` |
-| Field | Approved | none | none | approval.approvedAt; approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:199` |
-| Field | Internal note | decision-internal-note | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:205` |
-| Button | Approve a territory | button-open-approve | onClick={() => setOpen("approved")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:219` |
-| Button | Put on hold | button-open-hold | onClick={() => setOpen("on_hold")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:227` |
-| Button | Decline | button-open-decline | onClick={() => setOpen("declined")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:236` |
-| p | not explicit | decision-unavailable | none | decidable (false branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:247` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:325` |
-| FormFrame | not explicit | approve | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:326` |
-| Button | Copy the proposal | button-copy-proposal | onClick={copyProposal} | proposal && proposal.proposedTerritory !== "" | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:343` |
-| AreaField | Territory granted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:357` |
-| AreaField | Boundary | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:364` |
-| AreaField | Excluded from the grant | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:371` |
-| SelectField | Tier granted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:378` |
-| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:385` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:435` |
-| FormFrame | not explicit | hold | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:436` |
-| AreaField | What is outstanding | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:445` |
-| p | will be listed on their screen. | outstanding-count | none | items.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:454` |
-| TextField | Who is in touch | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:458` |
-| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:465` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:514` |
-| FormFrame | not explicit | decline | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:515` |
-| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:524` |
-| Card | Instalments | card-instalments | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:565` |
-| SuccessPanel | not explicit | instalment-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:573` |
-| Empty | No instalment yet. The first one is created when the term sheet is signed. | instalments-none | none | franchise.payments.length === 0 (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:578` |
-| Instalment | not explicit | none | onOpen={(action) => setOpen({ instalmentNo: payment.instalmentNo, action })}; onCancel={() => setOpen(null)}; onSaved={done} | franchise.payments.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:583` |
-| Pill | not explicit | {`payment-state-${payment.instalmentNo}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:619` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:627` |
-| Field | Expected | {`payment-expected-${payment.instalmentNo}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:628` |
-| Field | Reference | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:633` |
-| Field | UTR they gave | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:641` |
-| Field | Claimed | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:645` |
-| Field | Paid on | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:650` |
-| Field | Claimed at | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:651` |
-| Field | Proof attached | none | none | claim.proofDocId; claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:654` |
-| Field | Received | {`payment-received-${payment.instalmentNo}`} | none | payment.receivedPaise !== null | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:658` |
-| Field | Confirmed | none | none | payment.verifiedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:666` |
-| Field | Refused | none | none | payment.rejectedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:674` |
-| Field | Reason given | {`payment-reason-${payment.instalmentNo}`} | none | payment.rejectedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:675` |
-| VerifyForm | not explicit | none | onCancel={onCancel}; onSaved={onSaved} | open === "verify" (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:686` |
-| RefuseForm | not explicit | none | onCancel={onCancel}; onSaved={onSaved} | open === "refuse" (true branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:693` |
-| p | Confirmed. Step 8 is complete and this panel cannot unwind it. | {`payment-done-${payment.instalmentNo}`} | none | payment.state === "verified" (true branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:700` |
-| p | Nothing claimed yet. There is nothing to check against the bank until they tell us they have sent it. | {`payment-unclaimed-${payment.instalmentNo}`} | none | !claim (true branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:707` |
-| Button | Confirm the transfer | {`button-open-verify-${payment.instalmentNo}`} | onClick={() => onOpen("verify")} | !claim (false branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:716` |
-| Button | Refuse the claim | {`button-open-refuse-${payment.instalmentNo}`} | onClick={() => onOpen("refuse")} | !claim (false branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:724` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:794` |
-| FormFrame | not explicit | verify | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:795` |
-| NumberField | Amount that arrived | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:804` |
-| p | not explicit | verify-difference | none | difference !== 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:812` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:866` |
-| FormFrame | not explicit | refuse | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:867` |
-| AreaField | Why | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:876` |
-| form | not explicit | none | onSubmit={onSubmit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:911` |
-| ErrorPanel | not explicit | {`${testId}-error`} | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:912` |
-| Button | not explicit | {`button-save-${testId}`} | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:919` |
-| Button | Cancel | {`button-cancel-${testId}`} | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:927` |
+| ApproveForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:90` |
+| HoldForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:92` |
+| DeclineForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:93` |
+| Card | Territory and decision | card-decision | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:97` |
+| Pill | not explicit | decision-outcome | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:104` |
+| SuccessPanel | not explicit | decision-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:121` |
+| Fields | not explicit | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:126` |
+| Field | Tier proposed | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:127` |
+| Field | State proposed | none | none | territory.proposedDistricts.length > 0 (true branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:130` |
+| Field | { territory.proposedDistricts.length === 1 ? "District proposed" : "Districts proposed" } | territory-districts | none | territory.proposedDistricts.length > 0 (true branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:131` |
+| Field | Territory proposed | none | none | territory.proposedDistricts.length > 0 (false branch); territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:142` |
+| Field | Pin codes | territory-pincodes | none | territory.proposedPincodes.length > 0; territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:145` |
+| Field | Notes on the area | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:153` |
+| Field | Existing relationships | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:158` |
+| Field | Proposed | none | none | territory (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:159` |
+| Empty | No territory proposed yet. Step 2 is where this comes from. | territory-none | none | territory (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:162` |
+| Fields | not explicit | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:175` |
+| Field | Tier | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:176` |
+| Field | Territory | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:180` |
+| Field | Boundary | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:181` |
+| Field | Excluded | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:182` |
+| Field | Granted | none | none | territory?.grantedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:187` |
+| Fields | not explicit | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:196` |
+| Field | Decided | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:197` |
+| Field | Decided by | none | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:198` |
+| Field | Approved | none | none | approval.approvedAt; approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:200` |
+| Field | Internal note | decision-internal-note | none | approval | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:206` |
+| Button | Approve a territory | button-open-approve | onClick={() => setOpen("approved")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:220` |
+| Button | Put on hold | button-open-hold | onClick={() => setOpen("on_hold")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:228` |
+| Button | Decline | button-open-decline | onClick={() => setOpen("declined")} | decidable (true branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:237` |
+| p | not explicit | decision-unavailable | none | decidable (false branch); open (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:248` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:327` |
+| FormFrame | not explicit | approve | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:328` |
+| Button | Copy the proposal | button-copy-proposal | onClick={copyProposal} | proposal && proposal.proposedTerritory !== "" | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:346` |
+| AreaField | Territory granted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:360` |
+| AreaField | Boundary | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:367` |
+| AreaField | Excluded from the grant | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:374` |
+| SelectField | Tier granted | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:381` |
+| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:388` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:438` |
+| FormFrame | not explicit | hold | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:439` |
+| AreaField | What is outstanding | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:449` |
+| p | will be listed on their screen. | outstanding-count | none | items.length > 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:458` |
+| TextField | Who is in touch | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:462` |
+| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:469` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:518` |
+| FormFrame | not explicit | decline | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:519` |
+| AreaField | Internal note | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:529` |
+| Card | Instalments | card-instalments | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:570` |
+| SuccessPanel | not explicit | instalment-saved | none | saved | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:578` |
+| Empty | No instalment yet. The first one is created when the term sheet is signed. | instalments-none | none | franchise.payments.length === 0 (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:583` |
+| Instalment | not explicit | none | onOpen={(action) => setOpen({ instalmentNo: payment.instalmentNo, action })}; onCancel={() => setOpen(null)}; onSaved={done} | franchise.payments.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:588` |
+| Pill | not explicit | {`payment-state-${payment.instalmentNo}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:624` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:632` |
+| Field | Expected | {`payment-expected-${payment.instalmentNo}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:633` |
+| Field | Reference | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:638` |
+| Field | UTR they gave | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:646` |
+| Field | Claimed | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:650` |
+| Field | Paid on | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:655` |
+| Field | Claimed at | none | none | claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:656` |
+| Field | Proof attached | none | none | claim.proofDocId; claim (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:659` |
+| Field | Received | {`payment-received-${payment.instalmentNo}`} | none | payment.receivedPaise !== null | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:663` |
+| Field | Confirmed | none | none | payment.verifiedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:671` |
+| Field | Refused | none | none | payment.rejectedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:679` |
+| Field | Reason given | {`payment-reason-${payment.instalmentNo}`} | none | payment.rejectedAt | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:680` |
+| VerifyForm | not explicit | none | onCancel={onCancel}; onSaved={onSaved} | open === "verify" (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:691` |
+| RefuseForm | not explicit | none | onCancel={onCancel}; onSaved={onSaved} | open === "refuse" (true branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:698` |
+| p | Confirmed. Step 8 is complete and this panel cannot unwind it. | {`payment-done-${payment.instalmentNo}`} | none | payment.state === "verified" (true branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:705` |
+| p | Nothing claimed yet. There is nothing to check against the bank until they tell us they have sent it. | {`payment-unclaimed-${payment.instalmentNo}`} | none | !claim (true branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:712` |
+| Button | Confirm the transfer | {`button-open-verify-${payment.instalmentNo}`} | onClick={() => onOpen("verify")} | !claim (false branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:721` |
+| Button | Refuse the claim | {`button-open-refuse-${payment.instalmentNo}`} | onClick={() => onOpen("refuse")} | !claim (false branch); payment.state === "verified" (false branch); open === "refuse" (false branch); open === "verify" (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:729` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:799` |
+| FormFrame | not explicit | verify | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:800` |
+| NumberField | Amount that arrived | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:810` |
+| p | not explicit | verify-difference | none | difference !== 0 | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:818` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:872` |
+| FormFrame | not explicit | refuse | onSubmit={form.handleSubmit(onSubmit)}; onCancel={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:873` |
+| AreaField | Why | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:883` |
+| form | not explicit | none | onSubmit={onSubmit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:921` |
+| ErrorPanel | not explicit | {`${testId}-error`} | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:922` |
+| Button | not explicit | {`button-save-${testId}`} | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:929` |
+| Button | Cancel | {`button-cancel-${testId}`} | onClick={() => confirmLeave() && onCancel()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:937` |
 | Input | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:58` |
 | Input | not explicit | {`input-${name}`} | onBlur={field.onBlur}; onChange={(event) => { const raw = event.target.value; field.onChange(raw === "" ? undefined : event.target.valueAsNumber); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:109` |
 | Textarea | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:151` |
 | Input | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:191` |
 | select | not explicit | {`input-${name}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/adminFields.tsx:230` |
-| Card | Terms | card-terms | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:70` |
-| Button | Edit | button-edit-franchise-terms | onClick={() => { setSaved(null); setEditing(true); }} | editing (false branch); locked (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:88` |
-| TermsForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:105` |
-| SuccessPanel | not explicit | franchise-terms-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:118` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:132` |
-| Field | Tier | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:133` |
-| Field | Investment | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:134` |
-| Field | Machines to start | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:135` |
-| Field | Capital recovery threshold | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:136` |
-| Field | Protein share | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:143` |
-| Field | Advertising split | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:147` |
-| Field | Terms last written | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:151` |
-| Field | By | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:152` |
-| table | not explicit | table-schedule | none | terms.paymentSchedule (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:158` |
-| p | No instalment schedule agreed, so the term sheet has unresolved figures in it and cannot be issued. Edit these terms to add one. | schedule-none | none | terms.paymentSchedule (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:179` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:251` |
-| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:252` |
-| ErrorPanel | not explicit | franchise-terms-error | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:256` |
-| NumberField | Investment | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:259` |
-| NumberField | Machines to start | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:266` |
-| NumberField | Protein share until recovery (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:271` |
-| NumberField | Protein share after recovery (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:276` |
-| NumberField | Advertising, their share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:281` |
-| NumberField | Advertising, our share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:286` |
-| Radio | An agreed amount | radio-recovery-amount | onChange={() => recovery.choose("amount")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:303` |
-| NumberField | Amount | none | none | recovery.value === "amount" | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:312` |
-| Radio | Not agreed yet | radio-recovery-unagreed | onChange={() => recovery.choose("unagreed")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:321` |
-| ScheduleEditor | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:331` |
-| Button | not explicit | button-save-franchise-terms | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:334` |
-| Button | Cancel | button-cancel-franchise-terms | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:342` |
-| Button | Agree a schedule | button-add-schedule | onClick={() => form.setValue("paymentSchedule", [{ pct: 100, trigger: "" }], { shouldValidate: false }) } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:401` |
-| p | % across | schedule-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:424` |
-| p | not explicit | schedule-error | none | message | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:440` |
-| NumberField | {`Stage ${index + 1} percentage`} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:453` |
-| span | not explicit | {`stage-amount-${index}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:461` |
-| Button | {`Remove stage ${index + 1}`} | {`button-remove-stage-${index}`} | onClick={() => remove(index)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:467` |
-| TextField | {`Stage ${index + 1} trigger`} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:480` |
-| Button | Add a stage | button-add-stage | onClick={() => append({ pct: Math.max(0, 100 - total), trigger: "" })} | disabled={fields.length >= FRANCHISE_PAYMENT_STAGES.max} | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:493` |
-| Button | Mark it not agreed | button-clear-schedule | onClick={() => form.setValue("paymentSchedule", null, { shouldValidate: false })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:510` |
-| input | not explicit | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:594` |
+| Card | Terms | card-terms | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:71` |
+| Button | Edit | button-edit-franchise-terms | onClick={() => { setSaved(null); setEditing(true); }} | editing (false branch); locked (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:89` |
+| TermsForm | not explicit | none | onCancel={() => setEditing(false)}; onSaved={(message) => { setSaved(message); setEditing(false); onSaved(); }} | editing (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:106` |
+| SuccessPanel | not explicit | franchise-terms-saved | none | saved; editing (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:119` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:133` |
+| Field | Tier | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:134` |
+| Field | Investment | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:135` |
+| Field | Machines to start | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:136` |
+| Field | Capital recovery threshold | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:137` |
+| Field | Protein share | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:144` |
+| Field | Advertising split | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:148` |
+| Field | Terms last written | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:152` |
+| Field | By | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:153` |
+| table | not explicit | table-schedule | none | terms.paymentSchedule (true branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:159` |
+| p | No instalment schedule agreed, so the term sheet has unresolved figures in it and cannot be issued. Edit these terms to add one. | schedule-none | none | terms.paymentSchedule (false branch) | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:180` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:253` |
+| form | not explicit | none | onSubmit={form.handleSubmit(onSubmit)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:254` |
+| ErrorPanel | not explicit | franchise-terms-error | none | problem | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:258` |
+| NumberField | Investment | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:261` |
+| NumberField | Machines to start | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:268` |
+| NumberField | Protein share until recovery (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:273` |
+| NumberField | Protein share after recovery (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:278` |
+| NumberField | Advertising, their share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:283` |
+| NumberField | Advertising, our share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:288` |
+| Radio | An agreed amount | radio-recovery-amount | onChange={() => recovery.choose("amount")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:305` |
+| NumberField | Amount | none | none | recovery.value === "amount" | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:314` |
+| Radio | Not agreed yet | radio-recovery-unagreed | onChange={() => recovery.choose("unagreed")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:323` |
+| ScheduleEditor | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:333` |
+| Button | not explicit | button-save-franchise-terms | none | disabled={isSaving} | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:336` |
+| Button | Cancel | button-cancel-franchise-terms | onClick={() => confirmLeave() && onCancel()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:344` |
+| Button | Agree a schedule | button-add-schedule | onClick={() => form.setValue("paymentSchedule", [{ pct: 100, trigger: "" }], { shouldDirty: true, shouldValidate: false }) } | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:403` |
+| p | % across | schedule-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:426` |
+| p | not explicit | schedule-error | none | message | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:442` |
+| NumberField | {`Stage ${index + 1} percentage`} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:455` |
+| span | not explicit | {`stage-amount-${index}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:463` |
+| Button | {`Remove stage ${index + 1}`} | {`button-remove-stage-${index}`} | onClick={() => remove(index)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:469` |
+| TextField | {`Stage ${index + 1} trigger`} | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:482` |
+| Button | Add a stage | button-add-stage | onClick={() => append({ pct: Math.max(0, 100 - total), trigger: "" })} | disabled={fields.length >= FRANCHISE_PAYMENT_STAGES.max} | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:495` |
+| Button | Mark it not agreed | button-clear-schedule | onClick={() => form.setValue("paymentSchedule", null, { shouldDirty: true, shouldValidate: false })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:512` |
+| input | not explicit | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:597` |
 | InviteActions | not explicit | none | onResend={(body) => resendFranchiseInvite(franchise.franchiseId, body)}; onVoid={() => voidFranchiseInvite(franchise.franchiseId)}; onChanged={onChanged} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:9` |
 | ErrorPanel | not explicit | invite-action-error | none | problem | dependency candidate | `client/src/pages/admin/InviteActions.tsx:107` |
 | IssuedLink | not explicit | none | onDismiss={() => setIssued(null)} | issued | dependency candidate | `client/src/pages/admin/InviteActions.tsx:115` |
@@ -359,7 +359,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
 | Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
 | img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
-| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Button | not explicit | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
 | Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
 | DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
@@ -392,10 +392,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | --- | --- | --- | --- | --- |
 | fetchAdminFranchiseView | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchiseDetail.tsx:62` | `client/src/lib/adminFranchiseApi.ts:108` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
-| decideFranchise | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:309` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:216` |
-| refuseFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:849` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:254` |
-| verifyFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:777` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:236` |
-| patchFranchiseTerms | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:226` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:279` |
+| decideFranchise | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:311` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:216` |
+| refuseFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:855` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:254` |
+| verifyFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:782` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:236` |
+| patchFranchiseTerms | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:228` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:279` |
 | resendFranchiseInvite | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:14` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:306` |
 | voidFranchiseInvite | DELETE | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:15` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:331` |
 | fetchFranchiseNetwork | GET | /admin/franchises/${seg(franchiseId)}/network | `client/src/pages/admin/FranchiseNetworkCard.tsx:23` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:47` |
@@ -445,13 +445,13 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/AdminFranchiseActions.tsx`
 - `client/src/pages/admin/adminFields.tsx`
 - `client/src/pages/admin/adminFranchiseFormat.ts`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/AdminFranchiseTermsEditor.tsx`
 - `client/src/pages/admin/AdminFranchiseInviteActions.tsx`
 - `client/src/pages/admin/InviteActions.tsx`
 - `client/src/pages/admin/FranchiseNetworkCard.tsx`
 - `client/src/pages/admin/machines/ConsoleLink.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
-- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/ownerBits.tsx`
 - `client/src/pages/admin/machines/ownerRules.ts`
 - `client/src/pages/admin/machines/WarningPanel.tsx`

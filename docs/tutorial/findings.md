@@ -44,10 +44,7 @@ The ranked tables above are kept as the record of the first audit.
 
 | ID | Impact | Problem | Where to look | Suggested fix |
 | --- | --- | --- | --- | --- |
-| O1 | Medium | Franchise decisions and instalment verification submit without a confirm dialog. | `panels/admin-franchises-franchise-id.md` | Confirm before each. |
-| O2 | Medium | No unsaved-changes prompt on add machine, the machine editor, new partner, gym and franchise terms, decision, instalment, offboarding, operator password and PIN, or payout forms. | `panels/machine-new.md`, `panels/admin-partners-new.md`, `panels/operators.md` | Use the shared unsaved-changes hook. |
-| O4 | Medium | Franchise documents cannot be opened. | `panels/admin-franchises-franchise-id.md` | Needs a document link from the backend (inferred). |
-| O5 | Medium | Trading figures on the admin Overview and the gym dashboard mirror are always blank. | `panels/admin.md`, `panels/admin-gyms-gym-id.md` | Needs a totals route. |
+| O5 | Medium | Trading figures on the admin Overview and the gym dashboard mirror are always blank. Expected today: `/gym/portal` answers sales, ad revenue, electricity and statements with `not_implemented`, and there is no admin totals route (`AdminHome.tsx`, `docs/admin-panel-todo.md`). | `panels/admin.md`, `panels/admin-gyms-gym-id.md` | Backend work: per-gym sales figures, then a totals route. |
 | O6 | Low | Promotion Pause and Resume and redeem code Disable have no confirmation, and nor does a single drink's Listed toggle. | `AdminMachinePromotionDetail.tsx`, `AdminMachineRedeemCodeDetail.tsx` | Confirm, or leave as quick reversible switches. |
 | O7 | Low | The voice override Edit link and the order links on website free codes and feedback are not permission-gated. | `panels/voices.md`, `panels/feedback.md` | Gate on the target's view permission. |
 | O8 | Low | No Retry when QR, machine voices, the voices list or the bulk PIN machine list fail to load. The empty Device settings tab says press Refresh but has no button. | `MachineDeviceSettingsTab.tsx` | Add the buttons. |
@@ -57,13 +54,32 @@ The ranked tables above are kept as the record of the first audit.
 | O12 | Low | Gym terms say "Electricity charge"; the portal calls it a reimbursement. | `panels/admin-gyms-new.md`, `panels/partner-dashboard.md` | Use one term. |
 | O13 | Low | Creating a drink shows no success message. | `panels/drink-new.md` | Show the usual saved notice. |
 
+## Deferred
+
+| ID | Status | Item |
+| --- | --- | --- |
+| O1 | Later TODO (franchise is not a current focus) | Add a confirm dialog before franchise decisions and instalment verification. |
+| O4 | Backlog | Make franchise documents openable. Probably needs a document link from the backend (inferred). |
+
+## To verify later
+
+The owner will check these on sandbox.
+
+| Check | Why it was not verified on 2026-12-24 |
+| --- | --- |
+| Search and paging for demo, campaign and investor leads | Server returned 503 "leads database is not configured". |
+| Ad names in the live ads panel | All sandbox machines were offline. |
+| A still-running remote command shown after returning | No command was running. |
+| Drink images | Blocked by the content security policy's image hosts. |
+| Unsaved-changes prompt on the partner bank account form | Partner-only; the browser session was admin. |
+
 ## Top five now
 
-1. O1: franchise decisions and instalment verification have no confirmation.
-2. O2: several long forms still drop typed input without asking.
-3. B3: partner, franchise and operator grants are still unconfirmed by the backend (BE-1, BE-2).
-4. O4: franchise documents cannot be opened.
-5. O5: trading figures are permanently blank.
+1. B3: partner, franchise and operator grants are still unconfirmed by the backend (BE-1, BE-2).
+2. O5: trading figures stay blank until the backend provides them.
+3. O6: some pause, disable and unlist actions have no confirmation.
+4. O7: a few links are not permission-gated.
+5. O8: several failed loads have no Retry.
 
 ## Tutorial preparation
 

@@ -219,11 +219,11 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | machines | ConsoleLink | /voices | `client/src/pages/admin/machines/MachineVoicesTab.tsx:100` |
 | machines | Link | {`/admin/partners/${encodeURIComponent(partnerId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:49` |
 | machines | Link | {`/admin/franchises/${encodeURIComponent(franchiseId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:58` |
-| machine-new | ConsoleLink | / | `client/src/pages/admin/AdminMachineNew.tsx:53` |
-| machine-new | router.push | consoleHref(session.role) | `client/src/pages/admin/AdminMachineNew.tsx:76` |
-| machine-new | consoleHref | session.role | `client/src/pages/admin/AdminMachineNew.tsx:76` |
-| machine-new | router.push | consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`) | `client/src/pages/admin/AdminMachineNew.tsx:80` |
-| machine-new | consoleHref | session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings` | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| machine-new | ConsoleLink | / | `client/src/pages/admin/AdminMachineNew.tsx:57` |
+| machine-new | router.push | consoleHref(session.role) | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| machine-new | consoleHref | session.role | `client/src/pages/admin/AdminMachineNew.tsx:81` |
+| machine-new | router.push | consoleHref(session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings`) | `client/src/pages/admin/AdminMachineNew.tsx:85` |
+| machine-new | consoleHref | session.role, `/${encodeURIComponent(result.data.machine.sn)}?tab=settings` | `client/src/pages/admin/AdminMachineNew.tsx:86` |
 | machine-new | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | machine-new | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | machine-new | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -1308,8 +1308,8 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | admin-franchises-new | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | admin-franchises | Link | /admin/franchises/new | `client/src/pages/admin/AdminFranchises.tsx:215` |
 | admin-franchises | Link | {`/admin/franchises/${row.franchiseId}`} | `client/src/pages/admin/AdminFranchises.tsx:417` |
-| admin-franchises | Link | {`/admin/franchises/${row.triage.franchiseId}`} | `client/src/pages/admin/AdminFranchiseApplications.tsx:459` |
-| admin-franchises | Link | {inviteHrefForApplication(row)} | `client/src/pages/admin/AdminFranchiseApplications.tsx:474` |
+| admin-franchises | Link | {`/admin/franchises/${row.triage.franchiseId}`} | `client/src/pages/admin/AdminFranchiseApplications.tsx:465` |
+| admin-franchises | Link | {inviteHrefForApplication(row)} | `client/src/pages/admin/AdminFranchiseApplications.tsx:480` |
 | admin-franchises | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | admin-franchises | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | admin-franchises | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
@@ -1422,9 +1422,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | admin-partners-partner-id-view-portal | consoleHref | viewerRole, path \|\| "/" | `client/src/pages/admin/machines/ConsolePage.tsx:78` |
 | admin-partners-partner-id-view-portal | Link | {`/admin/partners/${encodeURIComponent(partner.partnerId)}`} | `client/src/pages/admin/partners/ViewAsFrame.tsx:38` |
 | admin-partners-partner-id-view-portal | Link | {`/admin/partners/${encodeURIComponent(partnerId)}`} | `client/src/pages/admin/partners/ViewAsFrame.tsx:90` |
-| admin-partners-new | router.push | `/admin/partners/${id}${!inviteNow ? "?tab=onboarding" : unsent ? "?tab=login&invite=failed" : ""}` | `client/src/pages/admin/AdminPartnerNew.tsx:63` |
-| admin-partners-new | Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:70` |
-| admin-partners-new | Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:139` |
+| admin-partners-new | router.push | `/admin/partners/${id}${!inviteNow ? "?tab=onboarding" : unsent ? "?tab=login&invite=failed" : ""}` | `client/src/pages/admin/AdminPartnerNew.tsx:68` |
+| admin-partners-new | Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:75` |
+| admin-partners-new | Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:144` |
 | admin-partners-new | router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | admin-partners-new | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | admin-partners-new | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
