@@ -401,6 +401,12 @@ describe("Ads: are they live on the machines", () => {
     expect(screen.queryByTestId("ads-live-playing-B")).not.toBeInTheDocument();
   });
 
+  it("names ads that aren't on this page from the sync response", async () => {
+    api.fetchFleetSync.mockResolvedValue(ok(fleetSyncSchema.parse({ items: [machines[0]], counts: {}, adNames: { ad2: "Diwali" } })));
+    render(<AdsLivePanel adNames={new Map()} auto />);
+    expect(await screen.findByTestId("ads-live-missing-A")).toHaveTextContent("Diwali");
+  });
+
   it("falls back to the id for an ad not on this page", async () => {
     api.fetchFleetSync.mockResolvedValue(ok(fleetSyncSchema.parse({ items: [machines[0]], counts: {} })));
     render(<AdsLivePanel adNames={new Map()} auto />);

@@ -136,7 +136,7 @@ export const machineSyncSchema = z.object({
 });
 
 export const machineSyncEnvelopeSchema = z.object({ machine: machineSyncSchema });
-export const fleetSyncSchema = z.object({ items: z.array(machineSyncSchema), counts: z.record(z.number()) });
+export const fleetSyncSchema = z.object({ items: z.array(machineSyncSchema), counts: z.record(z.number()), adNames: z.record(z.string()).optional() });
 
 const gameCount = z.number().int().min(0);
 const gameRate = z.number().nullable();

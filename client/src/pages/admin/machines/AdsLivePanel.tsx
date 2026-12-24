@@ -16,6 +16,7 @@ export function AdsLivePanel({ adNames, auto }: { adNames: ReadonlyMap<string, s
   const [loading, setLoading] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [synced, setSynced] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -28,6 +29,7 @@ export function AdsLivePanel({ adNames, auto }: { adNames: ReadonlyMap<string, s
     }
     setProblem(null);
     setMachines(result.data.items);
+    setSynced(result.data.adNames ?? {});
   }, []);
 
   useEffect(() => {
@@ -35,6 +37,8 @@ export function AdsLivePanel({ adNames, auto }: { adNames: ReadonlyMap<string, s
   }, [auto, load]);
 
   if (hidden) return null;
+
+  const known = new Map([...Array.from(adNames), ...Object.entries(synced)]);
 
   return (
     <section aria-label="Are the ads live on the machines" className="mb-6 rounded-2xl border border-border bg-card" data-testid="ads-live">
@@ -75,12 +79,12 @@ export function AdsLivePanel({ adNames, auto }: { adNames: ReadonlyMap<string, s
                   )}
                   {!offline && ads && ads.missing.length > 0 && (
                     <p className="mt-1 text-xs text-amber-200" data-testid={`ads-live-missing-${m.sn}`}>
-                      Not on screen yet, the file has not downloaded: {names(ads.missing, adNames)}
+                      Not on screen yet, the file has not downloaded: {names(ads.missing, known)}
                     </p>
                   )}
                   {!offline && ads && ads.playing.length > 0 && (
                     <p className="mt-1 text-xs text-muted-foreground" data-testid={`ads-live-playing-${m.sn}`}>
-                      Showing now: {names(ads.playing, adNames)}
+                      Showing now: {names(ads.playing, known)}
                     </p>
                   )}
                   {!offline && ads?.detail && <p className="mt-1 text-xs text-rose-300">{ads.detail}</p>}
