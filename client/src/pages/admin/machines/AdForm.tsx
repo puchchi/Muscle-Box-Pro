@@ -9,7 +9,7 @@ import { FormRow, TextInput, inputClass } from "./formBits";
 import { ACCEPT, AD_PICTURE, FileButton, formatBytes, isPictureType, pictureSizeOf, precheckMedia } from "./mediaBits";
 import { useCropper } from "./ImageCropDialog";
 import { AD_DESCRIPTION_MAX, validateAdFields } from "./adRules";
-import { problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+import { problemOf, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 
 type Media = { url: string; video: boolean };
 
@@ -49,7 +49,7 @@ export function AdForm({
   submitLabel,
   onSubmit,
   onSaved,
-  onCancel,
+  cancellable,
   onReload,
   onDirtyChange,
 }: {
@@ -58,7 +58,7 @@ export function AdForm({
   submitLabel: string;
   onSubmit: (input: NonNullable<ReturnType<typeof validateAdFields>["input"]>) => Promise<MachineCall<{ ad: Ad; restartPending?: number }>>;
   onSaved: (ad: Ad, restartPending: number) => void;
-  onCancel?: () => void;
+  cancellable?: boolean;
   onReload?: () => void;
 }) {
   const [values, setValues] = useState({ name: ad?.name ?? "", description: ad?.description ?? "" });
@@ -181,11 +181,7 @@ export function AdForm({
         </div>
       </div>
       <div className="flex justify-end gap-2">
-        {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
-        )}
+        {cancellable && <DialogCancel />}
         <Button type="submit" disabled={saving || uploading} className="rounded-xl cursor-pointer" data-testid="button-save-ad">
           {saving ? "Saving…" : submitLabel}
         </Button>

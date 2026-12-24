@@ -535,12 +535,10 @@ export function MachineDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        {children}
-        {footer && (
-          <DialogDismiss.Provider value={dismiss}>
-            <DialogFooter className="gap-2">{footer}</DialogFooter>
-          </DialogDismiss.Provider>
-        )}
+        <DialogDismiss.Provider value={dismiss}>
+          {children}
+          {footer && <DialogFooter className="gap-2">{footer}</DialogFooter>}
+        </DialogDismiss.Provider>
       </DialogContent>
     </Dialog>
   );

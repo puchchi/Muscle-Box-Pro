@@ -244,10 +244,7 @@ function Ads({ session }: { session: MachineViewer }) {
             submitLabel="Add and choose where it shows"
             onSubmit={createAd}
             onDirtyChange={setAddDirty}
-            onCancel={() => {
-              setAdding(false);
-              setAddDirty(false);
-            }}
+            cancellable
             onSaved={(ad) => router.push(consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`))}
           />
         </MachineDialog>
