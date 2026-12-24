@@ -5,7 +5,17 @@ Status: ready for the backend, 2026-12-23. From the console UX audit
 are built and do not wait on this.
 
 BE-3 to BE-7 answered on sandbox and are connected in the console, checked 2026-12-24. Lead
-paging and search (BE-5) could not be checked there. BE-1 and BE-2 are still open.
+paging and search (BE-5) could not be checked there.
+
+Backend reply on BE-1 and BE-2, 2026-12-24:
+
+| Item | State |
+|---|---|
+| BE-1 permission on every write | Done in mbp-backend `a35f7ea`; `infra/test/route-gates.test.ts` enforces it. Offer reject accepts either permission. |
+| BE-1 ownership check | Existing code limits non-admins to their own machines. No test sweeps every route. |
+| BE-1 money routes safe to repeat | Open. Shop refund, reissue and balance refund are admin-only; repeated requests not audited. |
+| BE-2 grant table | Done: mbp-backend `docs/admin-console-grants.md`. Same permission names as the console. |
+| BE-2 production status | Open. Which features are in production is not recorded. |
 
 The backend code was not read for this document. Each item states what the console does today
 and what it needs. If something already works, reply with the handler and test that show it.
