@@ -42,10 +42,14 @@ function Warehouses({ session }: { session: MachineViewer }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ warehouse: Warehouse | null } | null>(null);
   const [savingSn, setSavingSn] = useState<string | null>(null);
+  const [savedSn, setSavedSn] = useState<string | null>(null);
+  const [fleetProblem, setFleetProblem] = useState<Problem | null>(null);
   const canEdit = session.can.has("inventory.edit");
 
   const load = useCallback(async () => {
     const [list, homeList, fleet] = await Promise.all([fetchWarehouses(), fetchHomes(), fetchAllMachines()]);
+    if (fleet.ok) setMachines(fleet.data);
+    setFleetProblem(fleet.ok ? null : { message: `Couldn't load your machines. ${fleet.error.message}`, issues: [] });
     const failed = [list, homeList].find((r) => !r.ok);
     if (failed) {
       setProblem(inventoryProblem(failed));
@@ -54,7 +58,6 @@ function Warehouses({ session }: { session: MachineViewer }) {
     setProblem(null);
     if (list.ok) setWarehouses(list.data.items);
     if (homeList.ok) setHomes(new Map(homeList.data.items.map((h) => [h.sn, h.warehouseId])));
-    if (fleet.ok) setMachines(fleet.data);
   }, []);
 
   useEffect(() => {
@@ -64,6 +67,7 @@ function Warehouses({ session }: { session: MachineViewer }) {
   async function changeHome(sn: string, warehouseId: string) {
     setSavingSn(sn);
     setNotice(null);
+    setSavedSn(null);
     const result = await setHomeWarehouse(sn, warehouseId);
     setSavingSn(null);
     if (!result.ok) {
@@ -72,6 +76,10 @@ function Warehouses({ session }: { session: MachineViewer }) {
     }
     setProblem(null);
     setHomes((all) => new Map(all).set(sn, warehouseId));
+    setSavedSn(sn);
+    const list = await fetchWarehouses();
+    if (list.ok) setWarehouses(list.data.items);
+    else setProblem(inventoryProblem(list));
   }
 
   const active = (warehouses ?? []).filter((w) => w.active);
@@ -100,7 +108,8 @@ function Warehouses({ session }: { session: MachineViewer }) {
         }
       />
       <InventoryTabs current="warehouses" />
-      <ProblemPanel problem={problem} testId="warehouses-error" />
+      <ProblemPanel problem={problem} testId="warehouses-error" onRetry={() => void load()} />
+      <ProblemPanel problem={fleetProblem} testId="warehouses-machines-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="warehouses-notice">{notice}</SuccessPanel>
@@ -116,7 +125,7 @@ function Warehouses({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {!warehouses || warehouses.length === 0 ? (
-            <NoData colSpan={canEdit ? 4 : 3} loading={!warehouses && !problem} />
+            <NoData colSpan={canEdit ? 4 : 3} loading={!warehouses && !problem} message={problem ? "Couldn't load the warehouses." : undefined} />
           ) : (
             warehouses.map((w) => (
               <tr key={w.warehouseId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-warehouse-${w.warehouseId}`}>
@@ -167,7 +176,7 @@ function Warehouses({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {machines.length === 0 ? (
-              <NoData colSpan={3} loading={!warehouses && !problem} />
+              <NoData colSpan={3} loading={!warehouses && !problem} message={problem || fleetProblem ? "Couldn't load your machines." : undefined} />
             ) : (
               machines.map((m) => {
                 const home = homes.get(m.sn) ?? "";
@@ -193,6 +202,11 @@ function Warehouses({ session }: { session: MachineViewer }) {
                           </option>
                         ))}
                       </select>
+                      {savedSn === m.sn && (
+                        <span role="status" className="ml-2 text-xs text-emerald-200" data-testid={`home-saved-${m.sn}`}>
+                          Saved
+                        </span>
+                      )}
                     </Cell>
                   </tr>
                 );
@@ -248,6 +262,7 @@ function WarehouseDialog({ warehouse, onClose, onSaved }: { warehouse: Warehouse
   return (
     <MachineDialog
       open
+      dirty={name !== (warehouse?.name ?? "") || address !== (warehouse?.address ?? "") || active !== (warehouse?.active ?? true)}
       onClose={onClose}
       title={warehouse ? `Edit ${warehouse.name}` : "Add warehouse"}
       testId="warehouse-dialog"

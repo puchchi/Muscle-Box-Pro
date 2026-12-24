@@ -111,6 +111,7 @@ export function ReceiveDialog({ items, warehouses, onClose, onDone }: DialogProp
     <MachineDialog
       open
       wide
+      dirty={supplier !== "" || invoiceNo !== "" || lines.length > 1 || Object.values(lines[0] ?? {}).some(Boolean)}
       onClose={onClose}
       title="Receive stock"
       description="One supplier invoice. Prices are before GST."
@@ -237,6 +238,7 @@ export function WriteOffDialog({ items, warehouses, onClose, onDone }: DialogPro
   return (
     <MachineDialog
       open
+      dirty={note !== "" || lines.some((line) => line.itemId !== "" || line.qty !== "")}
       onClose={onClose}
       title="Write off stock"
       description="Stock in a warehouse that can't be used. It counts as wastage at its average cost."
@@ -339,6 +341,7 @@ export function CountDialog({ items, warehouses, balances, onClose, onDone }: Di
     <MachineDialog
       open
       wide
+      dirty={Object.values(counted).some(Boolean)}
       onClose={onClose}
       title="Count stock"
       description="Enter what is on the shelf. Leave an item empty to skip it. A difference is corrected and kept in History."

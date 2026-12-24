@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetchRestockHistory, fetchStock, restock } from "@/lib/adminMachineApi";
 import { useCan, useViewer } from "./viewer";
+import { useReportDirty } from "./useReportDirty";
 import type { RestockLine } from "@shared/admin/machines";
 import type { RestockEvent, StockSlot } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
@@ -59,7 +60,7 @@ function trim(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
 }
 
-export function MachineStockTab({ sn }: { sn: string }) {
+export function MachineStockTab({ sn, onDirtyChange }: { sn: string; onDirtyChange?: (dirty: boolean) => void }) {
   const can = useCan();
   const canRestock = can("stock.restock.edit");
   const canHistory = can("stock.history.view");
@@ -73,13 +74,17 @@ export function MachineStockTab({ sn }: { sn: string }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
+  const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
+  useReportDirty(canRestock && Object.values(adds).some((text) => text.trim() !== ""), onDirtyChange);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadProblem(null);
     const result = await fetchStock(sn);
     setLoading(false);
     if (!result.ok) {
-      setProblem(problemOf(result));
+      setSlots([]);
+      setLoadProblem(problemOf(result));
       return false;
     }
     setSlots(result.data.items);
@@ -120,7 +125,7 @@ export function MachineStockTab({ sn }: { sn: string }) {
 
   return (
     <div>
-      <ProblemPanel problem={problem} testId="stock-error" />
+      <ProblemPanel problem={loadProblem ?? problem} testId="stock-error" onRetry={loadProblem ? () => void load() : undefined} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="stock-saved">{notice}</SuccessPanel>
@@ -188,7 +193,11 @@ export function MachineStockTab({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {slots.length === 0 ? (
-            <NoData colSpan={(canRestock ? 6 : 5) - (showCapacity ? 0 : 1)} loading={loading} />
+            <NoData
+              colSpan={(canRestock ? 6 : 5) - (showCapacity ? 0 : 1)}
+              loading={loading}
+              message={loadProblem ? "Couldn't load the stock. Try again above." : undefined}
+            />
           ) : (
             slots.map((slot) => {
               const text = adds[slot.slotId] ?? "";
@@ -320,7 +329,7 @@ function RestockHistory({ open, sn, onClose }: { open: boolean; sn: string; onCl
 
   return (
     <MachineDialog open={open} onClose={onClose} wide title="Restock history" description="Newest first." testId="restock-history">
-      <ProblemPanel problem={problem} testId="restock-history-error" />
+      <ProblemPanel problem={problem} testId="restock-history-error" onRetry={() => void page(events.length > 0 ? cursor : null)} />
       <DataTable testId="restock-history-table">
         <Head>
           <Col>Time</Col>
@@ -329,7 +338,7 @@ function RestockHistory({ open, sn, onClose }: { open: boolean; sn: string; onCl
         </Head>
         <tbody className="divide-y divide-border/70">
           {events.length === 0 ? (
-            <NoData colSpan={3} loading={loading} />
+            <NoData colSpan={3} loading={loading} message={problem ? "Couldn't load the history." : undefined} />
           ) : (
             events.map((event, i) => (
               <tr key={`${event.at}-${i}`}>

@@ -11,6 +11,8 @@ import { useMachineGuard } from "./machines/viewer";
 import { Cell, Col, DataTable, formatRupees, Head, MachinesHeader, NoData, ProblemPanel, SelectFilter, type Problem } from "./machines/MachinesUi";
 import { inventoryProblem } from "./machines/inventoryBits";
 import { costPerDrink, formatQty, formatShare, marginShare, monthLabel, recentMonths } from "./machines/inventoryRules";
+import { GatedLink, machinePath } from "./machines/entityLinks";
+import { useUrlState } from "./pageState";
 
 export default function AdminInventoryCosts() {
   const guard = useMachineGuard();
@@ -25,7 +27,10 @@ const perDrink = (cogsInr: number, drinks: number) => {
 
 function Costs({ session }: { session: MachineViewer }) {
   const [months] = useState(() => recentMonths(Date.now(), 12));
-  const [month, setMonth] = useState(months[0]);
+  const [monthQuery, setMonthQuery] = useUrlState("month");
+  const month = months.includes(monthQuery) ? monthQuery : months[0];
+  const setMonth = (next: string) => setMonthQuery(next === months[0] ? "" : next);
+  const [attempt, setAttempt] = useState(0);
   const [report, setReport] = useState<CostReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -33,6 +38,8 @@ function Costs({ session }: { session: MachineViewer }) {
   useEffect(() => {
     let live = true;
     setLoading(true);
+    setReport(null);
+    setProblem(null);
     void fetchCostReport(month).then((result) => {
       if (!live) return;
       setLoading(false);
@@ -47,7 +54,7 @@ function Costs({ session }: { session: MachineViewer }) {
     return () => {
       live = false;
     };
-  }, [month]);
+  }, [month, attempt]);
 
   const t = report?.totals;
 
@@ -66,7 +73,7 @@ function Costs({ session }: { session: MachineViewer }) {
           />
         }
       />
-      <ProblemPanel problem={problem} testId="costs-error" />
+      <ProblemPanel problem={problem} testId="costs-error" onRetry={() => setAttempt((n) => n + 1)} />
 
       {t && (
         <>
@@ -110,7 +117,7 @@ function Costs({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {!report || report.byItem.length === 0 ? (
-              <NoData colSpan={5} loading={loading} />
+              <NoData colSpan={5} loading={loading} message={problem ? "Couldn't load the costs." : undefined} />
             ) : (
               report.byItem.map((row) => (
                 <tr key={row.itemId} data-testid={`row-cost-item-${row.itemId}`}>
@@ -142,13 +149,15 @@ function Costs({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {!report || report.byMachine.length === 0 ? (
-              <NoData colSpan={7} loading={loading} />
+              <NoData colSpan={7} loading={loading} message={problem ? "Couldn't load the costs." : undefined} />
             ) : (
               report.byMachine.map((row) => (
                 <tr key={row.sn} data-testid={`row-cost-machine-${row.sn}`}>
                   <Cell>
-                    <span className="font-semibold">{row.machineName || row.sn}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">{row.sn}</span>
+                    <GatedLink need="machines.list.view" href={machinePath(row.sn)} testId={`cost-machine-link-${row.sn}`}>
+                      <span className="font-semibold">{row.machineName || row.sn}</span>
+                      <span className="block font-mono text-xs text-muted-foreground">{row.sn}</span>
+                    </GatedLink>
                   </Cell>
                   <Cell align="right" className="tabular-nums">{row.drinks.toLocaleString("en-IN")}</Cell>
                   <Cell align="right" className="tabular-nums">{formatRupees(row.salesInr)}</Cell>

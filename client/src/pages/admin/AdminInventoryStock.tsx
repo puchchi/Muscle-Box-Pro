@@ -104,7 +104,7 @@ function Stock({ session }: { session: MachineViewer }) {
         }
       />
       <InventoryTabs current="stock" />
-      <ProblemPanel problem={problem} testId="stock-error" />
+      <ProblemPanel problem={problem} testId="stock-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="stock-notice">{notice}</SuccessPanel>
@@ -154,7 +154,7 @@ function Stock({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {items.filter((i) => i.active).length === 0 ? (
-            <NoData colSpan={6} loading={!data && !problem} />
+            <NoData colSpan={6} loading={!data && !problem} message={!data && problem ? "Couldn't load the stock." : undefined} />
           ) : (
             items
               .filter((i) => i.active)

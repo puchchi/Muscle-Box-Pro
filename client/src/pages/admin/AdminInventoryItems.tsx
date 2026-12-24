@@ -38,16 +38,21 @@ export default function AdminInventoryItems() {
   return <Items session={guard.session} />;
 }
 
-async function fetchStockableMaterials(): Promise<ModelMaterial[]> {
+async function fetchStockableMaterials(): Promise<{ materials: ModelMaterial[]; error: string | null }> {
   const models = await fetchModels();
-  if (!models.ok) return [];
+  if (!models.ok) return { materials: [], error: models.error.message };
+  let error: string | null = null;
   const lists = await Promise.all(
     models.data.items.map(async (model) => {
       const result = await fetchMaterials(model.id);
-      return result.ok ? result.data.items.map((m) => ({ ...m, modelName: model.name })) : [];
+      if (!result.ok) {
+        error = result.error.message;
+        return [];
+      }
+      return result.data.items.map((m) => ({ ...m, modelName: model.name }));
     }),
   );
-  return lists.flat().filter((m) => m.enabled && !UNTRACKED.has(m.rawType));
+  return { materials: lists.flat().filter((m) => m.enabled && !UNTRACKED.has(m.rawType)), error };
 }
 
 function Items({ session }: { session: MachineViewer }) {
@@ -56,22 +61,31 @@ function Items({ session }: { session: MachineViewer }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ item: InventoryItem | null } | null>(null);
+  const [materialsProblem, setMaterialsProblem] = useState<Problem | null>(null);
   const canEdit = session.can.has("inventory.edit");
 
   const load = useCallback(async () => {
     const result = await fetchItems();
     if (!result.ok) {
       setProblem(inventoryProblem(result));
-      return;
+      return null;
     }
     setProblem(null);
     setItems(result.data.items);
+    return result.data.items;
+  }, []);
+
+  const loadMaterials = useCallback(async () => {
+    setMaterialsProblem(null);
+    const found = await fetchStockableMaterials();
+    setMaterials(found.materials);
+    if (found.error) setMaterialsProblem({ message: `Couldn't load the machine ingredients. ${found.error}`, issues: [] });
   }, []);
 
   useEffect(() => {
     void load();
-    void fetchStockableMaterials().then(setMaterials);
-  }, [load]);
+    void loadMaterials();
+  }, [load, loadMaterials]);
 
   const materialName = new Map(materials.map((m) => [m.materialId, `${m.name} (${m.modelName})`]));
 
@@ -98,7 +112,8 @@ function Items({ session }: { session: MachineViewer }) {
         }
       />
       <InventoryTabs current="items" />
-      <ProblemPanel problem={problem} testId="items-error" />
+      <ProblemPanel problem={problem} testId="items-error" onRetry={() => void load()} />
+      <ProblemPanel problem={materialsProblem} testId="items-materials-error" onRetry={() => void loadMaterials()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="items-notice">{notice}</SuccessPanel>
@@ -117,7 +132,7 @@ function Items({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {!items || items.length === 0 ? (
-            <NoData colSpan={canEdit ? 7 : 6} loading={!items && !problem} />
+            <NoData colSpan={canEdit ? 7 : 6} loading={!items && !problem} message={problem ? "Couldn't load the items." : undefined} />
           ) : (
             items.map((item) => (
               <tr key={item.itemId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-item-${item.itemId}`}>
@@ -165,10 +180,17 @@ function Items({ session }: { session: MachineViewer }) {
 
       {editing && (
         <ItemDialog
-          key={editing.item?.itemId ?? "new"}
+          key={editing.item ? `${editing.item.itemId}-${editing.item.version}` : "new"}
           item={editing.item}
           items={items ?? []}
           materials={materials}
+          materialsProblem={materialsProblem}
+          onRetryMaterials={() => void loadMaterials()}
+          onConflict={() => void load()}
+          onReopen={async (itemId) => {
+            const fresh = (await load())?.find((i) => i.itemId === itemId);
+            if (fresh) setEditing({ item: fresh });
+          }}
           onClose={() => setEditing(null)}
           onSaved={async (name) => {
             setEditing(null);
@@ -185,16 +207,26 @@ function ItemDialog({
   item,
   items,
   materials,
+  materialsProblem,
+  onRetryMaterials,
+  onConflict,
+  onReopen,
   onClose,
   onSaved,
 }: {
+  materialsProblem: Problem | null;
+  onRetryMaterials: () => void;
+  onConflict: () => void;
+  onReopen: (itemId: string) => void;
   item: InventoryItem | null;
   items: InventoryItem[];
   materials: ModelMaterial[];
   onClose: () => void;
   onSaved: (name: string) => void;
 }) {
-  const [values, setValues] = useState<ItemValues>(() => itemValues(item));
+  const [initial] = useState<ItemValues>(() => itemValues(item));
+  const [values, setValues] = useState<ItemValues>(initial);
+  const [conflict, setConflict] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -215,6 +247,10 @@ function ItemDialog({
     if (!result.ok) {
       setErrors(result.error.fieldErrors ?? {});
       setProblem(inventoryProblem(result));
+      if (item && result.error.code === "conflict") {
+        setConflict(true);
+        onConflict();
+      }
       return;
     }
     onSaved(result.data.item.name);
@@ -226,6 +262,7 @@ function ItemDialog({
   return (
     <MachineDialog
       open
+      dirty={JSON.stringify(values) !== JSON.stringify(initial)}
       onClose={onClose}
       title={item ? `Edit ${item.name}` : "Add item"}
       testId="item-dialog"
@@ -241,6 +278,11 @@ function ItemDialog({
       }
     >
       <ProblemPanel problem={problem} testId="item-error" />
+      {conflict && item && (
+        <Button type="button" variant="outline" onClick={() => onReopen(item.itemId)} className="h-11 rounded-xl cursor-pointer" data-testid="button-reload-record">
+          Load the current record (discards your changes)
+        </Button>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <FormRow label="Name" htmlFor="name" error={errors.name}>
@@ -279,7 +321,9 @@ function ItemDialog({
 
       <fieldset data-testid="item-materials">
         <legend className="mb-1.5 text-sm font-semibold text-muted-foreground">Fills these machine ingredients</legend>
-        {fitting.length === 0 ? (
+        {materialsProblem ? (
+          <ProblemPanel problem={materialsProblem} testId="item-materials-error" onRetry={onRetryMaterials} />
+        ) : fitting.length === 0 ? (
           <p className="text-xs text-muted-foreground">No machine material is kept in {UNIT_LABEL[values.unit]}.</p>
         ) : (
           <ul className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-border px-3 py-2">

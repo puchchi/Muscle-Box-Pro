@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchItems, fetchMovements } from "@/lib/inventoryApi";
 import { MOVEMENT_TYPES, type InventoryItem, type Movement, type MovementFilters, type MovementType } from "@shared/admin/inventorySchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -24,6 +24,7 @@ import {
 } from "./machines/MachinesUi";
 import { INVENTORY_SUBTITLE, InventoryTabs, inventoryProblem } from "./machines/inventoryBits";
 import { formatQty, MOVEMENT_LABEL, placeLabel } from "./machines/inventoryRules";
+import { useLatest, useUrlState } from "./pageState";
 
 export default function AdminInventoryHistory() {
   const guard = useMachineGuard();
@@ -42,20 +43,42 @@ export function movementDetail(m: Movement): string {
 
 function History({ session }: { session: MachineViewer }) {
   const [items, setItems] = useState<InventoryItem[]>([]);
-  const [draft, setDraft] = useState<{ itemId: string; type: string }>({ itemId: "", type: "" });
-  const [filters, setFilters] = useState<MovementFilters>({});
+  const [itemId, setItemId] = useUrlState("item");
+  const [type, setType] = useUrlState("type");
+  const [draft, setDraft] = useState<{ itemId: string; type: string }>({ itemId, type });
+  const filters = useMemo<MovementFilters>(
+    () => ({ itemId: itemId || undefined, type: (MOVEMENT_TYPES as readonly string[]).includes(type) ? (type as MovementType) : undefined }),
+    [itemId, type],
+  );
+  useEffect(() => setDraft({ itemId, type }), [itemId, type]);
+  const latest = useLatest();
   const [rows, setRows] = useState<Movement[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    void fetchItems().then((result) => result.ok && setItems(result.data.items));
+  const [itemsProblem, setItemsProblem] = useState<Problem | null>(null);
+
+  const loadItems = useCallback(async () => {
+    setItemsProblem(null);
+    const result = await fetchItems();
+    if (result.ok) setItems(result.data.items);
+    else setItemsProblem({ message: `Couldn't load the item list for the filter. ${result.error.message}`, issues: [] });
   }, []);
 
+  useEffect(() => {
+    void loadItems();
+  }, [loadItems]);
+
   const load = useCallback(async (next: MovementFilters, after: string | null) => {
+    const current = latest();
+    if (!after) {
+      setRows([]);
+      setCursor(null);
+    }
     setLoading(true);
     const result = await fetchMovements(next, after);
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
       setProblem(inventoryProblem(result));
@@ -64,7 +87,7 @@ function History({ session }: { session: MachineViewer }) {
     setProblem(null);
     setRows((all) => (after ? [...all, ...result.data.items] : result.data.items));
     setCursor(result.data.nextCursor);
-  }, []);
+  }, [latest]);
 
   useEffect(() => {
     void load(filters, null);
@@ -75,10 +98,16 @@ function History({ session }: { session: MachineViewer }) {
       <MachinesHeader title="Stock" subtitle={INVENTORY_SUBTITLE} />
       <InventoryTabs current="history" />
       <FilterBar
-        onSearch={() => setFilters({ itemId: draft.itemId || undefined, type: (draft.type || undefined) as MovementType | undefined })}
+        onSearch={() => {
+          if (draft.itemId === itemId && draft.type === type) return void load(filters, null);
+          setItemId(draft.itemId);
+          setType(draft.type);
+        }}
         onReset={() => {
           setDraft({ itemId: "", type: "" });
-          setFilters({});
+          setItemId("");
+          setType("");
+          if (!itemId && !type) void load({}, null);
         }}
       >
         <SelectFilter
@@ -96,7 +125,8 @@ function History({ session }: { session: MachineViewer }) {
           testId="filter-type"
         />
       </FilterBar>
-      <ProblemPanel problem={problem} testId="history-error" />
+      <ProblemPanel problem={problem} testId="history-error" onRetry={() => void load(filters, null)} />
+      <ProblemPanel problem={itemsProblem} testId="history-items-error" onRetry={() => void loadItems()} />
 
       <DataTable testId="history-table">
         <Head>
@@ -112,7 +142,7 @@ function History({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={9} loading={loading} />
+            <NoData colSpan={9} loading={loading} message={problem ? "Couldn't load the history." : undefined} />
           ) : (
             rows.map((m) => (
               <tr key={m.movementId} className="hover:bg-secondary/40 transition-colors" data-testid={`row-movement-${m.movementId}`}>
