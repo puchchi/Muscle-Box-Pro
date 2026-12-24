@@ -75,11 +75,14 @@ The owner will check these on sandbox.
 
 ## Top five now
 
-1. B3: partner, franchise and operator grants are still unconfirmed by the backend (BE-1, BE-2).
-2. O5: trading figures stay blank until the backend provides them.
-3. O6: some pause, disable and unlist actions have no confirmation.
-4. O7: a few links are not permission-gated.
-5. O8: several failed loads have no Retry.
+The backend answered BE-1 and BE-2 on 2026-12-24
+([contract](../admin-console-backend-requirements.md)), so B3 is no longer open.
+
+1. O5: trading figures stay blank until the backend provides them.
+2. O6: some pause, disable and unlist actions have no confirmation.
+3. O7: a few links are not permission-gated.
+4. O8: several failed loads have no Retry.
+5. O9: the warehouse dialog cannot reload after a save conflict.
 
 ## Tutorial preparation
 
