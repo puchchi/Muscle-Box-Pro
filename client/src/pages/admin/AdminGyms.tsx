@@ -11,7 +11,7 @@ import type { OnboardingStatus } from "@shared/onboarding/types";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Chip, ErrorPanel, Pill, Th, type TableSort } from "./AdminUi";
-import { useUrlSort, useUrlState } from "./pageState";
+import { useRememberListAddress, useRememberedPages, useUrlSort, useUrlState } from "./pageState";
 import { formatIstDateTime, STATUS_CLASS, STATUS_LABEL } from "./adminFormat";
 import { STATUS_LADDER, stalledFor } from "./adminFunnel";
 
@@ -45,6 +45,7 @@ export default function AdminGyms() {
   const guard = useAdminGuard();
   const [rows, setRows] = useState<AdminGymListRow[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
+  const [loadedPages, setLoadedPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
@@ -71,6 +72,7 @@ export default function AdminGyms() {
     // the second overwrite the first's page with a stale copy of the list.
     setRows((prev) => (from ? [...prev, ...result.data.gyms] : result.data.gyms));
     setCursor(result.data.nextCursor);
+    setLoadedPages((n) => (from ? n + 1 : 1));
   }, []);
 
   useEffect(() => {
@@ -93,6 +95,14 @@ export default function AdminGyms() {
       setIsLoadingMore(false);
     }
   }
+
+  useRememberedPages({
+    loaded: loadedPages,
+    hasMore: cursor !== null,
+    busy: isLoading || isLoadingMore || problem !== null,
+    loadMore: () => void handleLoadMore(),
+  });
+  useRememberListAddress("/admin/gyms");
 
   const counts = useMemo(() => countByStatus(rows), [rows]);
 

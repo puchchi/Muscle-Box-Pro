@@ -50,6 +50,25 @@ export function useUrlSort<K extends string>(keys: readonly K[]): [UrlSort<K> | 
 
 export const DISCARD_MESSAGE = "You have unsaved changes. Discard them?";
 
+let dirtyGuards = 0;
+let trapPath: string | null = null;
+
+function onPopState() {
+  if (trapPath === null || window.history.state?.mbpUnsavedTrap) return;
+  const leaving = window.location.pathname === trapPath;
+  trapPath = null;
+  if (!leaving) return;
+  if (dirtyGuards === 0 || window.confirm(DISCARD_MESSAGE)) window.history.back();
+  else setTrap();
+}
+
+// Back cannot be cancelled, so a duplicate entry absorbs the first press while the question is asked.
+function setTrap() {
+  trapPath = window.location.pathname;
+  if (window.history.state?.mbpUnsavedTrap) return;
+  window.history.pushState({ ...window.history.state, mbpUnsavedTrap: true }, "", window.location.href);
+}
+
 /** Warns before unsaved edits are lost. Call the result before an in-page switch that drops them. */
 export function useUnsavedGuard(dirty: boolean): () => boolean {
   useEffect(() => {
@@ -67,9 +86,14 @@ export function useUnsavedGuard(dirty: boolean): () => boolean {
       event.preventDefault();
       event.stopPropagation();
     };
+    dirtyGuards += 1;
+    setTrap();
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", linkClick, true);
+    // The popstate listener stays: it steps over the duplicate entry once the edits are saved.
     return () => {
+      dirtyGuards -= 1;
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", linkClick, true);
     };
@@ -84,4 +108,41 @@ export function useLatest(): () => () => boolean {
     const mine = ++counter.current;
     return () => mine === counter.current;
   }, []);
+}
+
+const MAX_RESTORED_PAGES = 20;
+
+/** Loads as many pages again as were on screen before, so Back from a detail page lands in the same list. */
+export function useRememberedPages({ loaded, hasMore, busy, loadMore }: { loaded: number; hasMore: boolean; busy: boolean; loadMore: () => void }) {
+  const [raw, setRaw] = useUrlState("pages");
+  const wanted = Math.min(Number(raw) || 1, MAX_RESTORED_PAGES);
+  // One request per page: Strict Mode runs effects twice, which would append a page twice.
+  const askedAt = useRef(0);
+  useEffect(() => {
+    if (busy) return;
+    if (loaded > wanted) setRaw(String(loaded));
+    else if (loaded > 0 && loaded < wanted && hasMore && askedAt.current !== loaded) {
+      askedAt.current = loaded;
+      loadMore();
+    }
+  }, [loaded, wanted, hasMore, busy, loadMore, setRaw]);
+  return useCallback(() => {
+    askedAt.current = 0;
+    setRaw("");
+  }, [setRaw]);
+}
+
+const listKey = (path: string) => `mbp-list:${path}`;
+
+export function useRememberListAddress(path: string) {
+  useEffect(() => {
+    if (window.location.pathname.endsWith(path)) window.sessionStorage.setItem(listKey(path), window.location.search);
+  });
+}
+
+/** The list's address with the filters it last had, for a detail page's link back. */
+export function useListHref(path: string): string {
+  const [href, setHref] = useState(path);
+  useEffect(() => setHref(path + (window.sessionStorage.getItem(listKey(path)) ?? "")), [path]);
+  return href;
 }

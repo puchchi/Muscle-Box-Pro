@@ -19,6 +19,7 @@ import { FranchiseInviteActions } from "./AdminFranchiseInviteActions";
 import { FranchiseNetworkCard } from "./FranchiseNetworkCard";
 import { FranchiseActivationCard } from "./FranchiseActivationCard";
 import { formatCalendarDate, formatIstDateTime } from "./adminFormat";
+import { useListHref } from "./pageState";
 import {
   FRANCHISE_DOC_TYPE_LABEL,
   FRANCHISE_STATUS_CLASS,
@@ -78,12 +79,14 @@ export default function AdminFranchiseDetail({ franchiseId }: { franchiseId: str
     };
   }, [guard.state, load]);
 
+  const listHref = useListHref("/admin/franchises");
+
   if (guard.state !== "ready") return <AdminChecking />;
 
   return (
     <AdminShell session={guard.session}>
       <Link
-        href="/admin/franchises"
+        href={listHref}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5"
         data-testid="link-back-to-franchises"
       >

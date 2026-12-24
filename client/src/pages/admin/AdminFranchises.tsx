@@ -11,7 +11,7 @@ import AdminFranchiseApplications from "./AdminFranchiseApplications";
 import { useAdminGuard } from "./useAdminGuard";
 import { AdminChecking, AdminShell } from "./AdminShell";
 import { Chip, ErrorPanel, Notice, Pill, StatCard, Th, type TableSort } from "./AdminUi";
-import { useLatest, useUrlSort, useUrlState } from "./pageState";
+import { useLatest, useRememberListAddress, useRememberedPages, useUrlSort, useUrlState } from "./pageState";
 import { formatIstDateTime } from "./adminFormat";
 import {
   FRANCHISE_GROUPS,
@@ -65,6 +65,7 @@ export default function AdminFranchises() {
   const [applicationCount, setApplicationCount] = useState<number | null>(null);
   const [rows, setRows] = useState<AdminFranchiseListRow[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
+  const [loadedPages, setLoadedPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
@@ -90,6 +91,7 @@ export default function AdminFranchises() {
       setProblem(null);
       setRows((prev) => (from ? [...prev, ...result.data.franchises] : result.data.franchises));
       setCursor(result.data.nextCursor);
+      setLoadedPages((n) => (from ? n + 1 : 1));
     },
     [ticket],
   );
@@ -119,6 +121,14 @@ export default function AdminFranchises() {
     }
   }
 
+  const forgetPages = useRememberedPages({
+    loaded: loadedPages,
+    hasMore: cursor !== null,
+    busy: isLoading || isLoadingMore || problem !== null,
+    loadMore: () => void handleLoadMore(),
+  });
+  useRememberListAddress("/admin/franchises");
+
   function switchTo(next: View) {
     if (next === view) return;
     // Supersedes a request still in flight for the view being left.
@@ -131,6 +141,8 @@ export default function AdminFranchises() {
     setSort(null);
     setRows([]);
     setCursor(null);
+    setLoadedPages(0);
+    forgetPages();
     // A franchise-list failure has no bearing on the enquiries view, which reads a different route.
     setProblem(null);
     setView(next);

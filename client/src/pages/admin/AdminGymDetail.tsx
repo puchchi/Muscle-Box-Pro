@@ -16,6 +16,7 @@ import { GymFranchiseCard } from "./GymFranchiseCard";
 import { AdminOffboardingSection } from "./AdminOffboardingSection";
 import { GymActivationCard } from "./GymActivationCard";
 import { InviteActions } from "./InviteActions";
+import { useListHref } from "./pageState";
 import {
   DEPOSIT_CHOICE_LABEL,
   DEPOSIT_STATUS_LABEL,
@@ -87,12 +88,14 @@ export default function AdminGymDetail({ gymId }: { gymId: string }) {
     };
   }, [guard.state, load]);
 
+  const listHref = useListHref("/admin/gyms");
+
   if (guard.state !== "ready") return <AdminChecking />;
 
   return (
     <AdminShell session={guard.session}>
       <Link
-        href="/admin/gyms"
+        href={listHref}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5"
         data-testid="link-back-to-gyms"
       >
