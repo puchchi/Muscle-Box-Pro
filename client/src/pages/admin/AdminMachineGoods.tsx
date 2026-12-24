@@ -123,9 +123,10 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
     const current = latest();
     setLoading(true);
     const { setId, ...server } = filters;
-    // A partner's set is not a server filter, so paging the server would give short pages and a wrong total.
-    const whole = Boolean(setId) || scopeSet !== undefined;
-    const result = whole ? await fetchAllGoods(server) : await fetchGoods(server, page, pageSize);
+    const narrowedBySet = Boolean(setId) || scopeSet !== undefined;
+    let result: Awaited<ReturnType<typeof fetchGoods>> | Awaited<ReturnType<typeof fetchAllGoods>> = await fetchGoods(filters, page, pageSize);
+    // A backend that can't filter by set would give short pages and a wrong total, so load everything instead.
+    if (narrowedBySet && result.ok && !result.data.filteredBySet) result = await fetchAllGoods(server);
     if (!current()) return;
     setLoading(false);
     if (!result.ok) {
@@ -135,6 +136,11 @@ function GoodsLibrary({ session }: { session: MachineViewer }) {
     setProblem(null);
     const listPage = Array.isArray(result.data) ? null : result.data;
     const items = listPage ? listPage.items : (result.data as Good[]);
+    if (listPage?.filteredBySet) {
+      setRows(items);
+      setTotal(listPage.total);
+      return;
+    }
     const inSet = setId ? items.filter((g) => (recipeSetOf(g)?.setId ?? GLOBAL_SET) === setId) : items;
     const wanted = filters.comingSoon;
     const byStatus = wanted ? inSet.filter((g) => g.comingSoon === (wanted === "yes")) : inSet;

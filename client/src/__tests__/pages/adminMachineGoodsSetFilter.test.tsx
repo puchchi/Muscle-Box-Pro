@@ -86,14 +86,23 @@ describe("Ingredient set filter on the drinks list", () => {
     expect(screen.queryByTestId("filter-set")).not.toBeInTheDocument();
   });
 
-  it("filters a partner's set across the whole list, so the total matches the rows", async () => {
+  it("filters a partner's set itself when the server can't, so the total matches the rows", async () => {
     guard.session = role("partner");
     render(<AdminMachineGoods />);
     expect(await screen.findByText("Blaze shake")).toBeInTheDocument();
     expect(screen.getByText("Blaze two")).toBeInTheDocument();
     expect(screen.queryByText("Global shake")).not.toBeInTheDocument();
     expect(screen.getByTestId("pager-total")).toHaveTextContent("2");
-    expect(mockFetchGoods).not.toHaveBeenCalled();
+    expect(mockFetchAllGoods).toHaveBeenCalled();
+  });
+
+  it("keeps the server's page and total when the server filtered by set", async () => {
+    mockFetchGoods.mockResolvedValue({ ok: true, data: { items: all.slice(1, 3), total: 12, filteredBySet: true } });
+    guard.session = role("partner");
+    render(<AdminMachineGoods />);
+    expect(await screen.findByText("Blaze two")).toBeInTheDocument();
+    expect(screen.getByTestId("pager-total")).toHaveTextContent("12");
+    expect(mockFetchAllGoods).not.toHaveBeenCalled();
   });
 
   it("shows only the drinks on the chosen set, across every page", async () => {

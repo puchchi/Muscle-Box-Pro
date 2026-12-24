@@ -361,7 +361,7 @@ export const goodSchema = z.object({
   updatedBy: actor,
 });
 
-export const goodsListSchema = z.object({ items: z.array(goodSchema), total: count });
+export const goodsListSchema = z.object({ items: z.array(goodSchema), total: count, filteredBySet: z.boolean().optional() });
 
 export const goodEnvelopeSchema = z.object({
   good: goodSchema,

@@ -219,7 +219,7 @@ export const updateSetMaterial = (setId: string, materialId: string, input: SetM
   call(setMaterialSaveSchema, "PATCH", `/material-sets/${seg(setId)}/materials/${seg(materialId)}`, { ...input, expectedVersion });
 
 export const fetchGoods = (
-  filters: { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no" },
+  filters: { name?: string; modelId?: string; listed?: "yes" | "no"; comingSoon?: "yes" | "no"; setId?: string },
   page: number,
   pageSize: number,
 ) => call(goodsListSchema, "GET", `/goods${queryString({ ...filters, page, pageSize })}`);
