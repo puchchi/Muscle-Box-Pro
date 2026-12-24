@@ -54,6 +54,7 @@ import {
   formatIstDateTime,
   formatPaiseExact,
 } from "./adminFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * Ending the relationship: the record, and the one action that can be taken next.
@@ -353,6 +354,7 @@ function FormFrame({
   onSubmit,
   onCancel,
   testId,
+  dirty,
 }: {
   children: React.ReactNode;
   warning: string;
@@ -362,7 +364,9 @@ function FormFrame({
   onSubmit: (event: React.FormEvent) => void;
   onCancel: () => void;
   testId: string;
+  dirty: boolean;
 }) {
+  const confirmLeave = useUnsavedGuard(dirty);
   return (
     <form onSubmit={onSubmit} className="border-t border-border/70 p-4 sm:p-5 space-y-4">
       {problem && <ErrorPanel message={problem} testId={`${testId}-error`} />}
@@ -382,7 +386,7 @@ function FormFrame({
         <Button
           type="button"
           variant="outline"
-          onClick={onCancel}
+          onClick={() => confirmLeave() && onCancel()}
           className="h-10 px-5 rounded-xl cursor-pointer"
           data-testid={`button-cancel-${testId}`}
         >
@@ -434,6 +438,7 @@ function NoticeForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -511,6 +516,7 @@ function TerminateForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(setPending)}
@@ -608,6 +614,7 @@ function RecoveredForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -719,6 +726,7 @@ function SettlementForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(setPending)}

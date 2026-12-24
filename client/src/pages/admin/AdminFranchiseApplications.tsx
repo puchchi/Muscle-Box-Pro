@@ -18,7 +18,7 @@ import { searchFranchiseApplications, fetchFranchiseApplications, triageFranchis
 import { Chip, ErrorPanel, FormActions, Notice, Pill, StatCard, SuccessPanel } from "./AdminUi";
 import { AreaField } from "./adminFields";
 import { formatIstDateTime } from "./adminFormat";
-import { useUrlState } from "./pageState";
+import { useUrlState, useUnsavedGuard } from "./pageState";
 import { LoadMore } from "./machines/MachinesUi";
 import { mergeMatches, useServerSearch } from "./useServerSearch";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ import {
   franchiseEnquiryWants,
 } from "./adminFranchiseFormat";
 import { canInviteApplication, inviteHrefForApplication } from "./franchiseInviteLink";
+import { useReportDirty } from "./machines/useReportDirty";
 
 /**
  * The enquiry backlog — everything that came in through `/franchise`, and what we decided about it.
@@ -92,6 +93,8 @@ export default function AdminFranchiseApplications({
   const [isLoading, setIsLoading] = useState(true);
   const [problem, setProblem] = useState<{ message: string; issues: string[] } | null>(null);
   const [expanded, setExpanded] = useUrlState("application");
+  const [triageDirty, setTriageDirty] = useState(false);
+  const confirmLeave = useUnsavedGuard(triageDirty);
   const [saved, setSaved] = useState<string | null>(null);
 
   const load = useCallback(
@@ -189,7 +192,7 @@ export default function AdminFranchiseApplications({
         <Chip
           label="Every enquiry"
           selected={status === "all"}
-          onClick={() => switchTo("all")}
+          onClick={() => confirmLeave() && switchTo("all")}
           testId="app-status-all"
         />
         {(page?.statuses ?? []).map((option) => (
@@ -197,7 +200,7 @@ export default function AdminFranchiseApplications({
             key={option}
             label={FRANCHISE_TRIAGE_LABEL[option]}
             selected={status === option}
-            onClick={() => switchTo(option)}
+            onClick={() => confirmLeave() && switchTo(option)}
             testId={`app-status-${option}`}
           />
         ))}
@@ -360,8 +363,9 @@ export default function AdminFranchiseApplications({
                   key={row.applicationId}
                   row={row}
                   isOpen={expanded === row.applicationId}
+                  onDirtyChange={setTriageDirty}
                   onToggle={() =>
-                    setExpanded(expanded === row.applicationId ? "" : row.applicationId)
+                    confirmLeave() && setExpanded(expanded === row.applicationId ? "" : row.applicationId)
                   }
                   onTriaged={(message) => {
                     setSaved(message);
@@ -391,11 +395,13 @@ function ApplicationRows({
   isOpen,
   onToggle,
   onTriaged,
+  onDirtyChange,
 }: {
   row: FranchiseApplicationRow;
   isOpen: boolean;
   onToggle: () => void;
   onTriaged: (message: string) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const terminal = row.status === "converted";
 
@@ -527,7 +533,7 @@ function ApplicationRows({
                     franchise record is where everything after this lives.
                   </p>
                 ) : (
-                  <TriageForm row={row} onTriaged={onTriaged} />
+                  <TriageForm row={row} onTriaged={onTriaged} onDirtyChange={onDirtyChange} />
                 )}
               </div>
             </div>
@@ -554,8 +560,10 @@ function Detail({ label, value, mono }: { label: string; value: string; mono?: b
 function TriageForm({
   row,
   onTriaged,
+  onDirtyChange,
 }: {
   row: FranchiseApplicationRow;
+  onDirtyChange: (dirty: boolean) => void;
   onTriaged: (message: string) => void;
 }) {
   const form = useForm<FranchiseTriageForm>({
@@ -569,6 +577,7 @@ function TriageForm({
   const [serverError, setServerError] = useState<string | null>(null);
 
   const status = form.watch("status");
+  useReportDirty(form.formState.isDirty, onDirtyChange);
 
   async function onSubmit(values: FranchiseTriageForm) {
     setServerError(null);
@@ -620,7 +629,7 @@ function TriageForm({
                   type="radio"
                   value={option}
                   checked={status === option}
-                  onChange={() => form.setValue("status", option, { shouldValidate: true })}
+                  onChange={() => form.setValue("status", option, { shouldDirty: true, shouldValidate: true })}
                   className="w-4 h-4 accent-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   data-testid={`triage-${option}-${row.applicationId}`}
                 />

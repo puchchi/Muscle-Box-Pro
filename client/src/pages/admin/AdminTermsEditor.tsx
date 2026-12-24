@@ -16,6 +16,7 @@ import { patchGymTerms } from "@/lib/adminApi";
 import { Card, ErrorPanel, Field, Fields, FormActions, SuccessPanel } from "./AdminUi";
 import { NumberField } from "./adminFields";
 import { formatInr } from "./adminFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * The commercial terms: what they are, and changing them while that is still possible.
@@ -162,6 +163,7 @@ function TermsForm({
     defaultValues: before,
     mode: "onBlur",
   });
+  const confirmLeave = useUnsavedGuard(form.formState.isDirty);
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -307,7 +309,7 @@ function TermsForm({
           <Button
             type="button"
             variant="outline"
-            onClick={onCancel}
+            onClick={() => confirmLeave() && onCancel()}
             className="h-10 px-5 rounded-xl cursor-pointer"
             data-testid="button-cancel-terms"
           >
@@ -346,16 +348,17 @@ function useEarlyTerminationChoice(form: ReturnType<typeof useForm<AdminTermsFor
   function choose(choice: "zero" | "amount" | "unagreed") {
     if (choice === "zero") {
       setPickedAmount(false);
-      form.setValue("earlyTerminationChargeInr", 0, { shouldValidate: true });
+      form.setValue("earlyTerminationChargeInr", 0, { shouldDirty: true, shouldValidate: true });
     } else if (choice === "unagreed") {
       setPickedAmount(false);
-      form.setValue("earlyTerminationChargeInr", null, { shouldValidate: true });
+      form.setValue("earlyTerminationChargeInr", null, { shouldDirty: true, shouldValidate: true });
     } else {
       setPickedAmount(true);
       // Leave the field to whatever the admin types next; clearing it here would erase a value
       // they are mid-way through re-entering after switching radios back and forth.
       if (current !== "amount") {
         form.setValue("earlyTerminationChargeInr", undefined as unknown as number, {
+          shouldDirty: true,
           shouldValidate: false,
         });
       }

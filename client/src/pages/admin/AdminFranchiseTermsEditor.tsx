@@ -20,6 +20,7 @@ import { Card, ErrorPanel, Field, Fields, FormActions, Subhead, SuccessPanel } f
 import { NumberField, TextField } from "./adminFields";
 import { formatIstDateTime, formatPaiseAsInr, formatPaiseExact } from "./adminFormat";
 import { franchiseTierLabel } from "./adminFranchiseFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * The franchise's own commercials, and changing them while that is still possible.
@@ -207,6 +208,7 @@ function TermsForm({
     defaultValues: before,
     mode: "onBlur",
   });
+  const confirmLeave = useUnsavedGuard(form.formState.isDirty);
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -342,7 +344,7 @@ function TermsForm({
           <Button
             type="button"
             variant="outline"
-            onClick={onCancel}
+            onClick={() => confirmLeave() && onCancel()}
             className="h-10 px-5 rounded-xl cursor-pointer"
             data-testid="button-cancel-franchise-terms"
           >
@@ -403,7 +405,7 @@ function ScheduleEditor({
           variant="outline"
           size="sm"
           onClick={() =>
-            form.setValue("paymentSchedule", [{ pct: 100, trigger: "" }], { shouldValidate: false })
+            form.setValue("paymentSchedule", [{ pct: 100, trigger: "" }], { shouldDirty: true, shouldValidate: false })
           }
           className="rounded-xl cursor-pointer h-8"
           data-testid="button-add-schedule"
@@ -511,7 +513,7 @@ function ScheduleEditor({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => form.setValue("paymentSchedule", null, { shouldValidate: false })}
+          onClick={() => form.setValue("paymentSchedule", null, { shouldDirty: true, shouldValidate: false })}
           className="rounded-xl cursor-pointer h-8 text-muted-foreground"
           data-testid="button-clear-schedule"
         >
@@ -560,13 +562,14 @@ function useCapitalRecoveryChoice(form: ReturnType<typeof useForm<AdminFranchise
   function choose(choice: "amount" | "unagreed") {
     if (choice === "unagreed") {
       setPickedAmount(false);
-      form.setValue("capitalRecoveryInr", null, { shouldValidate: true });
+      form.setValue("capitalRecoveryInr", null, { shouldDirty: true, shouldValidate: true });
     } else {
       setPickedAmount(true);
       // Left to whatever the admin types next. Clearing it here would erase a figure they are
       // part-way through re-entering after switching radios back and forth.
       if (current !== "amount") {
         form.setValue("capitalRecoveryInr", undefined as unknown as number, {
+          shouldDirty: true,
           shouldValidate: false,
         });
       }

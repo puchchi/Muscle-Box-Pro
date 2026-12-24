@@ -43,6 +43,7 @@ import {
   FRANCHISE_PAYMENT_STATE_LABEL,
   franchiseTierLabel,
 } from "./adminFranchiseFormat";
+import { useUnsavedGuard } from "./pageState";
 
 /**
  * The two things an admin *does* to a franchise: decide step 4, and confirm step 8.
@@ -295,9 +296,10 @@ function ApproveForm({
 
   function copyProposal() {
     if (!proposal) return;
-    form.setValue("grantedTerritory", proposal.proposedTerritory, { shouldValidate: true });
+    form.setValue("grantedTerritory", proposal.proposedTerritory, { shouldDirty: true, shouldValidate: true });
     // The districts written out as the sentence a grant needs. Still theirs to edit before saving.
     form.setValue("grantedBoundary", franchiseTerritoryGrantDraft(proposal), {
+      shouldDirty: true,
       shouldValidate: true,
     });
   }
@@ -324,6 +326,7 @@ function ApproveForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -434,6 +437,7 @@ function HoldForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -513,6 +517,7 @@ function DeclineForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -793,6 +798,7 @@ function VerifyForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -865,6 +871,7 @@ function RefuseForm({
   return (
     <Form {...form}>
       <FormFrame
+        dirty={form.formState.isDirty}
         problem={problem}
         isSaving={isSaving}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -897,6 +904,7 @@ function FormFrame({
   onSubmit,
   onCancel,
   testId,
+  dirty,
 }: {
   children: React.ReactNode;
   warning: string;
@@ -906,7 +914,9 @@ function FormFrame({
   onSubmit: (event: React.FormEvent) => void;
   onCancel: () => void;
   testId: string;
+  dirty: boolean;
 }) {
+  const confirmLeave = useUnsavedGuard(dirty);
   return (
     <form onSubmit={onSubmit} className="border-t border-border/70 p-4 sm:p-5 space-y-4">
       {problem && <ErrorPanel message={problem} testId={`${testId}-error`} />}
@@ -927,7 +937,7 @@ function FormFrame({
         <Button
           type="button"
           variant="outline"
-          onClick={onCancel}
+          onClick={() => confirmLeave() && onCancel()}
           className="h-10 px-5 rounded-xl cursor-pointer"
           data-testid={`button-cancel-${testId}`}
         >
