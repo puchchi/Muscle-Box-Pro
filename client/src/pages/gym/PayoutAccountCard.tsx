@@ -51,6 +51,8 @@ import {
 import type { PayoutAccount } from "@shared/gym/payoutAccount";
 import { Card, Row, RowGroup } from "./portalCards";
 import { formatIstDate } from "./istDates";
+import { useUnsavedGuard } from "@/pages/admin/pageState";
+import { useReportDirty } from "@/pages/admin/machines/useReportDirty";
 
 /**
  * The account we transfer a gym's payout to.
@@ -86,6 +88,11 @@ export default function PayoutAccountCard({
 }) {
   const queryClient = useQueryClient();
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const confirmLeave = useUnsavedGuard(formOpen && !readOnly && dirty);
+  const closeForm = () => {
+    if (confirmLeave()) onFormOpenChange(false);
+  };
 
   const account = useQuery({
     queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY,
@@ -151,7 +158,7 @@ export default function PayoutAccountCard({
 
       {/* Rendered whatever the card is showing, so the dashboard's prompt can open it
           without waiting for the query it also depends on. */}
-      <Dialog open={formOpen && !readOnly} onOpenChange={onFormOpenChange}>
+      <Dialog open={formOpen && !readOnly} onOpenChange={(open) => (open ? onFormOpenChange(true) : closeForm())}>
         {/* `dark` on the content itself, not inherited: a Radix portal mounts on
             `document.body`, outside the `dark` root the portal page scopes to itself, so
             without this the dialog renders in light tokens over a dark page.
@@ -163,7 +170,8 @@ export default function PayoutAccountCard({
         <DialogContent className="dark theme-console max-h-[calc(100dvh-2rem)] overflow-y-auto border-border bg-card sm:max-w-[480px]">
           <PayoutAccountForm
             existing={onFile}
-            onCancel={() => onFormOpenChange(false)}
+            onCancel={closeForm}
+            onDirtyChange={setDirty}
             onSaved={async () => {
               onFormOpenChange(false);
               await queryClient.invalidateQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY });
@@ -306,10 +314,12 @@ function PayoutAccountForm({
   existing,
   onCancel,
   onSaved,
+  onDirtyChange,
 }: {
   existing: PayoutAccount | null;
   onCancel: () => void;
   onSaved: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const form = useForm<PayoutAccountFormValues>({
     resolver: zodResolver(payoutAccountFormSchema),
@@ -324,6 +334,8 @@ function PayoutAccountForm({
     },
     mode: "onBlur",
   });
+
+  useReportDirty(form.formState.isDirty, onDirtyChange);
 
   const save = useMutation({
     mutationFn: savePayoutAccount,
