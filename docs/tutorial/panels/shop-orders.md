@@ -11,7 +11,7 @@ Evidence paths are relative to `client/src/pages/admin/`.
 | Filters | `filter-shop-month`, `filter-shop-status`, `filter-shop-sn`, `filter-shop-customer`, `button-search`, `button-reset` | Last 24 months; Reset returns to the current month | `AdminShopOrders.tsx:143` |
 | Customer banner | `shop-orders-customer`, `button-all-customers` | With a customer filter, shows orders from every month and their free codes; "Show everyone" clears it | `AdminShopOrders.tsx:150` |
 | Table | `shop-orders-table`, `row-shop-order-<id>`, `shop-status-<id>`, `button-load-more` | Cursor paging | `AdminShopOrders.tsx:160` |
-| Free code rows | `row-free-code-<customerId>-<n>`, `free-status-<customerId>-<n>` | The code link to the redeem code page is not gated by `redeemCodes.view` | `AdminShopOrders.tsx:234`, `:245` |
+| Free code rows | `row-free-code-<customerId>-<n>`, `free-status-<customerId>-<n>` | The code links to the redeem code page only with `redeemCodes.view`; otherwise plain text | `AdminShopOrders.tsx:234`, `:245` |
 | Errors | `shop-orders-error`, `shop-orders-customers-error` | Both can retry | `AdminShopOrders.tsx:133` |
 
 API: `GET /orders` and `GET /customers/:id` on the shop admin API (`client/src/lib/shopAdminApi.ts:33`, `:53`).
@@ -31,34 +31,34 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Website orders | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:128` |
-| ProblemPanel | not explicit | shop-orders-error | onRetry={() => void page(null)} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:133` |
-| ProblemPanel | not explicit | shop-orders-customers-error | onRetry={retryLookups} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:134` |
-| FilterBar | not explicit | none | onSearch={() => apply(draft)}; onReset={() => apply(empty)} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:139` |
-| SelectFilter | Month | filter-shop-month | onChange={set("month")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:143` |
-| SelectFilter | Status | filter-shop-status | onChange={set("status")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:144` |
-| TextFilter | Machine ID | filter-shop-sn | onChange={set("sn")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:145` |
-| TextFilter | Customer ID | filter-shop-customer | onChange={set("customerId")} | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:146` |
-| div | not explicit | shop-orders-customer | none | filters.customerId; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:150` |
-| Button | Show everyone | button-all-customers | onClick={() => onlyCustomer(null)} | filters.customerId; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:154` |
-| DataTable | not explicit | shop-orders-table | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:160` |
-| Head | not explicit | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:161` |
-| Col | Time | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:162` |
-| Col | Order | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:163` |
-| Col | Machine | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:164` |
-| Col | Drink | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:165` |
-| Col | Paid | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:166` |
-| Col | Code | none | none | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:167` |
-| Col | Customer | none | none | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:168` |
-| Col | Status | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:169` |
-| FreeRow | not explicit | none | onOnly={filters.customerId ? undefined : () => onlyCustomer(row.customerId)} | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:178` |
-| tr | not explicit | {`row-shop-order-${order.shopOrderId}`} | none | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:188` |
-| CustomerCell | not explicit | none | onOnly={order.customerId && !filters.customerId ? () => onlyCustomer(order.customerId) : undefined} | seesCustomers; list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:209` |
-| ShopStatusPill | not explicit | {`shop-status-${order.shopOrderId}`} | none | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:217` |
-| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:225` |
-| tr | not explicit | {`row-free-code-${free.customerId}-${free.n}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:234` |
-| CustomerCell | not explicit | none | onOnly={onOnly} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:253` |
-| Pill | not explicit | {`free-status-${free.customerId}-${free.n}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:256` |
+| MachinesHeader | Website orders | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:129` |
+| ProblemPanel | not explicit | shop-orders-error | onRetry={() => void page(null)} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:134` |
+| ProblemPanel | not explicit | shop-orders-customers-error | onRetry={retryLookups} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:135` |
+| FilterBar | not explicit | none | onSearch={() => apply(draft)}; onReset={() => apply(empty)} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:140` |
+| SelectFilter | Month | filter-shop-month | onChange={set("month")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:144` |
+| SelectFilter | Status | filter-shop-status | onChange={set("status")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:145` |
+| TextFilter | Machine ID | filter-shop-sn | onChange={set("sn")} | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:146` |
+| TextFilter | Customer ID | filter-shop-customer | onChange={set("customerId")} | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:147` |
+| div | not explicit | shop-orders-customer | none | filters.customerId; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:151` |
+| Button | Show everyone | button-all-customers | onClick={() => onlyCustomer(null)} | filters.customerId; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:155` |
+| DataTable | not explicit | shop-orders-table | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:161` |
+| Head | not explicit | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:162` |
+| Col | Time | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:163` |
+| Col | Order | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:164` |
+| Col | Machine | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:165` |
+| Col | Drink | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:166` |
+| Col | Paid | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:167` |
+| Col | Code | none | none | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:168` |
+| Col | Customer | none | none | seesCustomers; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:169` |
+| Col | Status | none | none | !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:170` |
+| FreeRow | not explicit | none | onOnly={filters.customerId ? undefined : () => onlyCustomer(row.customerId)} | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:179` |
+| tr | not explicit | {`row-shop-order-${order.shopOrderId}`} | none | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:189` |
+| CustomerCell | not explicit | none | onOnly={order.customerId && !filters.customerId ? () => onlyCustomer(order.customerId) : undefined} | seesCustomers; list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:210` |
+| ShopStatusPill | not explicit | {`shop-status-${order.shopOrderId}`} | none | list.length === 0 (false branch); !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:218` |
+| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor; !configured (false branch) | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:226` |
+| tr | not explicit | {`row-free-code-${free.customerId}-${free.n}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:235` |
+| CustomerCell | not explicit | none | onOnly={onOnly} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:254` |
+| Pill | not explicit | {`free-status-${free.customerId}-${free.n}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrders.tsx:257` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -89,6 +89,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
+| ConsoleLink | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
 | ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
@@ -152,8 +153,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchShopOrders | GET | /orders${queryString({ ...filters, cursor })} | `client/src/pages/admin/AdminShopOrders.tsx:98` | `client/src/lib/shopAdminApi.ts:33` |
-| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrders.tsx:75` | `client/src/lib/shopAdminApi.ts:15` |
+| fetchShopOrders | GET | /orders${queryString({ ...filters, cursor })} | `client/src/pages/admin/AdminShopOrders.tsx:99` | `client/src/lib/shopAdminApi.ts:33` |
+| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrders.tsx:76` | `client/src/lib/shopAdminApi.ts:15` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | fetchShopCustomer | GET | /customers/${seg(id)}${queryString({ ledgerCursor })} | `client/src/pages/admin/machines/useShopCustomers.ts:15` (dependency candidate) | `client/src/lib/shopAdminApi.ts:53` |
@@ -162,8 +163,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | {shopOrderHref(order.shopOrderId)} | `client/src/pages/admin/AdminShopOrders.tsx:191` |
-| ConsoleLink | {`/redeem-codes/${encodeURIComponent(free.code)}`} | `client/src/pages/admin/AdminShopOrders.tsx:245` |
+| ConsoleLink | {shopOrderHref(order.shopOrderId)} | `client/src/pages/admin/AdminShopOrders.tsx:192` |
+| GatedLink | {`/redeem-codes/${encodeURIComponent(free.code)}`} | `client/src/pages/admin/AdminShopOrders.tsx:246` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -184,6 +185,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
+| ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:48` |
 | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:78` |
@@ -194,8 +197,8 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| seesCustomers = session.can.has("customers.view") | `client/src/pages/admin/AdminShopOrders.tsx:59` |
-| session.can.has("customers.view") | `client/src/pages/admin/AdminShopOrders.tsx:59` |
+| seesCustomers = session.can.has("customers.view") | `client/src/pages/admin/AdminShopOrders.tsx:60` |
+| session.can.has("customers.view") | `client/src/pages/admin/AdminShopOrders.tsx:60` |
 
 ### Read dependencies
 
@@ -210,6 +213,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/machines/entityLinks.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/pageState.ts`

@@ -8,7 +8,7 @@
 | Widget | Test ID | Behavior/condition |
 | --- | --- | --- |
 | Heading | `admin-partners-heading` | "Partners", "N loaded, newest first." (`:85`) |
-| Franchise link | `link-franchise-enquiries` | "Franchise enquiries and applications"; opens `/admin/franchises` on **All franchises**, so then press "Enquiries" (`:92`) |
+| Franchise link | `link-franchise-enquiries` | "Franchise enquiries and applications"; opens `/admin/franchises?view=applications`, the Enquiries view |
 | Add | `link-add-partner` | "Add partner", keeps the chosen type (`:98`) |
 | Type chips | `chip-all`, `chip-<type>` | gym, wellness_center, office, mall, franchise (`:113`) |
 | Search | `input-filter` | "Search name, email or phone" (`:126`) |
@@ -76,7 +76,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| Link | /admin/franchises | `client/src/pages/admin/AdminPartners.tsx:92` |
+| Link | /admin/franchises?view=applications | `client/src/pages/admin/AdminPartners.tsx:92` |
 | Link | {`/admin/partners/new${type === "all" ? "" : `?type=${type}`}`} | `client/src/pages/admin/AdminPartners.tsx:98` |
 | Link | {`/admin/partners/${encodeURIComponent(row.partnerId)}`} | `client/src/pages/admin/AdminPartners.tsx:156` |
 | router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |

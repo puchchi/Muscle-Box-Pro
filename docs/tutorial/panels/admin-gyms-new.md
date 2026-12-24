@@ -61,7 +61,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | NumberField | Milestone (cups) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:337` |
 | NumberField | Milestone (net profit, ₹) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:338` |
 | NumberField | Advertising, gym share (%) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:339` |
-| NumberField | Electricity charge (₹ per block) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:340` |
+| NumberField | Electricity reimbursement (₹ per block) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:340` |
 | NumberField | Electricity block size (cups) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:341` |
 | NumberField | Electricity review window (months) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:342` |
 | NumberField | Settlement (days after month end) | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInviteGym.tsx:343` |

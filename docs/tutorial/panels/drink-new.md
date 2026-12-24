@@ -16,7 +16,7 @@ Evidence paths are relative to `client/src/pages/admin/`.
 | Pay screen details | `card-pay-screen-details`, `button-add-nutrition`, `button-add-ingredient`, `details-preview` | Tagline, nutrition rows, ingredients | `machines/PayScreenDetails.tsx:219` |
 | Recipe | `card-recipe`, `recipe-set`, `recipe-line-<i>`, `#recipe-<i>-material`, `#recipe-<i>-amount`, `#recipe-<i>-water`, `recipe-<i>-up/down/delete`, `button-add-line`, `recipe-water-hint` | Up to 20 lines; uncalibrated powder shows an error | `machines/GoodEditor.tsx:464` |
 | Sets error | `good-sets-error` | Has retry and blocks saving | `machines/GoodEditor.tsx:354` |
-| Create drink | `button-save-good`, `good-error`, `good-save-status` | "Create drink"/"Saving…", disabled while uploading. Success returns to [Drinks](drinks.md) with no success message | `machines/GoodEditor.tsx:599`; `AdminMachineGoodNew.tsx:53` |
+| Create drink | `button-save-good`, `good-error`, `good-save-status` | "Create drink"/"Saving…", disabled while uploading. Success returns to [Drinks](drinks.md) with "<name> created." | `machines/GoodEditor.tsx:599`; `AdminMachineGoodNew.tsx:53` |
 
 API: `GET` models and ingredient sets/materials, `POST /goods`.
 
@@ -35,9 +35,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | New drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:39` |
-| ProblemPanel | not explicit | new-good-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:47` |
-| GoodEditor | not explicit | none | onSubmit={async (input) => { const result = await createGood(input); if (result.ok) router.push(consoleHref(session.role, "/goods")); return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:49` |
+| MachinesHeader | New drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:40` |
+| ProblemPanel | not explicit | new-good-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:48` |
+| GoodEditor | not explicit | none | onSubmit={async (input) => { const result = await createGood(input); if (result.ok) { setFlash({ notice: `${input.name} created.` }); router.push(consoleHref(session.role, "/goods")); } return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:50` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -216,8 +216,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| createGood | POST | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:53` | `client/src/lib/adminMachineApi.ts:229` |
-| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineGoodNew.tsx:28` | `client/src/lib/adminMachineApi.ts:184` |
+| createGood | POST | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` | `client/src/lib/adminMachineApi.ts:229` |
+| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineGoodNew.tsx:29` | `client/src/lib/adminMachineApi.ts:184` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | fetchMaterials | GET | /models/${seg(modelId)}/materials | `client/src/pages/admin/machines/GoodEditor.tsx:257` (dependency candidate) | `client/src/lib/adminMachineApi.ts:186` |
@@ -232,9 +232,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:42` |
-| router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
-| consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
+| ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:43` |
+| router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:57` |
+| consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:57` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -277,6 +277,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/machines/flash.ts`
 - `client/src/pages/admin/machines/GoodEditor.tsx`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/formBits.tsx`

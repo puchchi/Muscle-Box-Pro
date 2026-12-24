@@ -13,7 +13,7 @@ Evidence paths are relative to `client/src/pages/admin/`.
 | Table | `codes-table`, `row-code-<code>`, `uses-<code>`, `status-<code>`, `source-<code>` | Serial, Theme, Code, Drinks, Uses, Valid, Status, Source, Operate | `AdminMachineRedeemCodes.tsx:174` |
 | Website order | `shop-order-link-<orderId>` | Link needs `shopOrders.view` and the shop configured | `AdminMachineRedeemCodes.tsx:302` |
 | Edit/View, Usage | `edit-code-<code>`, `usage-code-<code>` | "View" for website codes, admin-only codes or no edit; Usage opens `#usage` | `AdminMachineRedeemCodes.tsx:232` |
-| Disable / Enable | `disable-code-<code>` | No confirm | `AdminMachineRedeemCodes.tsx:244` |
+| Disable / Enable | `disable-code-<code>` | Disable asks first (dialog `disable-code`), Enable does not | `AdminMachineRedeemCodes.tsx:244` |
 | Delete | `delete-code-<code>`, dialog `delete-code`, `delete-code-confirm` | Only for codes that can be deleted (never used) | `AdminMachineRedeemCodes.tsx:257`, `:290` |
 | Messages | `codes-error` (retry), `codes-notice` | | `AdminMachineRedeemCodes.tsx:149` |
 
@@ -34,37 +34,38 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Redeem codes | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:134` |
-| ConsoleLink | Add code | button-add-code | none | canEdit | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:140` |
-| ProblemPanel | not explicit | codes-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:149` |
-| SuccessPanel | not explicit | codes-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:152` |
-| FilterBar | not explicit | none | onSearch={() => { setPage(1); setFilters({ ...draft, q: draft.q.trim(), shopOrderId: draft.shopOrderId.trim() }); }}; onReset={() => { const cleared = { q: "", status: "", source: "", shopOrderId: "" }; setDraft(cleared); setFilters(cleared); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:156` |
-| TextFilter | Code, theme or serial | filter-code-q | onChange={(q) => setDraft((d) => ({ ...d, q }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:168` |
-| SelectFilter | Status | filter-code-status | onChange={(status) => setDraft((d) => ({ ...d, status }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:169` |
-| SelectFilter | Source | filter-code-source | onChange={(source) => setDraft((d) => ({ ...d, source }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:170` |
-| TextFilter | Shop order | filter-code-shop-order | onChange={(shopOrderId) => setDraft((d) => ({ ...d, shopOrderId }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:171` |
-| DataTable | not explicit | codes-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:174` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:175` |
-| Col | Serial | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:176` |
-| Col | Theme | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:177` |
-| Col | Code | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:178` |
-| Col | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:179` |
-| Col | Uses | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:180` |
-| Col | Valid | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:181` |
-| Col | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:182` |
-| Col | Source | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:183` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:184` |
-| tr | not explicit | {`row-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:196` |
-| span | of | {`uses-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:213` |
-| Pill | not explicit | {`status-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:220` |
-| Pill | not explicit | {`source-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:225` |
-| ConsoleLink | not explicit | {`edit-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:232` |
-| ConsoleLink | Usage | {`usage-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:235` |
-| button | not explicit | {`disable-code-${c.code}`} | onClick={() => void toggleDisabled(c)} | !shop && canEdit && !adminOnlyScope(session.role, c); rows.length === 0 (false branch); disabled={busy === c.code} | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:239` |
-| button | Delete | {`delete-code-${c.code}`} | onClick={() => { setNotice(null); setDeleting(c); }} | c.canDelete && canEdit && !adminOnlyScope(session.role, c); rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:250` |
-| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:270` |
-| ConfirmDialog | {deleting ? `Delete ${deleting.code}?` : "Delete code"} | delete-code | onConfirm={() => void confirmDelete()}; onClose={() => setDeleting(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:281` |
-| ConsoleLink | not explicit | {`shop-order-link-${shopOrderId}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:302` |
+| MachinesHeader | Redeem codes | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:136` |
+| ConsoleLink | Add code | button-add-code | none | canEdit | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:142` |
+| ProblemPanel | not explicit | codes-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:151` |
+| SuccessPanel | not explicit | codes-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:154` |
+| FilterBar | not explicit | none | onSearch={() => { setPage(1); setFilters({ ...draft, q: draft.q.trim(), shopOrderId: draft.shopOrderId.trim() }); }}; onReset={() => { const cleared = { q: "", status: "", source: "", shopOrderId: "" }; setDraft(cleared); setFilters(cleared); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:158` |
+| TextFilter | Code, theme or serial | filter-code-q | onChange={(q) => setDraft((d) => ({ ...d, q }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:170` |
+| SelectFilter | Status | filter-code-status | onChange={(status) => setDraft((d) => ({ ...d, status }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:171` |
+| SelectFilter | Source | filter-code-source | onChange={(source) => setDraft((d) => ({ ...d, source }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:172` |
+| TextFilter | Shop order | filter-code-shop-order | onChange={(shopOrderId) => setDraft((d) => ({ ...d, shopOrderId }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:173` |
+| DataTable | not explicit | codes-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:176` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:177` |
+| Col | Serial | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:178` |
+| Col | Theme | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:179` |
+| Col | Code | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:180` |
+| Col | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:181` |
+| Col | Uses | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:182` |
+| Col | Valid | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:183` |
+| Col | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:184` |
+| Col | Source | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:185` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:186` |
+| tr | not explicit | {`row-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:198` |
+| span | of | {`uses-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:215` |
+| Pill | not explicit | {`status-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:222` |
+| Pill | not explicit | {`source-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:227` |
+| ConsoleLink | not explicit | {`edit-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:234` |
+| ConsoleLink | Usage | {`usage-code-${c.code}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:237` |
+| button | not explicit | {`disable-code-${c.code}`} | onClick={() => { if (c.disabled) void toggleDisabled(c); else { setNotice(null); setDisabling(c); } }} | !shop && canEdit && !adminOnlyScope(session.role, c); rows.length === 0 (false branch); disabled={busy === c.code} | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:241` |
+| button | Delete | {`delete-code-${c.code}`} | onClick={() => { setNotice(null); setDeleting(c); }} | c.canDelete && canEdit && !adminOnlyScope(session.role, c); rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:258` |
+| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:278` |
+| ConfirmDialog | {disabling ? `Disable ${disabling.code}?` : "Disable code"} | disable-code | onConfirm={() => disabling && void toggleDisabled(disabling)}; onClose={() => setDisabling(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:289` |
+| ConfirmDialog | {deleting ? `Delete ${deleting.code}?` : "Delete code"} | delete-code | onConfirm={() => void confirmDelete()}; onClose={() => setDeleting(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:300` |
+| ConsoleLink | not explicit | {`shop-order-link-${shopOrderId}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:321` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:15` |
 | Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| "00:00"}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:39` |
 | Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| "00:00"}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:47` |
@@ -176,10 +177,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| deleteRedeemCode | DELETE | /redeem-codes/${seg(code)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:120` | `client/src/lib/adminMachineApi.ts:431` |
-| fetchRedeemCodes | GET | /redeem-codes${queryString({ ...filters, page, pageSize })} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:73` | `client/src/lib/adminMachineApi.ts:417` |
-| setRedeemCodeDisabled | PUT | /redeem-codes/${seg(code)}/disabled | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:105` | `client/src/lib/adminMachineApi.ts:428` |
-| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:298` | `client/src/lib/shopAdminApi.ts:15` |
+| deleteRedeemCode | DELETE | /redeem-codes/${seg(code)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:122` | `client/src/lib/adminMachineApi.ts:431` |
+| fetchRedeemCodes | GET | /redeem-codes${queryString({ ...filters, page, pageSize })} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:74` | `client/src/lib/adminMachineApi.ts:417` |
+| setRedeemCodeDisabled | PUT | /redeem-codes/${seg(code)}/disabled | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:106` | `client/src/lib/adminMachineApi.ts:428` |
+| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:317` | `client/src/lib/shopAdminApi.ts:15` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 
@@ -187,11 +188,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /redeem-codes/new | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:140` |
-| ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:200` |
-| ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:232` |
-| ConsoleLink | {`${href}#usage`} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:235` |
-| ConsoleLink | {shopOrderHref(order)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:302` |
+| ConsoleLink | /redeem-codes/new | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:142` |
+| ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:202` |
+| ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:234` |
+| ConsoleLink | {`${href}#usage`} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:237` |
+| ConsoleLink | {shopOrderHref(order)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:321` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -224,9 +225,9 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 | --- | --- |
 | canEdit = session.can.has("redeemCodes.edit") | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:50` |
 | session.can.has("redeemCodes.edit") | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:50` |
-| useCan() | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:297` |
-| order = shopAdminConfigured() && can("shopOrders.view") ? shopOrderOfCode(shopOrderId) : null | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:298` |
-| can("shopOrders.view") | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:298` |
+| useCan() | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:316` |
+| order = shopAdminConfigured() && can("shopOrders.view") ? shopOrderOfCode(shopOrderId) : null | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:317` |
+| can("shopOrders.view") | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:317` |
 
 ### Read dependencies
 

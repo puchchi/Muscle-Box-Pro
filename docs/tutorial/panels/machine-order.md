@@ -4,7 +4,7 @@
 
 One machine order: payment, progress and materials used. Admin `/admin/orders/<id>`; other consoles `<base>/orders/<id>`. Gate `orders.view`. Source `client/src/pages/admin/AdminMachineOrderDetail.tsx`. Read only; there is no refund button.
 
-Breadcrumb "Machine orders" goes to plain `/orders` (list filters are not restored; `:92`). States `order-loading`, `order-error` (retry, `:100-101`).
+Breadcrumb "Machine orders" returns to the list with its filters. States `order-loading`, `order-error` (retry, `:100-101`).
 
 | Block | Test ID | Contents |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ API: `fetchOrder`, `fetchMachine`, `fetchMaterials`. Back to [Machine orders](ma
 
 Route: console suffix `orders/:orderId`; admin /admin/orders/:orderId, partner /partner/dashboard/console, franchise /franchise/dashboard/console, operator /operator/console + suffix.
 
-Purpose (source header): { <span className="flex flex-wrap items-center gap-2"> <ConsoleLink href="/orders" className="text-primary hover:underline"> Machine orders </ConsoleLink> <span aria-hidden>/</span> <span className="font-mono text-xs">{orderId}</span> </span> }. Page source: `client/src/pages/admin/AdminMachineOrderDetail.tsx`. Permission: "orders.view". Roles: admin; partner, franchise, operator conditional on /me grants and code gates.
+Purpose (source header): { <span className="flex flex-wrap items-center gap-2"> <ConsoleLink href={listHref} className="text-primary hover:underline"> Machine orders </ConsoleLink> <span aria-hidden>/</span> <span className="font-mono text-xs">{orderId}</span> </span> }. Page source: `client/src/pages/admin/AdminMachineOrderDetail.tsx`. Permission: "orders.view". Roles: admin; partner, franchise, operator conditional on /me grants and code gates.
 
 ### Widgets and actions
 
@@ -29,47 +29,47 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:88` |
-| ProblemPanel | not explicit | order-error | onRetry={() => setAttempt((n) => n + 1)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:100` |
-| p | Loading… | order-loading | none | !order && !problem | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:101` |
-| Card | Order | card-order | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:104` |
-| Fields | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:105` |
-| Field | Order number | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:106` |
-| Field | Machine number | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:107` |
-| Field | Machine name | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:108` |
-| Field | Machine ID | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:109` |
-| GatedLink | not explicit | order-machine-link | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:112` |
-| dd | not explicit | order-gym | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:120` |
-| dd | not explicit | order-franchise | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:126` |
-| Field | Drink name | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:134` |
-| GatedLink | not explicit | order-drink-link | none | order.goodsName && order.goodsId (true branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:138` |
-| Field | Amount | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:146` |
-| Field | Payment method | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:147` |
-| Field | Redeem code | none | none | order.redeemCode; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:149` |
-| GatedLink | not explicit | order-code-link | none | order.redeemCode; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:152` |
-| dd | not explicit | order-status | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:161` |
-| dd | not explicit | order-review | none | order.madeAfterRefund; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:170` |
-| Field | Dispensed | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:176` |
-| Field | Failure reason | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:177` |
-| Field | Order time | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:178` |
-| PaymentCard | not explicit | none | none | order.payMethod === "qr"; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:183` |
-| Card | Timeline | card-timeline | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:185` |
-| Card | Ingredients used | card-materials | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:196` |
-| Empty | The machine hasn't reported what it used. | materials-empty | none | order.materials.length === 0 (true branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:198` |
-| ProblemPanel | not explicit | order-names-error | onRetry={() => setNamesAttempt((n) => n + 1)} | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:201` |
-| DataTable | not explicit | order-materials | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:206` |
-| Head | not explicit | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:207` |
-| Col | Material | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:208` |
-| Col | Amount | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:209` |
-| Col | Time | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:210` |
-| Col | Strength offset | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:211` |
-| Card | Payment | card-payment | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:237` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:238` |
-| dd | not explicit | payment-refund | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:241` |
-| Field | Refund reason | none | none | payment?.refundReason | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:245` |
-| Field | Paid at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:246` |
-| Field | Payment reference | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:247` |
-| Field | Razorpay reference | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:248` |
+| MachinesHeader | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:90` |
+| ProblemPanel | not explicit | order-error | onRetry={() => setAttempt((n) => n + 1)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:102` |
+| p | Loading… | order-loading | none | !order && !problem | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:103` |
+| Card | Order | card-order | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:106` |
+| Fields | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:107` |
+| Field | Order number | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:108` |
+| Field | Machine number | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:109` |
+| Field | Machine name | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:110` |
+| Field | Machine ID | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:111` |
+| GatedLink | not explicit | order-machine-link | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:114` |
+| dd | not explicit | order-gym | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:122` |
+| dd | not explicit | order-franchise | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:128` |
+| Field | Drink name | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:136` |
+| GatedLink | not explicit | order-drink-link | none | order.goodsName && order.goodsId (true branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:140` |
+| Field | Amount | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:148` |
+| Field | Payment method | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:149` |
+| Field | Redeem code | none | none | order.redeemCode; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:151` |
+| GatedLink | not explicit | order-code-link | none | order.redeemCode; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:154` |
+| dd | not explicit | order-status | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:163` |
+| dd | not explicit | order-review | none | order.madeAfterRefund; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:172` |
+| Field | Dispensed | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:178` |
+| Field | Failure reason | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:179` |
+| Field | Order time | none | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:180` |
+| PaymentCard | not explicit | none | none | order.payMethod === "qr"; order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:185` |
+| Card | Timeline | card-timeline | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:187` |
+| Card | Ingredients used | card-materials | none | order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:198` |
+| Empty | The machine hasn't reported what it used. | materials-empty | none | order.materials.length === 0 (true branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:200` |
+| ProblemPanel | not explicit | order-names-error | onRetry={() => setNamesAttempt((n) => n + 1)} | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:203` |
+| DataTable | not explicit | order-materials | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:208` |
+| Head | not explicit | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:209` |
+| Col | Material | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:210` |
+| Col | Amount | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:211` |
+| Col | Time | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:212` |
+| Col | Strength offset | none | none | order.materials.length === 0 (false branch); order | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:213` |
+| Card | Payment | card-payment | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:239` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:240` |
+| dd | not explicit | payment-refund | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:243` |
+| Field | Refund reason | none | none | payment?.refundReason | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:247` |
+| Field | Paid at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:248` |
+| Field | Payment reference | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:249` |
+| Field | Razorpay reference | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrderDetail.tsx:250` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -156,9 +156,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchMachine | GET | /machines/${seg(sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:73` | `client/src/lib/adminMachineApi.ts:147` |
-| fetchMaterials | GET | /models/${seg(modelId)}/materials | `client/src/pages/admin/AdminMachineOrderDetail.tsx:75` | `client/src/lib/adminMachineApi.ts:186` |
-| fetchOrder | GET | /orders/${seg(orderId)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:57` | `client/src/lib/adminMachineApi.ts:283` |
+| fetchMachine | GET | /machines/${seg(sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:75` | `client/src/lib/adminMachineApi.ts:147` |
+| fetchMaterials | GET | /models/${seg(modelId)}/materials | `client/src/pages/admin/AdminMachineOrderDetail.tsx:77` | `client/src/lib/adminMachineApi.ts:186` |
+| fetchOrder | GET | /orders/${seg(orderId)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:59` | `client/src/lib/adminMachineApi.ts:283` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | fetchOwnerChoices | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/ownerBits.tsx:75` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:133` |
@@ -167,10 +167,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /orders | `client/src/pages/admin/AdminMachineOrderDetail.tsx:92` |
-| GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:112` |
-| GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:138` |
-| GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:152` |
+| ConsoleLink | {listHref} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:94` |
+| GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:114` |
+| GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:140` |
+| GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:154` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -197,7 +197,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 
-Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [drinks](drinks.md), [drink-edit](drink-edit.md), [machine-orders](machine-orders.md), [redeem-codes](redeem-codes.md), [redeem-code](redeem-code.md).
+Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [drinks](drinks.md), [drink-edit](drink-edit.md), [redeem-codes](redeem-codes.md), [redeem-code](redeem-code.md).
 
 ### Permission and role checks
 
@@ -217,9 +217,9 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
-- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/orderLabels.ts`
 - `client/src/pages/admin/machines/ownerBits.tsx`
 - `client/src/pages/admin/machines/ownerRules.ts`

@@ -12,9 +12,9 @@ Evidence paths are relative to `client/src/pages/admin/`.
 | Upload / Replace | `voice-<p>-upload`, `voice-<p>-file`, `voice-<p>-empty`, `voice-<p>-error`, `voice-<p>-source` | Button reads Upload, Replace or "Uploading…"; MP3/AAC/WAV up to 1 MB | `machines/VoiceSlots.tsx:112` |
 | Remove | `voice-<p>-remove` | No confirm; takes effect only on Save | `machines/VoiceSlots.tsx:120` |
 | Save default prompts | `button-save-voices` | Saves all positions with expected version; success in `voices-notice` with the app start note | `AdminMachineVoices.tsx:106`, `:126` |
-| Errors | `voices-error`, `button-reload-voices` | Reload appears on stale data; no retry button on the error | `AdminMachineVoices.tsx:96` |
+| Errors | `voices-error`, `button-reload-voices` | Reload appears on stale data; Try again when the first load fails | `AdminMachineVoices.tsx:96` |
 | Machines with their own prompts | `card-voice-overrides`, `voice-overrides-table`, `override-<sn>` | Lists overriding machines | `AdminMachineVoices.tsx:140` |
-| Open / Edit machine | `open-override-<sn>`, `edit-override-<sn>` | Machine link needs `machines.list.view`; "Edit" opens `/<sn>?tab=voices` and is not permission-gated | `AdminMachineVoices.tsx:158`, `:173` |
+| Open / Edit machine | `open-override-<sn>`, `edit-override-<sn>` | Machine link needs `machines.list.view`; "Edit" opens `/<sn>?tab=voices` and needs `machines.list.view` and `machineVoices.view` | `AdminMachineVoices.tsx:158`, `:173` |
 
 API: `GET /voices`, `PUT /voices` (`client/src/lib/adminMachineApi.ts:372`), plus uploads.
 
@@ -33,23 +33,23 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Voice prompts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:91` |
-| ProblemPanel | not explicit | voices-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:96` |
-| Button | Reload | button-reload-voices | onClick={() => void load()} | stale | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:99` |
-| SuccessPanel | not explicit | voices-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:106` |
-| Card | Default prompts | card-voice-defaults | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:112` |
-| VoiceSlots | not explicit | none | onChange={setFiles}; onUploading={setUploading} | files (true branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:123` |
-| Button | not explicit | button-save-voices | onClick={() => void save()} | canEdit; files (true branch); (data \|\| !problem); disabled={saving \|\| uploading} | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:126` |
-| Card | Machines with their own prompts | card-voice-overrides | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:137` |
-| DataTable | not explicit | voice-overrides-table | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:143` |
-| Head | not explicit | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:144` |
-| Col | Machine | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:145` |
-| Col | Name | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:146` |
-| Col | Own prompts | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:147` |
-| Col | Operate | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:148` |
-| tr | not explicit | {`override-${o.sn}`} | none | !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:155` |
-| ConsoleLink | not explicit | {`open-override-${o.sn}`} | none | canOpenMachines (true branch); !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:158` |
-| ConsoleLink | Edit | {`edit-override-${o.sn}`} | none | !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:170` |
+| MachinesHeader | Voice prompts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:92` |
+| ProblemPanel | not explicit | voices-error | onRetry={data ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:97` |
+| Button | Reload | button-reload-voices | onClick={() => void load()} | stale | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:100` |
+| SuccessPanel | not explicit | voices-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:107` |
+| Card | Default prompts | card-voice-defaults | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:113` |
+| VoiceSlots | not explicit | none | onChange={setFiles}; onUploading={setUploading} | files (true branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:124` |
+| Button | not explicit | button-save-voices | onClick={() => void save()} | canEdit; files (true branch); (data \|\| !problem); disabled={saving \|\| uploading} | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:127` |
+| Card | Machines with their own prompts | card-voice-overrides | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:138` |
+| DataTable | not explicit | voice-overrides-table | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:144` |
+| Head | not explicit | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:145` |
+| Col | Machine | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:146` |
+| Col | Name | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:147` |
+| Col | Own prompts | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:148` |
+| Col | Operate | none | none | (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:149` |
+| tr | not explicit | {`override-${o.sn}`} | none | !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:156` |
+| ConsoleLink | not explicit | {`open-override-${o.sn}`} | none | canOpenMachines (true branch); !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:159` |
+| ConsoleLink | Edit | {`edit-override-${o.sn}`} | none | canOpenOverride; !data \|\| data.overrides.length === 0 (false branch); (data \|\| !problem) | root JSX | `client/src/pages/admin/AdminMachineVoices.tsx:172` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -140,8 +140,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchVoices | GET | /voices | `client/src/pages/admin/AdminMachineVoices.tsx:54` | `client/src/lib/adminMachineApi.ts:372` |
-| setVoiceDefaults | PUT | /voices | `client/src/pages/admin/AdminMachineVoices.tsx:74` | `client/src/lib/adminMachineApi.ts:374` |
+| fetchVoices | GET | /voices | `client/src/pages/admin/AdminMachineVoices.tsx:55` | `client/src/lib/adminMachineApi.ts:372` |
+| setVoiceDefaults | PUT | /voices | `client/src/pages/admin/AdminMachineVoices.tsx:75` | `client/src/lib/adminMachineApi.ts:374` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/mediaBits.tsx:94` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
@@ -151,8 +151,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | {`/${encodeURIComponent(o.sn)}`} | `client/src/pages/admin/AdminMachineVoices.tsx:158` |
-| ConsoleLink | {`/${encodeURIComponent(o.sn)}?tab=voices`} | `client/src/pages/admin/AdminMachineVoices.tsx:170` |
+| ConsoleLink | {`/${encodeURIComponent(o.sn)}`} | `client/src/pages/admin/AdminMachineVoices.tsx:159` |
+| ConsoleLink | {`/${encodeURIComponent(o.sn)}?tab=voices`} | `client/src/pages/admin/AdminMachineVoices.tsx:172` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -185,6 +185,8 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 | session.can.has("voiceDefaults.edit") | `client/src/pages/admin/AdminMachineVoices.tsx:47` |
 | canOpenMachines = session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineVoices.tsx:48` |
 | session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineVoices.tsx:48` |
+| canOpenOverride = canOpenMachines && session.can.has("machineVoices.view") | `client/src/pages/admin/AdminMachineVoices.tsx:49` |
+| session.can.has("machineVoices.view") | `client/src/pages/admin/AdminMachineVoices.tsx:49` |
 
 ### Read dependencies
 

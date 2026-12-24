@@ -29,7 +29,7 @@ Related: [Ads](ads.md), [Reports](reports.md), [Live on machines](sync.md).
 
 Route: console suffix `ads/:adId`; admin /admin/ads/:adId, partner /partner/dashboard/console, franchise /franchise/dashboard/console, operator /operator/console + suffix.
 
-Purpose (source header): { <span className="flex flex-wrap items-center gap-2"> <ConsoleLink href="/ads" className="text-primary hover:underline"> Ads </ConsoleLink> <span aria-hidden>/</span> <span className="font-mono text-xs">{adId}</span> {ad && ( <span className="text-xs"> Last edited {formatIstStamp(ad.updatedAt)} {ad.updatedBy ? ` by ${ad.updatedBy}` : ""}. </span> )} </span> }. Page source: `client/src/pages/admin/AdminMachineAdDetail.tsx`. Permission: "ads.view". Roles: admin; partner, franchise, operator conditional on /me grants and code gates.
+Purpose (source header): { <span className="flex flex-wrap items-center gap-2"> <ConsoleLink href={listHref} className="text-primary hover:underline"> Ads </ConsoleLink> <span aria-hidden>/</span> <span className="font-mono text-xs">{adId}</span> {ad && ( <span className="text-xs"> Last edited {formatIstStamp(ad.updatedAt)} {ad.updatedBy ? ` by ${ad.updatedBy}` : ""}. </span> )} </span> }. Page source: `client/src/pages/admin/AdminMachineAdDetail.tsx`. Permission: "ads.view". Roles: admin; partner, franchise, operator conditional on /me grants and code gates.
 
 ### Widgets and actions
 
@@ -37,34 +37,34 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | {ad ? ad.name : "Ad"} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:87` |
-| ProblemPanel | not explicit | ad-error | onRetry={ad ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:107` |
-| ProblemPanel | not explicit | ad-machines-error | onRetry={() => void loadMachines()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:108` |
-| SuccessPanel | not explicit | ad-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:111` |
-| Card | Ad details | card-ad | none | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:119` |
-| AdForm | not explicit | none | onSubmit={(input) => updateAd(ad.adId, input, ad.version)}; onReload={() => reload(schedulesDirty)}; onDirtyChange={setFormDirty}; onSaved={(saved, restartPending) => { setAd(saved); setNotice(saved.schedules.length > 0 ? appStartNotice(restartPending) : "Saved."); }} | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:121` |
-| ScheduleCard | not explicit | none | onReload={() => reload(formDirty)}; onDirtyChange={setSchedulesDirty}; onSaved={(saved, restartPending) => { setAd(saved); setNotice(appStartNotice(restartPending)); }} | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:136` |
-| div | not explicit | ad-readonly | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:162` |
-| Card | Ad details | card-ad | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:164` |
-| Card | Where shown | card-where-shown | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:173` |
-| Card | Where shown | card-where-shown | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:262` |
-| ProblemPanel | not explicit | schedules-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:269` |
-| Button | Reload | button-reload-schedules | onClick={onReload} | stale | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:271` |
-| p | Not shown on any machine yet. Add a row to choose machines and a time window. | no-schedules | none | rows.length === 0 | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:282` |
-| fieldset | not explicit | {`schedule-row-${i}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:291` |
-| button | Remove | {`remove-row-${i}`} | onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:298` |
-| input | All machines | {`all-machines-${i}`} | onChange={() => update(row.key, { allMachines: true })} | isAdmin | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:315` |
-| input | Chosen machines | {`chosen-machines-${i}`} | onChange={() => update(row.key, { allMachines: false })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:327` |
-| MachinePicker | not explicit | {`picker-${i}`} | onChange={(sns) => update(row.key, { sns })} | !row.allMachines | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:339` |
-| FieldError | not explicit | {`error-${at}.sns`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:341` |
-| TimeField | Start | {`start-${i}`} | onChange={(start) => update(row.key, { start })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:345` |
-| EndField | not explicit | {`end-${i}`} | onChange={(end) => update(row.key, { end })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:346` |
-| Input | not explicit | {`sort-${i}`} | onChange={(event) => update(row.key, { sort: event.target.value })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:349` |
-| FieldError | not explicit | {`error-${at}.sort`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:356` |
-| Button | Add row | button-add-row | onClick={() => setRows((rs) => [...rs, blankRow(nextSort, isAdmin)])} | disabled={rows.length >= MAX_SCHEDULE_ROWS} | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:365` |
-| p | not explicit | schedules-status | none | (status \|\| problem) | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:380` |
-| Button | not explicit | button-save-schedules | onClick={() => void save()} | disabled={saving} | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:384` |
-| ConfirmDialog | Stop showing this ad? | empty-schedules | onConfirm={() => void save(true)}; onClose={() => setConfirmEmpty(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:390` |
+| MachinesHeader | {ad ? ad.name : "Ad"} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:88` |
+| ProblemPanel | not explicit | ad-error | onRetry={ad ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:108` |
+| ProblemPanel | not explicit | ad-machines-error | onRetry={() => void loadMachines()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:109` |
+| SuccessPanel | not explicit | ad-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:112` |
+| Card | Ad details | card-ad | none | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:120` |
+| AdForm | not explicit | none | onSubmit={(input) => updateAd(ad.adId, input, ad.version)}; onReload={() => reload(schedulesDirty)}; onDirtyChange={setFormDirty}; onSaved={(saved, restartPending) => { setAd(saved); setNotice(saved.schedules.length > 0 ? appStartNotice(restartPending) : "Saved."); }} | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:122` |
+| ScheduleCard | not explicit | none | onReload={() => reload(formDirty)}; onDirtyChange={setSchedulesDirty}; onSaved={(saved, restartPending) => { setAd(saved); setNotice(appStartNotice(restartPending)); }} | ad && canEdit | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:137` |
+| div | not explicit | ad-readonly | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:163` |
+| Card | Ad details | card-ad | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:165` |
+| Card | Where shown | card-where-shown | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:174` |
+| Card | Where shown | card-where-shown | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:263` |
+| ProblemPanel | not explicit | schedules-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:270` |
+| Button | Reload | button-reload-schedules | onClick={onReload} | stale | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:272` |
+| p | Not shown on any machine yet. Add a row to choose machines and a time window. | no-schedules | none | rows.length === 0 | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:283` |
+| fieldset | not explicit | {`schedule-row-${i}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:292` |
+| button | Remove | {`remove-row-${i}`} | onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:299` |
+| input | All machines | {`all-machines-${i}`} | onChange={() => update(row.key, { allMachines: true })} | isAdmin | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:316` |
+| input | Chosen machines | {`chosen-machines-${i}`} | onChange={() => update(row.key, { allMachines: false })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:328` |
+| MachinePicker | not explicit | {`picker-${i}`} | onChange={(sns) => update(row.key, { sns })} | !row.allMachines | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:340` |
+| FieldError | not explicit | {`error-${at}.sns`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:342` |
+| TimeField | Start | {`start-${i}`} | onChange={(start) => update(row.key, { start })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:346` |
+| EndField | not explicit | {`end-${i}`} | onChange={(end) => update(row.key, { end })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:347` |
+| Input | not explicit | {`sort-${i}`} | onChange={(event) => update(row.key, { sort: event.target.value })} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:350` |
+| FieldError | not explicit | {`error-${at}.sort`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:357` |
+| Button | Add row | button-add-row | onClick={() => setRows((rs) => [...rs, blankRow(nextSort, isAdmin)])} | disabled={rows.length >= MAX_SCHEDULE_ROWS} | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:366` |
+| p | not explicit | schedules-status | none | (status \|\| problem) | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:381` |
+| Button | not explicit | button-save-schedules | onClick={() => void save()} | disabled={saving} | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:385` |
+| ConfirmDialog | Stop showing this ad? | empty-schedules | onConfirm={() => void save(true)}; onClose={() => setConfirmEmpty(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAdDetail.tsx:391` |
 | GatedLink | Orders | link-orders | none | showOrders | dependency candidate | `client/src/pages/admin/machines/ActivityLinks.tsx:16` |
 | GatedLink | Report | link-report | none | showReport | dependency candidate | `client/src/pages/admin/machines/ActivityLinks.tsx:21` |
 | ConsoleLink | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/entityLinks.tsx:24` |
@@ -195,10 +195,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchAd | GET | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAdDetail.tsx:52` | `client/src/lib/adminMachineApi.ts:360` |
-| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineAdDetail.tsx:63` | `client/src/lib/adminMachineApi.ts:133` |
-| setAdSchedules | PUT | /ads/${seg(adId)}/schedules | `client/src/pages/admin/AdminMachineAdDetail.tsx:242` | `client/src/lib/adminMachineApi.ts:369` |
-| updateAd | PATCH | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAdDetail.tsx:125` | `client/src/lib/adminMachineApi.ts:364` |
+| fetchAd | GET | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAdDetail.tsx:53` | `client/src/lib/adminMachineApi.ts:360` |
+| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineAdDetail.tsx:64` | `client/src/lib/adminMachineApi.ts:133` |
+| setAdSchedules | PUT | /ads/${seg(adId)}/schedules | `client/src/pages/admin/AdminMachineAdDetail.tsx:243` | `client/src/lib/adminMachineApi.ts:369` |
+| updateAd | PATCH | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAdDetail.tsx:126` | `client/src/lib/adminMachineApi.ts:364` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/AdForm.tsx:85` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
@@ -209,7 +209,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /ads | `client/src/pages/admin/AdminMachineAdDetail.tsx:92` |
+| ConsoleLink | {listHref} | `client/src/pages/admin/AdminMachineAdDetail.tsx:93` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -236,7 +236,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 
-Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [ads](ads.md).
+Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): none resolved; inspect expressions above.
 
 ### Permission and role checks
 
@@ -244,8 +244,8 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 | --- | --- |
 | canEdit = session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAdDetail.tsx:48` |
 | session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAdDetail.tsx:48` |
-| isAdmin = useViewer().role === "admin" | `client/src/pages/admin/AdminMachineAdDetail.tsx:220` |
-| useViewer().role === "admin" | `client/src/pages/admin/AdminMachineAdDetail.tsx:220` |
+| isAdmin = useViewer().role === "admin" | `client/src/pages/admin/AdminMachineAdDetail.tsx:221` |
+| useViewer().role === "admin" | `client/src/pages/admin/AdminMachineAdDetail.tsx:221` |
 
 ### Read dependencies
 

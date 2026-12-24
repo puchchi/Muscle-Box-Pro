@@ -4,7 +4,7 @@
 
 Warehouses and which one supplies each machine. Admin `/admin/inventory/warehouses`; append `/inventory/warehouses` to the other console bases in [roles](../roles.md). Gate `inventory.view`; `inventory.edit` to change. Source `AdminInventoryWarehouses.tsx`. Inventory pages share `inventory-tabs`: `inventory-tab-stock`, `-items`, `-warehouses`, `-history` (`client/src/pages/admin/machines/inventoryBits.tsx:7-31`).
 
-`button-add-warehouse` "Add warehouse"; `warehouses-table`, `row-warehouse-<id>`, `edit-warehouse-<id>`. `warehouse-dialog`: Name (2–60), Address, `input-active` (cannot be turned off while holding stock), `button-save-warehouse`; `warehouse-error`. Unlike items and assets, it has no reload-on-conflict button. Esc/outside/X asks before discarding edits.
+`button-add-warehouse` "Add warehouse"; `warehouses-table`, `row-warehouse-<id>`, `edit-warehouse-<id>`. `warehouse-dialog`: Name (2–60), Address, `input-active` (cannot be turned off while holding stock), `button-save-warehouse`; `warehouse-error`. On a stale save it offers `button-reload-record` "Load the current record", as items and assets do. Esc/outside/X asks before discarding edits.
 
 `machine-homes` / `homes-table` (`row-home-<sn>`, `homeless-count`): choosing in `home-<sn>` saves immediately without confirmation, then shows `home-saved-<sn>` "Saved". Disabled without `inventory.edit` or an active warehouse. `warehouses-error`, `warehouses-machines-error` have retry (`:111-112`); `warehouses-notice`.
 
@@ -23,39 +23,40 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Stock | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:90` |
-| Button | Add warehouse | button-add-warehouse | onClick={() => { setNotice(null); setEditing({ warehouse: null }); }} | canEdit | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:95` |
-| ProblemPanel | not explicit | warehouses-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:111` |
-| ProblemPanel | not explicit | warehouses-machines-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:112` |
-| SuccessPanel | not explicit | warehouses-notice | none | notice | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:115` |
-| DataTable | not explicit | warehouses-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:119` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:120` |
-| Col | Warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:121` |
-| Col | Machines it stocks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:122` |
-| Col | Active | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:123` |
-| Col | Operate | none | none | canEdit | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:124` |
-| tr | not explicit | {`row-warehouse-${w.warehouseId}`} | none | !warehouses \|\| warehouses.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:131` |
-| button | Edit | {`edit-warehouse-${w.warehouseId}`} | onClick={() => { setNotice(null); setEditing({ warehouse: w }); }} | canEdit; !warehouses \|\| warehouses.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:140` |
-| section | not explicit | machine-homes | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:159` |
-| h2 | Where each machine is refilled from | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:160` |
-| span | machine no home yet, so refills aren&apos;t taken from any stock. | homeless-count | none | homeless > 0 | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:164` |
-| DataTable | not explicit | homes-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:171` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:172` |
-| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:173` |
-| Col | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:174` |
-| Col | Home warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:175` |
-| tr | not explicit | {`row-home-${m.sn}`} | none | machines.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:184` |
-| select | {`Home warehouse for ${m.deviceExtNo \|\| m.sn}`} | {`home-${m.sn}`} | onChange={(event) => void changeHome(m.sn, event.target.value)} | machines.length === 0 (false branch); disabled={!canEdit \|\| savingSn === m.sn \|\| active.length === 0} | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:190` |
-| span | Saved | {`home-saved-${m.sn}`} | none | savedSn === m.sn; machines.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:206` |
-| WarehouseDialog | not explicit | none | onClose={() => setEditing(null)}; onSaved={async (name) => { setEditing(null); setNotice(`${name} saved.`); await load(); }} | editing | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:220` |
-| MachineDialog | {warehouse ? `Edit ${warehouse.name}` : "Add warehouse"} | warehouse-dialog | onClose={onClose} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:263` |
-| Button | not explicit | button-save-warehouse | onClick={save} | disabled={saving} | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:272` |
-| ProblemPanel | not explicit | warehouse-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:278` |
-| FormRow | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:279` |
-| TextInput | not explicit | none | onChange={setName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:280` |
-| FormRow | Address | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:282` |
-| TextInput | not explicit | none | onChange={setAddress} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:283` |
-| Switch | not explicit | input-active | onCheckedChange={setActive} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:286` |
+| MachinesHeader | Stock | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:92` |
+| Button | Add warehouse | button-add-warehouse | onClick={() => { setNotice(null); setEditing({ warehouse: null }); }} | canEdit | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:97` |
+| ProblemPanel | not explicit | warehouses-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:113` |
+| ProblemPanel | not explicit | warehouses-machines-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:114` |
+| SuccessPanel | not explicit | warehouses-notice | none | notice | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:117` |
+| DataTable | not explicit | warehouses-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:121` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:122` |
+| Col | Warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:123` |
+| Col | Machines it stocks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:124` |
+| Col | Active | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:125` |
+| Col | Operate | none | none | canEdit | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:126` |
+| tr | not explicit | {`row-warehouse-${w.warehouseId}`} | none | !warehouses \|\| warehouses.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:133` |
+| button | Edit | {`edit-warehouse-${w.warehouseId}`} | onClick={() => { setNotice(null); setEditing({ warehouse: w }); }} | canEdit; !warehouses \|\| warehouses.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:142` |
+| section | not explicit | machine-homes | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:161` |
+| h2 | Where each machine is refilled from | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:162` |
+| span | machine no home yet, so refills aren&apos;t taken from any stock. | homeless-count | none | homeless > 0 | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:166` |
+| DataTable | not explicit | homes-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:173` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:174` |
+| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:175` |
+| Col | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:176` |
+| Col | Home warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:177` |
+| tr | not explicit | {`row-home-${m.sn}`} | none | machines.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:186` |
+| select | {`Home warehouse for ${m.deviceExtNo \|\| m.sn}`} | {`home-${m.sn}`} | onChange={(event) => void changeHome(m.sn, event.target.value)} | machines.length === 0 (false branch); disabled={!canEdit \|\| savingSn === m.sn \|\| active.length === 0} | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:192` |
+| span | Saved | {`home-saved-${m.sn}`} | none | savedSn === m.sn; machines.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:208` |
+| WarehouseDialog | not explicit | none | onReopen={async (warehouseId) => { const fresh = (await load())?.find((w) => w.warehouseId === warehouseId); if (fresh) setEditing({ warehouse: fresh }); }}; onClose={() => setEditing(null)}; onSaved={async (name) => { setEditing(null); setNotice(`${name} saved.`); await load(); }} | editing | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:222` |
+| MachineDialog | {warehouse ? `Edit ${warehouse.name}` : "Add warehouse"} | warehouse-dialog | onClose={onClose} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:281` |
+| Button | not explicit | button-save-warehouse | onClick={save} | disabled={saving} | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:290` |
+| ProblemPanel | not explicit | warehouse-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:296` |
+| Button | Load the current record (discards your changes) | button-reload-record | onClick={() => onReopen(warehouse.warehouseId)} | stale && warehouse | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:298` |
+| FormRow | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:302` |
+| TextInput | not explicit | none | onChange={setName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:303` |
+| FormRow | Address | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:305` |
+| TextInput | not explicit | none | onChange={setAddress} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:306` |
+| Switch | not explicit | input-active | onCheckedChange={setActive} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryWarehouses.tsx:309` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
@@ -143,11 +144,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
 | fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminInventoryWarehouses.tsx:50` | `client/src/lib/adminMachineApi.ts:133` |
-| createWarehouse | POST | ${base}/warehouses | `client/src/pages/admin/AdminInventoryWarehouses.tsx:252` | `client/src/lib/inventoryApi.ts:36` |
+| createWarehouse | POST | ${base}/warehouses | `client/src/pages/admin/AdminInventoryWarehouses.tsx:269` | `client/src/lib/inventoryApi.ts:36` |
 | fetchHomes | GET | ${base}/homes | `client/src/pages/admin/AdminInventoryWarehouses.tsx:50` | `client/src/lib/inventoryApi.ts:41` |
 | fetchWarehouses | GET | ${base}/warehouses | `client/src/pages/admin/AdminInventoryWarehouses.tsx:50` | `client/src/lib/inventoryApi.ts:34` |
-| setHomeWarehouse | PUT | /machines/${seg(sn)}/home-warehouse | `client/src/pages/admin/AdminInventoryWarehouses.tsx:71` | `client/src/lib/inventoryApi.ts:43` |
-| updateWarehouse | PATCH | ${base}/warehouses/${seg(warehouseId)} | `client/src/pages/admin/AdminInventoryWarehouses.tsx:252` | `client/src/lib/inventoryApi.ts:38` |
+| setHomeWarehouse | PUT | /machines/${seg(sn)}/home-warehouse | `client/src/pages/admin/AdminInventoryWarehouses.tsx:73` | `client/src/lib/inventoryApi.ts:43` |
+| updateWarehouse | PATCH | ${base}/warehouses/${seg(warehouseId)} | `client/src/pages/admin/AdminInventoryWarehouses.tsx:269` | `client/src/lib/inventoryApi.ts:38` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 

@@ -6,7 +6,7 @@
 
 Cards `card-logo`, `card-member` "Join Members", `card-exchange` "Get Drinks". Logo: `logo`, `logo-upload`, `logo-remove`, `logo-picture`, `logo-error`. Fields: `memberLink` "Join Members link", `memberTip` "Tip under the QR", `instagramLink` "Instagram page", `exchangeLink` "Get Drinks link", `exchangeTip` "Tip beside the QR"; `<id>-target` shows "Scanning opens". Links must be https on muscleboxpro.com; tips up to 80 characters. No member-QR or exchange-QR image control is shown.
 
-`button-save-qr` "Save" (disabled while uploading); `qr-notice`. Leaving with unsaved changes asks "You have unsaved changes. Discard them?" (`:124`). If someone else saved first, `button-reload-qr` "Reload". The load error `qr-error` has no retry (`:177`).
+`button-save-qr` "Save" (disabled while uploading); `qr-notice`. Leaving with unsaved changes asks "You have unsaved changes. Discard them?" (`:124`). If someone else saved first, `button-reload-qr` "Reload". The load error `qr-error` offers Try again.
 
 API: `fetchQrSettings`, `setQrSettings(input, version)`, `uploadMachineFile('logo')`.
 
@@ -24,7 +24,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | MachinesHeader | QR and logo | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:168` |
-| ProblemPanel | not explicit | qr-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:177` |
+| ProblemPanel | not explicit | qr-error | onRetry={settings ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:177` |
 | Button | Reload | button-reload-qr | onClick={() => void load()} | stale | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:180` |
 | SuccessPanel | not explicit | qr-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:187` |
 | Card | Header logo | card-logo | none | values | root JSX | `client/src/pages/admin/AdminMachineQr.tsx:193` |

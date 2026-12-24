@@ -2,7 +2,7 @@
 
 ## Reviewed behavior
 
-Route: admin `/admin/ads`; other consoles append `/ads`. Manage reusable fullscreen media ads, then open one to choose machines and time windows. Gate `ads.view`. Add and Delete need `ads.edit` (`AdminMachineAds.tsx:60`, `:110`, `:207`). The name filter and page are not held in the URL.
+Route: admin `/admin/ads`; other consoles append `/ads`. Manage reusable fullscreen media ads, then open one to choose machines and time windows. Gate `ads.view`. Add and Delete need `ads.edit` (`AdminMachineAds.tsx:60`, `:110`, `:207`). The name filter and page are held in the URL (`name`, `page`), and the ad page links back to them.
 
 Evidence paths are relative to `client/src/pages/admin/`.
 
@@ -39,31 +39,31 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Ads | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:98` |
-| Button | Add ad | button-add-ad | onClick={() => { setNotice(null); setAdding(true); }} | canEdit | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:103` |
-| ProblemPanel | not explicit | ads-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:119` |
-| p | You can view ads but not change them. | ads-readonly | none | !canEdit | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:121` |
-| SuccessPanel | not explicit | ads-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:127` |
-| FilterBar | not explicit | none | onSearch={() => { setPage(1); setName(draftName.trim()); }}; onReset={() => { setDraftName(""); setName(""); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:135` |
-| TextFilter | Name or number | filter-ad-name | onChange={setDraftName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:146` |
-| DataTable | not explicit | ads-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:149` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:150` |
-| Col | Preview | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:151` |
-| Col | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:152` |
-| Col | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:153` |
-| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:154` |
-| Col | Where shown | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:155` |
-| Col | Updated | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:156` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:157` |
-| tr | not explicit | {`row-ad-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:164` |
-| span | not explicit | {`where-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:178` |
-| ConsoleLink | not explicit | {`edit-ad-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:185` |
-| ConsoleLink | Where shown | {`where-shown-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:192` |
-| button | Delete | {`delete-ad-${ad.adId}`} | onClick={() => { setNotice(null); setDeleting(ad); }} | canEdit; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:200` |
-| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:219` |
-| MachineDialog | Add ad | add-ad-dialog | onClose={() => { setAdding(false); setAddDirty(false); }} | adding | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:231` |
-| AdForm | not explicit | none | onSubmit={createAd}; onDirtyChange={setAddDirty}; onSaved={(ad) => router.push(consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`))} | adding | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:242` |
-| ConfirmDialog | {deleting ? `Delete ${deleting.name}?` : "Delete ad"} | delete-ad | onConfirm={() => void confirmDelete()}; onClose={() => setDeleting(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:253` |
+| MachinesHeader | Ads | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:106` |
+| Button | Add ad | button-add-ad | onClick={() => { setNotice(null); setAdding(true); }} | canEdit | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:111` |
+| ProblemPanel | not explicit | ads-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:127` |
+| p | You can view ads but not change them. | ads-readonly | none | !canEdit | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:129` |
+| SuccessPanel | not explicit | ads-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:135` |
+| FilterBar | not explicit | none | onSearch={() => { setPage(1); setName(draftName.trim()); }}; onReset={() => { setDraftName(""); setName(""); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:143` |
+| TextFilter | Name or number | filter-ad-name | onChange={setDraftName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:154` |
+| DataTable | not explicit | ads-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:157` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:158` |
+| Col | Preview | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:159` |
+| Col | Name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:160` |
+| Col | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:161` |
+| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:162` |
+| Col | Where shown | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:163` |
+| Col | Updated | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:164` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:165` |
+| tr | not explicit | {`row-ad-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:172` |
+| span | not explicit | {`where-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:186` |
+| ConsoleLink | not explicit | {`edit-ad-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:193` |
+| ConsoleLink | Where shown | {`where-shown-${ad.adId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:200` |
+| button | Delete | {`delete-ad-${ad.adId}`} | onClick={() => { setNotice(null); setDeleting(ad); }} | canEdit; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:208` |
+| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:227` |
+| MachineDialog | Add ad | add-ad-dialog | onClose={() => { setAdding(false); setAddDirty(false); }} | adding | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:239` |
+| AdForm | not explicit | none | onSubmit={createAd}; onDirtyChange={setAddDirty}; onSaved={(ad) => router.push(consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`))} | adding | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:250` |
+| ConfirmDialog | {deleting ? `Delete ${deleting.name}?` : "Delete ad"} | delete-ad | onConfirm={() => void confirmDelete()}; onClose={() => setDeleting(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineAds.tsx:261` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -182,10 +182,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| createAd | POST | /ads | `client/src/pages/admin/AdminMachineAds.tsx:242` | `client/src/lib/adminMachineApi.ts:362` |
-| deleteAd | DELETE | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAds.tsx:82` | `client/src/lib/adminMachineApi.ts:367` |
-| fetchAds | GET | /ads${queryString({ name, page, pageSize })} | `client/src/pages/admin/AdminMachineAds.tsx:64` | `client/src/lib/adminMachineApi.ts:357` |
-| machineOpsConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineAds.tsx:131` | `client/src/lib/adminOpsApi.ts:21` |
+| createAd | POST | /ads | `client/src/pages/admin/AdminMachineAds.tsx:250` | `client/src/lib/adminMachineApi.ts:362` |
+| deleteAd | DELETE | /ads/${seg(adId)} | `client/src/pages/admin/AdminMachineAds.tsx:90` | `client/src/lib/adminMachineApi.ts:367` |
+| fetchAds | GET | /ads${queryString({ name, page, pageSize })} | `client/src/pages/admin/AdminMachineAds.tsx:66` | `client/src/lib/adminMachineApi.ts:357` |
+| machineOpsConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineAds.tsx:139` | `client/src/lib/adminOpsApi.ts:21` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/AdForm.tsx:85` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
@@ -197,11 +197,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:169` |
-| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:185` |
-| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}#where-shown`} | `client/src/pages/admin/AdminMachineAds.tsx:192` |
-| router.push | consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`) | `client/src/pages/admin/AdminMachineAds.tsx:248` |
-| consoleHref | session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown` | `client/src/pages/admin/AdminMachineAds.tsx:248` |
+| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:177` |
+| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:193` |
+| ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}#where-shown`} | `client/src/pages/admin/AdminMachineAds.tsx:200` |
+| router.push | consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`) | `client/src/pages/admin/AdminMachineAds.tsx:256` |
+| consoleHref | session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown` | `client/src/pages/admin/AdminMachineAds.tsx:256` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -231,10 +231,10 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| canEdit = session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAds.tsx:60` |
-| session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAds.tsx:60` |
-| session.can.has("dataSync.view") | `client/src/pages/admin/AdminMachineAds.tsx:131` |
-| session.role === "partner" | `client/src/pages/admin/AdminMachineAds.tsx:132` |
+| canEdit = session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAds.tsx:62` |
+| session.can.has("ads.edit") | `client/src/pages/admin/AdminMachineAds.tsx:62` |
+| session.can.has("dataSync.view") | `client/src/pages/admin/AdminMachineAds.tsx:139` |
+| session.role === "partner" | `client/src/pages/admin/AdminMachineAds.tsx:140` |
 
 ### Read dependencies
 
@@ -249,13 +249,14 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/pageState.ts`
+- `client/src/pages/admin/machines/urlParams.ts`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/AdForm.tsx`
 - `client/src/pages/admin/machines/formBits.tsx`
 - `client/src/pages/admin/machines/mediaBits.tsx`
 - `client/src/pages/admin/machines/ImageCropDialog.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
-- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/adRules.ts`
 - `client/src/pages/admin/machines/AdsLivePanel.tsx`
 - `client/src/pages/admin/machines/syncRules.ts`

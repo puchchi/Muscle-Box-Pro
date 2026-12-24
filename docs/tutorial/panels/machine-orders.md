@@ -32,38 +32,38 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Machine orders | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:165` |
-| Button | not explicit | button-export-orders | onClick={() => void exportCsv()} | disabled={exporting \|\| (rows.length === 0 && !loading)} | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:169` |
-| ProblemPanel | not explicit | orders-error | onRetry={retryFrom ? () => void page(retryFrom.from) : undefined} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:182` |
-| WarningPanel | not explicit | orders-export-note | none | exportNote | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:185` |
-| FilterBar | not explicit | none | onSearch={() => setFilters(toFilters(draft))}; onReset={() => { setDraft(EMPTY); setFilters({}); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:189` |
-| TextFilter | Order number | filter-order | onChange={set("orderId")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:196` |
-| TextFilter | Machine | filter-machine | onChange={set("machine")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:197` |
-| TextFilter | Drink name | filter-goods | onChange={set("goodsName")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:198` |
-| SelectFilter | Payment method | filter-pay | onChange={set("payMethod")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:199` |
-| SelectFilter | Order status | filter-status | onChange={set("status")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:206` |
-| SelectFilter | Review | filter-review | onChange={set("review")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:213` |
-| OwnerSelectFilters | not explicit | none | onFranchise={set("franchiseId")}; onPartner={set("partnerId")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:223` |
-| DateTimeFilter | From | filter-from | onChange={set("from")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:231` |
-| DateTimeFilter | To | filter-to | onChange={set("to")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:232` |
-| DataTable | not explicit | orders-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:236` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:237` |
-| Col | Time | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:238` |
-| Col | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:239` |
-| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:240` |
-| Col | Owner | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:241` |
-| Col | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:242` |
-| Col | Amount | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:243` |
-| Col | Payment | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:244` |
-| Col | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:245` |
-| tr | not explicit | {`row-order-${order.orderId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:252` |
-| span | {order.status === "unknown" ? UNKNOWN_HINT : order.status === "cancelled" ? CANCELLED_HINT : undefined} | none | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:289` |
-| Pill | not explicit | {`status-${order.orderId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:290` |
-| span | {NEEDS_REVIEW_HINT} | none | none | order.madeAfterRefund; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:295` |
-| Pill | not explicit | {`review-${order.orderId}`} | none | order.madeAfterRefund; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:296` |
-| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:308` |
-| span | {order.failReason} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:316` |
-| span | Dispense not confirmed | {`undispensed-${order.orderId}`} | none | order.dispensed (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:325` |
+| MachinesHeader | Machine orders | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:167` |
+| Button | not explicit | button-export-orders | onClick={() => void exportCsv()} | disabled={exporting \|\| (rows.length === 0 && !loading)} | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:171` |
+| ProblemPanel | not explicit | orders-error | onRetry={retryFrom ? () => void page(retryFrom.from) : undefined} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:184` |
+| WarningPanel | not explicit | orders-export-note | none | exportNote | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:187` |
+| FilterBar | not explicit | none | onSearch={() => setFilters(toFilters(draft))}; onReset={() => { setDraft(EMPTY); setFilters({}); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:191` |
+| TextFilter | Order number | filter-order | onChange={set("orderId")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:198` |
+| TextFilter | Machine | filter-machine | onChange={set("machine")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:199` |
+| TextFilter | Drink name | filter-goods | onChange={set("goodsName")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:200` |
+| SelectFilter | Payment method | filter-pay | onChange={set("payMethod")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:201` |
+| SelectFilter | Order status | filter-status | onChange={set("status")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:208` |
+| SelectFilter | Review | filter-review | onChange={set("review")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:215` |
+| OwnerSelectFilters | not explicit | none | onFranchise={set("franchiseId")}; onPartner={set("partnerId")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:225` |
+| DateTimeFilter | From | filter-from | onChange={set("from")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:233` |
+| DateTimeFilter | To | filter-to | onChange={set("to")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:234` |
+| DataTable | not explicit | orders-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:238` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:239` |
+| Col | Time | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:240` |
+| Col | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:241` |
+| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:242` |
+| Col | Owner | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:243` |
+| Col | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:244` |
+| Col | Amount | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:245` |
+| Col | Payment | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:246` |
+| Col | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:247` |
+| tr | not explicit | {`row-order-${order.orderId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:254` |
+| span | {order.status === "unknown" ? UNKNOWN_HINT : order.status === "cancelled" ? CANCELLED_HINT : undefined} | none | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:291` |
+| Pill | not explicit | {`status-${order.orderId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:292` |
+| span | {NEEDS_REVIEW_HINT} | none | none | order.madeAfterRefund; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:297` |
+| Pill | not explicit | {`review-${order.orderId}`} | none | order.madeAfterRefund; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:298` |
+| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:310` |
+| span | {order.failReason} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:318` |
+| span | Dispense not confirmed | {`undispensed-${order.orderId}`} | none | order.dispensed (false branch) | root JSX | `client/src/pages/admin/AdminMachineOrders.tsx:327` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -151,8 +151,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchAllOrders | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineOrders.tsx:120` | `client/src/lib/adminMachineApi.ts:248` |
-| fetchOrders | GET | /orders${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/AdminMachineOrders.tsx:142` | `client/src/lib/adminMachineApi.ts:245` |
+| fetchAllOrders | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineOrders.tsx:122` | `client/src/lib/adminMachineApi.ts:248` |
+| fetchOrders | GET | /orders${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/AdminMachineOrders.tsx:144` | `client/src/lib/adminMachineApi.ts:245` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | fetchOwnerChoices | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/ownerBits.tsx:75` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:133` |
@@ -161,10 +161,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | {`/orders/${encodeURIComponent(order.orderId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:255` |
-| GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrders.tsx:260` |
-| GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:272` |
-| GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:283` |
+| ConsoleLink | {`/orders/${encodeURIComponent(order.orderId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:257` |
+| GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrders.tsx:262` |
+| GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:274` |
+| GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:285` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |

@@ -12,7 +12,7 @@ Files a machine has uploaded. Admin `/admin/<sn>/files`; append `/<sn>/files` to
 | Order files | `tab-orders` | `files.logs.view` | `order-files-table` |
 | Config backups | `tab-backups` | `files.backups.view` | `backups-table` |
 
-The tab is in `?tab=` (`:37-43`). Page size is 20; the page number is not in the URL.
+The tab is in `?tab=` (`:37-43`). Page size is 20; the page number is in `?page=`.
 
 Actions: Download (shows "Preparing…"), View (`button-view-<name or id>`), "Compare with previous" (`button-compare-<id>`), "Download JSON". Dialogs: `crash-dialog` (`crash-text`, `crash-truncated`); `events-dialog` / `orders-dialog` (`<kind>-text`, `<kind>-truncated`, `<kind>-dialog-error`); `backup-dialog` (`backup-view`, `backup-compare`, `backup-changes`, `backup-no-previous`, `backup-no-changes`). Each tab has `<kind>-intro`; with `remote.uploadLog.edit` and IoT configured it links to `?tab=remote` on the machine to request files.
 
@@ -33,74 +33,74 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | {machine ? `Files · ${machine.deviceExtNo \|\| machine.sn}` : "Files"} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:79` |
-| ProblemPanel | not explicit | files-error | onRetry={() => void loadMachine()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:84` |
-| button | not explicit | {`tab-${entry.id}`} | onClick={() => router.replace(`${pathname}?tab=${entry.id}`)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:90` |
-| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:148` |
-| ProblemPanel | not explicit | logs-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:195` |
-| DataTable | not explicit | log-files-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:196` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:197` |
-| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:198` |
-| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:199` |
-| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:200` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:201` |
-| tr | not explicit | {`row-log-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:208` |
-| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:213` |
-| ProblemPanel | not explicit | crashes-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:249` |
-| DataTable | not explicit | crash-files-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:250` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:251` |
-| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:252` |
-| Col | App version | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:253` |
-| Col | Crashed at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:254` |
-| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:255` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:256` |
-| tr | not explicit | {`row-crash-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:263` |
-| button | View | {`button-view-${f.name}`} | onClick={() => void view(f.name)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:270` |
-| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:273` |
-| MachineDialog | Crash report | crash-dialog | onClose={() => setViewing(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:285` |
-| Button | Download | none | onClick={() => saveUrl(file.url)} | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:294` |
-| ProblemPanel | not explicit | crash-dialog-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:301` |
-| WarningPanel | This report is long, so only the start is shown. Download it to see all of it. | crash-truncated | none | file.truncated; file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:307` |
-| pre | not explicit | crash-text | none | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:310` |
-| p | not explicit | {`${kind}-intro`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:356` |
-| ProblemPanel | not explicit | {`${kind}-error`} | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:370` |
-| DataTable | not explicit | {copy.testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:371` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:372` |
-| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:373` |
-| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:374` |
-| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:375` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:376` |
-| tr | not explicit | {`row-${kind}-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:383` |
-| button | View | {`button-view-${f.name}`} | onClick={() => void view(f.name)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:389` |
-| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:392` |
-| MachineDialog | {copy.title} | {`${kind}-dialog`} | onClose={() => setViewing(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:404` |
-| Button | Download | none | onClick={() => saveUrl(file.url)} | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:413` |
-| ProblemPanel | not explicit | {`${kind}-dialog-error`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:420` |
-| WarningPanel | This file is long, so only the start is shown. Download it to see all of it. | {`${kind}-truncated`} | none | file.truncated; file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:426` |
-| div | not explicit | {`${kind}-text`} | none | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:429` |
-| ProblemPanel | not explicit | backups-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:485` |
-| DataTable | not explicit | backups-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:486` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:487` |
-| Col | Backed up at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:488` |
-| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:489` |
-| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:490` |
-| tr | not explicit | {`row-backup-${b.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:497` |
-| button | View | {`button-view-${b.id}`} | onClick={() => void show(b.id, "view")} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:502` |
-| button | not explicit | none | onClick={() => void downloadJson(b.id)} | rows.length === 0 (false branch); disabled={busy === b.id} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:505` |
-| button | Compare with previous | {`button-compare-${b.id}`} | onClick={() => void show(b.id, "compare")} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:508` |
-| MachineDialog | {open?.mode === "compare" ? "Changes since the previous backup" : "Machine settings"} | backup-dialog | onClose={() => setOpen(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:520` |
-| ProblemPanel | not explicit | backup-dialog-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:528` |
-| div | not explicit | backup-view | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:540` |
-| Card | {g.title} | {`backup-group-${g.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:542` |
-| dt | {e.key} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:550` |
-| p | This is the first backup from this machine, so there is nothing to compare it with. | backup-no-previous | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:569` |
-| div | not explicit | backup-compare | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:576` |
-| p | No settings changed between these two backups. | backup-no-changes | none | changes.length === 0 (true branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:579` |
-| DataTable | not explicit | backup-changes | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:583` |
-| Head | not explicit | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:584` |
-| Col | Setting | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:585` |
-| Col | Before | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:586` |
-| Col | After | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:587` |
+| MachinesHeader | {machine ? `Files · ${machine.deviceExtNo \|\| machine.sn}` : "Files"} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:80` |
+| ProblemPanel | not explicit | files-error | onRetry={() => void loadMachine()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:85` |
+| button | not explicit | {`tab-${entry.id}`} | onClick={() => router.replace(`${pathname}?tab=${entry.id}`)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:91` |
+| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:151` |
+| ProblemPanel | not explicit | logs-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:198` |
+| DataTable | not explicit | log-files-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:199` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:200` |
+| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:201` |
+| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:202` |
+| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:203` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:204` |
+| tr | not explicit | {`row-log-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:211` |
+| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:216` |
+| ProblemPanel | not explicit | crashes-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:252` |
+| DataTable | not explicit | crash-files-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:253` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:254` |
+| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:255` |
+| Col | App version | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:256` |
+| Col | Crashed at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:257` |
+| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:258` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:259` |
+| tr | not explicit | {`row-crash-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:266` |
+| button | View | {`button-view-${f.name}`} | onClick={() => void view(f.name)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:273` |
+| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:276` |
+| MachineDialog | Crash report | crash-dialog | onClose={() => setViewing(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:288` |
+| Button | Download | none | onClick={() => saveUrl(file.url)} | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:297` |
+| ProblemPanel | not explicit | crash-dialog-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:304` |
+| WarningPanel | This report is long, so only the start is shown. Download it to see all of it. | crash-truncated | none | file.truncated; file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:310` |
+| pre | not explicit | crash-text | none | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:313` |
+| p | not explicit | {`${kind}-intro`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:359` |
+| ProblemPanel | not explicit | {`${kind}-error`} | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:373` |
+| DataTable | not explicit | {copy.testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:374` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:375` |
+| Col | File name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:376` |
+| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:377` |
+| Col | Uploaded | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:378` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:379` |
+| tr | not explicit | {`row-${kind}-${f.name}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:386` |
+| button | View | {`button-view-${f.name}`} | onClick={() => void view(f.name)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:392` |
+| button | not explicit | none | onClick={() => void download(f.name)} | rows.length === 0 (false branch); disabled={busy === f.name} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:395` |
+| MachineDialog | {copy.title} | {`${kind}-dialog`} | onClose={() => setViewing(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:407` |
+| Button | Download | none | onClick={() => saveUrl(file.url)} | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:416` |
+| ProblemPanel | not explicit | {`${kind}-dialog-error`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:423` |
+| WarningPanel | This file is long, so only the start is shown. Download it to see all of it. | {`${kind}-truncated`} | none | file.truncated; file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:429` |
+| div | not explicit | {`${kind}-text`} | none | file | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:432` |
+| ProblemPanel | not explicit | backups-error | onRetry={retry} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:488` |
+| DataTable | not explicit | backups-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:489` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:490` |
+| Col | Backed up at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:491` |
+| Col | Size | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:492` |
+| Col | Operate | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:493` |
+| tr | not explicit | {`row-backup-${b.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:500` |
+| button | View | {`button-view-${b.id}`} | onClick={() => void show(b.id, "view")} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:505` |
+| button | not explicit | none | onClick={() => void downloadJson(b.id)} | rows.length === 0 (false branch); disabled={busy === b.id} | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:508` |
+| button | Compare with previous | {`button-compare-${b.id}`} | onClick={() => void show(b.id, "compare")} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:511` |
+| MachineDialog | {open?.mode === "compare" ? "Changes since the previous backup" : "Machine settings"} | backup-dialog | onClose={() => setOpen(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:523` |
+| ProblemPanel | not explicit | backup-dialog-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:531` |
+| div | not explicit | backup-view | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:543` |
+| Card | {g.title} | {`backup-group-${g.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:545` |
+| dt | {e.key} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:553` |
+| p | This is the first backup from this machine, so there is nothing to compare it with. | backup-no-previous | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:572` |
+| div | not explicit | backup-compare | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:579` |
+| p | No settings changed between these two backups. | backup-no-changes | none | changes.length === 0 (true branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:582` |
+| DataTable | not explicit | backup-changes | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:586` |
+| Head | not explicit | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:587` |
+| Col | Setting | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:588` |
+| Col | Before | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:589` |
+| Col | After | none | none | changes.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFiles.tsx:590` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -184,14 +184,14 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchBackup | GET | /machines/${seg(sn)}/backups/${seg(backupId)} | `client/src/pages/admin/AdminMachineFiles.tsx:455` | `client/src/lib/adminMachineApi.ts:281` |
-| fetchBackups | GET | /machines/${seg(sn)}/backups${queryString({ page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:447` | `client/src/lib/adminMachineApi.ts:278` |
-| fetchCrashFiles | GET | /machines/${seg(sn)}/files${queryString({ kind: "crashes", page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:228` | `client/src/lib/adminMachineApi.ts:269` |
-| fetchLogFiles | GET | /machines/${seg(sn)}/files${queryString({ kind: "logs", page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:186` | `client/src/lib/adminMachineApi.ts:266` |
-| fetchMachine | GET | /machines/${seg(sn)} | `client/src/pages/admin/AdminMachineFiles.tsx:66` | `client/src/lib/adminMachineApi.ts:147` |
-| fetchMachineFile | GET | /machines/${seg(sn)}/files/${kind}/${seg(name)}${queryString({ text: withText ? 1 : undefined })} | `client/src/pages/admin/AdminMachineFiles.tsx:174` | `client/src/lib/adminMachineApi.ts:275` |
-| fetchStoredFiles | GET | /machines/${seg(sn)}/files${queryString({ kind, page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:338` | `client/src/lib/adminMachineApi.ts:272` |
-| machineIotConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineFiles.tsx:61` | `client/src/lib/machineIotApi.ts:16` |
+| fetchBackup | GET | /machines/${seg(sn)}/backups/${seg(backupId)} | `client/src/pages/admin/AdminMachineFiles.tsx:458` | `client/src/lib/adminMachineApi.ts:281` |
+| fetchBackups | GET | /machines/${seg(sn)}/backups${queryString({ page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:450` | `client/src/lib/adminMachineApi.ts:278` |
+| fetchCrashFiles | GET | /machines/${seg(sn)}/files${queryString({ kind: "crashes", page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:231` | `client/src/lib/adminMachineApi.ts:269` |
+| fetchLogFiles | GET | /machines/${seg(sn)}/files${queryString({ kind: "logs", page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:189` | `client/src/lib/adminMachineApi.ts:266` |
+| fetchMachine | GET | /machines/${seg(sn)} | `client/src/pages/admin/AdminMachineFiles.tsx:67` | `client/src/lib/adminMachineApi.ts:147` |
+| fetchMachineFile | GET | /machines/${seg(sn)}/files/${kind}/${seg(name)}${queryString({ text: withText ? 1 : undefined })} | `client/src/pages/admin/AdminMachineFiles.tsx:177` | `client/src/lib/adminMachineApi.ts:275` |
+| fetchStoredFiles | GET | /machines/${seg(sn)}/files${queryString({ kind, page, pageSize })} | `client/src/pages/admin/AdminMachineFiles.tsx:341` | `client/src/lib/adminMachineApi.ts:272` |
+| machineIotConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineFiles.tsx:62` | `client/src/lib/machineIotApi.ts:16` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/mediaBits.tsx:94` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
@@ -200,8 +200,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| router.replace | `${pathname}?tab=${entry.id}` | `client/src/pages/admin/AdminMachineFiles.tsx:95` |
-| ConsoleLink | {`/${encodeURIComponent(sn)}?tab=remote`} | `client/src/pages/admin/AdminMachineFiles.tsx:361` |
+| router.replace | `${pathname}?tab=${entry.id}` | `client/src/pages/admin/AdminMachineFiles.tsx:96` |
+| ConsoleLink | {`/${encodeURIComponent(sn)}?tab=remote`} | `client/src/pages/admin/AdminMachineFiles.tsx:364` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
@@ -230,10 +230,10 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| tabs = TABS.filter((t) => session.can.has(t.needs)) | `client/src/pages/admin/AdminMachineFiles.tsx:59` |
-| session.can.has(t.needs) | `client/src/pages/admin/AdminMachineFiles.tsx:59` |
-| canRequest = session.can.has("remote.uploadLog.edit") && machineIotConfigured() | `client/src/pages/admin/AdminMachineFiles.tsx:61` |
-| session.can.has("remote.uploadLog.edit") | `client/src/pages/admin/AdminMachineFiles.tsx:61` |
+| tabs = TABS.filter((t) => session.can.has(t.needs)) | `client/src/pages/admin/AdminMachineFiles.tsx:60` |
+| session.can.has(t.needs) | `client/src/pages/admin/AdminMachineFiles.tsx:60` |
+| canRequest = session.can.has("remote.uploadLog.edit") && machineIotConfigured() | `client/src/pages/admin/AdminMachineFiles.tsx:62` |
+| session.can.has("remote.uploadLog.edit") | `client/src/pages/admin/AdminMachineFiles.tsx:62` |
 
 ### Read dependencies
 
@@ -248,9 +248,9 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/ConsoleLink.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
-- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/mediaBits.tsx`
 - `client/src/pages/admin/machines/csv.ts`
 - `client/src/pages/admin/machines/backupRules.ts`

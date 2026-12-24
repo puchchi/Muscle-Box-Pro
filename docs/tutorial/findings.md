@@ -45,14 +45,9 @@ The ranked tables above are kept as the record of the first audit.
 | ID | Impact | Problem | Where to look | Suggested fix |
 | --- | --- | --- | --- | --- |
 | O5 | Medium | Trading figures on the admin Overview and the gym dashboard mirror are always blank. Expected today: `/gym/portal` answers sales, ad revenue, electricity and statements with `not_implemented`, and there is no admin totals route (`AdminHome.tsx`, `docs/admin-panel-todo.md`). | `panels/admin.md`, `panels/admin-gyms-gym-id.md` | Backend work: per-gym sales figures, then a totals route. |
-| O6 | Low | Promotion Pause and Resume and redeem code Disable have no confirmation, and nor does a single drink's Listed toggle. | `AdminMachinePromotionDetail.tsx`, `AdminMachineRedeemCodeDetail.tsx` | Confirm, or leave as quick reversible switches. |
-| O7 | Low | The voice override Edit link and the order links on website free codes and feedback are not permission-gated. | `panels/voices.md`, `panels/feedback.md` | Gate on the target's view permission. |
-| O8 | Low | No Retry when QR, machine voices, the voices list or the bulk PIN machine list fail to load. The empty Device settings tab says press Refresh but has no button. | `MachineDeviceSettingsTab.tsx` | Add the buttons. |
-| O9 | Low | The warehouse dialog cannot reload after a save conflict. | `panels/inventory-warehouses.md` | Add "Load the current record". |
-| O10 | Low | Ads name filter and page, and machine files pagination, are not held in the URL. The order detail back link drops list filters. | `panels/ads.md`, `panels/machine-files.md`, `panels/machine-order.md` | Use the shared URL state and list-address helpers. |
-| O11 | Low | "Franchise enquiries and applications" opens All franchises, not the enquiries view. | `AdminPartners.tsx` | Link to the enquiries view. |
-| O12 | Low | Gym terms say "Electricity charge"; the portal calls it a reimbursement. | `panels/admin-gyms-new.md`, `panels/partner-dashboard.md` | Use one term. |
-| O13 | Low | Creating a drink shows no success message. | `panels/drink-new.md` | Show the usual saved notice. |
+
+O6 to O13 (confirmations, gated links, Retry buttons, warehouse reload, list URLs,
+enquiries link, reimbursement wording, new-drink notice) are fixed.
 
 ## Deferred
 
@@ -79,10 +74,10 @@ The backend answered BE-1 and BE-2 on 2026-12-24
 ([contract](../admin-console-backend-requirements.md)), so B3 is no longer open.
 
 1. O5: trading figures stay blank until the backend provides them.
-2. O6: some pause, disable and unlist actions have no confirmation.
-3. O7: a few links are not permission-gated.
-4. O8: several failed loads have no Retry.
-5. O9: the warehouse dialog cannot reload after a save conflict.
+2. O1 (deferred): franchise decisions and instalment verification have no confirmation.
+3. O4 (backlog): franchise documents cannot be opened.
+4. The sandbox checks under "To verify later".
+5. Screens have not been checked while signed in as partner, franchise or operator.
 
 ## Tutorial preparation
 

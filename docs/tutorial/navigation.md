@@ -314,11 +314,11 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | apps | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | apps | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | apps | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
-| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:169` |
-| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:185` |
-| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}#where-shown`} | `client/src/pages/admin/AdminMachineAds.tsx:192` |
-| ads | router.push | consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`) | `client/src/pages/admin/AdminMachineAds.tsx:248` |
-| ads | consoleHref | session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown` | `client/src/pages/admin/AdminMachineAds.tsx:248` |
+| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:177` |
+| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}`} | `client/src/pages/admin/AdminMachineAds.tsx:193` |
+| ads | ConsoleLink | {`/ads/${encodeURIComponent(ad.adId)}#where-shown`} | `client/src/pages/admin/AdminMachineAds.tsx:200` |
+| ads | router.push | consoleHref(session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown`) | `client/src/pages/admin/AdminMachineAds.tsx:256` |
+| ads | consoleHref | session.role, `/ads/${encodeURIComponent(ad.adId)}#where-shown` | `client/src/pages/admin/AdminMachineAds.tsx:256` |
 | ads | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | ads | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | ads | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -341,7 +341,7 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | ads | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | ads | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | ads | ConsoleLink | {`/${encodeURIComponent(m.sn)}`} | `client/src/pages/admin/machines/AdsLivePanel.tsx:66` |
-| ad-detail | ConsoleLink | /ads | `client/src/pages/admin/AdminMachineAdDetail.tsx:92` |
+| ad-detail | ConsoleLink | {listHref} | `client/src/pages/admin/AdminMachineAdDetail.tsx:93` |
 | ad-detail | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | ad-detail | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | ad-detail | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -471,9 +471,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | device-settings | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | device-settings | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | device-settings | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| discounts | ConsoleLink | {`${copy.href}/new`} | `client/src/pages/admin/AdminMachinePromotions.tsx:147` |
-| discounts | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:211` |
-| discounts | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:234` |
+| discounts | ConsoleLink | {`${copy.href}/new`} | `client/src/pages/admin/AdminMachinePromotions.tsx:149` |
+| discounts | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:213` |
+| discounts | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:236` |
 | discounts | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | discounts | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | discounts | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -519,9 +519,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | discount-new | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | discount-new | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | discount-new | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| discount | router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| discount | consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| discount | ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:104` |
+| discount | router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| discount | consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| discount | ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:106` |
 | discount | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | discount | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | discount | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -545,11 +545,11 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | discount | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | discount | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | discount | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
-| feedback | ConsoleLink | {`/${encodeURIComponent(item.sn)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:219` |
-| feedback | ConsoleLink | {`/orders/${encodeURIComponent(item.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:316` |
-| feedback | a | {`mailto:${current.email}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:440` |
-| feedback | a | {`tel:${current.phone.replace(/[^\d+]/g, "")}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:449` |
-| feedback | ConsoleLink | {`/orders/${encodeURIComponent(current.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:459` |
+| feedback | ConsoleLink | {`/${encodeURIComponent(item.sn)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:220` |
+| feedback | ConsoleLink | {`/orders/${encodeURIComponent(item.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:319` |
+| feedback | a | {`mailto:${current.email}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:443` |
+| feedback | a | {`tel:${current.phone.replace(/[^\d+]/g, "")}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:452` |
+| feedback | GatedLink | {`/orders/${encodeURIComponent(current.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:463` |
 | feedback | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | feedback | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | feedback | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -570,10 +570,12 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | feedback | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | feedback | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | feedback | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
+| feedback | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| feedback | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 | feedback | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| drinks | ConsoleLink | /goods/new | `client/src/pages/admin/AdminMachineGoods.tsx:223` |
-| drinks | ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:353` |
-| drinks | ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:383` |
+| drinks | ConsoleLink | /goods/new | `client/src/pages/admin/AdminMachineGoods.tsx:229` |
+| drinks | ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:359` |
+| drinks | ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:389` |
 | drinks | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | drinks | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | drinks | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -596,9 +598,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | drinks | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | drinks | ConsoleLink | {`/feedback?${query}`} | `client/src/pages/admin/machines/RatingLink.tsx:15` |
 | drinks | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| drink-new | ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:42` |
-| drink-new | router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
-| drink-new | consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
+| drink-new | ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:43` |
+| drink-new | router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:57` |
+| drink-new | consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:57` |
 | drink-new | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | drink-new | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | drink-new | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -805,9 +807,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | materials | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | materials | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | materials | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| new-products | ConsoleLink | {`${copy.href}/new`} | `client/src/pages/admin/AdminMachinePromotions.tsx:147` |
-| new-products | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:211` |
-| new-products | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:234` |
+| new-products | ConsoleLink | {`${copy.href}/new`} | `client/src/pages/admin/AdminMachinePromotions.tsx:149` |
+| new-products | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:213` |
+| new-products | ConsoleLink | {href} | `client/src/pages/admin/AdminMachinePromotions.tsx:236` |
 | new-products | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | new-products | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | new-products | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -853,9 +855,9 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | new-product-new | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | new-product-new | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | new-product-new | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| new-product | router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| new-product | consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| new-product | ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:104` |
+| new-product | router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| new-product | consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| new-product | ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:106` |
 | new-product | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | new-product | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | new-product | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -902,10 +904,10 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | operators | Link | {`/admin/partners/${encodeURIComponent(partnerId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:49` |
 | operators | Link | {`/admin/franchises/${encodeURIComponent(franchiseId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:58` |
 | operators | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| machine-orders | ConsoleLink | {`/orders/${encodeURIComponent(order.orderId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:255` |
-| machine-orders | GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrders.tsx:260` |
-| machine-orders | GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:272` |
-| machine-orders | GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:283` |
+| machine-orders | ConsoleLink | {`/orders/${encodeURIComponent(order.orderId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:257` |
+| machine-orders | GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrders.tsx:262` |
+| machine-orders | GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:274` |
+| machine-orders | GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrders.tsx:285` |
 | machine-orders | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | machine-orders | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | machine-orders | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -931,10 +933,10 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | machine-orders | Link | {`/admin/franchises/${encodeURIComponent(franchiseId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:58` |
 | machine-orders | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | machine-orders | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
-| machine-order | ConsoleLink | /orders | `client/src/pages/admin/AdminMachineOrderDetail.tsx:92` |
-| machine-order | GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:112` |
-| machine-order | GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:138` |
-| machine-order | GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:152` |
+| machine-order | ConsoleLink | {listHref} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:94` |
+| machine-order | GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:114` |
+| machine-order | GatedLink | {`/goods/${encodeURIComponent(order.goodsId)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:140` |
+| machine-order | GatedLink | {`/redeem-codes/${encodeURIComponent(order.redeemCode)}`} | `client/src/pages/admin/AdminMachineOrderDetail.tsx:154` |
 | machine-order | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | machine-order | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | machine-order | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -981,11 +983,11 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | qr | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | qr | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | qr | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| redeem-codes | ConsoleLink | /redeem-codes/new | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:140` |
-| redeem-codes | ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:200` |
-| redeem-codes | ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:232` |
-| redeem-codes | ConsoleLink | {`${href}#usage`} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:235` |
-| redeem-codes | ConsoleLink | {shopOrderHref(order)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:302` |
+| redeem-codes | ConsoleLink | /redeem-codes/new | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:142` |
+| redeem-codes | ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:202` |
+| redeem-codes | ConsoleLink | {href} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:234` |
+| redeem-codes | ConsoleLink | {`${href}#usage`} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:237` |
+| redeem-codes | ConsoleLink | {shopOrderHref(order)} | `client/src/pages/admin/AdminMachineRedeemCodes.tsx:321` |
 | redeem-codes | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | redeem-codes | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | redeem-codes | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -1033,12 +1035,12 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | redeem-code-new | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | redeem-code-new | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | redeem-code-new | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| redeem-code | router.push | consoleHref(session.role, "/redeem-codes") | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:114` |
-| redeem-code | consoleHref | session.role, "/redeem-codes" | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:114` |
-| redeem-code | ConsoleLink | /redeem-codes | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:126` |
-| redeem-code | GatedLink | {`/shop-orders/${encodeURIComponent(code.shopOrderId)}`} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:242` |
-| redeem-code | GatedLink | {machinePath(u.sn)} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:295` |
-| redeem-code | GatedLink | {`/orders/${encodeURIComponent(u.orderId)}`} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:302` |
+| redeem-code | router.push | consoleHref(session.role, "/redeem-codes") | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:116` |
+| redeem-code | consoleHref | session.role, "/redeem-codes" | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:116` |
+| redeem-code | ConsoleLink | /redeem-codes | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:128` |
+| redeem-code | GatedLink | {`/shop-orders/${encodeURIComponent(code.shopOrderId)}`} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:255` |
+| redeem-code | GatedLink | {machinePath(u.sn)} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:308` |
+| redeem-code | GatedLink | {`/orders/${encodeURIComponent(u.orderId)}`} | `client/src/pages/admin/AdminMachineRedeemCodeDetail.tsx:315` |
 | redeem-code | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | redeem-code | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | redeem-code | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -1062,8 +1064,8 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | redeem-code | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | redeem-code | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | redeem-code | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
-| shop-orders | ConsoleLink | {shopOrderHref(order.shopOrderId)} | `client/src/pages/admin/AdminShopOrders.tsx:191` |
-| shop-orders | ConsoleLink | {`/redeem-codes/${encodeURIComponent(free.code)}`} | `client/src/pages/admin/AdminShopOrders.tsx:245` |
+| shop-orders | ConsoleLink | {shopOrderHref(order.shopOrderId)} | `client/src/pages/admin/AdminShopOrders.tsx:192` |
+| shop-orders | GatedLink | {`/redeem-codes/${encodeURIComponent(free.code)}`} | `client/src/pages/admin/AdminShopOrders.tsx:246` |
 | shop-orders | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | shop-orders | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | shop-orders | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -1084,6 +1086,8 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | shop-orders | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | shop-orders | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | shop-orders | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
+| shop-orders | ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| shop-orders | GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 | shop-orders | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | shop-orders | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:48` |
 | shop-orders | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:78` |
@@ -1168,8 +1172,8 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | sync | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | sync | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | sync | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
-| voices | ConsoleLink | {`/${encodeURIComponent(o.sn)}`} | `client/src/pages/admin/AdminMachineVoices.tsx:158` |
-| voices | ConsoleLink | {`/${encodeURIComponent(o.sn)}?tab=voices`} | `client/src/pages/admin/AdminMachineVoices.tsx:170` |
+| voices | ConsoleLink | {`/${encodeURIComponent(o.sn)}`} | `client/src/pages/admin/AdminMachineVoices.tsx:159` |
+| voices | ConsoleLink | {`/${encodeURIComponent(o.sn)}?tab=voices`} | `client/src/pages/admin/AdminMachineVoices.tsx:172` |
 | voices | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | voices | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | voices | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -1247,8 +1251,8 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | machine-detail | ConsoleLink | /voices | `client/src/pages/admin/machines/MachineVoicesTab.tsx:100` |
 | machine-detail | Link | {`/admin/partners/${encodeURIComponent(partnerId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:49` |
 | machine-detail | Link | {`/admin/franchises/${encodeURIComponent(franchiseId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:58` |
-| machine-files | router.replace | `${pathname}?tab=${entry.id}` | `client/src/pages/admin/AdminMachineFiles.tsx:95` |
-| machine-files | ConsoleLink | {`/${encodeURIComponent(sn)}?tab=remote`} | `client/src/pages/admin/AdminMachineFiles.tsx:361` |
+| machine-files | router.replace | `${pathname}?tab=${entry.id}` | `client/src/pages/admin/AdminMachineFiles.tsx:96` |
+| machine-files | ConsoleLink | {`/${encodeURIComponent(sn)}?tab=remote`} | `client/src/pages/admin/AdminMachineFiles.tsx:364` |
 | machine-files | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | machine-files | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | machine-files | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
@@ -1430,7 +1434,7 @@ Expression edges are unresolved until read. Do not infer orphan status or shorte
 | admin-partners-new | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | admin-partners-new | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
 | admin-partners-new | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
-| admin-partners | Link | /admin/franchises | `client/src/pages/admin/AdminPartners.tsx:92` |
+| admin-partners | Link | /admin/franchises?view=applications | `client/src/pages/admin/AdminPartners.tsx:92` |
 | admin-partners | Link | {`/admin/partners/new${type === "all" ? "" : `?type=${type}`}`} | `client/src/pages/admin/AdminPartners.tsx:98` |
 | admin-partners | Link | {`/admin/partners/${encodeURIComponent(row.partnerId)}`} | `client/src/pages/admin/AdminPartners.tsx:156` |
 | admin-partners | router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |

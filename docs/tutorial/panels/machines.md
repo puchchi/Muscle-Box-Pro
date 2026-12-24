@@ -23,7 +23,7 @@ Title is "Machines". A non-admin with exactly one machine instead sees "Your mac
 
 **Errors** (`:278-281`): `machines-error`, `machines-summary-error`, `machines-models-error`, `machines-flags-error`, each with retry.
 
-**Bulk factory PIN** (`machines/FactoryPinBulkDialog.tsx`): `dialog-factory-pin-bulk` / `factory-pin-bulk-form`; machine picker `factory-pin-bulk-machines` (max 100); `button-choose-without-pin` "Choose all without one (N)"; `bulk-factory-pin`, `bulk-factory-confirm` (4 to 8 digits); `button-save-factory-pin-bulk` "Set factory PIN" opens `dialog-bulk-pin-confirm` "Set factory PIN?", which says how many already have a PIN that will be replaced; confirm with "Set PIN". Success: `factory-pin-bulk-saved`, then Close. All-or-nothing. The machine list load error has no retry (`:84`).
+**Bulk factory PIN** (`machines/FactoryPinBulkDialog.tsx`): `dialog-factory-pin-bulk` / `factory-pin-bulk-form`; machine picker `factory-pin-bulk-machines` (max 100; a failed load shows `factory-pin-bulk-load-error` with Try again); `button-choose-without-pin` "Choose all without one (N)"; `bulk-factory-pin`, `bulk-factory-confirm` (4 to 8 digits); `button-save-factory-pin-bulk` "Set factory PIN" opens `dialog-bulk-pin-confirm` "Set factory PIN?", which says how many already have a PIN that will be replaced; confirm with "Set PIN". Success: `factory-pin-bulk-saved`, then Close. All-or-nothing. The machine list load error has no retry (`:84`).
 
 API: `fetchMachineSummary`, `fetchModels`, `fetchMachines`, `fetchUnregisteredMachines`, `setFactoryPinBulk(sns, pin, confirmPin)`.
 
@@ -334,7 +334,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | SelectFilter | Listed | filter-listed | onChange={setListed} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:185` |
 | Button | Add drinks | button-add-goods | onClick={() => setPicking(true)} | canAdd; (canAdd \|\| canList \|\| canPrice \|\| canSort) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:201` |
 | Button | List | button-batch-list | onClick={() => save([...selected].map((goodsId) => ({ goodsId, listed: true })), "Listed.")} | canList; (canAdd \|\| canList \|\| canPrice \|\| canSort); disabled={selected.size === 0 \|\| busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:208` |
-| Button | Unlist | button-batch-unlist | onClick={() => setConfirmUnlist(true)} | canList; (canAdd \|\| canList \|\| canPrice \|\| canSort); disabled={selected.size === 0 \|\| busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:219` |
+| Button | Unlist | button-batch-unlist | onClick={() => setUnlisting([...selected])} | canList; (canAdd \|\| canList \|\| canPrice \|\| canSort); disabled={selected.size === 0 \|\| busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:219` |
 | Button | Discard | none | onClick={() => { setDrafts({}); setRowErrors({}); }} | (changed.length > 0 \|\| hiddenDrafts > 0); (canPrice \|\| canSort); (canAdd \|\| canList \|\| canPrice \|\| canSort) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:236` |
 | Button | not explicit | button-save-goods | onClick={saveEdits} | (canPrice \|\| canSort); (canAdd \|\| canList \|\| canPrice \|\| canSort); disabled={changed.length === 0 \|\| busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:249` |
 | p | unsaved change on drinks hidden by the filter. Reset the filter to save . | goods-hidden-drafts | none | hiddenDrafts > 0 | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:265` |
@@ -358,12 +358,12 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | CellInput | {`Sort for ${good.name}`} | {`sort-${good.goodsId}`} | onChange={edit(good, "sort")} | canSort (true branch); showSort; rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:327` |
 | ConsoleLink | not explicit | {`good-link-${good.goodsId}`} | none | canOpen (true branch); rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:346` |
 | CellInput | {`Machine price for ${good.name}`} | {`price-${good.goodsId}`} | onChange={edit(good, "price")} | canPrice (true branch); showPrice; rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:366` |
-| Switch | {`Listed: ${good.name}`} | {`listed-${good.goodsId}`} | onCheckedChange={(checked) => save([{ goodsId: good.goodsId, listed: checked }], checked ? "Listed." : "Unlisted.") } | canList (true branch); rows.length === 0 (false branch); disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:386` |
+| Switch | {`Listed: ${good.name}`} | {`listed-${good.goodsId}`} | onCheckedChange={(checked) => checked ? void save([{ goodsId: good.goodsId, listed: true }], "Listed.") : setUnlisting([good.goodsId]) } | canList (true branch); rows.length === 0 (false branch); disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:386` |
 | span | not explicit | {`listed-${good.goodsId}`} | none | canList (false branch); rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:396` |
 | span | Coming soon | {`soldout-${good.goodsId}`} | none | good.comingSoon (true branch); rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:403` |
 | span | not explicit | {`soldout-${good.goodsId}`} | none | good.comingSoon (false branch); rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:407` |
 | RatingLink | not explicit | {`rating-${good.goodsId}`} | none | rows.length === 0 (false branch) | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:413` |
-| ConfirmDialog | {`Unlist ${selected.size} drink${selected.size === 1 ? "" : "s"}?`} | unlist-goods | onClose={() => setConfirmUnlist(false)}; onConfirm={async () => { await unlist(); setConfirmUnlist(false); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:427` |
+| ConfirmDialog | {`Unlist ${unlisting?.length ?? 0} drink${unlisting?.length === 1 ? "" : "s"}?`} | unlist-goods | onClose={() => setUnlisting(null)}; onConfirm={async () => { if (unlisting) await unlist(unlisting); setUnlisting(null); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:427` |
 | GoodsPicker | not explicit | none | onClose={() => setPicking(false)}; onAdded={async (count) => { setPicking(false); setNotice(`${count} added and listed. ${REFRESH_NOTE}`); await load(); }} | canAdd | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:443` |
 | Input | {label} | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:489` |
 | MachineDialog | Add drinks | goods-picker | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineGoodsTab.tsx:546` |
@@ -411,7 +411,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Col | By | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineStockTab.tsx:336` |
 | Col | Changes | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineStockTab.tsx:337` |
 | LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor | dependency candidate | `client/src/pages/admin/machines/MachineStockTab.tsx:365` |
-| ProblemPanel | not explicit | machine-voices-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineVoicesTab.tsx:78` |
+| ProblemPanel | not explicit | machine-voices-error | onRetry={data ? undefined : () => void load()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineVoicesTab.tsx:78` |
 | Button | Reload | button-reload-machine-voices | onClick={() => void load()} | stale | dependency candidate | `client/src/pages/admin/machines/MachineVoicesTab.tsx:80` |
 | SuccessPanel | not explicit | machine-voices-notice | none | notice | dependency candidate | `client/src/pages/admin/machines/MachineVoicesTab.tsx:84` |
 | Card | Voice prompts on this machine | card-machine-voices | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineVoicesTab.tsx:86` |
@@ -561,31 +561,32 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | ProblemPanel | not explicit | device-snapshots-error | onRetry={() => void load()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:85` |
 | WarningPanel | Asked the machine for its settings. It answers when it is idle and online. Press Refresh in a minute. | device-settings-asked | none | asked | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:87` |
 | div | not explicit | device-settings-empty | none | !loading && data && !snapshot | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:93` |
-| p | Taken . App . | device-settings-taken | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:103` |
-| Pill | Settings changed since this snapshot | device-settings-changed | none | data.changedSinceSnapshot === true; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:107` |
-| Button | Refresh | none | onClick={() => void load()} | snapshot && data; disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:112` |
-| Card | {groupLabel(id)} | {`settings-group-${id}`} | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:118` |
-| Card | Device | settings-device | none | deviceRows(snapshot.device).length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:140` |
-| VendorServiceCard | not explicit | none | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:152` |
-| Card | Installed apps | settings-packages | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:155` |
-| DataTable | not explicit | packages-table | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:156` |
-| Head | not explicit | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:157` |
-| Col | Package | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:158` |
-| Col | Version code | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:159` |
-| Col | Enabled | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:160` |
-| Card | Log files on the machine | settings-logfiles | none | snapshot.logFiles.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:176` |
-| Card | Compare snapshots | settings-compare | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:188` |
-| select | not explicit | {`select-snapshot-${label.toLowerCase()}`} | onChange={(e) => set(e.target.value)} | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:199` |
-| Button | Compare | button-compare-chosen | onClick={() => void compare({ from: Number(from), to: Number(to) })} | snapshot && data; disabled={!from \|\| !to} | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:214` |
-| Button | Latest against previous | button-compare-latest | onClick={() => void compare()} | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:217` |
-| ProblemPanel | not explicit | settings-diff-error | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:221` |
-| div | not explicit | settings-diff | none | diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:223` |
-| p | No settings differ between these two snapshots. | settings-diff-none | none | diff.changes.length === 0 (true branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:228` |
-| DataTable | not explicit | settings-diff-table | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:232` |
-| Head | not explicit | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:233` |
-| Col | Setting | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:234` |
-| Col | Before | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:235` |
-| Col | After | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:236` |
+| Button | Refresh | none | onClick={() => void load()} | !loading && data && !snapshot; disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:98` |
+| p | Taken . App . | device-settings-taken | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:108` |
+| Pill | Settings changed since this snapshot | device-settings-changed | none | data.changedSinceSnapshot === true; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:112` |
+| Button | Refresh | none | onClick={() => void load()} | snapshot && data; disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:117` |
+| Card | {groupLabel(id)} | {`settings-group-${id}`} | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:123` |
+| Card | Device | settings-device | none | deviceRows(snapshot.device).length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:145` |
+| VendorServiceCard | not explicit | none | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:157` |
+| Card | Installed apps | settings-packages | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:160` |
+| DataTable | not explicit | packages-table | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:161` |
+| Head | not explicit | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:162` |
+| Col | Package | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:163` |
+| Col | Version code | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:164` |
+| Col | Enabled | none | none | snapshot.packages.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:165` |
+| Card | Log files on the machine | settings-logfiles | none | snapshot.logFiles.length > 0; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:181` |
+| Card | Compare snapshots | settings-compare | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:193` |
+| select | not explicit | {`select-snapshot-${label.toLowerCase()}`} | onChange={(e) => set(e.target.value)} | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:204` |
+| Button | Compare | button-compare-chosen | onClick={() => void compare({ from: Number(from), to: Number(to) })} | snapshot && data; disabled={!from \|\| !to} | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:219` |
+| Button | Latest against previous | button-compare-latest | onClick={() => void compare()} | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:222` |
+| ProblemPanel | not explicit | settings-diff-error | none | snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:226` |
+| div | not explicit | settings-diff | none | diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:228` |
+| p | No settings differ between these two snapshots. | settings-diff-none | none | diff.changes.length === 0 (true branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:233` |
+| DataTable | not explicit | settings-diff-table | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:237` |
+| Head | not explicit | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:238` |
+| Col | Setting | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:239` |
+| Col | Before | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:240` |
+| Col | After | none | none | diff.changes.length === 0 (false branch); diff; snapshot && data | dependency candidate | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:241` |
 | button | Copy | probe-rom | onClick={() => { void navigator.clipboard?.writeText(rom).then(() => setCopied(true)); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/VendorServiceCard.tsx:13` |
 | Card | ROM vendor service | settings-vendor | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/VendorServiceCard.tsx:35` |
 | Pill | not explicit | probe-status | none | probe.stubFound === null (false branch) | dependency candidate | `client/src/pages/admin/machines/VendorServiceCard.tsx:41` |
@@ -605,20 +606,21 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | h2 | Live on the machine | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/syncBits.tsx:60` |
 | button | Refresh | button-sync-refresh | onClick={() => void load()} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/syncBits.tsx:64` |
 | SyncChips | not explicit | machine-sync-chips | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/syncBits.tsx:68` |
-| MachineDialog | Set factory PIN | dialog-factory-pin-bulk | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:76` |
-| form | not explicit | factory-pin-bulk-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:84` |
-| ProblemPanel | not explicit | factory-pin-bulk-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:85` |
-| SuccessPanel | Factory PIN set on machine . It works straight away. | factory-pin-bulk-saved | none | updated !== null | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:87` |
-| button | Choose all without one ( ) | button-choose-without-pin | onClick={() => setSns(withoutPin)} | withoutPin.length > 0 | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:95` |
-| MachinePicker | not explicit | factory-pin-bulk-machines | onChange={setSns} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:105` |
-| FieldError | not explicit | error-factory-pin-bulk-sns | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:106` |
-| FormRow | New PIN | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:108` |
-| TextInput | not explicit | none | onChange={setPin} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:109` |
-| FormRow | Confirm PIN | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:111` |
-| TextInput | not explicit | none | onChange={setConfirmPin} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:112` |
-| DialogCancel | Close | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:115` |
-| Button | not explicit | button-save-factory-pin-bulk | none | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:116` |
-| ConfirmDialog | Set factory PIN? | dialog-bulk-pin-confirm | onConfirm={() => void apply()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:121` |
+| MachineDialog | Set factory PIN | dialog-factory-pin-bulk | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:78` |
+| form | not explicit | factory-pin-bulk-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:86` |
+| ProblemPanel | not explicit | factory-pin-bulk-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:87` |
+| ProblemPanel | not explicit | factory-pin-bulk-load-error | onRetry={() => void loadMachines()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:88` |
+| SuccessPanel | Factory PIN set on machine . It works straight away. | factory-pin-bulk-saved | none | updated !== null | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:90` |
+| button | Choose all without one ( ) | button-choose-without-pin | onClick={() => setSns(withoutPin)} | withoutPin.length > 0 | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:98` |
+| MachinePicker | not explicit | factory-pin-bulk-machines | onChange={setSns} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:108` |
+| FieldError | not explicit | error-factory-pin-bulk-sns | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:109` |
+| FormRow | New PIN | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:111` |
+| TextInput | not explicit | none | onChange={setPin} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:112` |
+| FormRow | Confirm PIN | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:114` |
+| TextInput | not explicit | none | onChange={setConfirmPin} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:115` |
+| DialogCancel | Close | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:118` |
+| Button | not explicit | button-save-factory-pin-bulk | none | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:119` |
+| ConfirmDialog | Set factory PIN? | dialog-bulk-pin-confirm | onConfirm={() => void apply()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:124` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:15` |
 | Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| "00:00"}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:39` |
 | Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| "00:00"}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:47` |
@@ -694,8 +696,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | machineIotConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:18` (dependency candidate) | `client/src/lib/machineIotApi.ts:16` |
 | sendCommand | POST | ${machine(sn)}/commands | `client/src/pages/admin/machines/MachineDeviceSettingsTab.tsx:52` (dependency candidate) | `client/src/lib/machineIotApi.ts:38` |
 | fetchMachineSync | GET | ${machine(sn)}/sync | `client/src/pages/admin/machines/syncBits.tsx:41` (dependency candidate) | `client/src/lib/adminOpsApi.ts:78` |
-| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:39` (dependency candidate) | `client/src/lib/adminMachineApi.ts:133` |
-| setFactoryPinBulk | PUT | /machines/factory-pin | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:56` (dependency candidate) | `client/src/lib/adminMachineApi.ts:161` |
+| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:41` (dependency candidate) | `client/src/lib/adminMachineApi.ts:133` |
+| setFactoryPinBulk | PUT | /machines/factory-pin | `client/src/pages/admin/machines/FactoryPinBulkDialog.tsx:58` (dependency candidate) | `client/src/lib/adminMachineApi.ts:161` |
 
 ### Related page links
 

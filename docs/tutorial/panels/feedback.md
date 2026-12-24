@@ -11,7 +11,7 @@ Evidence paths are relative to `client/src/pages/admin/`.
 | Type chips | `chip-type-all`, `chip-type-query`, `chip-type-review`, `chip-type-complaint` | | `AdminMachineFeedback.tsx:156` |
 | Filters | `filter-state`, `filter-sn` ("Machine (SN)"), `button-search`, `button-reset` | Reset returns to New | `AdminMachineFeedback.tsx:189` |
 | Table | `feedback-table`, `row-feedback-<id>`, `type-<id>`, `what-<id>`, `open-<id>`, `state-<id>`, `button-load-more` | Click a row to open it | `AdminMachineFeedback.tsx:194` |
-| Links | `machine-<id>`, `contact-email-<id>`, `contact-phone-<id>`, `order-<id>` | Machine link needs `machines.list.view`; a linked order is not gated by `orders.view`; unlinked shows "Not found" | `AdminMachineFeedback.tsx:223`, `:320` |
+| Links | `machine-<id>`, `contact-email-<id>`, `contact-phone-<id>`, `order-<id>` | Machine link needs `machines.list.view`; a linked order is a link only with `orders.view`; unlinked shows "Not found" | `AdminMachineFeedback.tsx:223`, `:320` |
 | Dialog | `feedback-dialog`, `feedback-email`, `feedback-phone`, `feedback-order`, `feedback-message`, `feedback-updated`, `feedback-load-error` (retry) | Loads the item on open | `AdminMachineFeedback.tsx:400` |
 | Save | `#feedback-state`, `input-feedback-note`, `button-save-feedback`, `feedback-save-error` | Enabled once loaded and changed. Closing with unsaved changes asks to discard | `AdminMachineFeedback.tsx:374`, `:412` |
 | Error | `feedback-error` | With retry | `AdminMachineFeedback.tsx:148` |
@@ -33,57 +33,58 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Customer feedback | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:144` |
-| ProblemPanel | not explicit | feedback-error | onRetry={failedFrom ? () => void page(failedFrom.from) : undefined} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:148` |
-| Chip | All | chip-type-all | onClick={() => setFilters((f) => ({ ...f, type: undefined }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:151` |
-| Chip | {TYPE_LABEL[type]} | {`chip-type-${type}`} | onClick={() => setFilters((f) => ({ ...f, type }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:159` |
-| FilterBar | not explicit | none | onSearch={() => setFilters((f) => ({ ...f, state: (stateDraft \|\| undefined) as FeedbackState \| undefined, sn: snDraft.trim() \|\| undefined, })) }; onReset={() => { setStateDraft("new"); setSnDraft(""); setFilters({ state: "new" }); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:170` |
-| SelectFilter | State | filter-state | onChange={setStateDraft} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:184` |
-| TextFilter | Machine (SN) | filter-sn | onChange={setSnDraft} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:191` |
-| DataTable | not explicit | feedback-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:194` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:195` |
-| Col | Received | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:196` |
-| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:197` |
-| Col | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:198` |
-| Col | What | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:199` |
-| Col | Message | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:200` |
-| Col | Contact | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:201` |
-| Col | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:202` |
-| Col | State | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:203` |
-| tr | not explicit | {`row-feedback-${item.id}`} | onClick={() => setOpen(item)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:210` |
-| ConsoleLink | not explicit | {`machine-${item.id}`} | onClick={(event) => event.stopPropagation()} | canOpenMachines (true branch); rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:219` |
-| Pill | not explicit | {`type-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:233` |
-| span | not explicit | {`what-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:238` |
-| button | not explicit | {`open-${item.id}`} | onClick={(event) => { event.stopPropagation(); setOpen(item); }} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:243` |
-| Pill | not explicit | {`state-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:262` |
-| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:271` |
-| FeedbackDialog | not explicit | none | onClose={() => setOpen(null)}; onChanged={changed} | open | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:273` |
-| Mail | Email given | {`contact-email-${item.id}`} | none | item.email | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:306` |
-| Phone | Phone given | {`contact-phone-${item.id}`} | none | item.phone | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:307` |
-| ConsoleLink | not explicit | {`order-${item.id}`} | onClick={(event) => event.stopPropagation()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:316` |
-| span | {ORDER_NOT_FOUND_HINT} | {`order-${item.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:327` |
-| MachineDialog | {`${TYPE_LABEL[current.type]} from ${current.shopName \|\| current.sn}`} | feedback-dialog | onClose={close} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:394` |
-| Button | Close | none | onClick={close} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:403` |
-| Button | not explicit | button-save-feedback | onClick={() => void save()} | canEdit; disabled={busy \|\| !loaded \|\| !changed} | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:407` |
-| ProblemPanel | not explicit | feedback-load-error | onRetry={() => setAttempt((n) => n + 1)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:421` |
-| ProblemPanel | not explicit | feedback-save-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:422` |
-| Detail | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:424` |
-| Detail | Drink | none | none | current.type === "review" | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:428` |
-| Detail | Reason | none | none | current.type === "complaint" | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:437` |
-| Detail | Email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:438` |
-| a | not explicit | feedback-email | none | current.email (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:440` |
-| Detail | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:447` |
-| a | not explicit | feedback-phone | none | current.phone (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:449` |
-| Detail | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:456` |
-| ConsoleLink | not explicit | feedback-order | none | current.orderLinked (true branch); current.orderId (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:459` |
-| span | not explicit | feedback-order | none | current.orderLinked (false branch); current.orderId (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:467` |
-| p | not explicit | feedback-message | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:480` |
-| fieldset | not explicit | none | none | disabled={!canEdit \|\| !loaded} | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:488` |
-| FormRow | State | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:489` |
-| NativeSelect | not explicit | none | onChange={(v) => setState(v as FeedbackState)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:490` |
-| FormRow | Note | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:497` |
-| Textarea | not explicit | input-feedback-note | onChange={(event) => setNote(event.target.value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:498` |
-| p | Last changed IST . | feedback-updated | none | current.updatedAt | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:511` |
+| MachinesHeader | Customer feedback | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:145` |
+| ProblemPanel | not explicit | feedback-error | onRetry={failedFrom ? () => void page(failedFrom.from) : undefined} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:149` |
+| Chip | All | chip-type-all | onClick={() => setFilters((f) => ({ ...f, type: undefined }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:152` |
+| Chip | {TYPE_LABEL[type]} | {`chip-type-${type}`} | onClick={() => setFilters((f) => ({ ...f, type }))} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:160` |
+| FilterBar | not explicit | none | onSearch={() => setFilters((f) => ({ ...f, state: (stateDraft \|\| undefined) as FeedbackState \| undefined, sn: snDraft.trim() \|\| undefined, })) }; onReset={() => { setStateDraft("new"); setSnDraft(""); setFilters({ state: "new" }); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:171` |
+| SelectFilter | State | filter-state | onChange={setStateDraft} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:185` |
+| TextFilter | Machine (SN) | filter-sn | onChange={setSnDraft} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:192` |
+| DataTable | not explicit | feedback-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:195` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:196` |
+| Col | Received | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:197` |
+| Col | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:198` |
+| Col | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:199` |
+| Col | What | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:200` |
+| Col | Message | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:201` |
+| Col | Contact | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:202` |
+| Col | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:203` |
+| Col | State | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:204` |
+| tr | not explicit | {`row-feedback-${item.id}`} | onClick={() => setOpen(item)} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:211` |
+| ConsoleLink | not explicit | {`machine-${item.id}`} | onClick={(event) => event.stopPropagation()} | canOpenMachines (true branch); rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:220` |
+| Pill | not explicit | {`type-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:234` |
+| span | not explicit | {`what-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:239` |
+| button | not explicit | {`open-${item.id}`} | onClick={(event) => { event.stopPropagation(); setOpen(item); }} | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:244` |
+| Pill | not explicit | {`state-${item.id}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:263` |
+| LoadMore | not explicit | none | onClick={() => page(cursor)} | cursor | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:272` |
+| FeedbackDialog | not explicit | none | onClose={() => setOpen(null)}; onChanged={changed} | open | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:274` |
+| Mail | Email given | {`contact-email-${item.id}`} | none | item.email | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:307` |
+| Phone | Phone given | {`contact-phone-${item.id}`} | none | item.phone | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:308` |
+| span | not explicit | {`order-${item.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:316` |
+| ConsoleLink | not explicit | {`order-${item.id}`} | onClick={(event) => event.stopPropagation()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:319` |
+| span | {ORDER_NOT_FOUND_HINT} | {`order-${item.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:330` |
+| MachineDialog | {`${TYPE_LABEL[current.type]} from ${current.shopName \|\| current.sn}`} | feedback-dialog | onClose={close} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:397` |
+| Button | Close | none | onClick={close} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:406` |
+| Button | not explicit | button-save-feedback | onClick={() => void save()} | canEdit; disabled={busy \|\| !loaded \|\| !changed} | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:410` |
+| ProblemPanel | not explicit | feedback-load-error | onRetry={() => setAttempt((n) => n + 1)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:424` |
+| ProblemPanel | not explicit | feedback-save-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:425` |
+| Detail | Type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:427` |
+| Detail | Drink | none | none | current.type === "review" | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:431` |
+| Detail | Reason | none | none | current.type === "complaint" | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:440` |
+| Detail | Email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:441` |
+| a | not explicit | feedback-email | none | current.email (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:443` |
+| Detail | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:450` |
+| a | not explicit | feedback-phone | none | current.phone (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:452` |
+| Detail | Order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:459` |
+| GatedLink | not explicit | feedback-order | none | current.orderLinked (true branch); current.orderId (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:463` |
+| span | not explicit | feedback-order | none | current.orderLinked (false branch); current.orderId (true branch) | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:468` |
+| p | not explicit | feedback-message | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:481` |
+| fieldset | not explicit | none | none | disabled={!canEdit \|\| !loaded} | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:489` |
+| FormRow | State | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:490` |
+| NativeSelect | not explicit | none | onChange={(v) => setState(v as FeedbackState)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:491` |
+| FormRow | Note | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:498` |
+| Textarea | not explicit | input-feedback-note | onChange={(event) => setNote(event.target.value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:499` |
+| p | Last changed IST . | feedback-updated | none | current.updatedAt | root JSX | `client/src/pages/admin/AdminMachineFeedback.tsx:512` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
@@ -130,6 +131,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
+| ConsoleLink | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 | p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
 | Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
 | select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
@@ -168,9 +170,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| getFeedback | GET | /feedback/${seg(id)} | `client/src/pages/admin/AdminMachineFeedback.tsx:356` | `client/src/lib/adminMachineApi.ts:288` |
-| listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/AdminMachineFeedback.tsx:113` | `client/src/lib/adminMachineApi.ts:285` |
-| updateFeedback | PATCH | /feedback/${seg(id)} | `client/src/pages/admin/AdminMachineFeedback.tsx:381` | `client/src/lib/adminMachineApi.ts:290` |
+| getFeedback | GET | /feedback/${seg(id)} | `client/src/pages/admin/AdminMachineFeedback.tsx:359` | `client/src/lib/adminMachineApi.ts:288` |
+| listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/AdminMachineFeedback.tsx:114` | `client/src/lib/adminMachineApi.ts:285` |
+| updateFeedback | PATCH | /feedback/${seg(id)} | `client/src/pages/admin/AdminMachineFeedback.tsx:384` | `client/src/lib/adminMachineApi.ts:290` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 
@@ -178,11 +180,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | {`/${encodeURIComponent(item.sn)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:219` |
-| ConsoleLink | {`/orders/${encodeURIComponent(item.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:316` |
-| a | {`mailto:${current.email}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:440` |
-| a | {`tel:${current.phone.replace(/[^\d+]/g, "")}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:449` |
-| ConsoleLink | {`/orders/${encodeURIComponent(current.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:459` |
+| ConsoleLink | {`/${encodeURIComponent(item.sn)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:220` |
+| ConsoleLink | {`/orders/${encodeURIComponent(item.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:319` |
+| a | {`mailto:${current.email}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:443` |
+| a | {`tel:${current.phone.replace(/[^\d+]/g, "")}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:452` |
+| GatedLink | {`/orders/${encodeURIComponent(current.orderId)}`} | `client/src/pages/admin/AdminMachineFeedback.tsx:463` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -203,6 +205,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
+| ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 | ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [machine-orders](machine-orders.md), [machine-order](machine-order.md).
@@ -211,9 +215,11 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| canOpenMachines = session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineFeedback.tsx:95` |
-| session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineFeedback.tsx:95` |
-| useCan() | `client/src/pages/admin/AdminMachineFeedback.tsx:343` |
+| canOpenMachines = session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineFeedback.tsx:96` |
+| session.can.has("machines.list.view") | `client/src/pages/admin/AdminMachineFeedback.tsx:96` |
+| useCan() | `client/src/pages/admin/AdminMachineFeedback.tsx:314` |
+| can("orders.view") | `client/src/pages/admin/AdminMachineFeedback.tsx:316` |
+| useCan() | `client/src/pages/admin/AdminMachineFeedback.tsx:346` |
 
 ### Read dependencies
 
@@ -229,6 +235,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
+- `client/src/pages/admin/machines/entityLinks.tsx`
 - `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/formBits.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`

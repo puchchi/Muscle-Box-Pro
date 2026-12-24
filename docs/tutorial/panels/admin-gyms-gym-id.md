@@ -201,7 +201,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | NumberField | Milestone (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:220` |
 | NumberField | Milestone (net profit) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:221` |
 | NumberField | Advertising, gym share (%) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:228` |
-| NumberField | Electricity charge, per block | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:233` |
+| NumberField | Electricity reimbursement, per block | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:233` |
 | NumberField | Electricity block size (cups) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:239` |
 | NumberField | Electricity review window (months) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:244` |
 | NumberField | Settlement (days after month end) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminTermsEditor.tsx:249` |

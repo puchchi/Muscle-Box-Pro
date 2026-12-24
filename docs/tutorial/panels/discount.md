@@ -8,7 +8,7 @@ Evidence paths are relative to `client/src/pages/admin/`.
 
 | Widget/action | Test ID | Behavior/condition | Evidence |
 | --- | --- | --- | --- |
-| Status, pause, delete | `promotion-status`, `button-pause-promotion`, `button-delete-promotion`, dialog `delete-promotion` | Pause/resume has no confirm; delete returns to the list with a notice | `AdminMachinePromotionDetail.tsx:112`, `:200` |
+| Status, pause, delete | `promotion-status`, `button-pause-promotion`, `button-delete-promotion`, dialog `delete-promotion` | Pause asks first (dialog `pause-promotion`), Resume does not; delete returns to the list with a notice | `AdminMachinePromotionDetail.tsx:112`, `:200` |
 | Messages | `promotion-error` (retry if not loaded), `promotion-refs-error` (retry), `promotion-notice`, `promotion-overlap` | Overlap is a warning | `AdminMachinePromotionDetail.tsx:149` |
 | Read-only | `card-promotion-summary`, `promotion-admin-only` | Shown when not editable; admin-only note explains all-machines scope | `AdminMachinePromotionDetail.tsx:161`, `:209` |
 | Details | `card-promotion-details`, `#promotion-name`, `promotion-start-date/time`, `promotion-end-date/time`, `promotion-end-plus-<months>` | Name up to 40 characters; start and end required (India time) | `machines/PromotionForm.tsx:96` |
@@ -34,23 +34,24 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | {promotion ? promotion.name : copy.title} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:100` |
-| Pill | not explicit | promotion-status | none | status; promotion | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:112` |
-| Button | not explicit | button-pause-promotion | onClick={() => void togglePaused()} | promotion.status !== "ended"; promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:130` |
-| Button | Delete | button-delete-promotion | onClick={() => setConfirming(true)} | promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:134` |
-| ProblemPanel | not explicit | promotion-error | onRetry={promotion ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:149` |
-| ProblemPanel | not explicit | promotion-refs-error | onRetry={retryRefs} | canEdit | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:150` |
-| SuccessPanel | not explicit | promotion-notice | none | notice; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:153` |
-| WarningPanel | not explicit | promotion-overlap | none | warning; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:154` |
-| p | not explicit | promotion-admin-only | none | mayEdit && adminOnly; promotion && !canEdit (true branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:161` |
-| PromotionForm | not explicit | none | onSubmit={(input) => { setNotice(null); setWarning(null); return updatePromotion(promotion.promoId, input, promotion.version); }}; onSaved={(saved) => { setNotice(savedNotice(saved.promotion, "Saved.", promotion.status === "active")); setWarning(overlapWarning(saved.overlaps)); setPromotion(saved.promotion); }}; onReload={() => void load()} | promotion && goods (true branch); promotion && !canEdit (false branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:168` |
-| ConfirmDialog | {promotion ? `Delete ${promotion.name}?` : `Delete ${copy.one}`} | delete-promotion | onConfirm={() => void confirmDelete()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:191` |
-| Card | Details | card-promotion-summary | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:209` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:210` |
-| Field | Starts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:211` |
-| Field | Ends | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:212` |
-| Field | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:213` |
-| Field | Machines | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:214` |
+| MachinesHeader | {promotion ? promotion.name : copy.title} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:102` |
+| Pill | not explicit | promotion-status | none | status; promotion | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:114` |
+| Button | not explicit | button-pause-promotion | onClick={() => (promotion.paused ? void togglePaused() : setConfirmingPause(true))} | promotion.status !== "ended"; promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:132` |
+| Button | Delete | button-delete-promotion | onClick={() => setConfirming(true)} | promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:136` |
+| ProblemPanel | not explicit | promotion-error | onRetry={promotion ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:151` |
+| ProblemPanel | not explicit | promotion-refs-error | onRetry={retryRefs} | canEdit | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:152` |
+| SuccessPanel | not explicit | promotion-notice | none | notice; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:155` |
+| WarningPanel | not explicit | promotion-overlap | none | warning; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:156` |
+| p | not explicit | promotion-admin-only | none | mayEdit && adminOnly; promotion && !canEdit (true branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:163` |
+| PromotionForm | not explicit | none | onSubmit={(input) => { setNotice(null); setWarning(null); return updatePromotion(promotion.promoId, input, promotion.version); }}; onSaved={(saved) => { setNotice(savedNotice(saved.promotion, "Saved.", promotion.status === "active")); setWarning(overlapWarning(saved.overlaps)); setPromotion(saved.promotion); }}; onReload={() => void load()} | promotion && goods (true branch); promotion && !canEdit (false branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:170` |
+| ConfirmDialog | {promotion ? `Pause ${promotion.name}?` : `Pause ${copy.one}`} | pause-promotion | onConfirm={() => void togglePaused()}; onClose={() => setConfirmingPause(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:193` |
+| ConfirmDialog | {promotion ? `Delete ${promotion.name}?` : `Delete ${copy.one}`} | delete-promotion | onConfirm={() => void confirmDelete()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:203` |
+| Card | Details | card-promotion-summary | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:221` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:222` |
+| Field | Starts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:223` |
+| Field | Ends | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:224` |
+| Field | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:225` |
+| Field | Machines | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:226` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:15` |
 | Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| "00:00"}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:39` |
 | Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| "00:00"}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:47` |
@@ -174,10 +175,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| deletePromotion | DELETE | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:85` | `client/src/lib/adminMachineApi.ts:415` |
-| fetchPromotion | GET | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:46` | `client/src/lib/adminMachineApi.ts:404` |
-| setPromotionPaused | PUT | /promotions/${seg(promoId)}/paused | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:70` | `client/src/lib/adminMachineApi.ts:412` |
-| updatePromotion | PATCH | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:178` | `client/src/lib/adminMachineApi.ts:409` |
+| deletePromotion | DELETE | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:87` | `client/src/lib/adminMachineApi.ts:415` |
+| fetchPromotion | GET | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:47` | `client/src/lib/adminMachineApi.ts:404` |
+| setPromotionPaused | PUT | /promotions/${seg(promoId)}/paused | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:71` | `client/src/lib/adminMachineApi.ts:412` |
+| updatePromotion | PATCH | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:180` | `client/src/lib/adminMachineApi.ts:409` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | fetchAllGoods | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/usePromotionRefs.ts:15` (dependency candidate) | `client/src/lib/adminMachineApi.ts:387` |
@@ -187,9 +188,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
-| ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:104` |
+| router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:95` |
+| ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:106` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
@@ -222,7 +223,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 | --- | --- |
 | mayEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:32` |
 | session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:32` |
-| adminOnly = promotion !== null && adminOnlyScope(session.role, promotion) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:42` |
+| adminOnly = promotion !== null && adminOnlyScope(session.role, promotion) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:43` |
 
 ### Read dependencies
 
