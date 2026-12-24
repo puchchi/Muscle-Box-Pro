@@ -2,7 +2,7 @@
 
 ## Status
 
-Frontend items are implemented in the working tree (not committed). The tables below describe the code before the fixes. Type check and tests pass; no browser check.
+Frontend items are implemented and committed. The tables below describe the code before the fixes. Type check and tests pass; browser coverage is listed below.
 
 | State | Items |
 | --- | --- |
