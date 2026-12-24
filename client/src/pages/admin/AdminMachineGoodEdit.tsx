@@ -6,6 +6,7 @@ import { fetchGood, fetchMaterials, fetchModels, fetchSetMaterials, updateGood }
 import type { Good, MachineModel, Material } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { ActivityLinks } from "./machines/ActivityLinks";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { GoodEditor } from "./machines/GoodEditor";
@@ -54,6 +55,7 @@ function EditGood({ session, goodsId }: { session: MachineViewer; goodsId: strin
     <MachinesShell session={session} section="goods" needs="goodsLibrary.view">
       <MachinesHeader
         title={good ? good.name : "Drink"}
+        action={good && <ActivityLinks orders={{ drink: good.name }} report={{ report: "sales", drink: good.name }} />}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/goods" className="text-primary hover:underline">

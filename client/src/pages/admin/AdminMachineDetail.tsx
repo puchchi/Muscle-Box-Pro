@@ -7,6 +7,7 @@ import { fetchMachine, fetchModels } from "@/lib/adminMachineApi";
 import type { Machine, MachineModel } from "@shared/admin/machinesSchema";
 import type { MachineViewer, Permission } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { ActivityLinks } from "./machines/ActivityLinks";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Pill } from "./AdminUi";
@@ -155,28 +156,27 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
           </span>
         }
         action={
-          (showLogs || showFiles) && (
-            <span className="flex gap-4">
-              {showLogs && (
-                <ConsoleLink
-                  href={`/logs?sn=${encodeURIComponent(sn)}`}
-                  className="text-sm font-semibold text-primary hover:underline"
-                  data-testid="link-machine-logs"
-                >
-                  Machine logs
-                </ConsoleLink>
-              )}
-              {showFiles && (
-                <ConsoleLink
-                  href={`/${encodeURIComponent(sn)}/files`}
-                  className="text-sm font-semibold text-primary hover:underline"
-                  data-testid="link-machine-files"
-                >
-                  Files
-                </ConsoleLink>
-              )}
-            </span>
-          )
+          <span className="flex flex-wrap gap-4">
+            <ActivityLinks orders={{ machine: sn }} report={{ machine: sn }} />
+            {showLogs && (
+              <ConsoleLink
+                href={`/logs?sn=${encodeURIComponent(sn)}`}
+                className="text-sm font-semibold text-primary hover:underline"
+                data-testid="link-machine-logs"
+              >
+                Machine logs
+              </ConsoleLink>
+            )}
+            {showFiles && (
+              <ConsoleLink
+                href={`/${encodeURIComponent(sn)}/files`}
+                className="text-sm font-semibold text-primary hover:underline"
+                data-testid="link-machine-files"
+              >
+                Files
+              </ConsoleLink>
+            )}
+          </span>
         }
       />
 

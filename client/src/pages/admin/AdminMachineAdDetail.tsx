@@ -9,6 +9,7 @@ import { fetchAd, fetchAllMachines, setAdSchedules, updateAd } from "@/lib/admin
 import type { Ad, MachineRow } from "@shared/admin/machinesSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
+import { ActivityLinks } from "./machines/ActivityLinks";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard, useViewer } from "./machines/viewer";
 import { Card, Pill, SuccessPanel } from "./AdminUi";
@@ -85,6 +86,7 @@ function AdDetail({ session, adId }: { session: MachineViewer; adId: string }) {
     <MachinesShell session={session} section="ads">
       <MachinesHeader
         title={ad ? ad.name : "Ad"}
+        action={<ActivityLinks report={{ report: "ads", ad: adId }} />}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <ConsoleLink href="/ads" className="text-primary hover:underline">

@@ -62,6 +62,19 @@ type Draft = {
 
 const EMPTY: Draft = { orderId: "", machine: "", goodsName: "", payMethod: "", status: "", review: "", from: "", to: "", franchiseId: "", partnerId: "" };
 
+const URL_PARAMS: Record<keyof Draft, string> = {
+  orderId: "order",
+  machine: "machine",
+  goodsName: "drink",
+  payMethod: "pay",
+  status: "status",
+  review: "review",
+  from: "from",
+  to: "to",
+  franchiseId: "franchiseId",
+  partnerId: "partnerId",
+};
+
 function toFilters(d: Draft): OrderFilters {
   return {
     orderId: d.orderId.trim() || undefined,
@@ -79,11 +92,11 @@ function toFilters(d: Draft): OrderFilters {
 
 function Orders({ session }: { session: MachineViewer }) {
   const search = useSearchParams();
-  const [draft, setDraft] = useState<Draft>(() => ({
-    ...EMPTY,
-    franchiseId: readUrlParam("franchiseId", search),
-    partnerId: readUrlParam("partnerId", search),
-  }));
+  const [draft, setDraft] = useState<Draft>(() => {
+    const next = { ...EMPTY };
+    for (const [key, param] of Object.entries(URL_PARAMS) as [keyof Draft, string][]) next[key] = readUrlParam(param, search);
+    return next;
+  });
   const [filters, setFilters] = useState<OrderFilters>(() => toFilters(draft));
   const choices = useOwnerChoices();
   const [rows, setRows] = useState<Order[]>([]);
@@ -97,7 +110,8 @@ function Orders({ session }: { session: MachineViewer }) {
   const latest = useLatest();
 
   useEffect(() => {
-    writeUrlParams({ franchiseId: filters.franchiseId ?? "", partnerId: filters.partnerId ?? "" });
+    const applied: Partial<Record<keyof Draft, string>> = { ...filters, review: filters.madeAfterRefund };
+    writeUrlParams(Object.fromEntries(Object.entries(URL_PARAMS).map(([key, param]) => [param, applied[key as keyof Draft] ?? ""])));
   }, [filters]);
 
   async function exportCsv() {
