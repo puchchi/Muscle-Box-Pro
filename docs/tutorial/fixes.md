@@ -6,12 +6,13 @@ Frontend items are implemented and committed. The tables below describe the code
 
 | State | Items |
 | --- | --- |
-| Partial | F2 (frontend fallback; B1 still wanted) |
+| Connected to the backend | F2 and B1 (BE-3, drink set filter), C22 (BE-4, customer search), P5 (BE-5, enquiry paging and search), C29 (BE-6, ad names), M24 (BE-7, running command) |
 | Completed later | F4 (Orders and Report links on machine, drink and ad pages), P7 (loaded pages reloaded and detail back links keep filters), Machine orders keeps all filters in the URL, the unsaved-changes prompt covers Back |
 | Browser-checked | As admin on sandbox: page loads, the report and order links, filtered results, gym list return, the Back prompt. Not checked: reloading more than one page (sandbox lists fit on one), partner and franchise logins, any save action |
 | Decided and implemented | M10, M23, M28, C3, C26, P22, P25 |
 | Decided, no change | C6, B2 |
-| Needs backend work | B1, B3, M24, C22, C29, P5 |
+| Needs backend work | B3, waiting on the backend's BE-1 and BE-2 replies |
+| Not verified | Demo, campaign and investor enquiry paging and search: sandbox answers 503 "leads database is not configured". A running remote command: no machine was running one |
 
 Findings were taken from the source at revision `ea1e645caacbb677d56b29b18bfd3b1ff30757c6`; see Status for what has been applied since.
 

@@ -4,6 +4,9 @@ Status: ready for the backend, 2026-12-23. From the console UX audit
 ([tutorial/fixes.md](tutorial/fixes.md)). The frontend permission, error and confirmation fixes
 are built and do not wait on this.
 
+BE-3 to BE-7 answered on sandbox and are connected in the console, checked 2026-12-24. Lead
+paging and search (BE-5) could not be checked there. BE-1 and BE-2 are still open.
+
 The backend code was not read for this document. Each item states what the console does today
 and what it needs. If something already works, reply with the handler and test that show it.
 
