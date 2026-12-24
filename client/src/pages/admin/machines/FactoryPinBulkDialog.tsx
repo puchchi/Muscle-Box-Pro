@@ -7,7 +7,7 @@ import type { MachineRow } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "./formBits";
 import { checkPin } from "./MachinePinTab";
-import { ConfirmDialog, MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
+import { ConfirmDialog, MachineDialog, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 import { FieldError, MachinePicker } from "./scopeBits";
 
 export const MAX_BULK_PINS = 100;
@@ -76,6 +76,7 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
     <MachineDialog
       open={open}
       onClose={onClose}
+      dirty={updated === null && (sns.length > 0 || pin !== "" || confirmPin !== "")}
       title="Set factory PIN"
       description="Sets the same factory PIN on every machine you choose. If any machine can't take it, none are changed."
       testId="dialog-factory-pin-bulk"
@@ -111,9 +112,7 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
           <TextInput id="bulk-factory-confirm" type="password" value={confirmPin} onChange={setConfirmPin} inputMode="numeric" />
         </FormRow>
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Close
-          </Button>
+          <DialogCancel label="Close" />
           <Button type="submit" disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-factory-pin-bulk">
             {saving ? "Saving…" : "Set factory PIN"}
           </Button>

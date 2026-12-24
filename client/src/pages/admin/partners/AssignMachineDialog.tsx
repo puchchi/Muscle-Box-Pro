@@ -9,7 +9,7 @@ import type { Partner } from "@shared/admin/partners";
 import type { MachineRow } from "@shared/admin/machinesSchema";
 import type { OwnerMove } from "@shared/admin/ownership";
 import { FormRow, TextInput } from "../machines/formBits";
-import { MachineDialog, ProblemPanel, type Problem } from "../machines/MachinesUi";
+import { MachineDialog, ProblemPanel, type Problem, DialogCancel } from "../machines/MachinesUi";
 import { emptyDraft } from "../machines/MoveMachineDialog";
 import { PlacementFields } from "../machines/PlacementFields";
 import { checkPlacement, ownershipProblem, type PlacementDraft } from "../machines/ownerRules";
@@ -88,6 +88,7 @@ export function AssignMachineDialog({
     <MachineDialog
       open
       onClose={onClose}
+      dirty={picked !== null}
       wide={withDetails}
       title={`Assign a machine to ${partner.name}`}
       description="Machines held by MBP. Past orders keep the owner they were made under."
@@ -135,9 +136,7 @@ export function AssignMachineDialog({
         )}
         {picked && withDetails && <PlacementFields draft={draft} errors={errors} set={set} />}
         <div className="flex justify-end gap-2 pt-1">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="submit" disabled={!picked || saving} className="rounded-xl cursor-pointer" data-testid="button-assign-machine">
             {saving ? "Assigning…" : "Assign machine"}
           </Button>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { MachineDialog } from "./MachinesUi";
+import { MachineDialog, DialogCancel } from "./MachinesUi";
 
 const REASON_MAX = 200;
 
@@ -56,15 +56,17 @@ export function ReasonDialog({
   return (
     <MachineDialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        setReason("");
+        onClose();
+      }}
+      dirty={reason !== ""}
       title={title}
       description={description}
       testId={testId}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button
             type="button"
             variant={destructive ? "destructive" : "default"}

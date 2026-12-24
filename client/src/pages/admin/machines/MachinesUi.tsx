@@ -491,10 +491,10 @@ export function MachineLabel({ deviceExtNo, sn }: { deviceExtNo: string; sn: str
 
 const DialogDismiss = createContext<() => void>(() => {});
 
-export function DialogCancel() {
+export function DialogCancel({ label = "Cancel" }: { label?: string }) {
   return (
     <Button type="button" variant="outline" onClick={useContext(DialogDismiss)} className="rounded-xl cursor-pointer">
-      Cancel
+      {label}
     </Button>
   );
 }

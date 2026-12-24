@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { createMaterialSet, renameMaterialSet } from "@/lib/adminMachineApi";
 import type { MaterialSet } from "@shared/admin/machinesSchema";
 import { FormRow, NativeSelect, TextInput } from "./formBits";
-import { MachineDialog, problemOf, ProblemPanel, type Problem } from "./MachinesUi";
+import { MachineDialog, problemOf, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 
 export const SET_NAME_MAX = 60;
 
@@ -58,6 +58,7 @@ export function MaterialSetDialog({
     <MachineDialog
       open
       onClose={onClose}
+      dirty={name !== (renaming?.name ?? "")}
       title={renaming ? `Rename ${renaming.name}` : "New ingredient set"}
       description={
         renaming
@@ -67,9 +68,7 @@ export function MaterialSetDialog({
       testId="material-set-dialog"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="button" onClick={save} disabled={saving} className="rounded-xl cursor-pointer" data-testid="button-save-set">
             {saving ? "Saving…" : renaming ? "Rename" : "Create set"}
           </Button>

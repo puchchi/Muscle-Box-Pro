@@ -14,7 +14,7 @@ import { hasOnboarding } from "@shared/admin/partnerTypes";
 import type { MachineMove, OwnerMove, OwnerView } from "@shared/admin/ownership";
 import { WarningPanel } from "./WarningPanel";
 import { FormRow, NativeSelect, TextInput } from "./formBits";
-import { MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
+import { MachineDialog, ProblemPanel, type Problem, DialogCancel } from "./MachinesUi";
 import { PlacementFields } from "./PlacementFields";
 import { allocationNote, checkPlacement, franchiseChangeNote, ownerLine, ownershipProblem, type PlacementDraft } from "./ownerRules";
 
@@ -144,6 +144,7 @@ export function MoveMachineDialog({
     <MachineDialog
       open={open}
       onClose={onClose}
+      dirty={franchiseId !== "" || destination !== (owner.ownerState === "placed" ? "stock" : "partner") || JSON.stringify(draft) !== JSON.stringify(emptyDraft(defaultModel))}
       title="Move machine"
       description={`Now: ${ownerLine(owner)}. Past orders keep the owner they were made under.`}
       wide={destination === "partner" && withDetails}
@@ -242,9 +243,7 @@ export function MoveMachineDialog({
         {unchanged && <p className="text-xs text-muted-foreground" data-testid="move-unchanged">The machine is already there.</p>}
 
         <div className="flex justify-end gap-2 pt-1">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-xl cursor-pointer">
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="submit" disabled={saving || unchanged} className="rounded-xl cursor-pointer" data-testid="button-move-machine">
             {saving ? "Moving…" : "Move machine"}
           </Button>
