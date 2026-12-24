@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   reissueShopOrder: vi.fn(),
   fetchShopCustomers: vi.fn(),
   fetchShopCustomer: vi.fn(),
+  searchShopCustomers: vi.fn(),
   refundCustomerBalance: vi.fn(),
   resolveShopPayout: vi.fn(),
   fetchShopMenu: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock("@/lib/shopAdminApi", () => ({
   reissueShopOrder: m.reissueShopOrder,
   fetchShopCustomers: m.fetchShopCustomers,
   fetchShopCustomer: m.fetchShopCustomer,
+  searchShopCustomers: m.searchShopCustomers,
   refundCustomerBalance: m.refundCustomerBalance,
   resolveShopPayout: m.resolveShopPayout,
 }));
@@ -264,6 +266,21 @@ describe("Shop order detail", () => {
 });
 
 describe("Customers", () => {
+  it("searches customers that aren't loaded yet", async () => {
+    const asha = shopCustomerRowSchema.parse({ customerId: "cu_1", email: "asha@example.com", stamps: 0, createdAt: 2 });
+    const old = shopCustomerRowSchema.parse({ customerId: "cu_9", email: "zoya@example.com", stamps: 0, createdAt: 1 });
+    m.fetchShopCustomers.mockResolvedValue(ok({ items: [asha], nextCursor: "c2" }));
+    m.searchShopCustomers.mockResolvedValue(ok({ items: [old], nextCursor: null }));
+    render(<AdminShopCustomers />);
+    await screen.findByTestId("row-customer-cu_1");
+
+    await userEvent.setup().type(screen.getByTestId("customers-find"), "zoya");
+    expect(await screen.findByTestId("row-customer-cu_9")).toBeInTheDocument();
+    expect(m.searchShopCustomers).toHaveBeenLastCalledWith("zoya", null);
+    expect(screen.queryByTestId("row-customer-cu_1")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("button-load-more")).not.toBeInTheDocument();
+  });
+
   it("lists each customer by email with their balance, and finds one in the loaded rows", async () => {
     const asha = shopCustomerRowSchema.parse({ customerId: "cu_1", email: "asha@example.com", name: "Asha", joinedSn: "GS805TEST01", stamps: 4, lifetimeDrinks: 13, rewardsIssued: 1, balancePaise: 25000, createdAt: 1 });
     const ravi = shopCustomerRowSchema.parse({ customerId: "cu_2", email: "ravi@example.com", stamps: 0, createdAt: 2 });
@@ -276,7 +293,7 @@ describe("Customers", () => {
     expect(row).toHaveTextContent("₹250");
     expect(screen.getByTestId("row-customer-cu_2")).toHaveTextContent("₹0");
     expect(screen.getByTestId("row-customer-cu_3")).toHaveTextContent("Deleted account");
-    expect(screen.getByTestId("customers-count")).toHaveTextContent("3 loaded. Load more to search further.");
+    expect(screen.getByTestId("customers-count")).toHaveTextContent("3 loaded");
 
     await userEvent.setup().type(screen.getByTestId("customers-find"), "RAVI");
     expect(screen.queryByTestId("row-customer-cu_1")).not.toBeInTheDocument();

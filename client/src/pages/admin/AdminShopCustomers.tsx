@@ -5,7 +5,7 @@ import { ConsoleLink } from "./machines/ConsoleLink";
 import { formatInr } from "@shared/shop/shopSchema";
 import type { ShopCustomerRow } from "@shared/admin/shopAdminSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
-import { fetchShopCustomers, shopAdminConfigured } from "@/lib/shopAdminApi";
+import { fetchShopCustomers, searchShopCustomers, shopAdminConfigured } from "@/lib/shopAdminApi";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
@@ -14,6 +14,7 @@ import { Pill } from "./AdminUi";
 import { Cell, Col, DataTable, formatIstStamp, Head, LoadMore, MachinesHeader, NoData, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { customerHref, ShopNotConfigured } from "./machines/shopBits";
 import { useUrlState } from "./pageState";
+import { mergeMatches, useServerSearch } from "./useServerSearch";
 
 export default function AdminShopCustomers() {
   const guard = useMachineGuard();
@@ -28,11 +29,17 @@ function Customers({ session }: { session: MachineViewer }) {
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [find, setFind] = useUrlState("find");
-  const shown = useMemo(() => {
+  const search = useServerSearch<ShopCustomerRow>(find, async (query, from) => {
+    const result = await searchShopCustomers(query, from);
+    return result.ok ? { ok: true, ...result.data } : { ok: false };
+  });
+  const matched = useMemo(() => {
     const q = find.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((c) => [c.email, c.name, c.customerId, c.joinedSn].some((v) => v?.toLowerCase().includes(q)));
   }, [rows, find]);
+  const shown = find.trim() ? mergeMatches(matched, search.items, (c) => c.customerId) : matched;
+  const more = search.searched ? search.cursor : cursor;
 
   const page = useCallback(
     async (from: string | null) => {
@@ -74,8 +81,11 @@ function Customers({ session }: { session: MachineViewer }) {
               data-testid="customers-find"
             />
             <span className="text-xs text-muted-foreground" data-testid="customers-count">
-              {find.trim() ? `${shown.length} of ${rows.length} loaded` : `${rows.length} loaded`}
-              {cursor ? ". Load more to search further." : ""}
+              {search.searched
+                ? `${shown.length}${search.cursor ? "+" : ""} matching`
+                : find.trim()
+                  ? `${shown.length} of ${rows.length} loaded${search.failed ? ". Couldn't search the rest." : ""}`
+                  : `${rows.length} loaded`}
             </span>
           </div>
           <DataTable testId="customers-table">
@@ -118,7 +128,12 @@ function Customers({ session }: { session: MachineViewer }) {
               )}
             </tbody>
           </DataTable>
-          {cursor && <LoadMore onClick={() => page(cursor)} loading={loading} />}
+          {more && (
+            <LoadMore
+              onClick={() => (search.searched ? void search.loadMore() : void page(more))}
+              loading={search.searched ? search.loadingMore : loading}
+            />
+          )}
         </>
       )}
     </MachinesShell>
