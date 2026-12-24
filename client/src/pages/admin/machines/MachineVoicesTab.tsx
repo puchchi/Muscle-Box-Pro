@@ -75,7 +75,7 @@ export function MachineVoicesTab({
 
   return (
     <div className="space-y-4">
-      <ProblemPanel problem={problem} testId="machine-voices-error" />
+      <ProblemPanel problem={problem} testId="machine-voices-error" onRetry={data ? undefined : () => void load()} />
       {stale && (
         <Button type="button" variant="outline" size="sm" onClick={() => void load()} className="rounded-xl cursor-pointer" data-testid="button-reload-machine-voices">
           Reload

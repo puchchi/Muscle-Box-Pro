@@ -19,6 +19,7 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
   const [confirmPin, setConfirmPin] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [updated, setUpdated] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -36,9 +37,10 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
   }, [open]);
 
   async function loadMachines() {
+    setLoadProblem(null);
     const result = await fetchAllMachines();
     if (result.ok) setMachines(result.data);
-    else setProblem({ message: result.error.message, issues: result.issues });
+    else setLoadProblem({ message: result.error.message, issues: result.issues });
   }
 
   function submit(event: React.FormEvent) {
@@ -83,6 +85,7 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
     >
       <form onSubmit={submit} noValidate className="space-y-4" data-testid="factory-pin-bulk-form">
         <ProblemPanel problem={problem} testId="factory-pin-bulk-error" />
+        <ProblemPanel problem={loadProblem} testId="factory-pin-bulk-load-error" onRetry={() => void loadMachines()} />
         {updated !== null && (
           <SuccessPanel testId="factory-pin-bulk-saved">
             Factory PIN set on {updated} machine{updated === 1 ? "" : "s"}. It works straight away.

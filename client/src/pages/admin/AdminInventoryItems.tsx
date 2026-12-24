@@ -247,7 +247,7 @@ function ItemDialog({
     if (!result.ok) {
       setErrors(result.error.fieldErrors ?? {});
       setProblem(inventoryProblem(result));
-      if (item && result.error.code === "conflict") {
+      if (item && (result.error.code === "stale_write" || result.error.code === "conflict")) {
         setConflict(true);
         onConflict();
       }

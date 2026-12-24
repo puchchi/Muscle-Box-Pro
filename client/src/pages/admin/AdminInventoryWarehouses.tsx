@@ -46,7 +46,7 @@ function Warehouses({ session }: { session: MachineViewer }) {
   const [fleetProblem, setFleetProblem] = useState<Problem | null>(null);
   const canEdit = session.can.has("inventory.edit");
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<Warehouse[] | undefined> => {
     const [list, homeList, fleet] = await Promise.all([fetchWarehouses(), fetchHomes(), fetchAllMachines()]);
     if (fleet.ok) setMachines(fleet.data);
     setFleetProblem(fleet.ok ? null : { message: `Couldn't load your machines. ${fleet.error.message}`, issues: [] });
@@ -56,8 +56,10 @@ function Warehouses({ session }: { session: MachineViewer }) {
       return;
     }
     setProblem(null);
-    if (list.ok) setWarehouses(list.data.items);
     if (homeList.ok) setHomes(new Map(homeList.data.items.map((h) => [h.sn, h.warehouseId])));
+    if (!list.ok) return;
+    setWarehouses(list.data.items);
+    return list.data.items;
   }, []);
 
   useEffect(() => {
@@ -218,8 +220,12 @@ function Warehouses({ session }: { session: MachineViewer }) {
 
       {editing && (
         <WarehouseDialog
-          key={editing.warehouse?.warehouseId ?? "new"}
+          key={editing.warehouse ? `${editing.warehouse.warehouseId}-${editing.warehouse.version}` : "new"}
           warehouse={editing.warehouse}
+          onReopen={async (warehouseId) => {
+            const fresh = (await load())?.find((w) => w.warehouseId === warehouseId);
+            if (fresh) setEditing({ warehouse: fresh });
+          }}
           onClose={() => setEditing(null)}
           onSaved={async (name) => {
             setEditing(null);
@@ -232,7 +238,18 @@ function Warehouses({ session }: { session: MachineViewer }) {
   );
 }
 
-function WarehouseDialog({ warehouse, onClose, onSaved }: { warehouse: Warehouse | null; onClose: () => void; onSaved: (name: string) => void }) {
+function WarehouseDialog({
+  warehouse,
+  onReopen,
+  onClose,
+  onSaved,
+}: {
+  warehouse: Warehouse | null;
+  onReopen: (warehouseId: string) => void;
+  onClose: () => void;
+  onSaved: (name: string) => void;
+}) {
+  const [stale, setStale] = useState(false);
   const [name, setName] = useState(warehouse?.name ?? "");
   const [address, setAddress] = useState(warehouse?.address ?? "");
   const [active, setActive] = useState(warehouse?.active ?? true);
@@ -254,6 +271,7 @@ function WarehouseDialog({ warehouse, onClose, onSaved }: { warehouse: Warehouse
     if (!result.ok) {
       setErrors(result.error.fieldErrors ?? {});
       setProblem(inventoryProblem(result));
+      setStale(result.error.code === "stale_write");
       return;
     }
     onSaved(result.data.warehouse.name);
@@ -276,6 +294,11 @@ function WarehouseDialog({ warehouse, onClose, onSaved }: { warehouse: Warehouse
       }
     >
       <ProblemPanel problem={problem} testId="warehouse-error" />
+      {stale && warehouse && (
+        <Button type="button" variant="outline" onClick={() => onReopen(warehouse.warehouseId)} className="h-11 rounded-xl cursor-pointer" data-testid="button-reload-record">
+          Load the current record (discards your changes)
+        </Button>
+      )}
       <FormRow label="Name" htmlFor="name" error={errors.name}>
         <TextInput id="name" value={name} onChange={setName} placeholder="Pune central" />
       </FormRow>

@@ -174,7 +174,7 @@ function QrPage({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="qr-error" />
+      <ProblemPanel problem={problem} testId="qr-error" onRetry={settings ? undefined : () => void load()} />
       {stale && (
         <div className="mb-4">
           <Button type="button" variant="outline" size="sm" onClick={() => void load()} className="rounded-xl cursor-pointer" data-testid="button-reload-qr">

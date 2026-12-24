@@ -93,7 +93,12 @@ export function MachineDeviceSettingsTab({ sn }: { sn: string }) {
         <div className="rounded-xl border border-border bg-card px-5 py-8 text-center" data-testid="device-settings-empty">
           <p className="font-semibold text-foreground">This machine has not sent its settings yet.</p>
           <p className="mt-1 text-sm text-muted-foreground">{canFetch ? "Ask it to send them now." : "Someone who can send commands to the machine needs to fetch them."}</p>
-          {fetchButton && <div className="mt-4">{fetchButton}</div>}
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            {fetchButton}
+            <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={loading} className="rounded-lg cursor-pointer">
+              Refresh
+            </Button>
+          </div>
         </div>
       )}
 

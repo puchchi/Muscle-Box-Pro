@@ -94,7 +94,7 @@ function VoicesPage({ session }: { session: MachineViewer }) {
         subtitle="One audio file for each moment of a sale. MP3, AAC or WAV, up to 1 MB each."
       />
 
-      <ProblemPanel problem={problem} testId="voices-error" />
+      <ProblemPanel problem={problem} testId="voices-error" onRetry={data ? undefined : () => void load()} />
       {stale && (
         <div className="mb-4">
           <Button type="button" variant="outline" size="sm" onClick={() => void load()} className="rounded-xl cursor-pointer" data-testid="button-reload-voices">

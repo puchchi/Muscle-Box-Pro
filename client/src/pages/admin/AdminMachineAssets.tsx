@@ -241,7 +241,7 @@ function AssetDialog({
     if (!result.ok) {
       setErrors(result.error.fieldErrors ?? {});
       setProblem(inventoryProblem(result));
-      if (asset && result.error.code === "conflict") {
+      if (asset && (result.error.code === "stale_write" || result.error.code === "conflict")) {
         setConflict(true);
         onConflict();
       }
