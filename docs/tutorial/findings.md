@@ -1,7 +1,7 @@
 # Workflow findings
 
 Source-only audit, revision `f91444e4290f3a7125aa59076e0a6fdcb5d6cb5e`.
-No fixes applied. Consequences are **inferred** from read code, not live
+Frontend fixes are applied in the working tree; see the status table in [fixes.md](fixes.md). Line numbers refer to the code before the fixes. Consequences are **inferred** from read code, not live
 observations. Impact ranks workflow disruption, not security severity.
 Backend enforcement, deployed filters and live role grants were not tested.
 
@@ -39,11 +39,14 @@ Backend enforcement, deployed filters and live role grants were not tested.
 
 ## Five highest-priority findings
 
-1. F1: Ads read-only users see ungated write controls.
-2. F2: Post-pagination partner-set filtering can hide drinks and miscount totals.
-3. F3: Reports URLs lose scope and cannot reproduce applied filters.
-4. F4: Entity references lack contextual drill-downs.
-5. F5: Order metadata failures are silent.
+Ranked across this file and [fixes.md](fixes.md), which adds 82 findings
+(11 High) from the remaining panels and groups all proposed fixes.
+
+1. C1: Customer balance refund and payout buttons have no refund permission gate.
+2. C2: "Approve and send" ships an app update with one click.
+3. M1-M3 with F1: voice, QR and ads pages show write controls to view-only users.
+4. P12: Partner invite can report success when no email was sent.
+5. P2: Franchise dashboard shows a failed load as "not live yet".
 
 ## Tutorial preparation
 

@@ -12,6 +12,7 @@ Audit date: 2026-12-22. Application source was not modified.
 5. [Schedule an ad and check its plays](workflows/ad-to-plays.md)
 6. [Navigation](navigation.md)
 7. [Findings](findings.md)
+8. [Proposed fixes](fixes.md)
 
 ## Coverage and confidence
 
