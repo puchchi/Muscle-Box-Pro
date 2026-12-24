@@ -1,29 +1,25 @@
 # Drinks
 
-## Reviewed purpose and behavior
+## Reviewed behavior
 
-Reusable drink library before assignment to machines. Admin `/admin/goods`,
-same suffix for the other role consoles. Requires `goodsLibrary.view`.
-New/edit/delete/global listing controls require `goodsLibrary.edit`.
-Evidence: `client/src/pages/admin/AdminMachineGoods.tsx:60`, `:176`, `:306`.
+Route: admin `/admin/goods`; other consoles append `/goods`. The reusable drink library. Gate `goodsLibrary.view`; New, Edit and the More menu need `goodsLibrary.edit` (`AdminMachineGoods.tsx:61`). URL holds `name`, `model`, `listed`, `status`, `set`, `page`; page size is not held (`:69-77`).
 
-| Widget | Test ID | Behavior |
-| --- | --- | --- |
-| New drink link | `button-new-good` | Opens [New drink](drink-new.md) |
-| Name / Model / Ingredient set / Listed anywhere / Status filters | `filter-name`, `filter-model`, `filter-set`, `filter-listed`, `filter-status` | Search applies; Reset clears; ingredient-set selector hidden for partners |
-| Table | `goods-table`, `row-good-${goodsId}` | Sort, drink/preview, price, model, optional ingredient set, listed count, rating, updated/by, actions |
-| Edit/name link | Rendered only with canEdit; row action IDs in appendix | Opens [Drink edit](drink-edit.md); view-only name is plain text |
-| More menu: List/Unlist all machines, Delete | `list-all-${goodsId}` and related patterns | Listing dry-run then confirmation; not chosen-machine assignment |
-| Paging | Shared `pager-*` | Server paging normally; set selection reads all then slices |
-| Error/success | `goods-error`, `goods-notice` | Main load and write outcomes |
+Evidence paths are relative to `client/src/pages/admin/`.
 
-`fetchGoods`, `fetchAllGoods`, `fetchModels`, `setGoodListing`, `deleteGood`
-call machineAdmin APIs (`client/src/lib/adminMachineApi.ts:213`).
-Partner material-set scoping filters a fetched page locally; see [F2](../findings.md).
-Global library price differs from machine price override.
+| Widget/action | Test ID | Behavior/condition | Evidence |
+| --- | --- | --- | --- |
+| New drink | `button-new-good` | Opens [New drink](drink-new.md) | `AdminMachineGoods.tsx:222` |
+| Filters | `filter-name`, `filter-model`, `filter-set`, `filter-listed`, `filter-status`, `button-search`, `button-reset` | Status: All / On sale / Coming soon. Ingredient set is hidden for partners and when there is only one option | `AdminMachineGoods.tsx:271` |
+| Table | `goods-table`, `row-good-<goodsId>`, `gallery-count-<goodsId>`, `coming-soon-<goodsId>`, `set-<goodsId>`, `listed-count-<goodsId>`, `rating-<goodsId>` | Sort, Drink, Price, Model, Ingredient set (if any), Listed on, Rating, Updated. The drink name always links to [Drink edit](drink-edit.md), also for view-only users | `AdminMachineGoods.tsx:312` |
+| Edit / More | `edit-<goodsId>`, `more-<goodsId>` | `goodsLibrary.edit` only | `AdminMachineGoods.tsx:386`, `:496` |
+| List on / Unlist from all machines | `list-all-<goodsId>`, `unlist-all-<goodsId>`, `goods-confirm` | A dry run counts machines, then a confirm; Unlist is disabled when on none | `AdminMachineGoods.tsx:502`, `:431` |
+| Delete | `delete-<goodsId>`, `goods-confirm` | Refused with an error while listed ("Unlist it first."); otherwise "Delete <name>?" | `AdminMachineGoods.tsx:517`, `:431` |
+| Errors, notices | `goods-error`, `goods-lookup-error`, `goods-notice` | Both errors have retry | `AdminMachineGoods.tsx:232` |
+| Paging | `pager-*` | Server paging | `AdminMachineGoods.tsx` |
 
-Related: [Machine detail](machine-detail.md), [Ingredients](materials.md),
-[Reports](reports.md), [New drink](drink-new.md), [Drink edit](drink-edit.md).
+API: `GET /goods` (ingredient set filtered by the server), `PUT /goods/:id/listing` `{listed, dryRun}`, `DELETE /goods/:id` (`client/src/lib/adminMachineApi.ts`). If the backend does not report `filteredBySet` (older backend), the page loads all drinks and filters locally (see [F2](../findings.md)). Library price differs from a machine's price override.
+
+Related: [New drink](drink-new.md), [Drink edit](drink-edit.md), [Machine detail](machine-detail.md), [Ingredients](materials.md), [Reports](reports.md).
 
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
@@ -38,41 +34,42 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:181` |
-| Button | not explicit | button-new-good | none | canEdit | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:186` |
-| ProblemPanel | not explicit | goods-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:196` |
-| SuccessPanel | not explicit | goods-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:199` |
-| FilterBar | not explicit | none | onSearch={() => { setFilters({ name: name.trim() \|\| undefined, modelId: modelId \|\| undefined, listed: (listed \|\| undefined) as Filters["listed"], comingSoon: (status \|\| undefined) as Filters["comingSoon"], setId: setPick \|\| undefined, }); setPage(1); }}; onReset={() => { setName(""); setModelId(""); setListed(""); setStatus(""); setSetPick(""); setFilters({}); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:203` |
-| TextFilter | Name | filter-name | onChange={setName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:224` |
-| SelectFilter | Model | filter-model | onChange={setModelId} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:225` |
-| SelectFilter | Ingredient set | filter-set | onChange={setSetPick} | showSetFilter && setOptions.length > 1 | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:233` |
-| SelectFilter | Listed anywhere | filter-listed | onChange={setListed} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:241` |
-| SelectFilter | Status | filter-status | onChange={setStatus} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:252` |
-| DataTable | not explicit | goods-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:265` |
-| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:266` |
-| Col | Sort | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:267` |
-| Col | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:268` |
-| Col | Price | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:269` |
-| Col | Model | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:270` |
-| Col | Ingredient set | none | none | showSet | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:271` |
-| Col | Listed on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:272` |
-| Col | Rating | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:273` |
-| Col | Updated | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:274` |
-| Col | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:275` |
-| tr | not explicit | {`row-good-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:287` |
-| span | {`${good.media.length} more pictures and videos`} | {`gallery-count-${good.goodsId}`} | none | good.media.length > 0; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:294` |
-| ComingSoonPill | not explicit | {`coming-soon-${good.goodsId}`} | none | good.comingSoon; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:313` |
-| span | not explicit | {`set-${good.goodsId}`} | none | showSet; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:323` |
-| span | not explicit | {`listed-count-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:327` |
-| RatingLink | not explicit | {`rating-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:331` |
-| ConsoleLink | Edit | {`edit-${good.goodsId}`} | none | canEdit; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:340` |
-| RowMenu | not explicit | none | onList={() => askListing(good, true)}; onUnlist={() => askListing(good, false)}; onDelete={() => { setNotice(null); if (good.machinesListed > 0) setProblem({ message: listedMessage(good), issues: [] }); else setPending({ kind: "delete", good }); }} | canEdit; rows.length === 0 (false branch); disabled={busy} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:347` |
-| Pager | not explicit | none | onPage={setPage}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:368` |
-| ConfirmDialog | not explicit | goods-confirm | onClose={() => setPending(null)}; onConfirm={confirm} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:379` |
-| DropdownMenuTrigger | {`More actions for ${good.name}`} | {`more-${good.goodsId}`} | none | disabled={disabled} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:446` |
-| DropdownMenuItem | List on all machines | {`list-all-${good.goodsId}`} | onSelect={onList} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:456` |
-| DropdownMenuItem | Unlist from all machines | {`unlist-all-${good.goodsId}`} | onSelect={onUnlist} | disabled={good.machinesListed === 0} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:459` |
-| DropdownMenuItem | Delete | {`delete-${good.goodsId}`} | onSelect={onDelete} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:468` |
+| MachinesHeader | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:217` |
+| Button | not explicit | button-new-good | none | canEdit | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:222` |
+| ProblemPanel | not explicit | goods-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:232` |
+| ProblemPanel | not explicit | goods-lookup-error | onRetry={() => void loadLookups()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:233` |
+| SuccessPanel | not explicit | goods-notice | none | notice | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:240` |
+| FilterBar | not explicit | none | onSearch={() => { clearRows(); setNameQuery(name.trim()); setModelQuery(modelId); setListedQuery(listed); setStatusQuery(status); setSetQuery(setPick); setPage(1); setSearchCount((n) => n + 1); }}; onReset={() => { setName(""); setModelId(""); setListed(""); setStatus(""); setSetPick(""); clearRows(); setNameQuery(""); setModelQuery(""); setListedQuery(""); setStatusQuery(""); setSetQuery(""); setPage(1); setSearchCount((n) => n + 1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:244` |
+| TextFilter | Name | filter-name | onChange={setName} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:271` |
+| SelectFilter | Model | filter-model | onChange={setModelId} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:272` |
+| SelectFilter | Ingredient set | filter-set | onChange={setSetPick} | showSetFilter && setOptions.length > 1 | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:280` |
+| SelectFilter | Listed anywhere | filter-listed | onChange={setListed} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:288` |
+| SelectFilter | Status | filter-status | onChange={setStatus} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:299` |
+| DataTable | not explicit | goods-table | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:312` |
+| Head | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:313` |
+| Col | Sort | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:314` |
+| Col | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:315` |
+| Col | Price | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:316` |
+| Col | Model | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:317` |
+| Col | Ingredient set | none | none | showSet | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:318` |
+| Col | Listed on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:319` |
+| Col | Rating | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:320` |
+| Col | Updated | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:321` |
+| Col | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:322` |
+| tr | not explicit | {`row-good-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:334` |
+| span | {`${good.media.length} more pictures and videos`} | {`gallery-count-${good.goodsId}`} | none | good.media.length > 0; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:341` |
+| ComingSoonPill | not explicit | {`coming-soon-${good.goodsId}`} | none | good.comingSoon; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:356` |
+| span | not explicit | {`set-${good.goodsId}`} | none | showSet; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:366` |
+| span | not explicit | {`listed-count-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:370` |
+| RatingLink | not explicit | {`rating-${good.goodsId}`} | none | rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:374` |
+| ConsoleLink | Edit | {`edit-${good.goodsId}`} | none | canEdit; rows.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:383` |
+| RowMenu | not explicit | none | onList={() => askListing(good, true)}; onUnlist={() => askListing(good, false)}; onDelete={() => { setNotice(null); if (good.machinesListed > 0) setProblem({ message: listedMessage(good), issues: [] }); else setPending({ kind: "delete", good }); }} | canEdit; rows.length === 0 (false branch); disabled={busy} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:390` |
+| Pager | not explicit | none | onPage={(next) => { clearRows(); setPage(next); }}; onPageSize={(size) => { setPageSize(size); setPage(1); }} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:411` |
+| ConfirmDialog | not explicit | goods-confirm | onClose={() => setPending(null)}; onConfirm={confirm} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:425` |
+| DropdownMenuTrigger | {`More actions for ${good.name}`} | {`more-${good.goodsId}`} | none | disabled={disabled} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:492` |
+| DropdownMenuItem | List on all machines | {`list-all-${good.goodsId}`} | onSelect={onList} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:502` |
+| DropdownMenuItem | Unlist from all machines | {`unlist-all-${good.goodsId}`} | onSelect={onUnlist} | disabled={good.machinesListed === 0} | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:505` |
+| DropdownMenuItem | Delete | {`delete-${good.goodsId}`} | onSelect={onDelete} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoods.tsx:514` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -110,57 +107,59 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | span | — | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/RatingLink.tsx:7` |
 | ConsoleLink | {`Rated ${avg} out of 5 from ${rating.count} ${rating.count === 1 ? "review" : "reviews"}. Open reviews.`} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/RatingLink.tsx:15` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 
 ### API calls and callback bindings
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| deleteGood | DELETE | /goods/${seg(goodsId)} | `client/src/pages/admin/AdminMachineGoods.tsx:166` | `client/src/lib/adminMachineApi.ts:234` |
-| fetchAllGoods | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineGoods.tsx:90` | `client/src/lib/adminMachineApi.ts:387` |
-| fetchGoods | GET | /goods${queryString({ ...filters, page, pageSize })} | `client/src/pages/admin/AdminMachineGoods.tsx:107` | `client/src/lib/adminMachineApi.ts:221` |
-| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineGoods.tsx:83` | `client/src/lib/adminMachineApi.ts:184` |
-| setGoodListing | PUT | /goods/${seg(goodsId)}/listing | `client/src/pages/admin/AdminMachineGoods.tsx:136` | `client/src/lib/adminMachineApi.ts:239` |
+| deleteGood | DELETE | /goods/${seg(goodsId)} | `client/src/pages/admin/AdminMachineGoods.tsx:202` | `client/src/lib/adminMachineApi.ts:234` |
+| fetchAllGoods | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminMachineGoods.tsx:103` | `client/src/lib/adminMachineApi.ts:387` |
+| fetchGoods | GET | /goods${queryString({ ...filters, page, pageSize })} | `client/src/pages/admin/AdminMachineGoods.tsx:127` | `client/src/lib/adminMachineApi.ts:221` |
+| fetchModels | GET | /models | `client/src/pages/admin/AdminMachineGoods.tsx:103` | `client/src/lib/adminMachineApi.ts:184` |
+| setGoodListing | PUT | /goods/${seg(goodsId)}/listing | `client/src/pages/admin/AdminMachineGoods.tsx:172` | `client/src/lib/adminMachineApi.ts:239` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 
@@ -168,16 +167,16 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /goods/new | `client/src/pages/admin/AdminMachineGoods.tsx:187` |
-| ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:307` |
-| ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:340` |
+| ConsoleLink | /goods/new | `client/src/pages/admin/AdminMachineGoods.tsx:223` |
+| ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:353` |
+| ConsoleLink | {editHref} | `client/src/pages/admin/AdminMachineGoods.tsx:383` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
 | consoleHref | viewer.role, s.href | `client/src/pages/admin/machines/MachinesShell.tsx:156` |
 | ConsoleLink | / | `client/src/pages/admin/machines/MachinesShell.tsx:176` |
@@ -192,7 +191,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
 | ConsoleLink | {`/feedback?${query}`} | `client/src/pages/admin/machines/RatingLink.tsx:15` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [machine-new](machine-new.md), [drink-new](drink-new.md), [drink-edit](drink-edit.md).
 
@@ -200,12 +199,13 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| canEdit = session.can.has("goodsLibrary.edit") | `client/src/pages/admin/AdminMachineGoods.tsx:60` |
-| session.can.has("goodsLibrary.edit") | `client/src/pages/admin/AdminMachineGoods.tsx:60` |
-| scopeSet = session.role === "partner" ? session.materialSetId : undefined | `client/src/pages/admin/AdminMachineGoods.tsx:61` |
-| session.role === "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:61` |
-| showSetFilter = session.role !== "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:62` |
-| session.role !== "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:62` |
+| canEdit = session.can.has("goodsLibrary.edit") | `client/src/pages/admin/AdminMachineGoods.tsx:61` |
+| session.can.has("goodsLibrary.edit") | `client/src/pages/admin/AdminMachineGoods.tsx:61` |
+| scopeSet = session.role === "partner" ? session.materialSetId : undefined | `client/src/pages/admin/AdminMachineGoods.tsx:62` |
+| session.role === "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:62` |
+| showSetFilter = session.role !== "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:63` |
+| session.role !== "partner" | `client/src/pages/admin/AdminMachineGoods.tsx:63` |
+| load = useCallback(async () => { const current = latest(); setLoading(true); const { setId, ...server } = filters; const narrowedBySet = Boolean(setId) \|\| scopeSet !== undefined; let result: Awaited<ReturnType<typeof fetchGoods>> \| Awaited<ReturnType<typeof fetchAllGoods>> = await fetchGoods(filters, page, pageSize); // A backend that can't filter by set would give short pages and a wrong total, so load everything instead. if (narrowedBySet && result.ok && !result.data.filteredBySet) result = await fetchAllGoods(server); if (!current()) return; setLoading(false); if (!result.ok) { setProblem(problemOf(result)); return; } setProblem(null); const listPage = Array.isArray(result.data) ? null : result.data; const items = listPage ? listPage.items : (result.data as Good[]); if (listPage?.filteredBySet) { setRows(items); setTotal(listPage.total); return; } const inSet = setId ? items.filter((g) => (recipeSetOf(g)?.setId ?? GLOBAL_SET) === setId) : items; const wanted = filters.comingSoon; const byStatus = wanted ? inSet.filter((g) => g.comingSoon === (wanted === "yes")) : inSet; const mine = scopeSet === undefined ? byStatus : byStatus.filter((g) => (recipeSetOf(g)?.setId ?? null) === scopeSet); if (listPage) { setRows(mine); setTotal(listPage.total - (byStatus.length - mine.length)); } else { setRows(mine.slice((page - 1) * pageSize, page * pageSize)); setTotal(mine.length); } }, [filters, page, pageSize, scopeSet, searchCount, latest]) | `client/src/pages/admin/AdminMachineGoods.tsx:122` |
 
 ### Read dependencies
 
@@ -225,4 +225,5 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/RatingLink.tsx`
 - `client/src/pages/admin/machines/calibration.ts`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 <!-- /dashboard-workflow-audit:generated -->

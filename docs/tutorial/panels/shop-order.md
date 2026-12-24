@@ -1,5 +1,26 @@
 # Website order
 
+## Reviewed behavior
+
+Route: admin `/admin/shop-orders/:orderId`; other consoles append `/shop-orders/:orderId`. Gate `shopOrders.view`; the Actions card needs `shopOrders.refund.edit`.
+
+Evidence paths are relative to `client/src/pages/admin/`.
+
+| Widget/action | Test ID | Behavior/condition | Evidence |
+| --- | --- | --- | --- |
+| Load | `shop-order-error` (retry), `shop-order-loading`, `shop-order-done` | | `AdminShopOrderDetail.tsx:87` |
+| Order card | `card-shop-order`, `shop-order-status`, `shop-order-code`, `shop-order-used`, `shop-order-guest-email`, `shop-order-customer-retry` | Machine link gated; code link needs `redeemCodes.view`; Razorpay payment shown with `customers.view` | `AdminShopOrderDetail.tsx:176` |
+| Actions | `card-shop-actions`, `button-shop-refund`, `button-shop-reissue` ("Reissue for another drink"), `button-shop-finish-reissue`, `button-shop-retry-refund`, `shop-pending-reissue`, `shop-no-actions` | Buttons depend on order state; otherwise a reason is shown (used, refunding, refunded, unpaid, code being made) | `AdminShopOrderDetail.tsx:228`, `:266` |
+| Refund | `dialog-shop-refund`, `dialog-shop-refund-reason`, `dialog-shop-refund-confirm` | Reason required; "Refund"; cannot be undone | `AdminShopOrderDetail.tsx:118` |
+| Retry refund | `dialog-retry-refund`, `dialog-retry-refund-confirm` | "Try again" | `AdminShopOrderDetail.tsx:128` |
+| Finish reissue | `dialog-finish-reissue`, `-reason`, `-confirm` | Reason required; "Finish reissue" | `AdminShopOrderDetail.tsx:142` |
+| Reissue | `dialog-shop-reissue`, `select-reissue-machine`, `reissue-drinks`, `reissue-drink-<goodsId>`, `reissue-no-drinks`, `reissue-machines-error` (retry), `input-shop-reissue-reason`, `dialog-shop-reissue-confirm` | Only drinks at the order price or less; confirm needs drink and reason. X/Escape with a typed reason asks to discard | `AdminShopOrderDetail.tsx:368-448` |
+| History | `card-shop-refund`, `card-shop-earlier-codes` | | `AdminShopOrderDetail.tsx:279` |
+
+API: `GET /orders/:id`, `POST /orders/:id/refund`, `/retry-refund`, `/reissue` on the shop admin API (`client/src/lib/shopAdminApi.ts:36-46`).
+
+Related: [Website orders](shop-orders.md), [Customer](customer.md), [Redeem code](redeem-code.md).
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -13,59 +34,61 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | Website order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:67` |
-| ProblemPanel | not explicit | shop-order-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:80` |
-| SuccessPanel | not explicit | shop-order-done | none | done | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:83` |
-| OrderCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:88` |
-| ActionsCard | not explicit | none | onOpen={setDialog} | session.can.has("shopOrders.refund.edit"); order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:90` |
-| RefundCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:91` |
-| EarlierCodesCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:92` |
-| ReasonDialog | Refund this order? | dialog-shop-refund | onClose={() => setDialog(null)}; onConfirm={(reason) => void act(() => refundShopOrder(order.shopOrderId, reason), "The code is off and the refund is queued. It is paid within a few minutes.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:99` |
-| ConfirmDialog | Try the refund again? | dialog-retry-refund | onClose={() => setDialog(null)}; onConfirm={() => void act(() => retryShopRefund(order.shopOrderId), "The refund is back in the queue.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:110` |
-| ReasonDialog | Finish the reissue? | dialog-finish-reissue | onClose={() => setDialog(null)}; onConfirm={(reason) => { const target = order.pendingReissue!; void act(() => reissueShopOrder(order.shopOrderId, { sn: target.sn, goodsId: target.goodsId, reason }), "The new code is made and the old one is off."); }} | order.pendingReissue; order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:121` |
-| ReissueDialog | not explicit | none | onClose={() => setDialog(null)}; onConfirm={(target) => void act(() => reissueShopOrder(order.shopOrderId, target), "The new code is made and the old one is off.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:135` |
-| dd | not explicit | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:152` |
-| Card | Order | card-shop-order | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:165` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:166` |
-| Field | Order ID | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:167` |
-| Row | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:168` |
-| ShopStatusPill | not explicit | shop-order-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:169` |
-| Row | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:171` |
-| Field | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:177` |
-| Field | Paid | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:178` |
-| Row | Code | shop-order-code | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:180` |
-| Field | Code used | shop-order-used | none | order.code | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:190` |
-| Row | Customer | none | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:192` |
-| Field | Guest email | shop-order-guest-email | none | order.guestEmail | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:196` |
-| Field | Razorpay payment | none | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:197` |
-| Field | Ordered | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:198` |
-| Field | Paid at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:199` |
-| Field | Code made | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:200` |
-| Field | Failed | none | none | order.failedAt | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:201` |
-| Card | Actions | card-shop-actions | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:212` |
-| WarningPanel | A reissue started and didn&apos;t finish. Finish it before anything else. A refund can&apos;t be made until it is done. | shop-pending-reissue | none | order.pendingReissue | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:215` |
-| Empty | not explicit | shop-no-actions | none | !refundable && !reissuable && !retryable (true branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:221` |
-| Button | Refund | button-shop-refund | onClick={() => onOpen("refund")} | refundable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:225` |
-| Button | Finish reissue | button-shop-finish-reissue | onClick={() => onOpen("finish")} | order.pendingReissue (true branch); reissuable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:231` |
-| Button | Reissue for another drink | button-shop-reissue | onClick={() => onOpen("reissue")} | order.pendingReissue (false branch); reissuable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:235` |
-| Button | Try the refund again | button-shop-retry-refund | onClick={() => onOpen("retry")} | retryable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:240` |
-| Card | Refund | card-shop-refund | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:263` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:264` |
-| Field | Asked for by | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:265` |
-| Field | Asked for at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:266` |
-| Field | Reason | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:267` |
-| Field | Tried again | none | none | order.refundRetries > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:268` |
-| Field | Razorpay refund | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:269` |
-| Card | Earlier codes | card-shop-earlier-codes | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:278` |
-| MachineDialog | Reissue for another drink | dialog-shop-reissue | onClose={onClose} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:341` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:350` |
-| Button | not explicit | dialog-shop-reissue-confirm | onClick={() => onConfirm({ sn, goodsId, reason: trimmed })} | disabled={busy \|\| !goodsId \|\| trimmed.length === 0} | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:353` |
-| select | not explicit | select-reissue-machine | onChange={(event) => setSn(event.target.value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:368` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:385` |
-| p | No drink on this machine costs or less right now. Try another machine. | reissue-no-drinks | none | menu.kind === "ready" && menu.drinks.length === 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:390` |
-| div | not explicit | reissue-drinks | none | menu.kind === "ready" && menu.drinks.length > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:395` |
-| input | not explicit | {`reissue-drink-${d.goodsId}`} | onChange={() => setGoodsId(d.goodsId)} | menu.kind === "ready" && menu.drinks.length > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:404` |
-| ReasonField | not explicit | input-shop-reissue-reason | onChange={setReason} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:422` |
+| MachinesHeader | Website order | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:74` |
+| ProblemPanel | not explicit | shop-order-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:87` |
+| div | Loading order | shop-order-loading | none | configured && !order && !problem | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:89` |
+| SuccessPanel | not explicit | shop-order-done | none | done | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:93` |
+| OrderCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:98` |
+| ActionsCard | not explicit | none | onOpen={setDialog} | session.can.has("shopOrders.refund.edit"); order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:100` |
+| RefundCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:101` |
+| EarlierCodesCard | not explicit | none | none | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:102` |
+| ReasonDialog | Refund this order? | dialog-shop-refund | onClose={() => setDialog(null)}; onConfirm={(reason) => void act(() => refundShopOrder(order.shopOrderId, reason), "The code is off and the refund is queued. It is paid within a few minutes.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:109` |
+| ConfirmDialog | Try the refund again? | dialog-retry-refund | onClose={() => setDialog(null)}; onConfirm={() => void act(() => retryShopRefund(order.shopOrderId), "The refund is back in the queue.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:120` |
+| ReasonDialog | Finish the reissue? | dialog-finish-reissue | onClose={() => setDialog(null)}; onConfirm={(reason) => { const target = order.pendingReissue!; void act(() => reissueShopOrder(order.shopOrderId, { sn: target.sn, goodsId: target.goodsId, reason }), "The new code is made and the old one is off."); }} | order.pendingReissue; order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:131` |
+| ReissueDialog | not explicit | none | onClose={() => setDialog(null)}; onConfirm={(target) => void act(() => reissueShopOrder(order.shopOrderId, target), "The new code is made and the old one is off.")} | order | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:145` |
+| dd | not explicit | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:162` |
+| Card | Order | card-shop-order | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:176` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:177` |
+| Field | Order ID | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:178` |
+| Row | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:179` |
+| ShopStatusPill | not explicit | shop-order-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:180` |
+| Row | Machine | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:182` |
+| Field | Drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:188` |
+| Field | Paid | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:189` |
+| Row | Code | shop-order-code | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:191` |
+| Field | Code used | shop-order-used | none | order.code | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:201` |
+| Row | Customer | none | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:203` |
+| button | Couldn&apos;t load this customer. Try again | shop-order-customer-retry | onClick={shopCustomers.retry} | shopCustomers.failed; seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:206` |
+| Field | Guest email | shop-order-guest-email | none | order.guestEmail | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:212` |
+| Field | Razorpay payment | none | none | seesCustomers | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:213` |
+| Field | Ordered | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:214` |
+| Field | Paid at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:215` |
+| Field | Code made | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:216` |
+| Field | Failed | none | none | order.failedAt | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:217` |
+| Card | Actions | card-shop-actions | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:228` |
+| WarningPanel | A reissue started and didn&apos;t finish. Finish it before anything else. A refund can&apos;t be made until it is done. | shop-pending-reissue | none | order.pendingReissue | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:231` |
+| Empty | not explicit | shop-no-actions | none | !refundable && !reissuable && !retryable (true branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:237` |
+| Button | Refund | button-shop-refund | onClick={() => onOpen("refund")} | refundable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:241` |
+| Button | Finish reissue | button-shop-finish-reissue | onClick={() => onOpen("finish")} | order.pendingReissue (true branch); reissuable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:247` |
+| Button | Reissue for another drink | button-shop-reissue | onClick={() => onOpen("reissue")} | order.pendingReissue (false branch); reissuable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:251` |
+| Button | Try the refund again | button-shop-retry-refund | onClick={() => onOpen("retry")} | retryable; !refundable && !reissuable && !retryable (false branch) | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:256` |
+| Card | Refund | card-shop-refund | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:279` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:280` |
+| Field | Asked for by | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:281` |
+| Field | Asked for at | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:282` |
+| Field | Reason | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:283` |
+| Field | Tried again | none | none | order.refundRetries > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:284` |
+| Field | Razorpay refund | none | none | full | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:285` |
+| Card | Earlier codes | card-shop-earlier-codes | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:294` |
+| MachineDialog | Reissue for another drink | dialog-shop-reissue | onClose={onClose} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:361` |
+| Button | not explicit | dialog-shop-reissue-confirm | onClick={() => onConfirm({ sn, goodsId, reason: trimmed })} | disabled={busy \|\| !goodsId \|\| trimmed.length === 0} | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:372` |
+| ProblemPanel | not explicit | reissue-machines-error | onRetry={() => setMachinesError(null)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:384` |
+| select | not explicit | select-reissue-machine | onChange={(event) => setSn(event.target.value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:392` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:409` |
+| p | No drink on this machine costs or less right now. Try another machine. | reissue-no-drinks | none | menu.kind === "ready" && menu.drinks.length === 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:414` |
+| div | not explicit | reissue-drinks | none | menu.kind === "ready" && menu.drinks.length > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:419` |
+| input | not explicit | {`reissue-drink-${d.goodsId}`} | onChange={() => setGoodsId(d.goodsId)} | menu.kind === "ready" && menu.drinks.length > 0 | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:428` |
+| ReasonField | not explicit | input-shop-reissue-reason | onChange={setReason} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminShopOrderDetail.tsx:446` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -106,14 +129,14 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Input | Find a machine | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:128` |
 | input | not explicit | none | onChange={() => toggle(m.sn)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:141` |
 | span | not explicit | {`picker-owner-${m.sn}`} | none | showOwner | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:146` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:182` |
-| input | All machines | {`${testId}-all`} | onChange={() => onChange({ allMachines: true, sns })} | admin | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:187` |
-| input | Chosen machines | {`${testId}-chosen`} | onChange={() => onChange({ allMachines: false, sns })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:199` |
-| MachinePicker | not explicit | {`${testId}-picker`} | onChange={(next) => onChange({ allMachines: false, sns: next })} | !allMachines | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:210` |
-| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:211` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:234` |
-| Input | Find a good | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:236` |
-| input | not explicit | {`${testId}-${g.goodsId}`} | onChange={() => toggle(g.goodsId)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:249` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:186` |
+| input | All machines | {`${testId}-all`} | onChange={() => onChange({ allMachines: true, sns })} | admin | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:191` |
+| input | Chosen machines | {`${testId}-chosen`} | onChange={() => onChange({ allMachines: false, sns })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:203` |
+| MachinePicker | not explicit | {`${testId}-picker`} | onChange={(next) => onChange({ allMachines: false, sns: next })} | !allMachines | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:214` |
+| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:215` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:238` |
+| Input | Find a good | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:240` |
+| input | not explicit | {`${testId}-${g.goodsId}`} | onChange={() => toggle(g.goodsId)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:253` |
 | p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
 | Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
 | select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
@@ -122,45 +145,47 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
 | Textarea | Reason | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ReasonDialog.tsx:14` |
 | MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ReasonDialog.tsx:57` |
@@ -175,35 +200,36 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | ConsoleLink | not explicit | {`customer-email-${customerId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/shopBits.tsx:78` |
 | CopyText | Copy email | none | none | email | dependency candidate | `client/src/pages/admin/machines/shopBits.tsx:81` |
 | button | {copied ? "Copied" : label} | copy-customer-email | onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => undefined)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/shopBits.tsx:96` |
+| ConsoleLink | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 
 ### API calls and callback bindings
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrderDetail.tsx:318` | `client/src/lib/adminMachineApi.ts:133` |
-| fetchShopOrder | GET | /orders/${seg(id)} | `client/src/pages/admin/AdminShopOrderDetail.tsx:43` | `client/src/lib/shopAdminApi.ts:36` |
-| refundShopOrder | POST | /orders/${seg(id)}/refund | `client/src/pages/admin/AdminShopOrderDetail.tsx:107` | `client/src/lib/shopAdminApi.ts:38` |
-| reissueShopOrder | POST | /orders/${seg(id)}/reissue | `client/src/pages/admin/AdminShopOrderDetail.tsx:130` | `client/src/lib/shopAdminApi.ts:45` |
-| retryShopRefund | POST | /orders/${seg(id)}/retry-refund | `client/src/pages/admin/AdminShopOrderDetail.tsx:117` | `client/src/lib/shopAdminApi.ts:41` |
-| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrderDetail.tsx:34` | `client/src/lib/shopAdminApi.ts:15` |
+| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrderDetail.tsx:335` | `client/src/lib/adminMachineApi.ts:133` |
+| fetchShopOrder | GET | /orders/${seg(id)} | `client/src/pages/admin/AdminShopOrderDetail.tsx:45` | `client/src/lib/shopAdminApi.ts:36` |
+| refundShopOrder | POST | /orders/${seg(id)}/refund | `client/src/pages/admin/AdminShopOrderDetail.tsx:117` | `client/src/lib/shopAdminApi.ts:38` |
+| reissueShopOrder | POST | /orders/${seg(id)}/reissue | `client/src/pages/admin/AdminShopOrderDetail.tsx:140` | `client/src/lib/shopAdminApi.ts:45` |
+| retryShopRefund | POST | /orders/${seg(id)}/retry-refund | `client/src/pages/admin/AdminShopOrderDetail.tsx:127` | `client/src/lib/shopAdminApi.ts:41` |
+| shopAdminConfigured | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/AdminShopOrderDetail.tsx:35` | `client/src/lib/shopAdminApi.ts:15` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
-| fetchShopCustomer | GET | /customers/${seg(id)}${queryString({ ledgerCursor })} | `client/src/pages/admin/machines/useShopCustomers.ts:14` (dependency candidate) | `client/src/lib/shopAdminApi.ts:50` |
+| fetchShopCustomer | GET | /customers/${seg(id)}${queryString({ ledgerCursor })} | `client/src/pages/admin/machines/useShopCustomers.ts:15` (dependency candidate) | `client/src/lib/shopAdminApi.ts:53` |
 
 ### Related page links
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /shop-orders | `client/src/pages/admin/AdminShopOrderDetail.tsx:71` |
-| ConsoleLink | {`/${encodeURIComponent(order.sn)}`} | `client/src/pages/admin/AdminShopOrderDetail.tsx:172` |
-| ConsoleLink | {`/redeem-codes/${encodeURIComponent(order.code)}`} | `client/src/pages/admin/AdminShopOrderDetail.tsx:182` |
+| ConsoleLink | /shop-orders | `client/src/pages/admin/AdminShopOrderDetail.tsx:78` |
+| GatedLink | {machinePath(order.sn)} | `client/src/pages/admin/AdminShopOrderDetail.tsx:183` |
+| GatedLink | {`/redeem-codes/${encodeURIComponent(order.code)}`} | `client/src/pages/admin/AdminShopOrderDetail.tsx:193` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
 | consoleHref | viewer.role, s.href | `client/src/pages/admin/machines/MachinesShell.tsx:156` |
 | ConsoleLink | / | `client/src/pages/admin/machines/MachinesShell.tsx:176` |
@@ -217,9 +243,11 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:48` |
 | ConsoleLink | {customerHref(customerId)} | `client/src/pages/admin/machines/shopBits.tsx:78` |
+| ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [machine-orders](machine-orders.md), [machine-order](machine-order.md), [redeem-codes](redeem-codes.md), [redeem-code](redeem-code.md), [shop-orders](shop-orders.md).
 
@@ -227,10 +255,10 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| session.can.has("shopOrders.refund.edit") | `client/src/pages/admin/AdminShopOrderDetail.tsx:90` |
-| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:162` |
-| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:260` |
-| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:337` |
+| session.can.has("shopOrders.refund.edit") | `client/src/pages/admin/AdminShopOrderDetail.tsx:100` |
+| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:172` |
+| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:276` |
+| useCan() | `client/src/pages/admin/AdminShopOrderDetail.tsx:357` |
 
 ### Read dependencies
 
@@ -250,9 +278,11 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/quickEnd.ts`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/WarningPanel.tsx`
 - `client/src/pages/admin/machines/ReasonDialog.tsx`
 - `client/src/pages/admin/machines/shopOrderRules.ts`
 - `client/src/pages/admin/machines/shopBits.tsx`
 - `client/src/pages/admin/machines/useShopCustomers.ts`
+- `client/src/pages/admin/machines/entityLinks.tsx`
 <!-- /dashboard-workflow-audit:generated -->

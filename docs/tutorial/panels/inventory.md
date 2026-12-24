@@ -1,5 +1,21 @@
 # Stock
 
+## Reviewed purpose and behaviour
+
+Stock on hand and in machines. Admin `/admin/inventory`; append `/inventory` to the other console bases in [roles](../roles.md). Gate `inventory.view`. Source `AdminInventoryStock.tsx`, `machines/StockDialogs.tsx`. Inventory pages share `inventory-tabs`: `inventory-tab-stock`, `-items`, `-warehouses`, `-history` (`client/src/pages/admin/machines/inventoryBits.tsx:7-31`).
+
+`button-receive` "Receive stock", `button-count` "Count", `button-writeoff` "Write off" show with `inventory.edit` and at least one active item and warehouse; otherwise `stock-setup` links guide setup. Stats `stat-warehouse-value`, `stat-machine-value`, `stat-low`, `stat-expiring`. Table `stock-table`, `row-stock-<id>`, `state-<id>` "Count needed" / "Reorder" / "OK". Expiring within 30 days: `expiring`, `expiring-table`, `row-batch-<id>`. `stock-error` has retry; `stock-notice`.
+
+| Dialog | Fields | Save |
+| --- | --- | --- |
+| `receive-dialog` | warehouseId, receivedOn, supplier, invoiceNo; lines `receipt-line-<i>` (Item, Packs, Price per pack, GST paid, Batch code, Expires on), `remove-line-<i>`, `button-add-line` "Add a line", `receipt-total` | `button-save-receipt` "Receive"; `receive-error` |
+| `writeoff-dialog` | warehouse, reason, lines `writeoff-line-<i>`, "Add an item", "What happened" (3+ characters) | `button-save-writeoff` "Write off"; `writeoff-error` |
+| `count-dialog` | warehouse, `count-row-<itemId>` ("Should be…", "Matches"); `count-empty` "Enter at least one count." | `button-save-count` "Save count"; `count-error` |
+
+Save posts directly, with no second confirmation. Esc, outside click, X and Cancel all ask before discarding edits.
+
+API: `fetchItems`, `fetchWarehouses`, `fetchStockBalances`, `fetchExpiringBatches`, `receiveStock`, `writeOffStock`, `countStock`.
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -17,7 +33,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Button | Receive stock | button-receive | onClick={() => start("receive")} | canEdit && ready | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:90` |
 | Button | Count | button-count | onClick={() => start("count")} | canEdit && ready | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:94` |
 | Button | Write off | button-writeoff | onClick={() => start("writeoff")} | canEdit && ready | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:98` |
-| ProblemPanel | not explicit | stock-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:107` |
+| ProblemPanel | not explicit | stock-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:107` |
 | SuccessPanel | not explicit | stock-notice | none | notice | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:110` |
 | div | not explicit | stock-setup | none | data && !ready | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:115` |
 | StatCard | In warehouses | stat-warehouse-value | none | data | root JSX | `client/src/pages/admin/AdminInventoryStock.tsx:127` |
@@ -51,17 +67,18 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -92,70 +109,70 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | nav | Inventory | inventory-tabs | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/inventoryBits.tsx:18` |
 | ConsoleLink | not explicit | {`inventory-tab-${tab.id}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/inventoryBits.tsx:22` |
 | p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
 | Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
 | select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:143` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:48` |
-| Button | not explicit | {testId} | onClick={onSave} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:51` |
-| MachineDialog | Receive stock | receive-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:111` |
-| Footer | Receive | button-save-receipt | onClose={onClose}; onSave={save} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:118` |
-| ProblemPanel | not explicit | receive-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:120` |
-| FormRow | Warehouse | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:122` |
-| NativeSelect | not explicit | none | onChange={setWarehouseId} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:123` |
-| FormRow | Received on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:125` |
-| TextInput | not explicit | none | onChange={setReceivedOn} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:126` |
-| FormRow | Supplier | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:128` |
-| TextInput | not explicit | none | onChange={setSupplier} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:129` |
-| FormRow | Invoice number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:131` |
-| TextInput | not explicit | none | onChange={setInvoiceNo} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:132` |
-| fieldset | not explicit | {`receipt-line-${index}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:142` |
-| IconButton | {`Remove line ${index + 1}`} | {`remove-line-${index}`} | onClick={() => setLines((all) => all.filter((_, i) => i !== index))} | lines.length > 1 | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:146` |
-| FormRow | Item | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:153` |
-| NativeSelect | not explicit | none | onChange={setLine(index, "itemId")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:154` |
-| FormRow | Packs | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:158` |
-| TextInput | not explicit | none | onChange={setLine(index, "packs")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:159` |
-| FormRow | Price per pack | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:163` |
-| TextInput | not explicit | none | onChange={setLine(index, "packPrice")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:164` |
-| FormRow | GST paid | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:168` |
-| TextInput | not explicit | none | onChange={setLine(index, "gst")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:169` |
-| FormRow | Batch code | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:173` |
-| TextInput | not explicit | none | onChange={setLine(index, "batchCode")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:174` |
-| FormRow | Expires on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:178` |
-| TextInput | not explicit | none | onChange={setLine(index, "expiresOn")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:179` |
-| Button | Add a line | button-add-line | onClick={() => setLines((all) => [...all, emptyReceiptLine()])} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:188` |
-| p | Before GST: | receipt-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:192` |
-| MachineDialog | Write off stock | writeoff-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:238` |
+| Button | not explicit | {testId} | onClick={onSave} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:49` |
+| MachineDialog | Receive stock | receive-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:109` |
+| Footer | Receive | button-save-receipt | onClose={onClose}; onSave={save} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:117` |
+| ProblemPanel | not explicit | receive-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:119` |
+| FormRow | Warehouse | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:121` |
+| NativeSelect | not explicit | none | onChange={setWarehouseId} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:122` |
+| FormRow | Received on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:124` |
+| TextInput | not explicit | none | onChange={setReceivedOn} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:125` |
+| FormRow | Supplier | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:127` |
+| TextInput | not explicit | none | onChange={setSupplier} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:128` |
+| FormRow | Invoice number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:130` |
+| TextInput | not explicit | none | onChange={setInvoiceNo} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:131` |
+| fieldset | not explicit | {`receipt-line-${index}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:141` |
+| IconButton | {`Remove line ${index + 1}`} | {`remove-line-${index}`} | onClick={() => setLines((all) => all.filter((_, i) => i !== index))} | lines.length > 1 | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:145` |
+| FormRow | Item | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:152` |
+| NativeSelect | not explicit | none | onChange={setLine(index, "itemId")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:153` |
+| FormRow | Packs | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:157` |
+| TextInput | not explicit | none | onChange={setLine(index, "packs")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:158` |
+| FormRow | Price per pack | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:162` |
+| TextInput | not explicit | none | onChange={setLine(index, "packPrice")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:163` |
+| FormRow | GST paid | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:167` |
+| TextInput | not explicit | none | onChange={setLine(index, "gst")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:168` |
+| FormRow | Batch code | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:172` |
+| TextInput | not explicit | none | onChange={setLine(index, "batchCode")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:173` |
+| FormRow | Expires on | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:177` |
+| TextInput | not explicit | none | onChange={setLine(index, "expiresOn")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:178` |
+| Button | Add a line | button-add-line | onClick={() => setLines((all) => [...all, emptyReceiptLine()])} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:187` |
+| p | Before GST: | receipt-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:191` |
+| MachineDialog | Write off stock | writeoff-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:237` |
 | Footer | Write off | button-save-writeoff | onClose={onClose}; onSave={save} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:244` |
 | ProblemPanel | not explicit | writeoff-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:246` |
 | FormRow | Warehouse | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:248` |
@@ -172,13 +189,13 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | FormRow | What happened | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:295` |
 | TextInput | not explicit | none | onChange={setNote} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:296` |
 | MachineDialog | Count stock | count-dialog | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:339` |
-| Footer | Save count | button-save-count | onClose={onClose}; onSave={save} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:346` |
-| ProblemPanel | not explicit | count-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:348` |
-| FormRow | Warehouse | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:349` |
-| NativeSelect | not explicit | none | onChange={setWarehouseId} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:350` |
-| p | not explicit | count-empty | none | errors.form | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:353` |
-| li | not explicit | {`count-row-${item.itemId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:363` |
-| TextInput | {`${item.name}, counted in ${entryUnit(item.unit)}`} | none | onChange={(v) => setCounted((all) => ({ ...all, [item.itemId]: v }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:372` |
+| Footer | Save count | button-save-count | onClose={onClose}; onSave={save} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:347` |
+| ProblemPanel | not explicit | count-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:349` |
+| FormRow | Warehouse | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:350` |
+| NativeSelect | not explicit | none | onChange={setWarehouseId} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:351` |
+| p | not explicit | count-empty | none | errors.form | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:354` |
+| li | not explicit | {`count-row-${item.itemId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:364` |
+| TextInput | {`${item.name}, counted in ${entryUnit(item.unit)}`} | none | onChange={(v) => setCounted((all) => ({ ...all, [item.itemId]: v }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/StockDialogs.tsx:373` |
 
 ### API calls and callback bindings
 
@@ -191,8 +208,8 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
 | countStock | POST | ${base}/counts | `client/src/pages/admin/machines/StockDialogs.tsx:328` (dependency candidate) | `client/src/lib/inventoryApi.ts:55` |
-| receiveStock | POST | ${base}/receipts | `client/src/pages/admin/machines/StockDialogs.tsx:94` (dependency candidate) | `client/src/lib/inventoryApi.ts:51` |
-| writeOffStock | POST | ${base}/write-offs | `client/src/pages/admin/machines/StockDialogs.tsx:227` (dependency candidate) | `client/src/lib/inventoryApi.ts:53` |
+| receiveStock | POST | ${base}/receipts | `client/src/pages/admin/machines/StockDialogs.tsx:92` (dependency candidate) | `client/src/lib/inventoryApi.ts:51` |
+| writeOffStock | POST | ${base}/write-offs | `client/src/pages/admin/machines/StockDialogs.tsx:226` (dependency candidate) | `client/src/lib/inventoryApi.ts:53` |
 
 ### Related page links
 
@@ -206,7 +223,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
 | consoleHref | viewer.role, s.href | `client/src/pages/admin/machines/MachinesShell.tsx:156` |
 | ConsoleLink | / | `client/src/pages/admin/machines/MachinesShell.tsx:176` |
@@ -220,7 +237,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | ConsoleLink | {tab.href} | `client/src/pages/admin/machines/inventoryBits.tsx:22` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [inventory-items](inventory-items.md), [inventory-warehouses](inventory-warehouses.md).
@@ -247,6 +264,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/inventoryBits.tsx`
 - `client/src/pages/admin/machines/inventoryRules.ts`
 - `client/src/pages/admin/machines/formBits.tsx`

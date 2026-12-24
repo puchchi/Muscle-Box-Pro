@@ -1,5 +1,73 @@
 # /admin/franchises/:franchiseId
 
+## Reviewed franchise record
+
+`client/src/pages/admin/AdminFranchiseDetail.tsx`. `link-back-to-franchises` returns to the remembered list. Header
+`franchise-heading`, `franchise-status`, `franchise-id`, `link-partner-settings`
+"Partner settings", `franchise-timeline`; `franchise-owed` ("Waiting on us…") links to
+decision, instalments or activation. States: `franchise-loading`, `franchise-error`,
+`franchise-stale`. Jump links `jump-<id>`: progress, decision, instalments,
+activation, network, details, terms, kyc, operations, termsheet, link
+(`:209`).
+
+| Section | Controls | Behavior/condition |
+| --- | --- | --- |
+| Decision | `button-open-approve` "Approve a territory", `button-open-hold` "Put on hold", `button-open-decline` "Decline" | Review statuses only, else `decision-unavailable` (`:223`) |
+| Instalments | `payment-state-<n>`, `button-open-verify-<n>` "Confirm the transfer", `button-open-refuse-<n>` "Refuse the claim" | `instalments-none`, `payment-done-<n>`, `payment-unclaimed-<n>`, `instalment-saved` (`:720`) |
+| Activation | `card-franchise-activation` | Below |
+| Network | `card-franchise-network` | Below |
+| Terms | `button-edit-franchise-terms` "Edit" | Locked once signed (`:96`) |
+| Documents / operations / term sheet | `table-documents`, `documents-none`, `operations-none`, `termsheet-none` | Documents cannot be opened (`:301`) |
+| Invite link | `button-resend-invite`, `button-void-invite`, `invite-none` | Below |
+
+Also `link-source-application`, `unmodelled-rows`, `territory-none`,
+`decision-outcome`.
+
+**Decision** (`:923`): Approve offers `button-copy-proposal` "Copy the
+proposal", then Territory granted, Boundary, Excluded from the grant, Tier granted,
+Internal note. Hold: What is outstanding (`outstanding-count`), Who is in touch,
+Internal note. Decline: Internal note. Submit `button-save-approve|hold|decline`
+("Approve", "Put on hold", "Decline"; "Recording…"), cancel `button-cancel-*`,
+`decision-saved`.
+
+**Instalments:** verify "Amount that arrived" (prefilled with expected,
+`verify-difference`, `button-save-verify`); refuse "Why", `button-save-refuse`.
+
+Decision and instalment submits have warning text only: no confirm dialog and no
+unsaved-change prompt. Do not press them in a live recording.
+
+**Activation** (`:123`): `franchise-activation-context`,
+`checkbox-notify-franchise` (on by default), "Activate franchise" opens inline
+`confirm-activate-franchise` with `button-confirm-activate-franchise` "Activate" or
+`button-cancel-activate-franchise`. Allowed while unsigned.
+`franchise-activation-declined`, `-done`, `-error`.
+
+**Network** (`:43`): `franchise-orders-link` "Machine orders",
+`franchise-stats-link` "Reports" (`?franchiseId=`), `table-franchise-gyms`,
+`network-gym-<id>`, `franchise-unplaced`, `franchise-over-allocated`,
+`franchise-network-empty`, `-loading`, `-error` with retry.
+
+**Terms** (`:338`): Investment, Machines to start,
+protein and advertising %, `radio-recovery-amount`/`-unagreed`; schedule
+`button-add-schedule` "Agree a schedule", `button-add-stage` "Add a stage",
+`button-remove-stage-<i>`, `stage-amount-<i>`, `button-clear-schedule` "Mark it not
+agreed", `schedule-total`. `button-save-franchise-terms` "Save terms",
+`button-cancel-franchise-terms`; no-op says "Nothing changed, so nothing was sent.";
+`franchise-terms-error`/`-saved`; read view `table-schedule`/`schedule-none`. No
+unsaved prompt.
+
+**Invite link** (`:202`): "Send a new link" opens
+`confirm-resend` (`input-invited-by-name`, `checkbox-send-invite` on by default,
+`button-confirm-resend` "Send it"/"Mint it", or Cancel). "Revoke it"
+opens `confirm-void` with `button-confirm-void`. Then `invite-resent`,
+`invite-email-failed`, `input-onboarding-url`, `button-copy-onboarding-url`,
+`button-dismiss-invite-url` "I have it", `invite-voided`, `invite-action-error`.
+
+APIs (`adminFranchiseApi.ts`): view, decide, verify/refuse payment, patch terms,
+resend/void invite, activate; `GET /admin/franchises/:id/network`.
+Related: [Franchises](admin-franchises.md), [Partner detail](admin-partners-partner-id.md),
+[Franchise portal](franchise-dashboard.md).
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -13,101 +81,105 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Link | All franchises | link-back-to-franchises | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:85` |
-| p | Loading… | franchise-loading | none | isLoading | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:95` |
-| ErrorPanel | not explicit | franchise-error | none | problem | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:101` |
-| FranchiseView | not explicit | none | onChanged={load} | franchise | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:109` |
-| h1 | not explicit | franchise-heading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:143` |
-| Pill | not explicit | franchise-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:149` |
-| span | not explicit | franchise-id | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:156` |
-| a | not explicit | franchise-owed | none | owed | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:167` |
-| a | not explicit | {`jump-${section.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:187` |
-| Card | Progress | card-progress | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:198` |
-| FranchiseDecisionSection | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:223` |
-| FranchiseInstalmentsSection | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:225` |
-| FranchiseActivationCard | not explicit | none | onChanged={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:227` |
-| FranchiseNetworkCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:229` |
-| Card | Details | card-details | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:231` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:241` |
-| Field | Legal entity | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:242` |
-| Field | Entity type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:243` |
-| Field | Trade name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:244` |
-| Field | PAN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:245` |
-| Field | GSTIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:246` |
-| Field | CIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:247` |
-| Field | LLPIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:248` |
-| Field | Registered address | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:249` |
-| Field | Signatory | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:250` |
-| Field | Designation | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:251` |
-| Field | Signatory PAN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:252` |
-| Field | Signatory Aadhaar | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:254` |
-| Field | Notices email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:263` |
-| Field | Notices phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:264` |
-| AdminFranchiseTermsEditor | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:268` |
-| Card | Documents | card-kyc | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:270` |
-| Empty | Nothing uploaded yet. Step 3 is where these arrive. | documents-none | none | franchise.documents.length === 0 (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:277` |
-| table | not explicit | table-documents | none | franchise.documents.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:283` |
-| Card | Operations readiness | card-operations | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:339` |
-| Fields | not explicit | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:346` |
-| Field | Warehouse | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:347` |
-| Field | Area | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:355` |
-| Field | Temperature control | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:363` |
-| Field | Operations contact | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:367` |
-| Field | Contact phone | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:368` |
-| Field | Logistics | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:369` |
-| Field | Deployment plan | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:373` |
-| Field | Submitted | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:374` |
-| Empty | Not submitted. Step 6 opens once they have acknowledged the terms. | operations-none | none | franchise.operations (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:377` |
-| Card | Term sheet and signature | card-termsheet | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:383` |
-| Fields | not explicit | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:390` |
-| Field | Version | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:391` |
-| Field | Issued | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:392` |
-| Field | First opened | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:397` |
-| Field | Effective | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:401` |
-| Field | Valid until | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:405` |
-| Field | Content hash | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:408` |
-| Field | Length | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:409` |
-| Field | PDF hash | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:413` |
-| Empty | No term sheet issued. One is pinned the first time they open step 7, which needs the approval on the decision card above. | termsheet-none | none | franchise.termSheet (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:425` |
-| Card | Onboarding link | card-invite | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:436` |
-| Fields | not explicit | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:447` |
-| Field | Token | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:448` |
-| Field | Type | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:449` |
-| Field | Invited by | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:450` |
-| Field | Issued by | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:451` |
-| Field | Created | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:452` |
-| Field | Expires | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:453` |
-| Field | Revoked | none | none | franchise.invite.revokedAt; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:461` |
-| Field | Reason | none | none | franchise.invite.revokedReason; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:464` |
-| Field | Superseded by | none | none | franchise.invite.supersededByTokenId; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:467` |
-| Empty | No link on record, which is not the same as no link. A franchise created before we began storing the link's fingerprint has a working one we cannot address, so nothing can revoke it and no URL can be recovered. Sending a new link is the way to supersede it. | invite-none | none | franchise.invite (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:471` |
-| Fields | not explicit | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:481` |
-| Field | At | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:484` |
-| Field | From | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:485` |
-| Field | Browser | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:486` |
-| FranchiseInviteActions | not explicit | none | onChanged={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:491` |
-| Card | Converted from an application | card-source | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:495` |
-| Fields | not explicit | none | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:496` |
-| Field | Application | none | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:497` |
-| Card | Rows this page has no model for | card-unmodelled | none | franchise.unmodelledRows.length > 0 | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:503` |
-| ul | not explicit | unmodelled-rows | none | franchise.unmodelledRows.length > 0 | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:508` |
-| ol | not explicit | franchise-timeline | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:599` |
-| li | not explicit | {`timeline-${key}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:603` |
+| Link | All franchises | link-back-to-franchises | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:88` |
+| p | Loading… | franchise-loading | none | isLoading | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:98` |
+| ErrorPanel | not explicit | franchise-error | onRetry={() => void load()} | problem | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:105` |
+| p | The refresh failed. What is shown below was loaded before and may be out of date. | franchise-stale | none | franchise; problem | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:113` |
+| FranchiseView | not explicit | none | onChanged={load} | franchise | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:120` |
+| h1 | not explicit | franchise-heading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:154` |
+| Pill | not explicit | franchise-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:160` |
+| Link | Partner settings | link-partner-settings | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:163` |
+| span | not explicit | franchise-id | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:174` |
+| a | not explicit | franchise-owed | none | owed | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:185` |
+| a | not explicit | {`jump-${section.id}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:205` |
+| Card | Progress | card-progress | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:216` |
+| FranchiseDecisionSection | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:241` |
+| FranchiseInstalmentsSection | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:243` |
+| FranchiseActivationCard | not explicit | none | onChanged={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:245` |
+| FranchiseNetworkCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:247` |
+| Card | Details | card-details | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:249` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:259` |
+| Field | Legal entity | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:260` |
+| Field | Entity type | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:261` |
+| Field | Trade name | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:262` |
+| Field | PAN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:263` |
+| Field | GSTIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:264` |
+| Field | CIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:265` |
+| Field | LLPIN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:266` |
+| Field | Registered address | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:267` |
+| Field | Signatory | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:268` |
+| Field | Designation | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:269` |
+| Field | Signatory PAN | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:270` |
+| Field | Signatory Aadhaar | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:272` |
+| Field | Notices email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:281` |
+| Field | Notices phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:282` |
+| AdminFranchiseTermsEditor | not explicit | none | onSaved={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:286` |
+| Card | Documents | card-kyc | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:288` |
+| Empty | Nothing uploaded yet. Step 3 is where these arrive. | documents-none | none | franchise.documents.length === 0 (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:295` |
+| table | not explicit | table-documents | none | franchise.documents.length === 0 (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:301` |
+| Card | Operations readiness | card-operations | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:357` |
+| Fields | not explicit | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:364` |
+| Field | Warehouse | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:365` |
+| Field | Area | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:373` |
+| Field | Temperature control | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:381` |
+| Field | Operations contact | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:385` |
+| Field | Contact phone | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:386` |
+| Field | Logistics | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:387` |
+| Field | Deployment plan | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:391` |
+| Field | Submitted | none | none | franchise.operations (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:392` |
+| Empty | Not submitted. Step 6 opens once they have acknowledged the terms. | operations-none | none | franchise.operations (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:395` |
+| Card | Term sheet and signature | card-termsheet | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:401` |
+| Fields | not explicit | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:408` |
+| Field | Version | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:409` |
+| Field | Issued | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:410` |
+| Field | First opened | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:415` |
+| Field | Effective | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:419` |
+| Field | Valid until | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:423` |
+| Field | Content hash | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:426` |
+| Field | Length | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:427` |
+| Field | PDF hash | none | none | franchise.termSheet (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:431` |
+| Empty | No term sheet issued. One is pinned the first time they open step 7, which needs the approval on the decision card above. | termsheet-none | none | franchise.termSheet (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:443` |
+| Card | Onboarding link | card-invite | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:454` |
+| Fields | not explicit | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:465` |
+| Field | Token | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:466` |
+| Field | Type | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:467` |
+| Field | Invited by | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:468` |
+| Field | Issued by | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:469` |
+| Field | Created | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:470` |
+| Field | Expires | none | none | franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:471` |
+| Field | Revoked | none | none | franchise.invite.revokedAt; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:479` |
+| Field | Reason | none | none | franchise.invite.revokedReason; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:482` |
+| Field | Superseded by | none | none | franchise.invite.supersededByTokenId; franchise.invite (true branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:485` |
+| Empty | No link on record, which is not the same as no link. A franchise created before we began storing the link's fingerprint has a working one we cannot address, so nothing can revoke it and no URL can be recovered. Sending a new link is the way to supersede it. | invite-none | none | franchise.invite (false branch) | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:489` |
+| Fields | not explicit | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:499` |
+| Field | At | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:502` |
+| Field | From | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:503` |
+| Field | Browser | none | none | franchise.firstOpen | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:504` |
+| FranchiseInviteActions | not explicit | none | onChanged={onChanged} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:509` |
+| Card | Converted from an application | card-source | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:513` |
+| Fields | not explicit | none | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:514` |
+| Field | Application | none | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:515` |
+| Link | Open the application | link-source-application | none | franchise.sourceApplicationId | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:518` |
+| Card | Rows this page has no model for | card-unmodelled | none | franchise.unmodelledRows.length > 0 | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:530` |
+| ul | not explicit | unmodelled-rows | none | franchise.unmodelledRows.length > 0 | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:535` |
+| ol | not explicit | franchise-timeline | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:626` |
+| li | not explicit | {`timeline-${key}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminFranchiseDetail.tsx:630` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | ApproveForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:89` |
 | HoldForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:91` |
 | DeclineForm | not explicit | none | onCancel={() => setOpen(null)}; onSaved={done} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminFranchiseActions.tsx:92` |
@@ -254,47 +326,50 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | div | not explicit | {`confirm-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/InviteActions.tsx:340` |
 | Button | not explicit | {`button-confirm-${testId}`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/InviteActions.tsx:350` |
 | Button | Cancel | {`button-cancel-${testId}`} | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/InviteActions.tsx:359` |
-| Card | Gyms and machines | card-franchise-network | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:34` |
-| ConsoleLink | Machine orders | franchise-orders-link | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:41` |
-| ConsoleLink | Reports | franchise-stats-link | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:44` |
-| ErrorPanel | not explicit | franchise-network-error | none | problem | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:52` |
-| WarningPanel | This franchise holds machines. Its agreement allows . | franchise-over-allocated | none | network?.overAllocated | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:57` |
-| Empty | Loading… | franchise-network-loading | none | !problem; !network (true branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:63` |
-| Empty | No gyms or machines yet. Link a gym from its page, or move a machine here from its Owner tab. | franchise-network-empty | none | network.gyms.length === 0 && network.unplacedMachines.length === 0 (true branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:65` |
-| table | not explicit | table-franchise-gyms | none | network.gyms.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:70` |
-| tr | not explicit | {`network-gym-${gym.gymId}`} | none | network.gyms.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:81` |
-| div | not explicit | franchise-unplaced | none | network.unplacedMachines.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:101` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| Card | Gyms and machines | card-franchise-network | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:36` |
+| ConsoleLink | Machine orders | franchise-orders-link | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:43` |
+| ConsoleLink | Reports | franchise-stats-link | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:46` |
+| ErrorPanel | not explicit | franchise-network-error | onRetry={() => setAttempt((n) => n + 1)} | problem | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:54` |
+| WarningPanel | This franchise holds machines. Its agreement allows . | franchise-over-allocated | none | network?.overAllocated | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:59` |
+| Empty | Loading… | franchise-network-loading | none | !problem; !network (true branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:65` |
+| Empty | No gyms or machines yet. Link a gym from its page, or move a machine here from its Owner tab. | franchise-network-empty | none | network.gyms.length === 0 && network.unplacedMachines.length === 0 (true branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:67` |
+| table | not explicit | table-franchise-gyms | none | network.gyms.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:72` |
+| tr | not explicit | {`network-gym-${gym.gymId}`} | none | network.gyms.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:83` |
+| div | not explicit | franchise-unplaced | none | network.unplacedMachines.length > 0; network.gyms.length === 0 && network.unplacedMachines.length === 0 (false branch); !network (false branch) | dependency candidate | `client/src/pages/admin/FranchiseNetworkCard.tsx:103` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | Pill | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:20` |
-| SelectFilter | Franchise | filter-franchise | onChange={onFranchise} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:102` |
-| SelectFilter | Partner | filter-partner | onChange={onPartner} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:109` |
+| SelectFilter | Franchise | filter-franchise | onChange={onFranchise} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:113` |
+| SelectFilter | Partner | filter-partner | onChange={onPartner} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:120` |
+| p | Couldn&apos;t load franchises and partners. | owner-choices-error | none | choices?.error | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:128` |
+| button | Try again | owner-choices-retry | onClick={choices.retry} | choices?.error | dependency candidate | `client/src/pages/admin/machines/ownerBits.tsx:130` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
 | Card | Activation | card-franchise-activation | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/FranchiseActivationCard.tsx:47` |
 | SuccessPanel | not explicit | franchise-activation-done | none | done | dependency candidate | `client/src/pages/admin/FranchiseActivationCard.tsx:50` |
@@ -315,40 +390,42 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchAdminFranchiseView | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchiseDetail.tsx:61` | `client/src/lib/adminFranchiseApi.ts:108` |
+| fetchAdminFranchiseView | GET | wrapper; trace body | `client/src/pages/admin/AdminFranchiseDetail.tsx:62` | `client/src/lib/adminFranchiseApi.ts:108` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
-| decideFranchise | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:309` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:206` |
-| refuseFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:849` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:244` |
-| verifyFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:777` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:226` |
-| patchFranchiseTerms | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:226` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:269` |
-| resendFranchiseInvite | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:14` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:296` |
-| voidFranchiseInvite | DELETE | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:15` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:321` |
-| fetchFranchiseNetwork | GET | /admin/franchises/${seg(franchiseId)}/network | `client/src/pages/admin/FranchiseNetworkCard.tsx:21` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:47` |
-| fetchOwnerChoices | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/ownerBits.tsx:72` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:133` |
-| activateFranchise | POST | wrapper; trace body | `client/src/pages/admin/FranchiseActivationCard.tsx:34` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:342` |
+| decideFranchise | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:309` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:216` |
+| refuseFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:849` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:254` |
+| verifyFranchisePayment | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseActions.tsx:777` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:236` |
+| patchFranchiseTerms | PATCH | wrapper; trace body | `client/src/pages/admin/AdminFranchiseTermsEditor.tsx:226` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:279` |
+| resendFranchiseInvite | POST | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:14` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:306` |
+| voidFranchiseInvite | DELETE | wrapper; trace body | `client/src/pages/admin/AdminFranchiseInviteActions.tsx:15` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:331` |
+| fetchFranchiseNetwork | GET | /admin/franchises/${seg(franchiseId)}/network | `client/src/pages/admin/FranchiseNetworkCard.tsx:23` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:47` |
+| fetchOwnerChoices | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/ownerBits.tsx:75` (dependency candidate) | `client/src/lib/adminOwnershipApi.ts:133` |
+| activateFranchise | POST | wrapper; trace body | `client/src/pages/admin/FranchiseActivationCard.tsx:34` (dependency candidate) | `client/src/lib/adminFranchiseApi.ts:352` |
 
 ### Related page links
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| Link | /admin/franchises | `client/src/pages/admin/AdminFranchiseDetail.tsx:85` |
-| a | {`#${owed.section}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:167` |
-| a | {`#${section.id}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:187` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| Link | {listHref} | `client/src/pages/admin/AdminFranchiseDetail.tsx:88` |
+| Link | {`/admin/partners/${encodeURIComponent(franchise.franchiseId)}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:163` |
+| a | {`#${owed.section}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:185` |
+| a | {`#${section.id}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:205` |
+| Link | {`/admin/franchises?view=applications&application=${encodeURIComponent(franchise.sourceApplicationId)}`} | `client/src/pages/admin/AdminFranchiseDetail.tsx:518` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
-| ConsoleLink | {`/orders?${query}`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:41` |
-| ConsoleLink | {`/statistics?${query}`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:44` |
-| ConsoleLink | {`/${encodeURIComponent(sn)}?tab=owner`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:128` |
+| ConsoleLink | {`/orders?${query}`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:43` |
+| ConsoleLink | {`/statistics?${query}`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:46` |
+| ConsoleLink | {`/${encodeURIComponent(sn)}?tab=owner`} | `client/src/pages/admin/FranchiseNetworkCard.tsx:130` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | Link | {`/admin/partners/${encodeURIComponent(partnerId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:49` |
 | Link | {`/admin/franchises/${encodeURIComponent(franchiseId)}`} | `client/src/pages/admin/machines/ownerBits.tsx:58` |
 
-Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [admin-franchises](admin-franchises.md), [admin](admin.md).
+Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [admin-franchises](admin-franchises.md), [admin](admin.md), [admin-partners-partner-id](admin-partners-partner-id.md), [admin-partners-partner-id-view-portal](admin-partners-partner-id-view-portal.md), [admin-partners](admin-partners.md).
 
 ### Permission and role checks
 
@@ -374,6 +451,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/FranchiseNetworkCard.tsx`
 - `client/src/pages/admin/machines/ConsoleLink.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/ownerBits.tsx`
 - `client/src/pages/admin/machines/ownerRules.ts`
 - `client/src/pages/admin/machines/WarningPanel.tsx`

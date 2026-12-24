@@ -1,5 +1,26 @@
 # New badges
 
+## Reviewed behavior
+
+Route: admin `/admin/new-products/:promoId`; other consoles append `/new-products/:promoId`. Gate `newProducts.view`; changes need `newProducts.edit`, and an all-machines promotion is admin only (`AdminMachinePromotionDetail.tsx:43`). Leaving with form changes asks "You have unsaved changes. Discard them?". No Orders or Report links.
+
+Evidence paths are relative to `client/src/pages/admin/`.
+
+| Widget/action | Test ID | Behavior/condition | Evidence |
+| --- | --- | --- | --- |
+| Status, pause, delete | `promotion-status`, `button-pause-promotion`, `button-delete-promotion`, dialog `delete-promotion` | Pause/resume has no confirm; delete returns to the list with a notice | `AdminMachinePromotionDetail.tsx:112`, `:200` |
+| Messages | `promotion-error` (retry if not loaded), `promotion-refs-error` (retry), `promotion-notice`, `promotion-overlap` | Overlap is a warning | `AdminMachinePromotionDetail.tsx:149` |
+| Read-only | `card-promotion-summary`, `promotion-admin-only` | Shown when not editable; admin-only note explains all-machines scope | `AdminMachinePromotionDetail.tsx:161`, `:209` |
+| Details | `card-promotion-details`, `#promotion-name`, `promotion-start-date/time`, `promotion-end-date/time`, `promotion-end-plus-<months>` | Name up to 40 characters; start and end required (India time) | `machines/PromotionForm.tsx:96` |
+| Machines | `card-promotion-machines`, `promotion-scope-all`, `promotion-scope-chosen`, `promotion-scope-picker`, `error-promotion-scope` | "All machines" is admin only | `machines/PromotionForm.tsx:115` |
+| Drinks | `card-promotion-goods`, `promotion-item-<i>`, `#item-good-<i>`, `remove-item-<i>`, `button-add-item` ("Add good"), `error-items` | Up to 100 drinks | `machines/PromotionForm.tsx:127` |
+| Errors | `promotion-form-error`, `button-reload-promotion` | "Some fields need fixing."; reload after a stale write | `machines/PromotionForm.tsx:89` |
+| Save changes | `button-save-promotion` | An ended promotion can run again by setting a new end time | `machines/PromotionForm.tsx:199` |
+
+API: `GET/PATCH/DELETE /promotions/:id`, `PUT /promotions/:id/paused` (`client/src/lib/adminMachineApi.ts:404-415`).
+
+Related: [New badges](new-products.md), [Drinks](drinks.md).
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -13,21 +34,45 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | {promotion ? promotion.name : copy.title} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:97` |
-| Pill | not explicit | promotion-status | none | status; promotion | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:109` |
-| Button | not explicit | button-pause-promotion | onClick={() => void togglePaused()} | promotion.status !== "ended"; promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:127` |
-| Button | Delete | button-delete-promotion | onClick={() => setConfirming(true)} | promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:131` |
-| ProblemPanel | not explicit | promotion-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:146` |
-| SuccessPanel | not explicit | promotion-notice | none | notice; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:149` |
-| WarningPanel | not explicit | promotion-overlap | none | warning; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:150` |
-| PromotionForm | not explicit | none | onSubmit={(input) => { setNotice(null); setWarning(null); return updatePromotion(promotion.promoId, input, promotion.version); }}; onSaved={(saved) => { setNotice(savedNotice(saved.promotion, "Saved.", promotion.status === "active")); setWarning(overlapWarning(saved.overlaps)); setPromotion(saved.promotion); }}; onReload={() => void load()} | promotion && goods (true branch); promotion && !canEdit (false branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:157` |
-| ConfirmDialog | {promotion ? `Delete ${promotion.name}?` : `Delete ${copy.one}`} | delete-promotion | onConfirm={() => void confirmDelete()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:180` |
-| Card | Details | card-promotion-summary | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:198` |
-| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:199` |
-| Field | Starts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:200` |
-| Field | Ends | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:201` |
-| Field | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:202` |
-| Field | Machines | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:203` |
+| MachinesHeader | {promotion ? promotion.name : copy.title} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:100` |
+| Pill | not explicit | promotion-status | none | status; promotion | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:112` |
+| Button | not explicit | button-pause-promotion | onClick={() => void togglePaused()} | promotion.status !== "ended"; promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:130` |
+| Button | Delete | button-delete-promotion | onClick={() => setConfirming(true)} | promotion && canEdit; disabled={busy} | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:134` |
+| ProblemPanel | not explicit | promotion-error | onRetry={promotion ? undefined : () => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:149` |
+| ProblemPanel | not explicit | promotion-refs-error | onRetry={retryRefs} | canEdit | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:150` |
+| SuccessPanel | not explicit | promotion-notice | none | notice; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:153` |
+| WarningPanel | not explicit | promotion-overlap | none | warning; (notice \|\| warning) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:154` |
+| p | not explicit | promotion-admin-only | none | mayEdit && adminOnly; promotion && !canEdit (true branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:161` |
+| PromotionForm | not explicit | none | onSubmit={(input) => { setNotice(null); setWarning(null); return updatePromotion(promotion.promoId, input, promotion.version); }}; onSaved={(saved) => { setNotice(savedNotice(saved.promotion, "Saved.", promotion.status === "active")); setWarning(overlapWarning(saved.overlaps)); setPromotion(saved.promotion); }}; onReload={() => void load()} | promotion && goods (true branch); promotion && !canEdit (false branch) | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:168` |
+| ConfirmDialog | {promotion ? `Delete ${promotion.name}?` : `Delete ${copy.one}`} | delete-promotion | onConfirm={() => void confirmDelete()}; onClose={() => setConfirming(false)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:191` |
+| Card | Details | card-promotion-summary | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:209` |
+| Fields | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:210` |
+| Field | Starts | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:211` |
+| Field | Ends | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:212` |
+| Field | Drinks | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:213` |
+| Field | Machines | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:214` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:15` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| "00:00"}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:39` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| "00:00"}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:47` |
+| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:57` |
+| TimeField | {label} | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:80` |
+| button | {`End ${length} ${from}`} | {`${testId}-plus-${months}`} | onClick={() => onChange(quickEnd(start, months, Date.now()))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:83` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:126` |
+| Input | Find a machine | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:128` |
+| input | not explicit | none | onChange={() => toggle(m.sn)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:141` |
+| span | not explicit | {`picker-owner-${m.sn}`} | none | showOwner | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:146` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:186` |
+| input | All machines | {`${testId}-all`} | onChange={() => onChange({ allMachines: true, sns })} | admin | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:191` |
+| input | Chosen machines | {`${testId}-chosen`} | onChange={() => onChange({ allMachines: false, sns })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:203` |
+| MachinePicker | not explicit | {`${testId}-picker`} | onChange={(next) => onChange({ allMachines: false, sns: next })} | !allMachines | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:214` |
+| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:215` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:238` |
+| Input | Find a good | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:240` |
+| input | not explicit | {`${testId}-${g.goodsId}`} | onChange={() => toggle(g.goodsId)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:253` |
+| p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
+| Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
+| select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:143` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -62,115 +107,96 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
-| ProblemPanel | not explicit | promotion-form-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:80` |
-| Button | Reload | button-reload-promotion | onClick={onReload} | stale && onReload | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:82` |
-| Card | Details | card-promotion-details | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:87` |
-| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:89` |
-| TextInput | not explicit | none | onChange={(name) => set("name", name)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:90` |
-| TimeField | Start | promotion-start | onChange={(start) => set("start", start)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:92` |
-| EndField | not explicit | promotion-end | onChange={(end) => set("end", end)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:93` |
-| Card | Where it applies | card-promotion-machines | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:97` |
-| MachineScopeField | not explicit | promotion-scope | onChange={(scope) => setValues((v) => ({ ...v, ...scope }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:99` |
-| Card | Drinks | card-promotion-goods | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:111` |
-| FieldError | not explicit | error-items | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:121` |
-| li | not explicit | {`promotion-item-${i}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:126` |
-| NativeSelect | not explicit | none | onChange={(goodsId) => updateItem(row.key, { goodsId })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:137` |
-| FieldError | not explicit | {`error-items.${i}.goodsId`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:141` |
-| Input | not explicit | {`input-item-price-${i}`} | onChange={(event) => updateItem(row.key, { price: event.target.value })} | kind === "discount" | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:148` |
-| FieldError | not explicit | {`error-items.${i}.priceInr`} | none | kind === "discount" | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:156` |
-| button | {`Remove ${good?.name ?? "this good"}`} | {`remove-item-${i}`} | onClick={() => setValues((v) => ({ ...v, items: v.items.filter((r) => r.key !== row.key) }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:159` |
-| Button | Add good | button-add-item | onClick={() => setValues((v) => ({ ...v, items: [...v.items, blankItem()] }))} | disabled={values.items.length >= MAX_PROMOTION_ITEMS} | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:173` |
-| Button | not explicit | button-save-promotion | onClick={() => void save()} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:190` |
-| p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
-| Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
-| select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:143` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:15` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| "00:00"}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:39` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| "00:00"}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:47` |
-| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:57` |
-| TimeField | {label} | {testId} | onChange={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:80` |
-| button | {`End ${length} ${from}`} | {`${testId}-plus-${months}`} | onClick={() => onChange(quickEnd(start, months, Date.now()))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:83` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:126` |
-| Input | Find a machine | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:128` |
-| input | not explicit | none | onChange={() => toggle(m.sn)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:141` |
-| span | not explicit | {`picker-owner-${m.sn}`} | none | showOwner | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:146` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:182` |
-| input | All machines | {`${testId}-all`} | onChange={() => onChange({ allMachines: true, sns })} | admin | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:187` |
-| input | Chosen machines | {`${testId}-chosen`} | onChange={() => onChange({ allMachines: false, sns })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:199` |
-| MachinePicker | not explicit | {`${testId}-picker`} | onChange={(next) => onChange({ allMachines: false, sns: next })} | !allMachines | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:210` |
-| FieldError | not explicit | {`error-${testId}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:211` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:234` |
-| Input | Find a good | none | onChange={(event) => setQuery(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:236` |
-| input | not explicit | {`${testId}-${g.goodsId}`} | onChange={() => toggle(g.goodsId)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/scopeBits.tsx:249` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
+| ProblemPanel | not explicit | promotion-form-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:89` |
+| Button | Reload | button-reload-promotion | onClick={onReload} | stale && onReload | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:91` |
+| Card | Details | card-promotion-details | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:96` |
+| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:98` |
+| TextInput | not explicit | none | onChange={(name) => set("name", name)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:99` |
+| TimeField | Start | promotion-start | onChange={(start) => set("start", start)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:101` |
+| EndField | not explicit | promotion-end | onChange={(end) => set("end", end)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:102` |
+| Card | Where it applies | card-promotion-machines | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:106` |
+| MachineScopeField | not explicit | promotion-scope | onChange={(scope) => setValues((v) => ({ ...v, ...scope }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:108` |
+| Card | Drinks | card-promotion-goods | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:120` |
+| FieldError | not explicit | error-items | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:130` |
+| li | not explicit | {`promotion-item-${i}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:135` |
+| NativeSelect | not explicit | none | onChange={(goodsId) => updateItem(row.key, { goodsId })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:146` |
+| FieldError | not explicit | {`error-items.${i}.goodsId`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:150` |
+| Input | not explicit | {`input-item-price-${i}`} | onChange={(event) => updateItem(row.key, { price: event.target.value })} | kind === "discount" | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:157` |
+| FieldError | not explicit | {`error-items.${i}.priceInr`} | none | kind === "discount" | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:165` |
+| button | {`Remove ${good?.name ?? "this good"}`} | {`remove-item-${i}`} | onClick={() => setValues((v) => ({ ...v, items: v.items.filter((r) => r.key !== row.key) }))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:168` |
+| Button | Add good | button-add-item | onClick={() => setValues((v) => ({ ...v, items: [...v.items, blankItem()] }))} | disabled={values.items.length >= MAX_PROMOTION_ITEMS} | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:182` |
+| Button | not explicit | button-save-promotion | onClick={() => void save()} | disabled={saving} | dependency candidate | `client/src/pages/admin/machines/PromotionForm.tsx:199` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/WarningPanel.tsx:3` |
+| ConsoleLink | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/entityLinks.tsx:24` |
 
 ### API calls and callback bindings
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| deletePromotion | DELETE | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:82` | `client/src/lib/adminMachineApi.ts:415` |
-| fetchPromotion | GET | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:42` | `client/src/lib/adminMachineApi.ts:404` |
-| setPromotionPaused | PUT | /promotions/${seg(promoId)}/paused | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:66` | `client/src/lib/adminMachineApi.ts:412` |
-| updatePromotion | PATCH | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:167` | `client/src/lib/adminMachineApi.ts:409` |
+| deletePromotion | DELETE | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:85` | `client/src/lib/adminMachineApi.ts:415` |
+| fetchPromotion | GET | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:46` | `client/src/lib/adminMachineApi.ts:404` |
+| setPromotionPaused | PUT | /promotions/${seg(promoId)}/paused | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:70` | `client/src/lib/adminMachineApi.ts:412` |
+| updatePromotion | PATCH | /promotions/${seg(promoId)} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:178` | `client/src/lib/adminMachineApi.ts:409` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
-| fetchAllGoods | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/usePromotionRefs.ts:13` (dependency candidate) | `client/src/lib/adminMachineApi.ts:387` |
-| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/usePromotionRefs.ts:17` (dependency candidate) | `client/src/lib/adminMachineApi.ts:133` |
+| fetchAllGoods | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/usePromotionRefs.ts:15` (dependency candidate) | `client/src/lib/adminMachineApi.ts:387` |
+| fetchAllMachines | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/usePromotionRefs.ts:15` (dependency candidate) | `client/src/lib/adminMachineApi.ts:133` |
 
 ### Related page links
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:90` |
-| consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:90` |
-| ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:101` |
+| router.push | consoleHref(session.role, copy.href) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
+| consoleHref | session.role, copy.href | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:93` |
+| ConsoleLink | {copy.href} | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:104` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
 | consoleHref | viewer.role, s.href | `client/src/pages/admin/machines/MachinesShell.tsx:156` |
 | ConsoleLink | / | `client/src/pages/admin/machines/MachinesShell.tsx:176` |
@@ -184,7 +210,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| ConsoleLink | {href} | `client/src/pages/admin/machines/entityLinks.tsx:24` |
+| GatedLink | {machinePath(sn)} | `client/src/pages/admin/machines/entityLinks.tsx:38` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [discount](discount.md).
 
@@ -192,8 +220,9 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 
 | Expression | Evidence |
 | --- | --- |
-| canEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:30` |
-| session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:30` |
+| mayEdit = session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:32` |
+| session.can.has(kind === "discount" ? "discounts.edit" : "newProducts.edit") | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:32` |
+| adminOnly = promotion !== null && adminOnlyScope(session.role, promotion) | `client/src/pages/admin/AdminMachinePromotionDetail.tsx:42` |
 
 ### Read dependencies
 
@@ -205,18 +234,20 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/AdminShell.tsx`
 - `client/src/pages/admin/adminFormat.ts`
 - `client/src/pages/admin/machines/consoleHost.ts`
+- `client/src/pages/admin/machines/scopeBits.tsx`
+- `client/src/pages/admin/machines/formBits.tsx`
+- `client/src/pages/admin/machines/quickEnd.ts`
 - `client/src/pages/admin/machines/MachinesShell.tsx`
 - `client/src/pages/admin/ShellTopBar.tsx`
 - `client/src/pages/admin/machines/newFeedbackCount.ts`
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/PromotionForm.tsx`
-- `client/src/pages/admin/machines/formBits.tsx`
-- `client/src/pages/admin/machines/scopeBits.tsx`
-- `client/src/pages/admin/machines/quickEnd.ts`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/promotionRules.ts`
 - `client/src/pages/admin/machines/adRules.ts`
 - `client/src/pages/admin/machines/WarningPanel.tsx`
 - `client/src/pages/admin/machines/flash.ts`
 - `client/src/pages/admin/machines/usePromotionRefs.ts`
+- `client/src/pages/admin/machines/entityLinks.tsx`
 <!-- /dashboard-workflow-audit:generated -->

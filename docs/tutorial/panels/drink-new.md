@@ -1,5 +1,27 @@
 # New drink
 
+## Reviewed behavior
+
+Route: admin `/admin/goods/new`; other consoles append `/goods/new`. Needs `goodsLibrary.edit` (`AdminMachineGoodNew.tsx:38`). Title "New drink", link "Back to drinks". Leaving with unsaved input asks "You have unsaved changes. Discard them?".
+
+Evidence paths are relative to `client/src/pages/admin/`.
+
+| Widget/action | Test ID | Behavior/condition | Evidence |
+| --- | --- | --- | --- |
+| Load error | `new-good-error` | Model load failure, with retry | `AdminMachineGoodNew.tsx:47` |
+| Name and basics | `good-form`, `card-good-fields`, `#no`, `#modelId`, `#materialSetId`, `#name`, `#nameEn`, `#spec`, `#priceInr`, `#sort` | Model cannot be changed after creation; ingredient set shows only when sets exist ("Global (shared)"). Changing model resets set and recipe | `machines/GoodEditor.tsx:365` |
+| Serve temperature, coming soon | `serve-temp-normal`, `serve-temp-chilled`, `serve-temp-hot`, `switch-coming-soon` | A coming soon drink may have an empty recipe | `machines/ServeTempField.tsx:4`; `machines/ComingSoonField.tsx:11` |
+| Picture | `card-good-picture`, `button-upload-picture`, `error-image`; cropper `crop-dialog`, `button-crop-confirm`, `button-crop-cancel` | Square PNG/JPG, at least 420px, up to 2 MB | `machines/GoodEditor.tsx:422`; `machines/ImageCropDialog.tsx:209` |
+| Extra media | `card-good-gallery`, `button-add-gallery`, `gallery-<i>-left/right/remove`, `error-gallery` | Up to 7 more pictures/videos | `machines/GoodsGallery.tsx:82` |
+| Pay screen details | `card-pay-screen-details`, `button-add-nutrition`, `button-add-ingredient`, `details-preview` | Tagline, nutrition rows, ingredients | `machines/PayScreenDetails.tsx:219` |
+| Recipe | `card-recipe`, `recipe-set`, `recipe-line-<i>`, `#recipe-<i>-material`, `#recipe-<i>-amount`, `#recipe-<i>-water`, `recipe-<i>-up/down/delete`, `button-add-line`, `recipe-water-hint` | Up to 20 lines; uncalibrated powder shows an error | `machines/GoodEditor.tsx:464` |
+| Sets error | `good-sets-error` | Has retry and blocks saving | `machines/GoodEditor.tsx:354` |
+| Create drink | `button-save-good`, `good-error`, `good-save-status` | "Create drink"/"Saving…", disabled while uploading. Success returns to [Drinks](drinks.md) with no success message | `machines/GoodEditor.tsx:599`; `AdminMachineGoodNew.tsx:53` |
+
+API: `GET` models and ingredient sets/materials, `POST /goods`.
+
+Related: [Drinks](drinks.md), [Drink edit](drink-edit.md), [Ingredients](materials.md).
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -13,9 +35,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MachinesHeader | New drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:36` |
-| ProblemPanel | not explicit | new-good-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:44` |
-| GoodEditor | not explicit | none | onSubmit={async (input) => { const result = await createGood(input); if (result.ok) router.push(consoleHref(session.role, "/goods")); return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:46` |
+| MachinesHeader | New drink | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:39` |
+| ProblemPanel | not explicit | new-good-error | onRetry={() => void load()} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:47` |
+| GoodEditor | not explicit | none | onSubmit={async (input) => { const result = await createGood(input); if (result.ok) router.push(consoleHref(session.role, "/goods")); return result; }} | models | root JSX | `client/src/pages/admin/AdminMachineGoodNew.tsx:49` |
 | span | not explicit | shell-brand-role | none | label | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:134` |
 | div | not explicit | machines-no-access | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:173` |
 | Shell | not explicit | none | onSignOut={registration?.onSignOut} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesShell.tsx:226` |
@@ -46,95 +68,99 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
-| form | not explicit | good-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:330` |
-| ProblemPanel | not explicit | good-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:331` |
-| Button | Reload | button-reload-good | onClick={onReload} | stale && onReload | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:333` |
-| SuccessPanel | not explicit | good-saved | none | saved | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:337` |
-| Card | Drink details | card-good-fields | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:340` |
-| FormRow | Drink number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:342` |
-| TextInput | not explicit | none | onChange={set("no")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:343` |
-| FormRow | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:345` |
-| NativeSelect | not explicit | none | onChange={(value) => { set("modelId")(value); setSetId(""); setLines(linesOf(null)); }} | disabled={!creating} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:346` |
-| FormRow | Ingredient set | none | none | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:359` |
-| NativeSelect | not explicit | none | onChange={setSetId} | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:364` |
-| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:372` |
-| TextInput | not explicit | none | onChange={set("name")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:373` |
-| FormRow | English name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:375` |
-| TextInput | not explicit | none | onChange={set("nameEn")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:381` |
-| FormRow | Specification | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:383` |
-| TextInput | not explicit | none | onChange={set("spec")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:384` |
-| FormRow | Price (₹) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:386` |
-| TextInput | not explicit | none | onChange={set("price")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:387` |
-| FormRow | Sort order | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:389` |
-| TextInput | not explicit | none | onChange={set("sort")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:390` |
-| ServeTempField | not explicit | none | onChange={setServeTemp} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:392` |
-| ComingSoonField | not explicit | none | onChange={setComingSoon} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:393` |
-| Card | Picture | card-good-picture | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:397` |
-| input | not explicit | input-picture | onChange={(event) => { void pickPicture(event.target.files?.[0]); event.target.value = ""; }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:400` |
-| Button | not explicit | button-upload-picture | onClick={() => fileInput.current?.click()} | disabled={uploading} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:411` |
-| p | not explicit | error-image | none | errors.image | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:423` |
-| GoodsGallery | not explicit | none | onChange={setMedia}; onUploadingChange={setGalleryUploading} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:431` |
-| PayScreenDetails | not explicit | none | onChange={setDetails} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:434` |
-| Card | Recipe | card-recipe | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:436` |
-| p | Ingredient set | recipe-set | none | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:442` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:450` |
-| tr | not explicit | {`recipe-line-${i}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:480` |
-| NativeSelect | not explicit | none | onChange={(materialId) => setLine(line.key, { materialId, saved: undefined })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:487` |
-| TextInput | not explicit | none | onChange={(amount) => setLine(line.key, { amount, saved: undefined })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:499` |
-| NativeSelect | not explicit | none | onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })} | field !== "qty" | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:512` |
-| IconButton | Move up | {`recipe-${i}-up`} | onClick={() => move(i, -1)} | disabled={i === 0} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:527` |
-| IconButton | Move down | {`recipe-${i}-down`} | onClick={() => move(i, 1)} | disabled={i === lines.length - 1} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:530` |
-| IconButton | Delete line | {`recipe-${i}-delete`} | onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))} | disabled={lines.length === 1} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:533` |
-| p | Cups are added automatically. A water fault sells this drink out. | recipe-water-hint | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:550` |
-| Button | Add line | button-add-line | onClick={() => setLines((ls) => [...ls, { key: nextKey++, materialId: "", amount: "", waterType: ls[0]?.waterType ?? "1" }])} | disabled={lines.length >= MAX_LINES} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:553` |
-| Button | not explicit | button-save-good | none | disabled={saving \|\| uploading \|\| galleryUploading} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:574` |
+| form | not explicit | good-form | onSubmit={submit} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:350` |
+| ProblemPanel | not explicit | good-error | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:351` |
+| ProblemPanel | not explicit | good-sets-error | onRetry={() => setSetsAttempt((n) => n + 1)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:352` |
+| Button | Reload | button-reload-good | onClick={onReload} | stale && onReload | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:358` |
+| SuccessPanel | not explicit | good-saved | none | saved | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:362` |
+| Card | Drink details | card-good-fields | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:365` |
+| FormRow | Drink number | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:367` |
+| TextInput | not explicit | none | onChange={set("no")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:368` |
+| FormRow | Model | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:370` |
+| NativeSelect | not explicit | none | onChange={(value) => { set("modelId")(value); setSetId(""); setLines(linesOf(null)); }} | disabled={!creating} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:371` |
+| FormRow | Ingredient set | none | none | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:384` |
+| NativeSelect | not explicit | none | onChange={setSetId} | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:389` |
+| FormRow | Name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:397` |
+| TextInput | not explicit | none | onChange={set("name")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:398` |
+| FormRow | English name | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:400` |
+| TextInput | not explicit | none | onChange={set("nameEn")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:406` |
+| FormRow | Specification | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:408` |
+| TextInput | not explicit | none | onChange={set("spec")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:409` |
+| FormRow | Price (₹) | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:411` |
+| TextInput | not explicit | none | onChange={set("price")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:412` |
+| FormRow | Sort order | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:414` |
+| TextInput | not explicit | none | onChange={set("sort")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:415` |
+| ServeTempField | not explicit | none | onChange={setServeTemp} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:417` |
+| ComingSoonField | not explicit | none | onChange={setComingSoon} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:418` |
+| Card | Picture | card-good-picture | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:422` |
+| input | not explicit | input-picture | onChange={(event) => { void pickPicture(event.target.files?.[0]); event.target.value = ""; }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:425` |
+| Button | not explicit | button-upload-picture | onClick={() => fileInput.current?.click()} | disabled={uploading} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:436` |
+| p | not explicit | error-image | none | errors.image | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:448` |
+| GoodsGallery | not explicit | none | onChange={setMedia}; onUploadingChange={setGalleryUploading} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:456` |
+| PayScreenDetails | not explicit | none | onChange={setDetails} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:459` |
+| Card | Recipe | card-recipe | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:461` |
+| p | Ingredient set | recipe-set | none | sets.length > 0 | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:467` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:475` |
+| tr | not explicit | {`recipe-line-${i}`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:505` |
+| NativeSelect | not explicit | none | onChange={(materialId) => setLine(line.key, { materialId, saved: undefined })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:512` |
+| TextInput | not explicit | none | onChange={(amount) => setLine(line.key, { amount, saved: undefined })} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:524` |
+| NativeSelect | not explicit | none | onChange={(waterType) => setLine(line.key, { waterType: waterType === "2" ? "2" : "1" })} | field !== "qty" | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:537` |
+| IconButton | Move up | {`recipe-${i}-up`} | onClick={() => move(i, -1)} | disabled={i === 0} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:552` |
+| IconButton | Move down | {`recipe-${i}-down`} | onClick={() => move(i, 1)} | disabled={i === lines.length - 1} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:555` |
+| IconButton | Delete line | {`recipe-${i}-delete`} | onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))} | disabled={lines.length === 1} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:558` |
+| p | Cups are added automatically. A water fault sells this drink out. | recipe-water-hint | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:575` |
+| Button | Add line | button-add-line | onClick={() => setLines((ls) => [...ls, { key: nextKey++, materialId: "", amount: "", waterType: ls[0]?.waterType ?? "1" }])} | disabled={lines.length >= MAX_LINES} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:578` |
+| Button | not explicit | button-save-good | none | disabled={saving \|\| uploading \|\| galleryUploading \|\| setsProblem !== null} | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:599` |
+| p | not explicit | good-save-status | none | (saved \|\| problem \|\| setsProblem) | dependency candidate | `client/src/pages/admin/machines/GoodEditor.tsx:603` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
 | Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
 | select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
 | button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:143` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | button | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PayScreenDetails.tsx:159` |
 | button | {label} | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PayScreenDetails.tsx:171` |
 | Card | Pay screen details | card-pay-screen-details | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/PayScreenDetails.tsx:216` |
@@ -190,14 +216,14 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| createGood | POST | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:50` | `client/src/lib/adminMachineApi.ts:229` |
+| createGood | POST | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:53` | `client/src/lib/adminMachineApi.ts:229` |
 | fetchModels | GET | /models | `client/src/pages/admin/AdminMachineGoodNew.tsx:28` | `client/src/lib/adminMachineApi.ts:184` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
 | listFeedback | GET | /feedback${queryString({ ...filters, cursor, limit })} | `client/src/pages/admin/machines/newFeedbackCount.ts:21` (dependency candidate) | `client/src/lib/adminMachineApi.ts:285` |
-| fetchMaterials | GET | /models/${seg(modelId)}/materials | `client/src/pages/admin/machines/GoodEditor.tsx:234` (dependency candidate) | `client/src/lib/adminMachineApi.ts:186` |
-| fetchMaterialSets | GET | /models/${seg(modelId)}/material-sets | `client/src/pages/admin/machines/GoodEditor.tsx:219` (dependency candidate) | `client/src/lib/adminMachineApi.ts:203` |
-| fetchSetMaterials | GET | /material-sets/${seg(setId)}/materials | `client/src/pages/admin/machines/GoodEditor.tsx:234` (dependency candidate) | `client/src/lib/adminMachineApi.ts:216` |
-| uploadGoodsPicture | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/GoodEditor.tsx:286` (dependency candidate) | `client/src/lib/adminMachineApi.ts:303` |
+| fetchMaterials | GET | /models/${seg(modelId)}/materials | `client/src/pages/admin/machines/GoodEditor.tsx:257` (dependency candidate) | `client/src/lib/adminMachineApi.ts:186` |
+| fetchMaterialSets | GET | /models/${seg(modelId)}/material-sets | `client/src/pages/admin/machines/GoodEditor.tsx:236` (dependency candidate) | `client/src/lib/adminMachineApi.ts:203` |
+| fetchSetMaterials | GET | /material-sets/${seg(setId)}/materials | `client/src/pages/admin/machines/GoodEditor.tsx:257` (dependency candidate) | `client/src/lib/adminMachineApi.ts:216` |
+| uploadGoodsPicture | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/GoodEditor.tsx:304` (dependency candidate) | `client/src/lib/adminMachineApi.ts:303` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/GoodsGallery.tsx:50` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
 | uploadMachineFile | POST, PUT, POST | /uploads; /uploads/${seg(started.data.uploadId)}/complete | `client/src/pages/admin/machines/GoodsGallery.tsx:66` (dependency candidate) | `client/src/lib/adminMachineApi.ts:328` |
 | contentTypeOf | wrapper; trace body | wrapper; trace body | `client/src/pages/admin/machines/mediaBits.tsx:94` (dependency candidate) | `client/src/lib/adminMachineApi.ts:323` |
@@ -206,16 +232,16 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:39` |
-| router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:51` |
-| consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:51` |
+| ConsoleLink | /goods | `client/src/pages/admin/AdminMachineGoodNew.tsx:42` |
+| router.push | consoleHref(session.role, "/goods") | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
+| consoleHref | session.role, "/goods" | `client/src/pages/admin/AdminMachineGoodNew.tsx:54` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
 | consoleHref | viewer.role, s.href | `client/src/pages/admin/machines/MachinesShell.tsx:156` |
 | ConsoleLink | / | `client/src/pages/admin/machines/MachinesShell.tsx:176` |
@@ -229,7 +255,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 
 Related inventories (inferred from root link prefixes/shared source; verify dynamic targets): [drinks](drinks.md), [drink-edit](drink-edit.md).
 
@@ -255,6 +281,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/AdminUi.tsx`
 - `client/src/pages/admin/machines/formBits.tsx`
 - `client/src/pages/admin/machines/MachinesUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/PayScreenDetails.tsx`
 - `client/src/pages/admin/machines/ComingSoonField.tsx`
 - `client/src/pages/admin/machines/GoodsGallery.tsx`

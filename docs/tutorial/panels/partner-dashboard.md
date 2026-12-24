@@ -2,29 +2,31 @@
 
 ## Reviewed partner portal
 
-The route renders `client/src/pages/gym/GymDashboard.tsx`, despite its historical
-component name. Gym/onboarding partner types keep Figures and Your account tabs;
-office/mall/wellness non-onboarding types redirect to the machine console
-(`:266`). Partner session and snapshot reads precede content; signed-out/session
-gone redirects to `/login`, except view-as has its own explicit no-portal state
-(`:212`, `:262`, `:275`).
+The route renders `client/src/pages/gym/GymDashboard.tsx`, despite its historical component name. Gym/onboarding
+partner types get the Figures and Your account tabs; non-onboarding types redirect to
+the machine console (`portal-redirecting`, `:286`). Signed-out or
+ended sessions go to `/login`, except under view-as, which shows `view-as-no-portal`.
 
 | Widget | Test ID / selector | Purpose and visibility |
 | --- | --- | --- |
-| Figures / Your account | `tab-figures`, `tab-account` | Local tabs, not separate routes (`:405`) |
-| Machine status / deposit banner | Child IDs in generated appendix | Deposit banner until paid (`:394`) |
-| Machine console link | Shared MachineConsoleLink IDs | Only after installation (`:396`) |
-| Trading cards | Child IDs in appendix | Available sales feed; otherwise explicit unavailable/pre-install state (`:429`) |
-| Advertising share / electricity reimbursement | `card-advertising`, `card-electricity` | Feed availability, not fabricated zero (`:438`, `:450`) |
-| Reporting notice | Child IDs in appendix | One notice if feeds not implemented (`:462`) |
-| Payout account prompt | Child IDs in appendix | Successful no-account lookup; switches tab and opens form (`:357`, `:399`) |
-| Payout account form/card | Shared PayoutAccountCard IDs | Your account tab, same editor as console Account (`:481`) |
-| Machine / statements / agreement / deposit record | Child IDs in appendix | Account tab; paid deposit card only (`:485`) |
-| Header refresh / sign out / failure/loading | IDs in appendix | Errors retain chrome; view-as suppresses own sign-out behavior (`:224`) |
+| Loading / failure | `portal-loading`, `portal-error`, `button-retry-snapshot` | "Loading your figures" (`:741`) |
+| Heading | `period-note`, `machine-status`, `as-of` | Gym name; "Machine data synced" or "Updated" (`:382`) |
+| Figures / Your account | `tab-figures`, `tab-account` | Local tabs, not routes or URL state (`:411`) |
+| Deposit banner | `deposit-banner`, `link-deposit-payment` | "Pay the deposit" until paid (`:1357`) |
+| Machine console | `link-machine-console` | Not before installation (`:71`) |
+| Payout prompt | `payout-account-prompt`, `button-prompt-add-payout-account` | No account yet; switches tab and opens the form; hidden read-only (`:1398`) |
+| Figure cards | `card-cups`, `card-revenue`, `card-profit`, `card-payout`, `card-advertising`, `card-electricity` | Unfed values show `<id>-unavailable`, never a false zero (`:604`) |
+| Card notes | `milestone-bar`, `milestone-note`, `split-note`, `payout-excludes-advertising`, `electricity-next` | `:1001` |
+| Account tab | `card-payout-account`, `card-machine`, `card-statements`, `card-deposit` | Deposit card only when paid (`:1256`) |
+| Statements | `statement-<period>` "Download PDF", `statements-unavailable`, `agreement-summary` | `:1271` |
 
-APIs include `gymPortalApi`, partner session, `gymPayoutAccountApi` and the shared
-payout card operations, enumerated in the appendix. Figures are contractual
-payout/profit records, not a substitute for machine Reports.
+Payout add, change and remove (with its confirmation dialog) work as described in
+[Account](account.md). The portal header offers portal switch, account chip and sign
+out, all absent under view-as (`:24`).
+
+APIs: `GET /partner/session`, `GET /partner/portal`, `GET/PUT/DELETE
+/gym/payout-account`. Figures are contractual payout/profit records, not a substitute
+for machine Reports.
 Related: [Machines](machines.md), [Reports](reports.md), [Account](account.md),
 [Admin partner detail](admin-partners-partner-id.md) (admin only).
 
@@ -49,7 +51,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | PortalChrome | not explicit | none | onSignOut={viewAs ? undefined : handleSignOut} | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:316` |
 | h1 | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:373` |
 | p | so far. Provisional, settles by the th of next month. | period-note | none | sales.available | root JSX | `client/src/pages/gym/GymDashboard.tsx:380` |
-| PayoutAccountPrompt | not explicit | none | onAdd={() => { setTab("account"); setAddingPayoutAccount(true); }} | needsPayoutAccount | root JSX | `client/src/pages/gym/GymDashboard.tsx:397` |
+| PayoutAccountPrompt | not explicit | none | onAdd={() => { setTab("account"); setAddingPayoutAccount(true); }} | needsPayoutAccount && !readOnly | root JSX | `client/src/pages/gym/GymDashboard.tsx:397` |
 | Tabs | not explicit | none | onValueChange={setTab} | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:405` |
 | TabsList | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:407` |
 | TabsTrigger | Figures | tab-figures | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:408` |
@@ -61,68 +63,68 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | UnavailableCard | Electricity reimbursement | card-electricity | none | electricity.available (false branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:458` |
 | TabsContent | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:480` |
 | PayoutAccountCard | not explicit | none | onFormOpenChange={setAddingPayoutAccount} | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:484` |
-| MachineCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:488` |
-| StatementsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:489` |
-| DepositCard | not explicit | none | none | snapshot.deposit.status === "paid" | root JSX | `client/src/pages/gym/GymDashboard.tsx:490` |
-| p | not explicit | as-of | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:517` |
-| CupsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:578` |
-| RevenueCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:579` |
-| ProfitCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:580` |
-| PayoutCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:581` |
-| UnavailableCard | Cups sold | card-cups | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:603` |
-| UnavailableCard | Revenue collected | card-revenue | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:604` |
-| UnavailableCard | Net profit | card-profit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:611` |
-| UnavailableCard | Your payout | card-payout | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:618` |
-| SignOutButton | not explicit | none | onClick={onSignOut} | onSignOut | root JSX | `client/src/pages/gym/GymDashboard.tsx:682` |
-| span | not explicit | machine-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:696` |
-| div | not explicit | portal-loading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:740` |
-| div | not explicit | portal-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:803` |
-| Button | not explicit | button-retry-snapshot | onClick={onRetry} | disabled={isRetrying} | root JSX | `client/src/pages/gym/GymDashboard.tsx:816` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:850` |
-| h2 | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:869` |
-| MetricCard | {label} | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:954` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:955` |
-| MetricCard | Cups sold | card-cups | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:979` |
-| Row | Lifetime | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:982` |
-| div | {`Progress to a ${terms.gymSharePctAfterMilestone}% share of net profit`} | milestone-bar | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:986` |
-| p | not explicit | milestone-note | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1000` |
-| MetricCard | Revenue collected | card-revenue | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1037` |
-| Row | Lifetime | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1040` |
-| Row | Average per cup | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1041` |
-| MetricCard | Net profit | card-profit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1058` |
-| Row | Direct costs | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1063` |
-| Row | Your share | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1064` |
-| p | Your milestone fell inside this month: % on the first cups, % on the rest, an effective %. | split-note | none | shake.split | root JSX | `client/src/pages/gym/GymDashboard.tsx:1067` |
-| MetricCard | Your payout | card-payout | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1089` |
-| Row | Share of shake profit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1092` |
-| Row | Share of advertising | none | none | advertisingReported | root JSX | `client/src/pages/gym/GymDashboard.tsx:1094` |
-| p | Shake profit only. Your advertising share is settled with your statement. | payout-excludes-advertising | none | !advertisingReported | root JSX | `client/src/pages/gym/GymDashboard.tsx:1102` |
-| Row | {`Settled ${monthName(lastSettled.period)}`} | none | none | lastSettled (true branch); !statements.available (false branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1116` |
-| MetricCard | Electricity reimbursement | card-electricity | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1144` |
-| Row | {`Completed blocks of ${count(terms.electricityCupsPerBlock)}`} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1150` |
-| p | more cups takes it to . | electricity-next | none | electricity.nextIncreaseAtCups > 0 | root JSX | `client/src/pages/gym/GymDashboard.tsx:1163` |
-| MetricCard | Advertising share | card-advertising | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1200` |
-| Row | Screen revenue | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1203` |
-| Row | Your share | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1204` |
-| Card | Your machine | card-machine | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1218` |
-| Row | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1221` |
-| Row | Serial | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1222` |
-| Row | Installed | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1223` |
-| Row | Last serviced | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1227` |
-| Card | Statements & agreement | card-statements | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1255` |
-| p | not explicit | statements-unavailable | none | !statements.available (true branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1257` |
-| div | not explicit | {`statement-${statement.period}`} | none | statements.data.length === 0 (false branch); !statements.available (false branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1267` |
-| div | not explicit | agreement-summary | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1302` |
-| Row | Agreement | none | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1304` |
-| Row | Signed | none | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1305` |
-| Card | Security deposit | card-deposit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1322` |
-| Row | Receipt | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1331` |
-| Row | Paid by | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1332` |
-| Row | Paid on | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1333` |
-| div | not explicit | deposit-banner | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1354` |
-| a | Pay the deposit | link-deposit-payment | none | snapshot.deposit.paymentUrl | root JSX | `client/src/pages/gym/GymDashboard.tsx:1370` |
-| div | not explicit | payout-account-prompt | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1395` |
-| Button | Add bank account | button-prompt-add-payout-account | onClick={onAdd} | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1405` |
+| MachineCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:489` |
+| StatementsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:490` |
+| DepositCard | not explicit | none | none | snapshot.deposit.status === "paid" | root JSX | `client/src/pages/gym/GymDashboard.tsx:491` |
+| p | not explicit | as-of | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:518` |
+| CupsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:579` |
+| RevenueCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:580` |
+| ProfitCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:581` |
+| PayoutCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:582` |
+| UnavailableCard | Cups sold | card-cups | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:604` |
+| UnavailableCard | Revenue collected | card-revenue | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:605` |
+| UnavailableCard | Net profit | card-profit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:612` |
+| UnavailableCard | Your payout | card-payout | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:619` |
+| SignOutButton | not explicit | none | onClick={onSignOut} | onSignOut | root JSX | `client/src/pages/gym/GymDashboard.tsx:683` |
+| span | not explicit | machine-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:697` |
+| div | not explicit | portal-loading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:741` |
+| div | not explicit | portal-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:804` |
+| Button | not explicit | button-retry-snapshot | onClick={onRetry} | disabled={isRetrying} | root JSX | `client/src/pages/gym/GymDashboard.tsx:817` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:851` |
+| h2 | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:870` |
+| MetricCard | {label} | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:955` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:956` |
+| MetricCard | Cups sold | card-cups | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:980` |
+| Row | Lifetime | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:983` |
+| div | {`Progress to a ${terms.gymSharePctAfterMilestone}% share of net profit`} | milestone-bar | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:987` |
+| p | not explicit | milestone-note | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1001` |
+| MetricCard | Revenue collected | card-revenue | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1038` |
+| Row | Lifetime | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1041` |
+| Row | Average per cup | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1042` |
+| MetricCard | Net profit | card-profit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1059` |
+| Row | Direct costs | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1064` |
+| Row | Your share | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1065` |
+| p | Your milestone fell inside this month: % on the first cups, % on the rest, an effective %. | split-note | none | shake.split | root JSX | `client/src/pages/gym/GymDashboard.tsx:1068` |
+| MetricCard | Your payout | card-payout | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1090` |
+| Row | Share of shake profit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1093` |
+| Row | Share of advertising | none | none | advertisingReported | root JSX | `client/src/pages/gym/GymDashboard.tsx:1095` |
+| p | Shake profit only. Your advertising share is settled with your statement. | payout-excludes-advertising | none | !advertisingReported | root JSX | `client/src/pages/gym/GymDashboard.tsx:1103` |
+| Row | {`Settled ${monthName(lastSettled.period)}`} | none | none | lastSettled (true branch); !statements.available (false branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1117` |
+| MetricCard | Electricity reimbursement | card-electricity | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1145` |
+| Row | {`Completed blocks of ${count(terms.electricityCupsPerBlock)}`} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1151` |
+| p | more cups takes it to . | electricity-next | none | electricity.nextIncreaseAtCups > 0 | root JSX | `client/src/pages/gym/GymDashboard.tsx:1164` |
+| MetricCard | Advertising share | card-advertising | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1201` |
+| Row | Screen revenue | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1204` |
+| Row | Your share | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1205` |
+| Card | Your machine | card-machine | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1219` |
+| Row | Status | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1222` |
+| Row | Serial | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1223` |
+| Row | Installed | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1224` |
+| Row | Last serviced | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1228` |
+| Card | Statements & agreement | card-statements | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1256` |
+| p | not explicit | statements-unavailable | none | !statements.available (true branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1258` |
+| div | not explicit | {`statement-${statement.period}`} | none | statements.data.length === 0 (false branch); !statements.available (false branch) | root JSX | `client/src/pages/gym/GymDashboard.tsx:1268` |
+| div | not explicit | agreement-summary | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1303` |
+| Row | Agreement | none | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1305` |
+| Row | Signed | none | none | agreement | root JSX | `client/src/pages/gym/GymDashboard.tsx:1306` |
+| Card | Security deposit | card-deposit | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1323` |
+| Row | Receipt | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1332` |
+| Row | Paid by | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1333` |
+| Row | Paid on | none | none | receipt | root JSX | `client/src/pages/gym/GymDashboard.tsx:1334` |
+| div | not explicit | deposit-banner | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1355` |
+| a | Pay the deposit | link-deposit-payment | none | snapshot.deposit.paymentUrl | root JSX | `client/src/pages/gym/GymDashboard.tsx:1371` |
+| div | not explicit | payout-account-prompt | none | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1396` |
+| Button | Add bank account | button-prompt-add-payout-account | onClick={onAdd} | no inline condition; inspect component guard | root JSX | `client/src/pages/gym/GymDashboard.tsx:1406` |
 | nav | Breadcrumb | shell-crumb | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:17` |
 | Link | not explicit | shell-crumb-group | none | href (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:56` |
@@ -137,37 +139,37 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | AccountMenu | not explicit | none | onSignOut={onSignOut} | accountMenu && name (true branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:196` |
 | AccountChip | not explicit | {nameTestId} | none | name; accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:199` |
 | SignOutButton | not explicit | none | onClick={onSignOut} | accountMenu && name (false branch) | dependency candidate | `client/src/pages/admin/ShellTopBar.tsx:200` |
-| Card | Bank account | card-payout-account | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:104` |
-| div | not explicit | payout-account-loading | none | account.isPending (true branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:106` |
-| div | not explicit | payout-account-error | none | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:111` |
-| Button | Try again | button-retry-payout-account | onClick={() => account.refetch()} | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:115` |
-| AccountOnFile | not explicit | none | onChange={() => onFormOpenChange(true)}; onRemove={() => setConfirmingRemoval(true)} | onFile (true branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:126` |
-| div | not explicit | payout-account-empty | none | onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:132` |
-| Button | Add bank account | button-add-payout-account | onClick={() => onFormOpenChange(true)} | onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:136` |
-| Dialog | not explicit | none | onOpenChange={onFormOpenChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:149` |
-| PayoutAccountForm | not explicit | none | onCancel={() => onFormOpenChange(false)}; onSaved={async () => { onFormOpenChange(false); await queryClient.invalidateQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY }); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:159` |
-| AlertDialog | not explicit | none | onOpenChange={(open) => { setConfirmingRemoval(open); if (!open) removal.reset(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:170` |
-| FormAlert | not explicit | payout-removal-error | none | removal.isError | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:186` |
-| AlertDialogAction | not explicit | button-confirm-remove-payout-account | onClick={(event) => { event.preventDefault(); removal.mutate(); }} | disabled={removal.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:195` |
-| div | not explicit | payout-account-summary | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:230` |
-| Row | Account holder | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:235` |
-| Row | Account | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:236` |
-| Row | IFSC | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:237` |
-| Row | Type | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:238` |
-| Button | Change | button-change-payout-account | onClick={onChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:244` |
-| Button | Remove | button-remove-payout-account | onClick={onRemove} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:253` |
-| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:340` |
-| form | not explicit | none | onSubmit={form.handleSubmit((values) => save.mutate(values))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:341` |
-| FormAlert | not explicit | payout-form-error | none | save.isError && !hasFieldErrors | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:353` |
-| Input | not explicit | input-account-holder | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:363` |
-| Input | not explicit | input-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:388` |
-| Input | not explicit | input-confirm-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:413` |
-| Input | not explicit | input-ifsc | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:435` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:458` |
-| input | not explicit | {`radio-account-type-${option}`} | onChange={() => field.onChange(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:473` |
-| Button | Cancel | button-cancel-payout-account | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:504` |
-| Button | not explicit | button-save-payout-account | none | disabled={save.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:513` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:530` |
+| Card | Bank account | card-payout-account | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:106` |
+| div | not explicit | payout-account-loading | none | account.isPending (true branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:108` |
+| div | not explicit | payout-account-error | none | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:113` |
+| Button | Try again | button-retry-payout-account | onClick={() => account.refetch()} | account.isError (true branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:117` |
+| AccountOnFile | not explicit | none | onChange={() => onFormOpenChange(true)}; onRemove={() => setConfirmingRemoval(true)} | onFile (true branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:128` |
+| div | not explicit | payout-account-empty | none | onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:135` |
+| Button | Add bank account | button-add-payout-account | onClick={() => onFormOpenChange(true)} | !readOnly; onFile (false branch); account.isError (false branch); account.isPending (false branch) | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:140` |
+| Dialog | not explicit | none | onOpenChange={onFormOpenChange} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:154` |
+| PayoutAccountForm | not explicit | none | onCancel={() => onFormOpenChange(false)}; onSaved={async () => { onFormOpenChange(false); await queryClient.invalidateQueries({ queryKey: GYM_PAYOUT_ACCOUNT_QUERY_KEY }); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:164` |
+| AlertDialog | not explicit | none | onOpenChange={(open) => { setConfirmingRemoval(open); if (!open) removal.reset(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:175` |
+| FormAlert | not explicit | payout-removal-error | none | removal.isError | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:191` |
+| AlertDialogAction | not explicit | button-confirm-remove-payout-account | onClick={(event) => { event.preventDefault(); removal.mutate(); }} | disabled={removal.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:200` |
+| div | not explicit | payout-account-summary | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:237` |
+| Row | Account holder | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:242` |
+| Row | Account | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:243` |
+| Row | IFSC | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:244` |
+| Row | Type | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:245` |
+| Button | Change | button-change-payout-account | onClick={onChange} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:252` |
+| Button | Remove | button-remove-payout-account | onClick={onRemove} | !readOnly | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:261` |
+| Form | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:349` |
+| form | not explicit | none | onSubmit={form.handleSubmit((values) => save.mutate(values))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:350` |
+| FormAlert | not explicit | payout-form-error | none | save.isError && !hasFieldErrors | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:362` |
+| Input | not explicit | input-account-holder | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:372` |
+| Input | not explicit | input-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:397` |
+| Input | not explicit | input-confirm-account-number | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:422` |
+| Input | not explicit | input-ifsc | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:444` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:467` |
+| input | not explicit | {`radio-account-type-${option}`} | onChange={() => field.onChange(option)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:482` |
+| Button | Cancel | button-cancel-payout-account | onClick={onCancel} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:513` |
+| Button | not explicit | button-save-payout-account | none | disabled={save.isPending} | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:522` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/PayoutAccountCard.tsx:539` |
 | div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:31` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:39` |
 | Link | not explicit | link-machine-console | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:68` |
@@ -177,7 +179,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
-| payoutAccountErrorMessage | wrapper; trace body | wrapper; trace body | `client/src/pages/gym/PayoutAccountCard.tsx:186` (dependency candidate) | `client/src/lib/gymPayoutAccountApi.ts:78` |
+| payoutAccountErrorMessage | wrapper; trace body | wrapper; trace body | `client/src/pages/gym/PayoutAccountCard.tsx:191` (dependency candidate) | `client/src/lib/gymPayoutAccountApi.ts:78` |
 
 ### Related page links
 
@@ -188,9 +190,9 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | router.replace | "/login" | `client/src/pages/gym/GymDashboard.tsx:263` |
 | router.replace | consoleHref("partner") | `client/src/pages/gym/GymDashboard.tsx:269` |
 | consoleHref | "partner" | `client/src/pages/gym/GymDashboard.tsx:269` |
-| Link | / | `client/src/pages/gym/GymDashboard.tsx:661` |
-| a | {statement.documentUrl} | `client/src/pages/gym/GymDashboard.tsx:1285` |
-| a | {snapshot.deposit.paymentUrl} | `client/src/pages/gym/GymDashboard.tsx:1370` |
+| Link | / | `client/src/pages/gym/GymDashboard.tsx:662` |
+| a | {statement.documentUrl} | `client/src/pages/gym/GymDashboard.tsx:1286` |
+| a | {snapshot.deposit.paymentUrl} | `client/src/pages/gym/GymDashboard.tsx:1371` |
 | Link | {href} | `client/src/pages/admin/ShellTopBar.tsx:19` |
 | Link | {accountHref} | `client/src/pages/admin/ShellTopBar.tsx:121` |
 | router.push | signedInHome(role) | `client/src/pages/admin/ShellTopBar.tsx:155` |
@@ -198,7 +200,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | Link | {consoleHref("partner")} | `client/src/pages/gym/portalCards.tsx:68` |
 | consoleHref | "partner" | `client/src/pages/gym/portalCards.tsx:69` |
 

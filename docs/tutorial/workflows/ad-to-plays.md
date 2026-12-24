@@ -3,47 +3,49 @@
 ## Prerequisites
 
 Demonstrated role: admin. Partner/franchise/operator need `ads.view`,
-`ads.edit` for writes, `machines.list.view` for machine choices and
-`stats.view` for reporting. `dataSync.view` and a configured machineOps service
-are needed for live verification. Those grants are not established by this
-source audit. A machine must have Play ads enabled; ad statistics must be
-enabled and backed up for reportability. Use a valid upright JPG/PNG or MP4.
+`ads.edit` (without it Add, Delete and the editors are replaced by read-only
+views), `machines.list.view` for machine choices and `stats.view` for reporting.
+`dataSync.view` and a configured machineOps service are needed for live
+verification. Those grants are not established by this source audit. A machine
+must have Play ads enabled; ad statistics must be enabled and backed up for
+reportability. Use an MP4 (H.264, up to 100 MB) or a JPG/PNG (up to 5 MB),
+ideally 1080×1920.
 
 ## Steps
 
-Click counts are **inferred**, not observed. Typed dates/times/names and filter
-text do not count; file picker open/commit count two. Use one existing visible
-machine, one schedule row, no cropper and no quick-end button.
+Click counts are **inferred**, not observed. Typed dates/times/names do not
+count; file picker open/commit count two. Use one existing visible machine, one
+schedule row, no cropper and no quick-end button.
 
 | Step | Role | Panel/control | Action and outcome | Clicks | Page changes | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | admin | [Ads](../panels/ads.md), `machines-tab-ads` | Open Ads | 1 | 1 | `machines/MachinesShell.tsx:119` |
-| 2 | admin | `button-add-ad` | Open Add ad dialog | 1 | 0 | `AdminMachineAds.tsx:100` |
-| 3 | admin | `button-ad-file` and file chooser | Upload correct media; enter required Name and optional Description | 2 | 0 | `machines/AdForm.tsx:131` |
-| 4 | admin | `button-save-ad` | `POST /ads`; route to [Ad detail](../panels/ad-detail.md) `#where-shown` | 1 | 1 | `AdminMachineAds.tsx:227` |
-| 5 | admin | `button-add-row` | Add one schedule row; admin default permits All machines | 1 | 0 | `AdminMachineAdDetail.tsx:285`; `machines/adRules.ts` |
-| 6 | admin | `chosen-machines-0`, checkbox within `picker-0` | Choose Chosen machines, select one; enter start/end IST and play order | 2 | 0 | `AdminMachineAdDetail.tsx:250`; `machines/scopeBits.tsx:137` |
-| 7 | admin | `button-save-schedules` | `PUT /ads/:adId/schedules`, expectedVersion; read restart-pending notice | 1 | 0 | `AdminMachineAdDetail.tsx:160`, `:302` |
-| 8 | external device | No dashboard action | Wait for download/load, menu idle and actual plays; scheduled does not imply playing | 0 | 0 | `AdminMachineAds.tsx:98`; `machines/AdsLivePanel.tsx:78` |
-| 9 | admin | [Reports](../panels/reports.md), `machines-tab-statistics`, `tab-ads`, Search | Type Program/ad identifier, machine serial and covering dates; apply filters | 3 | 1 | `AdminMachineStatistics.tsx:294`, `:311` |
-| 10 | admin | `button-export-stats` | Export nonempty Plays/Clicks report; check Reporting/Not reporting/No backup | 1 | 0 | `AdminMachineStatistics.tsx:203`, `:423`, `:479` |
-| 11 | admin | Ads sidebar, `button-ads-live-refresh` | Return to Ads and check machine's loaded/missing/playing status | 2 | 1 | `AdminMachineAds.tsx:123`; `machines/AdsLivePanel.tsx:46` |
-| Total | | | | **15** | **4** | Source-derived estimate |
+| 2 | admin | `button-add-ad` | Open Add ad dialog; closing it with typed input asks first | 1 | 0 | `AdminMachineAds.tsx:110` |
+| 3 | admin | `button-ad-file` and file chooser | Upload media; enter required Name and optional Description. A picture of another size opens the cropper | 2 | 0 | `machines/AdForm.tsx:87`, `:147` |
+| 4 | admin | `button-save-ad`, "Add and choose where it shows" | Create; route to [Ad detail](../panels/ad-detail.md) `#where-shown` | 1 | 1 | `machines/AdForm.tsx:185`; `AdminMachineAds.tsx:248` |
+| 5 | admin | `button-add-row` | Add one row; admin rows default to All machines | 1 | 0 | `AdminMachineAdDetail.tsx:369` |
+| 6 | admin | `chosen-machines-0`, checkbox in `picker-0` | Choose Chosen machines, select one; enter start/end IST and play order | 2 | 0 | `AdminMachineAdDetail.tsx:333`; `machines/scopeBits.tsx:100` |
+| 7 | admin | `button-save-schedules`, "Save where shown" | Replace the schedule list with a version check; read restart-pending notice | 1 | 0 | `AdminMachineAdDetail.tsx:242`, `:384` |
+| 8 | external device | No dashboard action | Wait for download/load, menu idle and actual plays; scheduled does not imply playing | 0 | 0 | `machines/AdsLivePanel.tsx:14` |
+| 9 | admin | Ad detail header, `link-report` | Open [Reports](../panels/reports.md) on the Ads tab, filtered to this ad (day grouping, last 30 days, all machines) | 1 | 1 | `AdminMachineAdDetail.tsx:89`; `machines/ActivityLinks.tsx` |
+| 10 | admin | `button-export-stats` | Export nonempty Plays/Clicks report; check Reporting/Not reporting/No backup | 1 | 0 | `AdminMachineStatistics.tsx` |
+| 11 | admin | Ads sidebar, `button-ads-live-refresh` ("Check machines") | Return to Ads and check the machine's loaded/missing/playing status | 2 | 1 | `AdminMachineAds.tsx:132`; `machines/AdsLivePanel.tsx:50` |
+| Total | | | | **13** | **4** | Source-derived estimate |
 
-If live verification is unavailable, explicitly skip step 11: **13 clicks,
+If live verification is unavailable, explicitly skip step 11: **11 clicks,
 3 page changes**. Do not silently replace live state with schedule status.
-For a non-admin, Chosen machines may already be selected, reducing one click;
-the role must have real write grants despite unguarded UI affordances.
-No link goes directly from an ad to its plays report.
+For a non-admin there is no All machines option, so Chosen machines is already
+selected (one click fewer). Saving an empty list over existing rows asks for
+confirmation. Leaving with unsaved ad or schedule edits also asks.
 
 ```mermaid
 flowchart TD
   A["Admin: Ads"] --> B["Add ad: upload and save"]
   B --> C["Ad detail: Where shown"]
   C --> D["Add row: chosen machines and IST window"]
-  D --> E["Save schedules with expectedVersion"]
+  D --> E["Save where shown"]
   E --> F["External: device downloads and plays"]
-  F --> G["Reports: Ads, re-enter ad/machine/dates"]
+  F --> G["Ad detail: Report link, Ads tab prefiltered"]
   G --> H{"Machine reporting?"}
   H -->|yes| I["Read plays/clicks and export"]
   H -->|off or no backup| J["Investigate machine settings; not zero plays"]
@@ -52,11 +54,9 @@ flowchart TD
 
 ## Blockers
 
-- Add/Edit/Delete and schedule Save do not use `ads.edit` UI gates. A successful
-  page visit is not proof that a write will succeed.
 - A scheduled ad may wait for app restart or download; live state is separate.
-- Ad names in live status can be raw IDs when outside the current Ads list page.
-- Reports switching loses URL owner context; save your chosen scope explicitly.
+- A stale schedule version is refused; reload with `button-reload-schedules`
+  and reapply the change.
+- Backend enforcement of the write grants was not exercised.
 
-See [findings](../findings.md). Component paths are under
-`client/src/pages/admin/`, API paths under `client/src/lib/`.
+Component paths are under `client/src/pages/admin/`.

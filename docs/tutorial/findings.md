@@ -1,7 +1,7 @@
 # Workflow findings
 
 Source-only audit, revision `f91444e4290f3a7125aa59076e0a6fdcb5d6cb5e`.
-Frontend fixes are applied in the working tree; see the status table in [fixes.md](fixes.md). Line numbers refer to the code before the fixes. Consequences are **inferred** from read code, not live
+Frontend fixes are committed; see the status table in [fixes.md](fixes.md). Line numbers refer to the code before the fixes. Consequences are **inferred** from read code, not live
 observations. Impact ranks workflow disruption, not security severity.
 Backend enforcement, deployed filters and live role grants were not tested.
 
@@ -37,16 +37,33 @@ Backend enforcement, deployed filters and live role grants were not tested.
   (`client/src/pages/admin/partners/PartnerMachinesTab.tsx:45`;
   `client/src/lib/adminOwnershipApi.ts:42`).
 
-## Five highest-priority findings
+## Still open
 
-Ranked across this file and [fixes.md](fixes.md), which adds 82 findings
-(11 High) from the remaining panels and groups all proposed fixes.
+Found while refreshing the panel docs after the fixes. Read from source, not reproduced.
+The ranked tables above are kept as the record of the first audit.
 
-1. C1: Customer balance refund and payout buttons have no refund permission gate.
-2. C2: "Approve and send" ships an app update with one click.
-3. M1-M3 with F1: voice, QR and ads pages show write controls to view-only users.
-4. P12: Partner invite can report success when no email was sent.
-5. P2: Franchise dashboard shows a failed load as "not live yet".
+| ID | Impact | Problem | Where to look | Suggested fix |
+| --- | --- | --- | --- | --- |
+| O1 | Medium | Franchise decisions and instalment verification submit without a confirm dialog. | `panels/admin-franchises-franchise-id.md` | Confirm before each. |
+| O2 | Medium | No unsaved-changes prompt on add machine, the machine editor, new partner, gym and franchise terms, decision, instalment, offboarding, operator password and PIN, or payout forms. | `panels/machine-new.md`, `panels/admin-partners-new.md`, `panels/operators.md` | Use the shared unsaved-changes hook. |
+| O4 | Medium | Franchise documents cannot be opened. | `panels/admin-franchises-franchise-id.md` | Needs a document link from the backend (inferred). |
+| O5 | Medium | Trading figures on the admin Overview and the gym dashboard mirror are always blank. | `panels/admin.md`, `panels/admin-gyms-gym-id.md` | Needs a totals route. |
+| O6 | Low | Promotion Pause and Resume and redeem code Disable have no confirmation, and nor does a single drink's Listed toggle. | `AdminMachinePromotionDetail.tsx`, `AdminMachineRedeemCodeDetail.tsx` | Confirm, or leave as quick reversible switches. |
+| O7 | Low | The voice override Edit link and the order links on website free codes and feedback are not permission-gated. | `panels/voices.md`, `panels/feedback.md` | Gate on the target's view permission. |
+| O8 | Low | No Retry when QR, machine voices, the voices list or the bulk PIN machine list fail to load. The empty Device settings tab says press Refresh but has no button. | `MachineDeviceSettingsTab.tsx` | Add the buttons. |
+| O9 | Low | The warehouse dialog cannot reload after a save conflict. | `panels/inventory-warehouses.md` | Add "Load the current record". |
+| O10 | Low | Ads name filter and page, and machine files pagination, are not held in the URL. The order detail back link drops list filters. | `panels/ads.md`, `panels/machine-files.md`, `panels/machine-order.md` | Use the shared URL state and list-address helpers. |
+| O11 | Low | "Franchise enquiries and applications" opens All franchises, not the enquiries view. | `AdminPartners.tsx` | Link to the enquiries view. |
+| O12 | Low | Gym terms say "Electricity charge"; the portal calls it a reimbursement. | `panels/admin-gyms-new.md`, `panels/partner-dashboard.md` | Use one term. |
+| O13 | Low | Creating a drink shows no success message. | `panels/drink-new.md` | Show the usual saved notice. |
+
+## Top five now
+
+1. O1: franchise decisions and instalment verification have no confirmation.
+2. O2: several long forms still drop typed input without asking.
+3. B3: partner, franchise and operator grants are still unconfirmed by the backend (BE-1, BE-2).
+4. O4: franchise documents cannot be opened.
+5. O5: trading figures are permanently blank.
 
 ## Tutorial preparation
 

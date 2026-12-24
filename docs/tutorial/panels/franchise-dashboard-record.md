@@ -1,5 +1,23 @@
 # /franchise/dashboard/record
 
+## Reviewed franchise record page
+
+The same component as the [overview](franchise-dashboard.md), in record mode
+(`:81`), titled "Your record". Sidebar item "Your record"; read-only.
+Loading, retry and sign-in redirect behave as on the overview.
+
+| Widget | Test ID | Behavior/condition |
+| --- | --- | --- |
+| Terms | `card-terms` | `:890` |
+| Payments | `card-payments` | `:784` |
+| Agreement | `card-agreement` | Only once signed (`:943`) |
+| Territory | `card-territory` | `:973` |
+| Documents you sent us | `card-documents` | Listed, not downloadable (`:1036`) |
+| Operations | `card-operations` | `:999` |
+
+APIs: `GET /franchise/session`, `GET /franchise/portal`. Use synthetic records in
+videos.
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -15,106 +33,112 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | --- | --- | --- | --- | --- | --- | --- |
 | MachinesShell | not explicit | none | onSignOut={handleSignOut} | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:267` |
 | PortalError | not explicit | none | onRetry={() => refetch()} | isError \|\| !snapshot (true branch); isPending (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:271` |
-| section | not explicit | sales-panel | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:318` |
-| MetricCard | Sales this month | metric-sales-month | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:319` |
-| MetricCard | Sales today | metric-sales-today | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:331` |
-| MetricCard | Best seller this month | metric-best-seller | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:338` |
-| MetricCard | Machines allocated | metric-machines | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:357` |
-| MetricCard | Your machines | metric-machines | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:370` |
-| MachinesHeader | Your record | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:407` |
-| TermsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:412` |
-| PaymentsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:413` |
-| AgreementCard | not explicit | none | none | agreement | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:416` |
-| TerritoryCard | not explicit | none | none | territory | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:417` |
-| DocumentsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:420` |
-| OperationsCard | not explicit | none | none | operations | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:421` |
-| MachinesHeader | {snapshot.franchiseDisplayName} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:434` |
-| MetricCard | Investment agreed | metric-investment | none | active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:455` |
-| MetricCard | Confirmed by us | metric-confirmed | none | active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:466` |
-| PaymentsCard | not explicit | none | none | active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:483` |
-| TermsCard | not explicit | none | none | active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:484` |
-| div | not explicit | portal-loading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:501` |
-| div | not explicit | portal-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:558` |
-| Button | not explicit | button-retry-snapshot | onClick={onRetry} | disabled={isRetrying} | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:572` |
-| span | not explicit | franchise-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:588` |
-| div | not explicit | franchise-not-live | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:613` |
-| p | not explicit | as-of | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:635` |
-| h2 | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:679` |
-| Link | not explicit | {testId} | none | href (true branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:696` |
-| div | not explicit | {testId} | none | href (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:700` |
-| Card | Your instalments | card-payments | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:749` |
-| div | not explicit | {`payment-${payment.instalment}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:783` |
-| Card | Your terms | card-terms | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:855` |
-| Row | Investment | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:858` |
-| Row | Capital to recover | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:859` |
-| Row | Market rights | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:863` |
-| Row | Protein share while recovering | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:864` |
-| Row | Protein share after recovery | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:868` |
-| Row | Advertising split | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:872` |
-| Row | Instalments | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:876` |
-| Card | Your agreement | card-agreement | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:908` |
-| Row | Signed by | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:914` |
-| Row | Signed on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:915` |
-| Row | How | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:916` |
-| Row | In effect from | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:917` |
-| Row | Valid until | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:918` |
-| Row | Version | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:919` |
-| span | {agreement.contentHash} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:923` |
-| Card | Your territory | card-territory | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:938` |
-| Row | Granted on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:944` |
-| Card | Your operations | card-operations | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:964` |
-| Row | Warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:966` |
-| Row | Area | none | none | operations.warehouseAreaSqft !== null | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:975` |
-| Row | Temperature controlled | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:977` |
-| Row | Operations contact | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:978` |
-| Row | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:982` |
-| Row | Deliveries | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:983` |
-| Card | Documents you sent us | card-documents | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1001` |
-| Row | {DOC_LABEL[document.docType]} | none | none | documents.length === 0 (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1009` |
-| details | not explicit | coming-soon | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1046` |
-| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
-| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:40` |
-| ErrorPanel | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:96` |
-| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:114` |
-| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:124` |
-| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:127` |
-| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:164` |
-| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:194` |
-| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:202` |
-| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:232` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:260` |
-| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
-| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:313` |
-| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:345` |
-| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
-| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
-| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:361` |
-| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:370` |
-| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:375` |
-| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:381` |
-| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:425` |
-| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:444` |
-| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:472` |
-| Dialog | not explicit | none | onOpenChange={(next) => !next && onClose()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:511` |
-| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:513` |
-| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:550` |
-| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:558` |
-| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:561` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:314` |
+| Button | Try again | {`${testId}-retry`} | onClick={onRetry} | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:319` |
+| section | not explicit | sales-panel | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:339` |
+| MetricCard | Sales this month | metric-sales-month | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:340` |
+| MetricCard | Sales today | metric-sales-today | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:352` |
+| MetricCard | Best seller this month | metric-best-seller | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:359` |
+| MetricCard | Machines allocated | metric-machines | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:378` |
+| MetricCard | Your machines | metric-machines | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:391` |
+| MachinesHeader | Your record | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:432` |
+| TermsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:437` |
+| PaymentsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:438` |
+| AgreementCard | not explicit | none | none | agreement | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:441` |
+| TerritoryCard | not explicit | none | none | territory | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:442` |
+| DocumentsCard | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:445` |
+| OperationsCard | not explicit | none | none | operations | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:446` |
+| LoadFailed | not explicit | fleet-load-error | onRetry={() => void fleetQuery.refetch()} | active && !fleet && fleetQuery.isError (true branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:457` |
+| MachinesHeader | {snapshot.franchiseDisplayName} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:464` |
+| LoadFailed | not explicit | sales-load-error | onRetry={() => void salesQuery.refetch()} | salesFailed (true branch); active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:484` |
+| MetricCard | Investment agreed | metric-investment | none | salesFailed (false branch); active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:490` |
+| MetricCard | Confirmed by us | metric-confirmed | none | salesFailed (false branch); active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:501` |
+| PaymentsCard | not explicit | none | none | salesFailed (false branch); active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:518` |
+| TermsCard | not explicit | none | none | salesFailed (false branch); active && sales (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:519` |
+| div | not explicit | portal-loading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:536` |
+| div | not explicit | portal-error | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:593` |
+| Button | not explicit | button-retry-snapshot | onClick={onRetry} | disabled={isRetrying} | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:607` |
+| span | not explicit | franchise-status | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:623` |
+| div | not explicit | franchise-not-live | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:648` |
+| p | not explicit | as-of | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:670` |
+| h2 | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:714` |
+| Link | not explicit | {testId} | none | href (true branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:731` |
+| div | not explicit | {testId} | none | href (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:735` |
+| Card | Your instalments | card-payments | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:784` |
+| div | not explicit | {`payment-${payment.instalment}`} | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:818` |
+| Card | Your terms | card-terms | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:890` |
+| Row | Investment | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:893` |
+| Row | Capital to recover | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:894` |
+| Row | Market rights | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:898` |
+| Row | Protein share while recovering | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:899` |
+| Row | Protein share after recovery | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:903` |
+| Row | Advertising split | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:907` |
+| Row | Instalments | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:911` |
+| Card | Your agreement | card-agreement | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:943` |
+| Row | Signed by | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:949` |
+| Row | Signed on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:950` |
+| Row | How | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:951` |
+| Row | In effect from | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:952` |
+| Row | Valid until | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:953` |
+| Row | Version | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:954` |
+| span | {agreement.contentHash} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:958` |
+| Card | Your territory | card-territory | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:973` |
+| Row | Granted on | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:979` |
+| Card | Your operations | card-operations | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:999` |
+| Row | Warehouse | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1001` |
+| Row | Area | none | none | operations.warehouseAreaSqft !== null | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1010` |
+| Row | Temperature controlled | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1012` |
+| Row | Operations contact | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1013` |
+| Row | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1017` |
+| Row | Deliveries | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1018` |
+| Card | Documents you sent us | card-documents | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1036` |
+| Row | {DOC_LABEL[document.docType]} | none | none | documents.length === 0 (false branch) | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1044` |
+| details | not explicit | coming-soon | none | no inline condition; inspect component guard | root JSX | `client/src/pages/franchise/FranchiseDashboard.tsx:1081` |
+| ConsoleLink | not explicit | link-back | none | back | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
+| h1 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:41` |
+| ErrorPanel | not explicit | {testId} | onRetry={onRetry} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:97` |
+| form | not explicit | machine-filters | onSubmit={(event) => { event.preventDefault(); onSearch(); }} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:115` |
+| Button | Search | button-search | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:125` |
+| Button | Reset | button-reset | onClick={onReset} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:128` |
+| Input | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:165` |
+| Input | {`${label} date`} | {`${testId}-date`} | onChange={(event) => onChange(event.target.value ? `${event.target.value}T${time \|\| defaultTime}` : "")} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:195` |
+| Input | {`${label} time`} | {`${testId}-time`} | onChange={(event) => onChange(`${date}T${event.target.value \|\| defaultTime}`)} | disabled={!date} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:203` |
+| select | not explicit | {testId} | onChange={(event) => onChange(event.target.value)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:233` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:261` |
+| table | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:262` |
+| td | not explicit | no-data | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:314` |
+| div | not explicit | pager | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:346` |
+| span | Total | pager-total | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:347` |
+| select | Rows per page | pager-size | onChange={(event) => onPageSize(Number(event.target.value))} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:348` |
+| PageButton | Previous page | pager-prev | onClick={() => onPage(page - 1)} | disabled={page <= 1} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:362` |
+| PageButton | {`Page ${n}`} | {`pager-page-${n}`} | onClick={() => onPage(n)} | n === null (false branch) | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:371` |
+| PageButton | Next page | pager-next | onClick={() => onPage(page + 1)} | disabled={page >= pages} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:376` |
+| Input | Go to | pager-goto | onChange={(event) => setGoTo(event.target.value)}; onKeyDown={(event) => { if (event.key === "Enter") jump(); }}; onBlur={() => goTo && jump()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:382` |
+| button | {label} | {testId} | onClick={onClick} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:426` |
+| Button | not explicit | button-load-more | onClick={onClick} | disabled={loading} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:445` |
+| img | not explicit | none | onError={() => setBroken(true)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:473` |
+| Button | Cancel | none | onClick={useContext(DialogDismiss)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:496` |
+| Dialog | not explicit | none | onOpenChange={(next) => !next && dismiss()} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:528` |
+| DialogContent | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:530` |
+| MachineDialog | {title} | {testId} | onClose={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:569` |
+| Button | Cancel | none | onClick={onClose} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:577` |
+| Button | not explicit | {`${testId}-confirm`} | onClick={onConfirm} | disabled={busy} | dependency candidate | `client/src/pages/admin/machines/MachinesUi.tsx:580` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:31` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:39` |
 | Link | not explicit | link-machine-console | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/gym/portalCards.tsx:68` |
@@ -159,7 +183,7 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Operation | Method | Endpoint expression | Caller | Definition |
 | --- | --- | --- | --- | --- |
-| fetchMachineSummary | GET | /summary | `client/src/pages/franchise/FranchiseDashboard.tsx:382` | `client/src/lib/adminMachineApi.ts:128` |
+| fetchMachineSummary | GET | /summary | `client/src/pages/franchise/FranchiseDashboard.tsx:403` | `client/src/lib/adminMachineApi.ts:128` |
 | fetchSalesStats | GET | /stats/sales${queryString(filters)} | `client/src/pages/franchise/FranchiseDashboard.tsx:307` | `client/src/lib/adminMachineApi.ts:262` |
 | fetchViewer | GET | /me | `client/src/pages/franchise/FranchiseDashboard.tsx:282` | `client/src/lib/adminMachineApi.ts:126` |
 | fetchViewer | GET | /me | `client/src/pages/admin/machines/viewer.tsx:42` (dependency candidate) | `client/src/lib/adminMachineApi.ts:126` |
@@ -171,19 +195,19 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 | --- | --- | --- |
 | router.replace | "/login" | `client/src/pages/franchise/FranchiseDashboard.tsx:252` |
 | router.replace | "/login" | `client/src/pages/franchise/FranchiseDashboard.tsx:259` |
-| MetricCard | {consoleHref("franchise", "/statistics")} | `client/src/pages/franchise/FranchiseDashboard.tsx:319` |
-| consoleHref | "franchise", "/statistics" | `client/src/pages/franchise/FranchiseDashboard.tsx:323` |
-| MetricCard | {consoleHref("franchise")} | `client/src/pages/franchise/FranchiseDashboard.tsx:370` |
-| consoleHref | "franchise" | `client/src/pages/franchise/FranchiseDashboard.tsx:370` |
-| Link | {href} | `client/src/pages/franchise/FranchiseDashboard.tsx:696` |
-| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:29` |
+| MetricCard | {consoleHref("franchise", "/statistics")} | `client/src/pages/franchise/FranchiseDashboard.tsx:340` |
+| consoleHref | "franchise", "/statistics" | `client/src/pages/franchise/FranchiseDashboard.tsx:344` |
+| MetricCard | {consoleHref("franchise")} | `client/src/pages/franchise/FranchiseDashboard.tsx:391` |
+| consoleHref | "franchise" | `client/src/pages/franchise/FranchiseDashboard.tsx:391` |
+| Link | {href} | `client/src/pages/franchise/FranchiseDashboard.tsx:731` |
+| ConsoleLink | {back.href} | `client/src/pages/admin/machines/MachinesUi.tsx:30` |
 | consoleHref | role, path | `client/src/pages/admin/machines/ConsoleLink.tsx:12` |
 | Link | {toConsole(href)} | `client/src/pages/admin/machines/ConsoleLink.tsx:17` |
 | consoleHref | role | `client/src/pages/admin/machines/consolePaths.ts:33` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | Link | {consoleHref("partner")} | `client/src/pages/gym/portalCards.tsx:68` |
 | consoleHref | "partner" | `client/src/pages/gym/portalCards.tsx:69` |
 | consoleHref | role | `client/src/pages/admin/machines/MachinesShell.tsx:73` |
@@ -219,6 +243,7 @@ Related inventories (inferred from root link prefixes/shared source; verify dyna
 - `client/src/pages/admin/machines/viewer.tsx`
 - `client/src/pages/admin/useAdminGuard.ts`
 - `client/src/pages/admin/AdminUi.tsx`
+- `client/src/pages/admin/pageState.ts`
 - `client/src/pages/admin/machines/orderLabels.ts`
 - `client/src/pages/gym/portalCards.tsx`
 - `client/src/pages/franchise/DailySalesChart.tsx`

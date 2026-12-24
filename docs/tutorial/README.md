@@ -1,7 +1,6 @@
 # Dashboard workflow audit
 
-Source revision: `f91444e4290f3a7125aa59076e0a6fdcb5d6cb5e`.
-Audit date: 2026-12-22. Application source was not modified.
+First audit at revision `ea1e645`; reviewed prose refreshed at `21c9cf1` on 2026-12-24.
 
 ## Reading order
 
@@ -16,19 +15,15 @@ Audit date: 2026-12-22. Application source was not modified.
 
 ## Coverage and confidence
 
-The TypeScript extractor read 219 source files and indexed 205 exported API
-helpers. Every routed panel has source-derived widget, handler, API, gate and
-link evidence. Reports, Ads, Ad detail, Machine orders, Machine order detail,
-Machine detail, Drinks and both role dashboards have additional reviewed prose.
-Other panels' generated inventories are extraction evidence, not completed
-semantic walkthroughs: child imports can contain unused exports. Resolve those
-candidate rows before making a video about those panels. Generated panels with
-an inferred purpose require a human/agent component review.
+The TypeScript extractor read 225 source files and indexed 209 exported API
+helpers. The reviewed prose of every panel was re-read from source after the
+fixes. Generated evidence sections can still list unused child-import exports;
+trust the reviewed prose over them.
 
-This is a source-only run. No roles were logged in, no permission grants from a
-live `/me` were observed, no APIs were called, and no screenshots or ARIA
-snapshots were captured. Backend deployment and enforcement are not established.
-Click counts are explicitly inferred estimates. No video was created.
+No screenshots or ARIA snapshots were captured. Some screens were checked as
+admin on sandbox, without saving; partner, franchise and operator logins were
+not used. Backend enforcement and live role grants are not established. Click
+counts are inferred estimates. No video was created.
 
 ## Re-run
 

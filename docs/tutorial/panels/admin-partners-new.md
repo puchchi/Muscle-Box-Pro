@@ -1,5 +1,27 @@
 # /admin/partners/new
 
+## Reviewed add-partner form
+
+`client/src/pages/admin/AdminPartnerNew.tsx`, heading `admin-partner-new-heading` "Add a partner". `?type=` preselects the
+type (default office). `source=office-demo` also prefills name, email and phone and
+turns the invite off by default (`:32`).
+
+| Widget | Test ID | Behavior/condition |
+| --- | --- | --- |
+| Back | `link-back` | `:70` |
+| Type | `type-<type>` radios | `:100` |
+| Name, email, phone | Child IDs in appendix | Form `partner-form` (`:79`) |
+| Invite | `input-send-invite` or `onboarding-note` | "Send the sign-in invite now" for non-onboarding types; gym/franchise show the note (`:121`) |
+| Submit / Cancel | `button-create-partner` | "Add partner" (`:135`) |
+| Error | `partner-form-error` | `:80` |
+
+After saving, the new partner opens; onboarding types open `?tab=onboarding`; a failed
+invite opens `?tab=login&invite=failed` (`:63`). Leaving the form does
+**not** prompt about unsaved input.
+
+API: `POST /admin/partners`.
+Related: [Partners](admin-partners.md), [Partner detail](admin-partners-partner-id.md).
+
 <!-- dashboard-workflow-audit:generated -->
 ## Source inventory
 
@@ -13,37 +35,38 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Widget | Label/title | data-testid/testId | Actions/handler attributes | Visibility/disabled | Origin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Link | Back to partners | link-back | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:69` |
-| h1 | Add a partner | admin-partner-new-heading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:73` |
-| form | not explicit | partner-form | onSubmit={submit} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:78` |
-| ErrorPanel | not explicit | partner-form-error | none | problem | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:79` |
-| Card | Who | card-partner-who | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:80` |
-| fieldset | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:82` |
-| input | not explicit | {`type-${value}`} | onChange={() => setType(value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:92` |
-| FormRow | {partnerNameLabel(type)} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:109` |
-| TextInput | not explicit | none | onChange={set("name")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:110` |
-| FormRow | Email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:112` |
-| TextInput | not explicit | none | onChange={set("email")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:113` |
-| FormRow | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:115` |
-| TextInput | not explicit | none | onChange={set("phone")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:116` |
-| Switch | not explicit | input-send-invite | onCheckedChange={setSendInvite} | inviteNow (true branch) | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:120` |
-| p | A goes through onboarding: terms, machine and agreement. It is saved as a draft and the invite goes out from the Onboarding tab. | onboarding-note | none | inviteNow (false branch) | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:127` |
-| Button | not explicit | button-create-partner | none | disabled={saving} | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:134` |
+| Link | Back to partners | link-back | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:70` |
+| h1 | Add a partner | admin-partner-new-heading | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:74` |
+| form | not explicit | partner-form | onSubmit={submit} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:79` |
+| ErrorPanel | not explicit | partner-form-error | none | problem | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:80` |
+| Card | Who | card-partner-who | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:81` |
+| fieldset | not explicit | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:83` |
+| input | not explicit | {`type-${value}`} | onChange={() => setType(value)} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:93` |
+| FormRow | {partnerNameLabel(type)} | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:110` |
+| TextInput | not explicit | none | onChange={set("name")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:111` |
+| FormRow | Email | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:113` |
+| TextInput | not explicit | none | onChange={set("email")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:114` |
+| FormRow | Phone | none | none | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:116` |
+| TextInput | not explicit | none | onChange={set("phone")} | no inline condition; inspect component guard | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:117` |
+| Switch | not explicit | input-send-invite | onCheckedChange={setSendInvite} | inviteNow (true branch) | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:121` |
+| p | A goes through onboarding: terms, machine and agreement. It is saved as a draft and the invite goes out from the Onboarding tab. | onboarding-note | none | inviteNow (false branch) | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:128` |
+| Button | not explicit | button-create-partner | none | disabled={saving} | root JSX | `client/src/pages/admin/AdminPartnerNew.tsx:135` |
 | section | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:39` |
 | h2 | not explicit | none | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:53` |
 | dd | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:112` |
 | p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:142` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:167` |
-| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:176` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:192` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:226` |
-| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:252` |
-| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:310` |
-| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:311` |
-| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:325` |
-| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:360` |
-| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:420` |
-| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:462` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:169` |
+| ul | not explicit | {issuesTestId} | none | issues.length > 0 | dependency candidate | `client/src/pages/admin/AdminUi.tsx:178` |
+| button | Try again | {`${testId}-retry`} | onClick={onRetry} | onRetry | dependency candidate | `client/src/pages/admin/AdminUi.tsx:187` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:204` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:238` |
+| div | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:264` |
+| Metric | {label} | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:322` |
+| div | not explicit | {`${testId}-unavailable`} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:323` |
+| p | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:337` |
+| button | not explicit | {testId} | onClick={onClick} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:372` |
+| button | not explicit | {`sort-${sortKey}`} | onClick={() => onSort(sortKey)} | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:432` |
+| span | not explicit | {testId} | none | no inline condition; inspect component guard | dependency candidate | `client/src/pages/admin/AdminUi.tsx:474` |
 | p | not explicit | {`error-${htmlFor}`} | none | error | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:31` |
 | Input | {ariaLabel} | {`input-${id}`} | onChange={(event) => onChange(event.target.value)}; onPaste={onPaste} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:67` |
 | select | not explicit | {`input-${id}`} | onChange={(event) => onChange(event.target.value)} | disabled={disabled} | dependency candidate | `client/src/pages/admin/machines/formBits.tsx:101` |
@@ -60,10 +83,10 @@ Exact JSX attributes/handlers; dynamic expressions are patterns. Dependency cand
 
 | Kind | Target expression | Evidence |
 | --- | --- | --- |
-| router.push | `/admin/partners/${id}${inviteNow ? "" : "?tab=onboarding"}` | `client/src/pages/admin/AdminPartnerNew.tsx:62` |
-| Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:69` |
-| Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:138` |
-| router.replace | "/admin/login" | `client/src/pages/admin/useAdminGuard.ts:57` |
+| router.push | `/admin/partners/${id}${!inviteNow ? "?tab=onboarding" : unsent ? "?tab=login&invite=failed" : ""}` | `client/src/pages/admin/AdminPartnerNew.tsx:63` |
+| Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:70` |
+| Link | /admin/partners | `client/src/pages/admin/AdminPartnerNew.tsx:139` |
+| router.replace | loginHref() | `client/src/pages/admin/useAdminGuard.ts:68` |
 | router.replace | window.location.pathname.startsWith(CONSOLE_BASE.admin) ? ADMIN_SIGN_IN_PAGE : SIGN_IN_PAGE | `client/src/pages/admin/machines/viewer.tsx:59` |
 | router.push | `/admin/partners/${encodeURIComponent(viewing.partnerId)}` | `client/src/pages/admin/machines/viewer.tsx:75` |
 | router.replace | signInPageFor(viewer.role) | `client/src/pages/admin/machines/viewer.tsx:82` |

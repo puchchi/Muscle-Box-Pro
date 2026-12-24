@@ -16,8 +16,8 @@ their dependency candidates before tutorial narration.
 | Machine drink listing/price/sort | Machine detail, Add drinks | Machine detail; global list/unlist from Drinks | Unlist is not library deletion | Machine detail Drinks tab | Order/report drink fields | `adminMachineApi.ts:173`; `machines/MachineGoodsTab.tsx:60` |
 | Ingredient/material | [Ingredients](panels/materials.md) | Ingredients | None in API | Ingredients, recipe selectors | Order consumption, calibration, inventory items | `adminMachineApi.ts:186` (`fetchMaterials`, `createMaterial`, `updateMaterial`) |
 | Material set and calibrated material | Ingredients set dialog | Rename set / edit calibrated material in Ingredients | Set deletion | Ingredients / recipe set selectors | Partner material-set setting, machine compatibility | `adminMachineApi.ts:203`; `GoodEditor.tsx:140` |
-| Ad media record | [Ads](panels/ads.md) dialog | [Ad detail](panels/ad-detail.md) | Ads confirmation | Ads/detail | Reports, live-sync IDs | `adminMachineApi.ts:356` |
-| Ad schedule/target/time window | Ad detail Add row and Save where shown | Same whole-list editor | Remove row then save (not delete ad) | Ad detail, Ads Where shown | Reports scheduled window | `adminMachineApi.ts:368`; `AdminMachineAdDetail.tsx:160` |
+| Ad media record | [Ads](panels/ads.md) dialog (`ads.edit`) | [Ad detail](panels/ad-detail.md) (`ads.edit`) | Ads confirmation | Ads/detail | Reports; live-sync entries, named from the sync response | `adminMachineApi.ts`; `adminOpsApi.ts:80`; `shared/admin/opsSchema.ts:139` |
+| Ad schedule/target/time window | Ad detail Add row and Save where shown | Same whole-list editor, version checked | Remove row then save (not delete ad); emptying asks | Ad detail, Ads Where shown | Reports scheduled window | `adminMachineApi.ts`; `AdminMachineAdDetail.tsx:242` |
 | Uploaded media file | Signed initiation, object PUT, completion from forms | Replace by another upload | No general standalone file delete in API | Preview/gallery | Drink, ad, voice, app records | `adminMachineApi.ts:327`; `appsApi.ts:59` |
 | Ad play/click and game statistics | Machine telemetry, not dashboard form | None | None | [Reports](panels/reports.md) | Ad/machine IDs | `adminMachineApi.ts:260`; `adminOpsApi.ts:82` |
 | Promotion (discount/new badge) | [Discount new](panels/discount-new.md), [New badge new](panels/new-product-new.md) | Corresponding detail; pause/resume on lists | Corresponding lists | [Discounts](panels/discounts.md), [New badges](panels/new-products.md) | Goods/machine scope | `adminMachineApi.ts:398` (shared kind-based promotion operations) |
@@ -31,7 +31,7 @@ their dependency candidates before tutorial narration.
 | Franchise application/terms/payment/agreement | External enquiry and franchise invite | Admin franchise decisions, terms/payment checks | Void franchise invite | Admin franchise detail, franchise Your record, Enquiries/Documents | Portal business record | `adminFranchiseApi.ts:137`, `:206`, `:226`, `:269`, `:321` |
 | Machine order and consumption/timeline/payment state | Machine purchase, not dashboard | No edit/refund command in machine-order API | None | [Machine orders](panels/machine-orders.md), [Machine order](panels/machine-order.md), Reports | Drink, machine, owner, redeem code, ingredient | `adminMachineApi.ts:242`, `:279`; `AdminMachineOrderDetail.tsx:49` |
 | Website order / refund / reissue / payout | Website purchase; reissue is a command on existing order | [Website order](panels/shop-order.md): refund/retry/reissue | None | [Website orders](panels/shop-orders.md), detail | Customer, redeem code, machine | `client/src/lib/shopAdminApi.ts:33` |
-| Website customer / balance / ledger | Website sign-up/payment, not admin creation | Balance refund and payout resolution | None | [Website customers](panels/customers.md), [Customer](panels/customer.md) | Website orders | `shopAdminApi.ts:48` |
+| Website customer / balance / ledger | Website sign-up/payment, not admin creation | Balance refund and payout resolution | None | [Website customers](panels/customers.md) (server search), [Customer](panels/customer.md) | Website orders | `shopAdminApi.ts`; `AdminShopCustomers.tsx:33` |
 | Inventory item / warehouse / machine home | [Stock items](panels/inventory-items.md), [Warehouses](panels/inventory-warehouses.md) | Same panels; home-warehouse assignment | No delete; active state is separate | Lists, [Stock](panels/inventory.md) | Material mapping, machine restocking | `client/src/lib/inventoryApi.ts:26` |
 | Stock receipt / batch / balance / movement / count / write-off | Stock dialogs: receipt/count/write-off | Commands create movements, not arbitrary historic edit | No history delete | Stock, [History](panels/inventory-history.md), expiry table | Costs, machine restock | `inventoryApi.ts:49` |
 | Machine stock/restock event | Machine Stock tab, restock | Restock updates quantity | None in API | Machine Stock/history | Drink availability | `adminMachineApi.ts:178` |
@@ -45,7 +45,8 @@ their dependency candidates before tutorial narration.
 | App release / update offer / approval / audit | [App updates](panels/apps.md): APK release and offer request | Rename, approve/reject/stop offer | Release deletion | Apps panel/audit | Target machines | `client/src/lib/appsApi.ts:16` |
 | Feedback | Customer submission, not admin creation | [Feedback](panels/feedback.md) | None in API | Feedback list/detail | Machine/drink ratings | `adminMachineApi.ts:281` |
 | Mail message / reply | Incoming mail; admin reply | Reply draft/preview, not editing received message | None | [Inbox](panels/admin-inbox.md) | Partner/enquiry | `client/src/lib/adminMailApi.ts:47`, `:82`, `:105` |
-| Enquiry/lead | Public forms, not admin list creation | Triage through associated application surfaces | None in lead-read API | [Enquiries](panels/admin-leads.md) | Add partner prefills from office enquiry | `client/src/lib/adminLeadsApi.ts:27`; `AdminPartnerNew.tsx:32` |
+| Enquiry/lead | Public forms, not admin list creation | Triage through associated application surfaces | None in lead-read API | [Enquiries](panels/admin-leads.md), paged with server search | Add partner prefills from office enquiry | `client/src/lib/adminLeadsApi.ts`; `AdminLeads.tsx:171`; `AdminPartnerNew.tsx:32` |
+| Remote command | Machine Remote tab | None | None | Current command, restored if still running, and recent commands | Machine | `client/src/lib/machineIotApi.ts:41`; `machines/RemoteCommands.tsx:54` |
 
 Paths without a prefix in the evidence column are under
 `client/src/pages/admin/` for components and `client/src/lib/` for APIs.
@@ -55,24 +56,24 @@ Use the exact definition/caller links in the appendix for full paths.
 
 | Gap/overlap | Affected surface | Evidence | Interpretation |
 | --- | --- | --- | --- |
-| View permission implies edit affordances | Ads/list/detail | `AdminMachineAds.tsx:100`, `:178`; `AdminMachineAdDetail.tsx:100`, `:302` | `ads.edit` is declared but absent from those controls; backend enforcement not tested |
-| References without inspection links | Report machine/drink/ad rows; order machine/drink/redeem fields | `AdminMachineStatistics.tsx:372`, `:411`, `:461`; `AdminMachineOrderDetail.tsx:84` | Inferred round trip through sidebar; historical deleted entities must remain text |
-| Create unavailable inside picker | Machine Add drinks | `machines/MachineGoodsTab.tsx:505` | Library-only selection; incompatible-set drinks are explained, but no create/fix-set link |
-| Two price editors | Drink library price and machine price | `machines/GoodEditor.tsx:386`; `machines/MachineGoodsTab.tsx:335` | Intentional default versus override; empty override falls back to library. Not duplicate editing of identical data |
+| Some inspection links are conditional | Report rows; order machine/drink/redeem fields | `machines/entityLinks.tsx:9`; `AdminMachineStatistics.tsx:447`; `AdminMachineOrderDetail.tsx:138` | Plain text without the target's view grant; deleted ads stay text |
+| Create unavailable inside picker | Machine Add drinks | `machines/MachineGoodsTab.tsx:504` | Library-only selection; incompatible-set drinks are explained, but no create/fix-set link |
+| Two price editors | Drink library price and machine price | `machines/GoodEditor.tsx`; `machines/MachineGoodsTab.tsx` | Intentional default versus override; empty override falls back to library. Not duplicate editing of identical data |
 | Two ownership entry points | Partner Machines and machine Owner | `partners/PartnerMachinesTab.tsx:129`; `adminOwnershipApi.ts:42` | Same ownership operation; teach one entry point and document the alternative |
 | Two payout-account entry points | Partner portal Your account and console Account | `gym/GymDashboard.tsx:481`; `AdminAccount.tsx:38` | Same shared PayoutAccountCard; intentional alternative |
-| Missing enrichment does not distinguish failure | Order Ingredients used | `AdminMachineOrderDetail.tsx:56` | IDs remain after failed machine/material read; see finding F5 |
+| Ingredient names are an enrichment | Order Ingredients used | `AdminMachineOrderDetail.tsx:202` | A failed name read is stated, with retry, while IDs show |
 | Machine and website refunds are asymmetric | Machine-order detail versus website-order detail | `AdminMachineOrderDetail.tsx:175`; `shopAdminApi.ts:39` | Do not imply the machine page can initiate a refund |
 
 ## Backend work versus frontend work
 
 The read API exposes no admin creation of telemetry, historical machine orders,
 report rows or customer records. Do not invent those controls for a tutorial.
-Adding contextual inspect links or permission-gating existing buttons is a
-frontend fix. Adding new machine-order refund/reconciliation commands requires
-a backend contract and authorization rules. Efficient material-set filtering
-before pagination may require a backend filter; a complete client-side read
-can be a correctness fallback, not proof of server support.
+Contextual links and write-control gating are now in the frontend. The drink
+library's material-set filter is sent to the server
+(`client/src/lib/adminMachineApi.ts:222`), with a client-side fallback when the
+response does not confirm it (`AdminMachineGoods.tsx:129`); live backend support
+was not exercised. Adding new machine-order refund/reconciliation commands still
+requires a backend contract and authorization rules.
 
 <!-- dashboard-workflow-audit:generated -->
 ## Complete extracted API-operation appendix
@@ -97,17 +98,19 @@ This lists exported dashboard API helpers, including wrappers and utilities. Met
 | adminFranchiseQueryKey | wrapper/utility | trace body | no extracted call/binding; inspect aliases | `client/src/lib/adminFranchiseApi.ts:74` |
 | fetchAdminFranchiseList | GET | trace body | [admin-franchises](panels/admin-franchises.md) | `client/src/lib/adminFranchiseApi.ts:84` |
 | fetchAdminFranchiseView | GET | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:108` |
-| fetchFranchiseApplications | GET | trace body | [admin-franchises](panels/admin-franchises.md), [admin-leads](panels/admin-leads.md) | `client/src/lib/adminFranchiseApi.ts:137` |
-| triageFranchiseApplication | PATCH | trace body | [admin-franchises](panels/admin-franchises.md) | `client/src/lib/adminFranchiseApi.ts:168` |
-| createFranchise | POST | trace body | [admin-franchises-new](panels/admin-franchises-new.md) | `client/src/lib/adminFranchiseApi.ts:190` |
-| decideFranchise | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:206` |
-| verifyFranchisePayment | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:226` |
-| refuseFranchisePayment | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:244` |
-| patchFranchiseTerms | PATCH | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:269` |
-| resendFranchiseInvite | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:296` |
-| voidFranchiseInvite | DELETE | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:321` |
-| activateFranchise | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:342` |
+| fetchFranchiseApplications | GET | trace body | [admin-franchises](panels/admin-franchises.md), [admin-leads](panels/admin-leads.md) | `client/src/lib/adminFranchiseApi.ts:136` |
+| searchFranchiseApplications | POST | trace body | [admin-franchises](panels/admin-franchises.md), [admin-leads](panels/admin-leads.md) | `client/src/lib/adminFranchiseApi.ts:151` |
+| triageFranchiseApplication | PATCH | trace body | [admin-franchises](panels/admin-franchises.md) | `client/src/lib/adminFranchiseApi.ts:178` |
+| createFranchise | POST | trace body | [admin-franchises-new](panels/admin-franchises-new.md) | `client/src/lib/adminFranchiseApi.ts:200` |
+| decideFranchise | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:216` |
+| verifyFranchisePayment | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:236` |
+| refuseFranchisePayment | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:254` |
+| patchFranchiseTerms | PATCH | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:279` |
+| resendFranchiseInvite | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:306` |
+| voidFranchiseInvite | DELETE | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:331` |
+| activateFranchise | POST | trace body | [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md) | `client/src/lib/adminFranchiseApi.ts:352` |
 | fetchLeads | GET | /admin/leads/${encodeURIComponent(kind)}${suffix} | [admin-leads](panels/admin-leads.md) | `client/src/lib/adminLeadsApi.ts:27` |
+| searchLeads | POST | /admin/leads/${encodeURIComponent(kind)}/search | [admin-leads](panels/admin-leads.md) | `client/src/lib/adminLeadsApi.ts:33` |
 | queryString | wrapper/utility | trace body | no extracted call/binding; inspect aliases | `client/src/lib/adminMachineApi.ts:114` |
 | fetchViewer | GET | /me | [machines](panels/machines.md), [machine-new](panels/machine-new.md), [account](panels/account.md), [alerts](panels/alerts.md), [apps](panels/apps.md), [ads](panels/ads.md), [ad-detail](panels/ad-detail.md), [assets](panels/assets.md), [customers](panels/customers.md), [customer](panels/customer.md), [device-settings](panels/device-settings.md), [discounts](panels/discounts.md), [discount-new](panels/discount-new.md), [discount](panels/discount.md), [feedback](panels/feedback.md), [drinks](panels/drinks.md), [drink-new](panels/drink-new.md), [drink-edit](panels/drink-edit.md), [inventory](panels/inventory.md), [inventory-costs](panels/inventory-costs.md), [inventory-history](panels/inventory-history.md), [inventory-items](panels/inventory-items.md), [inventory-warehouses](panels/inventory-warehouses.md), [logs](panels/logs.md), [materials](panels/materials.md), [new-products](panels/new-products.md), [new-product-new](panels/new-product-new.md), [new-product](panels/new-product.md), [operators](panels/operators.md), [machine-orders](panels/machine-orders.md), [machine-order](panels/machine-order.md), [qr](panels/qr.md), [redeem-codes](panels/redeem-codes.md), [redeem-code-new](panels/redeem-code-new.md), [redeem-code](panels/redeem-code.md), [shop-orders](panels/shop-orders.md), [shop-order](panels/shop-order.md), [reports](panels/reports.md), [sync](panels/sync.md), [voices](panels/voices.md), [unregistered](panels/unregistered.md), [machine-detail](panels/machine-detail.md), [machine-files](panels/machine-files.md), [admin-documents](panels/admin-documents.md), [admin-franchises-franchise-id](panels/admin-franchises-franchise-id.md), [admin-franchises-new](panels/admin-franchises-new.md), [admin-franchises](panels/admin-franchises.md), [admin-gyms-gym-id](panels/admin-gyms-gym-id.md), [admin-gyms-new](panels/admin-gyms-new.md), [admin-gyms](panels/admin-gyms.md), [admin-inbox](panels/admin-inbox.md), [admin-leads](panels/admin-leads.md), [admin](panels/admin.md), [admin-partners-partner-id](panels/admin-partners-partner-id.md), [admin-partners-partner-id-view-portal](panels/admin-partners-partner-id-view-portal.md), [admin-partners-new](panels/admin-partners-new.md), [admin-partners](panels/admin-partners.md), [franchise-dashboard](panels/franchise-dashboard.md), [franchise-dashboard-record](panels/franchise-dashboard-record.md), [partner-dashboard](panels/partner-dashboard.md) | `client/src/lib/adminMachineApi.ts:126` |
 | fetchMachineSummary | GET | /summary | [machines](panels/machines.md), [franchise-dashboard](panels/franchise-dashboard.md), [franchise-dashboard-record](panels/franchise-dashboard-record.md) | `client/src/lib/adminMachineApi.ts:128` |
@@ -250,15 +253,16 @@ This lists exported dashboard API helpers, including wrappers and utilities. Met
 | fetchAssets | GET | /assets | [assets](panels/assets.md) | `client/src/lib/inventoryApi.ts:62` |
 | createAsset | POST | /assets | [assets](panels/assets.md) | `client/src/lib/inventoryApi.ts:64` |
 | updateAsset | PATCH | /assets/${seg(assetId)} | [assets](panels/assets.md) | `client/src/lib/inventoryApi.ts:66` |
-| machineIotConfigured | wrapper/utility | trace body | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:15` |
-| enrolMqtt | POST | ${machine(sn)}/mqtt/enrol | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:33` |
-| revokeMqtt | POST | ${machine(sn)}/mqtt/revoke | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:35` |
-| sendCommand | POST | ${machine(sn)}/commands | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:37` |
-| fetchCommand | GET | ${machine(sn)}/commands/${encodeURIComponent(id)} | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:40` |
-| cancelCommand | DELETE | ${machine(sn)}/commands/${encodeURIComponent(id)} | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:43` |
-| openSession | POST | ${machine(sn)}/session | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:46` |
-| endSession | DELETE | ${machine(sn)}/session | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:48` |
-| fetchLive | GET | ${machine(sn)}/live | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:50` |
+| machineIotConfigured | wrapper/utility | trace body | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md), [machine-files](panels/machine-files.md) | `client/src/lib/machineIotApi.ts:16` |
+| enrolMqtt | POST | ${machine(sn)}/mqtt/enrol | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:34` |
+| revokeMqtt | POST | ${machine(sn)}/mqtt/revoke | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:36` |
+| sendCommand | POST | ${machine(sn)}/commands | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:38` |
+| fetchRecentCommands | GET | ${machine(sn)}/commands?limit=10 | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:41` |
+| fetchCommand | GET | ${machine(sn)}/commands/${encodeURIComponent(id)} | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:43` |
+| cancelCommand | DELETE | ${machine(sn)}/commands/${encodeURIComponent(id)} | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:46` |
+| openSession | POST | ${machine(sn)}/session | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:49` |
+| endSession | DELETE | ${machine(sn)}/session | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:51` |
+| fetchLive | GET | ${machine(sn)}/live | [machines](panels/machines.md), [machine-detail](panels/machine-detail.md) | `client/src/lib/machineIotApi.ts:53` |
 | fetchOperators | GET | trace body | [operators](panels/operators.md) | `client/src/lib/operatorsApi.ts:40` |
 | fetchSuggestedOperatorId | GET | ${base(as)}/suggested-id${query} | [operators](panels/operators.md) | `client/src/lib/operatorsApi.ts:45` |
 | createOperator | POST | trace body | [operators](panels/operators.md) | `client/src/lib/operatorsApi.ts:51` |
@@ -283,7 +287,8 @@ This lists exported dashboard API helpers, including wrappers and utilities. Met
 | retryShopRefund | POST | /orders/${seg(id)}/retry-refund | [shop-order](panels/shop-order.md) | `client/src/lib/shopAdminApi.ts:41` |
 | reissueShopOrder | POST | /orders/${seg(id)}/reissue | [shop-order](panels/shop-order.md) | `client/src/lib/shopAdminApi.ts:45` |
 | fetchShopCustomers | GET | /customers${queryString({ cursor })} | [customers](panels/customers.md) | `client/src/lib/shopAdminApi.ts:48` |
-| fetchShopCustomer | GET | /customers/${seg(id)}${queryString({ ledgerCursor })} | [customer](panels/customer.md), [shop-orders](panels/shop-orders.md), [shop-order](panels/shop-order.md) | `client/src/lib/shopAdminApi.ts:50` |
-| refundCustomerBalance | POST | /customers/${seg(customerId)}/balance/refund | [customer](panels/customer.md) | `client/src/lib/shopAdminApi.ts:53` |
-| resolveShopPayout | POST | /payouts/${seg(payoutId)}/resolve | [customer](panels/customer.md) | `client/src/lib/shopAdminApi.ts:58` |
+| searchShopCustomers | POST | /customers/search | [customers](panels/customers.md) | `client/src/lib/shopAdminApi.ts:50` |
+| fetchShopCustomer | GET | /customers/${seg(id)}${queryString({ ledgerCursor })} | [customer](panels/customer.md), [shop-orders](panels/shop-orders.md), [shop-order](panels/shop-order.md) | `client/src/lib/shopAdminApi.ts:53` |
+| refundCustomerBalance | POST | /customers/${seg(customerId)}/balance/refund | [customer](panels/customer.md) | `client/src/lib/shopAdminApi.ts:56` |
+| resolveShopPayout | POST | /payouts/${seg(payoutId)}/resolve | [customer](panels/customer.md) | `client/src/lib/shopAdminApi.ts:61` |
 <!-- /dashboard-workflow-audit:generated -->
