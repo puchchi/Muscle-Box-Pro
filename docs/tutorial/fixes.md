@@ -6,8 +6,9 @@ Frontend items are implemented in the working tree (not committed). The tables b
 
 | State | Items |
 | --- | --- |
-| Partial | F2 (frontend fallback; B1 still wanted), F4 (detail links only, no filtered Reports/Orders links), P7 (filters and sort kept; loaded pages not cached) |
-| Partial | Machine orders keeps only owner filters in the URL; the unsaved-changes prompt does not cover the browser Back button |
+| Partial | F2 (frontend fallback; B1 still wanted) |
+| Completed later | F4 (Orders and Report links on machine, drink and ad pages), P7 (loaded pages reloaded and detail back links keep filters), Machine orders keeps all filters in the URL, the unsaved-changes prompt covers Back |
+| Browser-checked | As admin on sandbox: page loads, the report and order links, filtered results, gym list return, the Back prompt. Not checked: reloading more than one page (sandbox lists fit on one), partner and franchise logins, any save action |
 | Decided and implemented | M10, M23, M28, C3, C26, P22, P25 |
 | Decided, no change | C6, B2 |
 | Needs backend work | B1, B3, M24, C22, C29, P5 |
