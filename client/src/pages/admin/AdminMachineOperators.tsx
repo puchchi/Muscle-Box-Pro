@@ -64,6 +64,14 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<Credentials | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [machinesProblem, setMachinesProblem] = useState<Problem | null>(null);
+
+  const loadMachines = useCallback(async () => {
+    setMachinesProblem(null);
+    const result = await fetchAllMachines();
+    if (result.ok) setMachines(result.data);
+    else setMachinesProblem({ message: `Couldn't load your machines, so serial numbers are shown. ${result.error.message}`, issues: [] });
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -75,8 +83,8 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
 
   useEffect(() => {
     void load();
-    fetchAllMachines().then((result) => result.ok && setMachines(result.data));
-  }, [load]);
+    void loadMachines();
+  }, [load, loadMachines]);
 
   const label = useMemo(() => new Map(machines.map((m) => [m.sn, m.deviceExtNo || m.name || m.sn])), [machines]);
   const takenIds = useMemo(() => new Set(operators.map((o) => o.operatorId)), [operators]);
@@ -87,7 +95,6 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
   function clearMessages() {
     setProblem(null);
     setNotice(null);
-    setCredentials(null);
   }
 
   function open(next: Editing) {
@@ -120,7 +127,8 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="operators-error" />
+      <ProblemPanel problem={problem} testId="operators-error" onRetry={() => void load()} />
+      <ProblemPanel problem={machinesProblem} testId="operators-machines-error" onRetry={() => void loadMachines()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="operators-notice">{notice}</SuccessPanel>
@@ -135,7 +143,13 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
             <NoData
               colSpan={as === "admin" ? 6 : 5}
               loading={loading}
-              message={canEdit ? "No operators yet. Add one so someone can refill your machines." : "No operators yet."}
+              message={
+                problem
+                  ? "Couldn't load the operators."
+                  : canEdit
+                    ? "No operators yet. Add one so someone can refill your machines."
+                    : "No operators yet."
+              }
             />
           ) : (
             operators.map((o) => {
@@ -210,6 +224,8 @@ function OperatorsPage({ session }: { session: MachineViewer }) {
           as={as}
           operator={editing.kind === "edit" ? editing.operator : null}
           machines={machines}
+          machinesProblem={machinesProblem}
+          onRetryMachines={() => void loadMachines()}
           takenIds={takenIds}
           onClose={() => setEditing(null)}
           onCreated={(created, password) => {
@@ -446,10 +462,14 @@ function OperatorDialog({
   operator,
   machines,
   takenIds,
+  machinesProblem,
+  onRetryMachines,
   onClose,
   onCreated,
   onSaved,
 }: {
+  machinesProblem: Problem | null;
+  onRetryMachines: () => void;
   as: OperatorManager;
   operator: Operator | null;
   machines: MachineRow[];
@@ -459,7 +479,7 @@ function OperatorDialog({
   onSaved: (operator: Operator) => void;
 }) {
   const adding = operator === null;
-  const [values, setValues] = useState<Values>(() => ({
+  const [initial] = useState<Values>(() => ({
     operatorId: "",
     password: "",
     name: operator?.name ?? "",
@@ -468,6 +488,7 @@ function OperatorDialog({
     franchiseId: operator?.franchiseId ?? "",
     machines: operator?.machines ?? [],
   }));
+  const [values, setValues] = useState<Values>(initial);
   const [idTyped, setIdTyped] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -528,6 +549,7 @@ function OperatorDialog({
   return (
     <MachineDialog
       open
+      dirty={JSON.stringify({ ...values, operatorId: idTyped ? values.operatorId : "" }) !== JSON.stringify(initial)}
       onClose={onClose}
       wide
       title={adding ? "Add operator" : `Edit ${operator.name}`}
@@ -601,7 +623,9 @@ function OperatorDialog({
           <p className="text-sm font-semibold text-muted-foreground">
             Machines <span className="font-normal">({values.machines.length} chosen)</span>
           </p>
-          {pickable.length === 0 ? (
+          {machinesProblem ? (
+            <ProblemPanel problem={machinesProblem} testId="operator-dialog-machines-error" onRetry={onRetryMachines} />
+          ) : pickable.length === 0 ? (
             <p className="text-sm text-muted-foreground">There are no machines to give yet.</p>
           ) : (
             <MachinePicker machines={pickable} chosen={values.machines} onChange={(sns) => set("machines", sns)} testId="operator-machines" />
@@ -648,6 +672,7 @@ function PasswordDialog({
   return (
     <MachineDialog
       open
+      dirty={password !== ""}
       onClose={onClose}
       title={`New password for ${operator.name}`}
       description="They'll be signed out everywhere and need the new password to get back in."
@@ -680,12 +705,22 @@ function PasswordDialog({
 function FranchiseSelect({ value, onChange }: { value: string; onChange: (franchiseId: string) => void }) {
   const choices = useOwnerChoices();
   return (
-    <NativeSelect
-      id="operator-franchise"
-      value={value}
-      onChange={onChange}
-      options={[{ value: "", label: "MBP" }, ...(choices?.franchises ?? []).map((f) => ({ value: f.franchiseId, label: f.name }))]}
-    />
+    <>
+      <NativeSelect
+        id="operator-franchise"
+        value={value}
+        onChange={onChange}
+        options={[{ value: "", label: "MBP" }, ...(choices?.franchises ?? []).map((f) => ({ value: f.franchiseId, label: f.name }))]}
+      />
+      {choices?.error && (
+        <p role="alert" className="text-xs text-rose-300" data-testid="operator-franchise-error">
+          Couldn&apos;t load franchises.{" "}
+          <button type="button" onClick={choices.retry} className="h-9 pointer-coarse:h-11 font-semibold underline cursor-pointer">
+            Try again
+          </button>
+        </p>
+      )}
+    </>
   );
 }
 

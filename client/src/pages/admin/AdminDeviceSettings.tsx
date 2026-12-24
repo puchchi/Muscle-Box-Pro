@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchSettingsFleet } from "@/lib/adminOpsApi";
 import type { FleetSetting } from "@shared/admin/opsSchema";
 import type { MachineViewer } from "@shared/admin/viewerSchema";
@@ -9,6 +9,7 @@ import { ConsoleLink } from "./machines/ConsoleLink";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Pill } from "./AdminUi";
+import { useLatest, useUrlState, useUrlDraft } from "./pageState";
 import { Cell, Col, DataTable, FilterBar, formatIstStamp, Head, MachinesHeader, NoData, problemOf, ProblemPanel, TextFilter, type Problem } from "./machines/MachinesUi";
 import { showValue } from "./machines/deviceSettingsRules";
 
@@ -19,8 +20,12 @@ export default function AdminDeviceSettings() {
 }
 
 function DeviceSettings({ session }: { session: MachineViewer }) {
-  const [key, setKey] = useState("");
-  const [value, setValue] = useState("");
+  const [keyQ, setKeyQ] = useUrlState("key");
+  const [valueQ, setValueQ] = useUrlState("value");
+  const [key, setKey] = useUrlDraft(keyQ);
+  const [value, setValue] = useUrlDraft(valueQ);
+  const [failed, setFailed] = useState(false);
+  const latest = useLatest();
   const [result, setResult] = useState<FleetSetting | null>(null);
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -31,16 +36,27 @@ function DeviceSettings({ session }: { session: MachineViewer }) {
       setProblem({ message: "Enter a setting name, for example ops.playAD.", issues: [] });
       return;
     }
+    const current = latest();
+    setKeyQ(name);
+    setValueQ(value.trim());
     setLoading(true);
+    setFailed(false);
+    setProblem(null);
+    setResult(null);
     const response = await fetchSettingsFleet(name, value.trim());
+    if (!current()) return;
     setLoading(false);
     if (!response.ok) {
       setProblem(problemOf(response));
+      setFailed(true);
       return;
     }
-    setProblem(null);
     setResult(response.data);
   }
+
+  useEffect(() => {
+    if (keyQ) void search();
+  }, []);
 
   return (
     <MachinesShell session={session} section="deviceSettings">
@@ -48,7 +64,7 @@ function DeviceSettings({ session }: { session: MachineViewer }) {
         title="Machine settings"
         subtitle="One setting across every machine, as each last reported it. The machines own these, so they are changed on the machine. This reads every machine's latest report, so it takes a moment."
       />
-      <ProblemPanel problem={problem} testId="fleet-settings-error" />
+      <ProblemPanel problem={problem} testId="fleet-settings-error" onRetry={failed ? () => void search() : undefined} />
 
       <FilterBar
         onSearch={() => void search()}
@@ -57,6 +73,11 @@ function DeviceSettings({ session }: { session: MachineViewer }) {
           setValue("");
           setResult(null);
           setProblem(null);
+          setFailed(false);
+          setLoading(false);
+          setKeyQ("");
+          setValueQ("");
+          latest();
         }}
       >
         <TextFilter label="Setting" value={key} onChange={setKey} testId="filter-setting-key" />
@@ -79,7 +100,7 @@ function DeviceSettings({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {!result || result.items.length === 0 ? (
-            <NoData colSpan={5} loading={loading} />
+            <NoData colSpan={5} loading={loading} message={failed ? "Couldn't load the settings. Try again above." : undefined} />
           ) : (
             result.items.map((item) => (
               <tr key={item.sn} className="hover:bg-secondary/40 transition-colors" data-testid={`row-setting-${item.sn}`}>

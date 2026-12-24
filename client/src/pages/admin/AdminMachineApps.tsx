@@ -41,6 +41,7 @@ import {
   problemOf,
   type Problem,
 } from "./machines/MachinesUi";
+import { MachineLinks } from "./machines/entityLinks";
 
 export default function AdminMachineApps() {
   const guard = useMachineGuard();
@@ -51,7 +52,7 @@ export default function AdminMachineApps() {
 const STOP_EXPLANATION =
   "Stopping only prevents new downloads. A machine that has already installed the version keeps it, because a machine can't go back to an older version. To go back, upload the old build again with a higher version number.";
 
-type Confirming = { kind: "reject" | "stop"; offer: Offer } | null;
+type Confirming = { kind: "approve" | "reject" | "stop"; offer: Offer } | null;
 
 function AppName({ name }: { name: string | null | undefined }) {
   return name ? <span className="block break-words text-xs font-normal text-muted-foreground" data-testid="app-name">{name}</span> : null;
@@ -193,7 +194,7 @@ function Apps({ session }: { session: MachineViewer }) {
         }
       />
 
-      <ProblemPanel problem={problem} testId="apps-error" />
+      <ProblemPanel problem={problem} testId="apps-error" onRetry={() => void load()} />
       {notice && (
         <div className="mb-4">
           <SuccessPanel testId="apps-notice">{notice}</SuccessPanel>
@@ -220,7 +221,7 @@ function Apps({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {releases.length === 0 ? (
-              <NoData colSpan={canEdit ? 10 : 9} loading={loading} />
+              <NoData colSpan={canEdit ? 10 : 9} loading={loading} message={problem ? "Couldn't load this." : undefined} />
             ) : (
               releases.map((release) => (
                 <tr key={release.versionCode} className="hover:bg-secondary/40 transition-colors" data-testid={`row-release-${release.versionCode}`}>
@@ -301,7 +302,7 @@ function Apps({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {pending.length === 0 ? (
-              <NoData colSpan={5} loading={loading} />
+              <NoData colSpan={5} loading={loading} message={problem ? "Couldn't load this." : undefined} />
             ) : (
               pending.map((offer) => {
                 return (
@@ -310,7 +311,9 @@ function Apps({ session }: { session: MachineViewer }) {
                       {appVersionLabel(offer.versionName, offer.versionCode)}
                       <AppName name={apps.get(offer.versionCode)} />
                     </Cell>
-                    <Cell className="text-xs" >{offer.serials.join(", ")}</Cell>
+                    <Cell className="text-xs">
+                      <MachineLinks sns={offer.serials} />
+                    </Cell>
                     <Cell className="text-muted-foreground">{offer.note || "—"}</Cell>
                     <Cell className="whitespace-nowrap text-xs text-muted-foreground">
                       {formatIstStamp(offer.requestedAt)}
@@ -323,14 +326,14 @@ function Apps({ session }: { session: MachineViewer }) {
                             type="button"
                             size="sm"
                             disabled={busy === offer.id}
-                            onClick={() => decide("approve", offer)}
+                            onClick={() => setConfirming({ kind: "approve", offer })}
                             className="rounded-lg cursor-pointer"
                             data-testid={`approve-${offer.id}`}
                           >
                             Approve and send
                           </Button>
                         )}
-                        {canEdit && (
+                        {(canApprove || canEdit) && (
                           <button
                             type="button"
                             onClick={() => setConfirming({ kind: "reject", offer })}
@@ -363,7 +366,7 @@ function Apps({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {active.length === 0 ? (
-              <NoData colSpan={canEdit ? 7 : 6} loading={loading} />
+              <NoData colSpan={canEdit ? 7 : 6} loading={loading} message={problem ? "Couldn't load this." : undefined} />
             ) : (
               active.map((offer) => (
                 <tr key={offer.id} data-testid={`row-active-${offer.id}`}>
@@ -371,7 +374,9 @@ function Apps({ session }: { session: MachineViewer }) {
                     {appVersionLabel(offer.versionName, offer.versionCode)}
                     <AppName name={apps.get(offer.versionCode)} />
                   </Cell>
-                  <Cell className="text-xs">{offer.serials.join(", ")}</Cell>
+                  <Cell className="text-xs">
+                    <MachineLinks sns={offer.serials} />
+                  </Cell>
                   <Counts counts={offer.counts} />
                   {canEdit && (
                     <Cell>
@@ -408,7 +413,7 @@ function Apps({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {fleet.length === 0 ? (
-              <NoData colSpan={6} loading={loading} />
+              <NoData colSpan={6} loading={loading} message={problem ? "Couldn't load this." : undefined} />
             ) : (
               fleet.map((row) => <FleetRow key={row.sn} row={row} names={names} apps={apps} />)
             )}
@@ -428,7 +433,7 @@ function Apps({ session }: { session: MachineViewer }) {
           </Head>
           <tbody className="divide-y divide-border/70">
             {audit.length === 0 ? (
-              <NoData colSpan={6} loading={loading} />
+              <NoData colSpan={6} loading={loading} message={problem ? "Couldn't load this." : undefined} />
             ) : (
               audit.map((row, i) => (
                 <tr key={`${row.at}-${i}`} data-testid="row-audit">
@@ -491,10 +496,18 @@ function Apps({ session }: { session: MachineViewer }) {
       )}
       <ConfirmDialog
         open={confirming !== null}
-        title={confirming?.kind === "stop" ? "Stop sending this version?" : "Reject this request?"}
-        message={confirming?.kind === "stop" ? STOP_EXPLANATION : "Nothing will be sent. You can ask again later."}
-        confirmLabel={confirming?.kind === "stop" ? "Stop sending" : "Reject"}
-        danger
+        title={
+          confirming?.kind === "approve" ? "Approve and send this update?" : confirming?.kind === "stop" ? "Stop sending this version?" : "Reject this request?"
+        }
+        message={
+          confirming?.kind === "approve"
+            ? approveMessage(confirming.offer, apps.get(confirming.offer.versionCode))
+            : confirming?.kind === "stop"
+              ? STOP_EXPLANATION
+              : "Nothing will be sent. You can ask again later."
+        }
+        confirmLabel={confirming?.kind === "approve" ? "Approve and send" : confirming?.kind === "stop" ? "Stop sending" : "Reject"}
+        danger={confirming?.kind !== "approve"}
         busy={busy !== null}
         onConfirm={() => confirming && decide(confirming.kind, confirming.offer)}
         onClose={() => setConfirming(null)}
@@ -502,6 +515,12 @@ function Apps({ session }: { session: MachineViewer }) {
       />
     </MachinesShell>
   );
+}
+
+function approveMessage(offer: Offer, appName: string | undefined): string {
+  const version = [appName, appVersionLabel(offer.versionName, offer.versionCode)].filter(Boolean).join(" ");
+  const n = offer.serials.length;
+  return `${version} will be sent to ${n} machine${n === 1 ? "" : "s"}: ${offer.serials.join(", ")}. A machine that installs it can't go back to an older version.`;
 }
 
 function FleetRow({ row, names, apps }: { row: MachineRow; names: ReadonlyMap<number, string>; apps: ReadonlyMap<number, string> }) {

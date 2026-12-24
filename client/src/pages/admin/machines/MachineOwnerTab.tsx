@@ -73,7 +73,7 @@ function ManageOwner({ machine, onChanged }: { machine: Machine; onChanged: () =
 
   return (
     <div className="space-y-5">
-      <ProblemPanel problem={problem} testId="owner-error" />
+      <ProblemPanel problem={problem} testId="owner-error" onRetry={() => void load()} />
       {moved && <SuccessPanel testId="owner-moved">{moved}</SuccessPanel>}
       {data && !data.migrated && (
         <WarningPanel testId="owner-unmigrated">
@@ -129,7 +129,9 @@ function ManageOwner({ machine, onChanged }: { machine: Machine; onChanged: () =
         </Card>
 
         <Card title="History" note="Newest first." testId="card-owner-history">
-          {data && data.history.length === 0 ? (
+          {!data ? (
+            <Empty testId="owner-history-pending">{problem ? "Couldn't load the history." : "Loading…"}</Empty>
+          ) : data.history.length === 0 ? (
             <Empty testId="owner-history-empty">This machine hasn't been moved yet.</Empty>
           ) : (
             <div className="overflow-x-auto">
@@ -144,7 +146,7 @@ function ManageOwner({ machine, onChanged }: { machine: Machine; onChanged: () =
                   <Col>Why</Col>
                 </Head>
                 <tbody className="divide-y divide-border/70">
-                  {(data?.history ?? []).map((row) => (
+                  {data.history.map((row) => (
                     <tr key={row.version} data-testid={`owner-history-${row.version}`}>
                       <Cell className="whitespace-nowrap text-muted-foreground">{formatIstStamp(row.at)}</Cell>
                       <Cell>

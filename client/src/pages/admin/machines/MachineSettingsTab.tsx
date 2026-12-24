@@ -26,12 +26,14 @@ export function MachineSettingsTab({
   online,
   onReload,
   onSaved,
+  onDirtyChange,
 }: {
   machine: Machine;
   models: MachineModel[];
   online: boolean;
   onReload: () => Promise<Machine | null>;
   onSaved: (machine: Machine) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const [formKey, setFormKey] = useState(0);
   const [stale, setStale] = useState(false);
@@ -77,6 +79,7 @@ export function MachineSettingsTab({
           )}
           <MachineForm
             key={formKey}
+            onDirtyChange={onDirtyChange}
             machine={machine}
             models={models}
             skipPaymentBackupAt={skipPaymentAt}

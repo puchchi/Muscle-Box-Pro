@@ -63,6 +63,7 @@ function MqttCard({ sn, mqtt, onReload }: { sn: string; mqtt: MachineMqtt; onRel
   const [fresh, setFresh] = useState<FreshCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const [confirmConnect, setConfirmConnect] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -84,6 +85,7 @@ function MqttCard({ sn, mqtt, onReload }: { sn: string; mqtt: MachineMqtt; onRel
   }, [mqtt.pendingCode, mqtt.state]);
 
   async function connect() {
+    setConfirmConnect(false);
     setBusy(true);
     setProblem(null);
     setDone(null);
@@ -161,7 +163,12 @@ function MqttCard({ sn, mqtt, onReload }: { sn: string; mqtt: MachineMqtt; onRel
         {done && <SuccessPanel testId="mqtt-done">{done}</SuccessPanel>}
         <ProblemPanel problem={problem} testId="mqtt-error" />
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void connect()} disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-mqtt-connect">
+          <Button type="button" onClick={() =>
+              cert !== null || mqtt.state === "connected" || mqtt.state === "not_issued_to_this_tablet"
+                ? setConfirmConnect(true)
+                : void connect()
+            }
+            disabled={busy} className="rounded-xl cursor-pointer" data-testid="button-mqtt-connect">
             {busy && !confirmRevoke ? "Working…" : "Connect MQTT"}
           </Button>
           {canRevoke && (
@@ -179,6 +186,16 @@ function MqttCard({ sn, mqtt, onReload }: { sn: string; mqtt: MachineMqtt; onRel
         </div>
         {pending && fresh && <p className="text-xs text-muted-foreground">Pressing Connect MQTT again replaces this code.</p>}
       </div>
+
+      <ConfirmDialog
+        open={confirmConnect}
+        title="Make a new connection code?"
+        message="Once the tablet uses the new code, the certificate it has now is turned off. Until you type the code into the tablet, nothing on the machine changes."
+        confirmLabel="Get new code"
+        onConfirm={() => void connect()}
+        onClose={() => setConfirmConnect(false)}
+        testId="dialog-mqtt-connect"
+      />
 
       <ConfirmDialog
         open={confirmRevoke}

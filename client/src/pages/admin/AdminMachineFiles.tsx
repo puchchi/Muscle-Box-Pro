@@ -10,6 +10,8 @@ import type { BackupPair, BackupRow, CrashFile, LogFile, Machine, MachineFile } 
 import type { MachineViewer } from "@shared/admin/viewerSchema";
 import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
+import { ConsoleLink } from "./machines/ConsoleLink";
+import { machineIotConfigured } from "@/lib/machineIotApi";
 import { useMachineGuard } from "./machines/viewer";
 import { Card } from "./AdminUi";
 import {
@@ -33,16 +35,14 @@ import { EVENT_TONE_CLASS, eventLines } from "./machines/eventFileRules";
 import { WarningPanel } from "./machines/WarningPanel";
 
 const TABS = [
-  { id: "logs", label: "Log files" },
-  { id: "crashes", label: "Crash reports" },
-  { id: "events", label: "Event files" },
-  { id: "orders", label: "Order files" },
-  { id: "backups", label: "Config backups" },
+  { id: "logs", label: "Log files", needs: "files.logs.view" },
+  { id: "crashes", label: "Crash reports", needs: "files.logs.view" },
+  { id: "events", label: "Event files", needs: "files.logs.view" },
+  { id: "orders", label: "Order files", needs: "files.logs.view" },
+  { id: "backups", label: "Config backups", needs: "files.backups.view" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
-
-const tabOf = (raw: string | null): TabId => (TABS.some((t) => t.id === raw) ? (raw as TabId) : "logs");
 
 const linkClass = "text-sm font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50 disabled:no-underline";
 
@@ -56,16 +56,23 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const search = useSearchParams();
-  const tab = tabOf(search?.get("tab") ?? null);
+  const tabs = TABS.filter((t) => session.can.has(t.needs));
+  const tab: TabId | undefined = (tabs.find((t) => t.id === search?.get("tab")) ?? tabs[0])?.id;
+  const canRequest = session.can.has("remote.uploadLog.edit") && machineIotConfigured();
   const [machine, setMachine] = useState<Machine | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    fetchMachine(sn).then((result) => {
-      if (result.ok) setMachine(result.data.machine);
-      else setProblem(problemOf(result));
-    });
+  const loadMachine = useCallback(async () => {
+    const result = await fetchMachine(sn);
+    if (result.ok) {
+      setProblem(null);
+      setMachine(result.data.machine);
+    } else setProblem(problemOf(result));
   }, [sn]);
+
+  useEffect(() => {
+    void loadMachine();
+  }, [loadMachine]);
 
   return (
     <MachinesShell session={session} section="machines" needs={["files.logs.view", "files.backups.view"]}>
@@ -74,10 +81,10 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
         subtitle="Files the machine sent: log files, crash reports and settings backups. Times are IST."
         back={{ href: `/${encodeURIComponent(sn)}`, label: machine ? `${machine.deviceExtNo || sn} · ${machine.name}` : sn }}
       />
-      <ProblemPanel problem={problem} testId="files-error" />
+      <ProblemPanel problem={problem} testId="files-error" onRetry={() => void loadMachine()} />
 
       <div className="mb-5 flex flex-wrap gap-1" role="tablist" aria-label="Files">
-        {TABS.map((entry) => {
+        {tabs.map((entry) => {
           const active = entry.id === tab;
           return (
             <button
@@ -99,8 +106,8 @@ function MachineFiles({ session, sn }: { session: MachineViewer; sn: string }) {
 
       {tab === "logs" && <LogFiles sn={sn} />}
       {tab === "crashes" && <CrashReports sn={sn} />}
-      {tab === "events" && <TextFiles sn={sn} kind="events" />}
-      {tab === "orders" && <TextFiles sn={sn} kind="orders" />}
+      {tab === "events" && <TextFiles sn={sn} kind="events" canRequest={canRequest} />}
+      {tab === "orders" && <TextFiles sn={sn} kind="orders" canRequest={canRequest} />}
       {tab === "backups" && <Backups sn={sn} />}
     </MachinesShell>
   );
@@ -112,26 +119,30 @@ function usePaged<T>(fetchPage: (page: number, pageSize: number) => Promise<Mach
   const [rows, setRows] = useState<T[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
+  const [actionProblem, setProblem] = useState<Problem | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     setLoading(true);
+    setRows([]);
+    setLoadProblem(null);
+    setProblem(null);
     void fetchPage(page, pageSize).then((result) => {
       if (!live) return;
       setLoading(false);
       if (!result.ok) {
-        setProblem(problemOf(result));
+        setLoadProblem(problemOf(result));
         return;
       }
-      setProblem(null);
       setRows(result.data.items);
       setTotal(result.data.total);
     });
     return () => {
       live = false;
     };
-  }, [fetchPage, page, pageSize]);
+  }, [fetchPage, page, pageSize, attempt]);
 
   const pager = (
     <Pager
@@ -145,7 +156,15 @@ function usePaged<T>(fetchPage: (page: number, pageSize: number) => Promise<Mach
       }}
     />
   );
-  return { rows, loading, problem, setProblem, pager };
+  return {
+    rows,
+    loading,
+    problem: loadProblem ?? actionProblem,
+    emptyMessage: loadProblem ? "Couldn't load. Try again above." : undefined,
+    retry: loadProblem ? () => setAttempt((n) => n + 1) : undefined,
+    setProblem,
+    pager,
+  };
 }
 
 function useDownload(sn: string, kind: MachineFileKind, setProblem: (p: Problem | null) => void) {
@@ -165,7 +184,7 @@ function useDownload(sn: string, kind: MachineFileKind, setProblem: (p: Problem 
 
 function LogFiles({ sn }: { sn: string }) {
   const fetchPage = useCallback((page: number, size: number) => fetchLogFiles(sn, page, size), [sn]);
-  const { rows, loading, problem, setProblem, pager } = usePaged<LogFile>(fetchPage);
+  const { rows, loading, problem, emptyMessage, retry, setProblem, pager } = usePaged<LogFile>(fetchPage);
   const { busy, download } = useDownload(sn, "logs", setProblem);
 
   return (
@@ -173,7 +192,7 @@ function LogFiles({ sn }: { sn: string }) {
       <p className="mb-4 text-sm text-muted-foreground">
         The operator sends a log file by tapping Upload Log on the machine. Files are kept for a limited time.
       </p>
-      <ProblemPanel problem={problem} testId="logs-error" />
+      <ProblemPanel problem={problem} testId="logs-error" onRetry={retry} />
       <DataTable testId="log-files-table">
         <Head>
           <Col>File name</Col>
@@ -183,7 +202,7 @@ function LogFiles({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={4} loading={loading} />
+            <NoData colSpan={4} loading={loading} message={emptyMessage} />
           ) : (
             rows.map((f) => (
               <tr key={f.name} className="hover:bg-secondary/40 transition-colors" data-testid={`row-log-${f.name}`}>
@@ -207,7 +226,7 @@ function LogFiles({ sn }: { sn: string }) {
 
 function CrashReports({ sn }: { sn: string }) {
   const fetchPage = useCallback((page: number, size: number) => fetchCrashFiles(sn, page, size), [sn]);
-  const { rows, loading, problem, setProblem, pager } = usePaged<CrashFile>(fetchPage);
+  const { rows, loading, problem, emptyMessage, retry, setProblem, pager } = usePaged<CrashFile>(fetchPage);
   const { busy, download } = useDownload(sn, "crashes", setProblem);
   const [viewing, setViewing] = useState<string | null>(null);
   const [file, setFile] = useState<MachineFile | null>(null);
@@ -227,7 +246,7 @@ function CrashReports({ sn }: { sn: string }) {
       <p className="mb-4 text-sm text-muted-foreground">
         After a crash, the machine sends a report the next time the app starts.
       </p>
-      <ProblemPanel problem={problem} testId="crashes-error" />
+      <ProblemPanel problem={problem} testId="crashes-error" onRetry={retry} />
       <DataTable testId="crash-files-table">
         <Head>
           <Col>File name</Col>
@@ -238,7 +257,7 @@ function CrashReports({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={5} loading={loading} />
+            <NoData colSpan={5} loading={loading} message={emptyMessage} />
           ) : (
             rows.map((f) => (
               <tr key={f.name} className="hover:bg-secondary/40 transition-colors" data-testid={`row-crash-${f.name}`}>
@@ -304,20 +323,20 @@ function CrashReports({ sn }: { sn: string }) {
 const TEXT_FILE_COPY = {
   events: {
     title: "Event file",
-    intro: "Every event the machine recorded, one per line. The machine sends these only when asked with Fetch logs on the Remote control tab. Files are kept for 90 days.",
+    intro: "Every event the machine recorded, one per line. Files are kept for 90 days.",
     testId: "event-files-table",
   },
   orders: {
     title: "Order file",
-    intro: "The orders the machine recorded, one per line. The machine sends these only when asked with Fetch logs on the Remote control tab. Files are kept for 90 days.",
+    intro: "The orders the machine recorded, one per line. Files are kept for 90 days.",
     testId: "order-files-table",
   },
 } as const;
 
-function TextFiles({ sn, kind }: { sn: string; kind: "events" | "orders" }) {
+function TextFiles({ sn, kind, canRequest }: { sn: string; kind: "events" | "orders"; canRequest: boolean }) {
   const copy = TEXT_FILE_COPY[kind];
   const fetchPage = useCallback((page: number, size: number) => fetchStoredFiles(sn, kind, page, size), [sn, kind]);
-  const { rows, loading, problem, setProblem, pager } = usePaged<LogFile>(fetchPage);
+  const { rows, loading, problem, emptyMessage, retry, setProblem, pager } = usePaged<LogFile>(fetchPage);
   const { busy, download } = useDownload(sn, kind, setProblem);
   const [viewing, setViewing] = useState<string | null>(null);
   const [file, setFile] = useState<MachineFile | null>(null);
@@ -334,8 +353,21 @@ function TextFiles({ sn, kind }: { sn: string; kind: "events" | "orders" }) {
 
   return (
     <>
-      <p className="mb-4 text-sm text-muted-foreground">{copy.intro}</p>
-      <ProblemPanel problem={problem} testId={`${kind}-error`} />
+      <p className="mb-4 text-sm text-muted-foreground" data-testid={`${kind}-intro`}>
+        {copy.intro}{" "}
+        {canRequest ? (
+          <>
+            The machine sends these only when asked with Fetch logs on the{" "}
+            <ConsoleLink href={`/${encodeURIComponent(sn)}?tab=remote`} className="font-semibold text-primary hover:underline">
+              Remote control tab
+            </ConsoleLink>
+            .
+          </>
+        ) : (
+          "The machine sends these only when someone allowed to fetch logs asks for them in Remote control."
+        )}
+      </p>
+      <ProblemPanel problem={problem} testId={`${kind}-error`} onRetry={retry} />
       <DataTable testId={copy.testId}>
         <Head>
           <Col>File name</Col>
@@ -345,7 +377,7 @@ function TextFiles({ sn, kind }: { sn: string; kind: "events" | "orders" }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={4} loading={loading} />
+            <NoData colSpan={4} loading={loading} message={emptyMessage} />
           ) : (
             rows.map((f) => (
               <tr key={f.name} className="hover:bg-secondary/40 transition-colors" data-testid={`row-${kind}-${f.name}`}>
@@ -413,7 +445,7 @@ function TextFiles({ sn, kind }: { sn: string; kind: "events" | "orders" }) {
 
 function Backups({ sn }: { sn: string }) {
   const fetchPage = useCallback((page: number, size: number) => fetchBackups(sn, page, size), [sn]);
-  const { rows, loading, problem, setProblem, pager } = usePaged<BackupRow>(fetchPage);
+  const { rows, loading, problem, emptyMessage, retry, setProblem, pager } = usePaged<BackupRow>(fetchPage);
   const [open, setOpen] = useState<{ id: string; mode: "view" | "compare" } | null>(null);
   const [pair, setPair] = useState<BackupPair | null>(null);
   const [dialogProblem, setDialogProblem] = useState<Problem | null>(null);
@@ -450,7 +482,7 @@ function Backups({ sn }: { sn: string }) {
       <p className="mb-4 text-sm text-muted-foreground">
         The operator saves a backup by tapping Backup local configuration on the machine. These settings are changed on the machine only.
       </p>
-      <ProblemPanel problem={problem} testId="backups-error" />
+      <ProblemPanel problem={problem} testId="backups-error" onRetry={retry} />
       <DataTable testId="backups-table">
         <Head>
           <Col>Backed up at</Col>
@@ -459,7 +491,7 @@ function Backups({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={3} loading={loading} />
+            <NoData colSpan={3} loading={loading} message={emptyMessage} />
           ) : (
             rows.map((b) => (
               <tr key={b.id} className="hover:bg-secondary/40 transition-colors" data-testid={`row-backup-${b.id}`}>

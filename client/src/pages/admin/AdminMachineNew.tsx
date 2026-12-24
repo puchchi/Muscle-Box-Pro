@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConsoleLink } from "./machines/ConsoleLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createMachine, fetchModels } from "@/lib/adminMachineApi";
@@ -32,12 +32,16 @@ function NewMachine({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[] | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    fetchModels().then((result) => {
-      if (result.ok) setModels(result.data.items);
-      else setProblem(problemOf(result));
-    });
+  const loadModels = useCallback(async () => {
+    setProblem(null);
+    const result = await fetchModels();
+    if (result.ok) setModels(result.data.items);
+    else setProblem(problemOf(result));
   }, []);
+
+  useEffect(() => {
+    void loadModels();
+  }, [loadModels]);
 
   return (
     <MachinesShell session={session} section="machines" needs="machines.add.edit">
@@ -55,7 +59,12 @@ function NewMachine({ session }: { session: MachineViewer }) {
           </>
         }
       />
-      <ProblemPanel problem={problem} testId="new-machine-error" />
+      <ProblemPanel problem={problem} testId="new-machine-error" onRetry={() => void loadModels()} />
+      {!models && !problem && (
+        <p className="text-sm text-muted-foreground" data-testid="new-machine-loading">
+          Loading…
+        </p>
+      )}
       {models && (
         <Card title="Machine" testId="card-new-machine">
           <div className="p-4 sm:p-5">

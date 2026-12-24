@@ -59,6 +59,7 @@ export function OfferDialog({
   return (
     <MachineDialog
       open
+      dirty={picked.size > 0 || note !== ""}
       onClose={onClose}
       wide
       title={`Send ${versionLabel} to machines`}

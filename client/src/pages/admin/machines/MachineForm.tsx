@@ -10,6 +10,7 @@ import type { MachineCall } from "@/lib/adminMachineApi";
 import type { Permission } from "@shared/admin/viewerSchema";
 import { FormRow, NativeSelect, parseNumber, TextInput } from "./formBits";
 import { ConfirmDialog, formatIstStamp, ProblemPanel, type Problem } from "./MachinesUi";
+import { useReportDirty } from "./useReportDirty";
 import { useViewer } from "./viewer";
 
 type Values = {
@@ -65,7 +66,7 @@ function valuesOf(machine: Machine | null, models: MachineModel[], sn = ""): Val
   if (!machine) {
     return {
       sn,
-      modelId: models[0]?.id ?? "",
+      modelId: (models.length === 1 ? models[0].id : ""),
       deviceExtNo: "",
       name: "",
       servicePhone: "",
@@ -185,7 +186,9 @@ export function MachineForm({
   access = FULL_ACCESS,
   sectioned = false,
   fixedSn,
+  onDirtyChange,
 }: {
+  onDirtyChange?: (dirty: boolean) => void;
   sectioned?: boolean;
   fixedSn?: string;
   machine: Machine | null;
@@ -198,17 +201,31 @@ export function MachineForm({
 }) {
   const adding = machine === null;
   const [values, setValues] = useState<Values>(() => valuesOf(machine, models, fixedSn));
+  const [baseline, setBaseline] = useState(values);
+  useReportDirty(JSON.stringify(values) !== JSON.stringify(baseline), onDirtyChange);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmFreeVend, setConfirmFreeVend] = useState(false);
   const [freeVendConfirmed, setFreeVendConfirmed] = useState(false);
+  const [turningOff, setTurningOff] = useState<string[]>([]);
   const viewer = useViewer();
 
   const set = (key: keyof Values) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
-  async function submit(event: React.FormEvent) {
+  function submit(event: React.FormEvent) {
     event.preventDefault();
+    const off = adding
+      ? []
+      : [
+          baseline.enabled && !values.enabled && "The machine stops serving drinks.",
+          baseline.qrPay && !values.qrPay && "Customers can no longer pay by UPI QR.",
+        ].filter((effect): effect is string => Boolean(effect));
+    if (off.length > 0 && validateMachine(values, adding, access).input) setTurningOff(off);
+    else void save();
+  }
+
+  async function save() {
     const checked = validateMachine(values, adding, access);
     setErrors(checked.errors);
     if (!checked.input) return;
@@ -219,6 +236,7 @@ export function MachineForm({
     setSaving(false);
     if (result.ok) {
       setProblem(null);
+      setBaseline(values);
       return;
     }
     setErrors(result.error.fieldErrors ?? {});
@@ -230,6 +248,7 @@ export function MachineForm({
   const canSave = GROUPS.some((g) => access[g] === "edit");
 
   const modelOptions = models.map((m) => ({ value: m.id, label: m.name }));
+  if (adding && models.length > 1) modelOptions.unshift({ value: "", label: "Choose a model" });
   if (machine && !models.some((m) => m.id === machine.modelId)) {
     modelOptions.push({ value: machine.modelId, label: machine.modelName });
   }
@@ -388,6 +407,20 @@ export function MachineForm({
         }}
         onClose={() => setConfirmFreeVend(false)}
         testId="confirm-free-vend"
+      />
+
+      <ConfirmDialog
+        open={turningOff.length > 0}
+        title={`Save these changes to ${values.name.trim() || machine?.name || "this machine"}?`}
+        message={turningOff.join(" ")}
+        confirmLabel="Save"
+        danger
+        onConfirm={() => {
+          setTurningOff([]);
+          void save();
+        }}
+        onClose={() => setTurningOff([])}
+        testId="confirm-turn-off"
       />
 
       {canSave && (

@@ -43,13 +43,14 @@ function Unregistered({ session }: { session: MachineViewer }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [dismissing, setDismissing] = useState<UnregisteredMachine | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     const result = await fetchUnregisteredMachines();
     setLoading(false);
-    setProblem(problemOf(result));
-    if (result.ok) setItems(result.data.items);
+    setLoadProblem(problemOf(result));
+    setItems(result.ok ? result.data.items : []);
   }, []);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ function Unregistered({ session }: { session: MachineViewer }) {
         Anyone who knows an ID can make it appear here. Match it against the label on the machine before you register it.
       </p>
 
-      <ProblemPanel problem={problem} testId="unregistered-error" />
+      <ProblemPanel problem={loadProblem ?? problem} testId="unregistered-error" onRetry={loadProblem ? () => void load() : undefined} />
 
       <DataTable testId="unregistered-table">
         <Head>
@@ -101,7 +102,7 @@ function Unregistered({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {items.length === 0 ? (
-            <NoData colSpan={6} loading={loading} message="No unknown machines have contacted us." />
+            <NoData colSpan={6} loading={loading} message={loadProblem ? "Couldn't load the list. Try again above." : "No unknown machines have contacted us."} />
           ) : (
             items.map((m) => (
               <tr key={m.sn} data-testid={`row-unregistered-${m.sn}`}>

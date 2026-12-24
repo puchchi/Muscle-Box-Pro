@@ -22,6 +22,7 @@ export function MachineDeviceSettingsTab({ sn }: { sn: string }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [asking, setAsking] = useState(false);
   const [asked, setAsked] = useState(false);
+  const [snapshotsProblem, setSnapshotsProblem] = useState<Problem | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [diff, setDiff] = useState<SettingsDiff | null>(null);
@@ -31,13 +32,14 @@ export function MachineDeviceSettingsTab({ sn }: { sn: string }) {
     setLoading(true);
     const [settings, list] = await Promise.all([fetchSettings(sn), fetchSnapshots(sn)]);
     setLoading(false);
+    setSnapshotsProblem(list.ok ? null : { message: "Couldn't load the list of snapshots.", issues: [] });
+    if (list.ok) setSnapshots(list.data.items);
     if (!settings.ok) {
       setProblem(problemOf(settings));
       return;
     }
     setProblem(null);
     setData(settings.data);
-    if (list.ok) setSnapshots(list.data.items);
   }, [sn]);
 
   useEffect(() => {
@@ -79,7 +81,8 @@ export function MachineDeviceSettingsTab({ sn }: { sn: string }) {
       <p className="text-sm text-muted-foreground">
         What the machine reported about itself. These are changed on the machine, not here. Fetch settings asks the machine to send them again.
       </p>
-      <ProblemPanel problem={problem} testId="device-settings-error" />
+      <ProblemPanel problem={problem} testId="device-settings-error" onRetry={() => void load()} />
+      <ProblemPanel problem={snapshotsProblem} testId="device-snapshots-error" onRetry={() => void load()} />
       {asked && (
         <WarningPanel testId="device-settings-asked">
           Asked the machine for its settings. It answers when it is idle and online. Press Refresh in a minute.

@@ -199,6 +199,7 @@ describe("App versions page", () => {
     const user = userEvent.setup();
     render(<AdminMachineApps />);
     await user.click(await screen.findByTestId("approve-o1"));
+    await user.click(await screen.findByTestId("apps-confirm-confirm"));
     expect(await screen.findByTestId("apps-error")).toHaveTextContent("Another admin has to approve this offer.");
   });
 
@@ -209,6 +210,9 @@ describe("App versions page", () => {
     const approve = await screen.findByTestId("approve-o1");
     expect(approve).toBeEnabled();
     await user.click(approve);
+    expect(api.approveOffer).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("can't go back to an older version");
+    await user.click(screen.getByTestId("apps-confirm-confirm"));
     await waitFor(() => expect(api.approveOffer).toHaveBeenCalledWith("o1"));
     expect(await screen.findByTestId("apps-notice")).toHaveTextContent("now being sent");
     expect(api.fetchReleases).toHaveBeenCalledTimes(2);

@@ -72,7 +72,10 @@ const alertWire = {
   lastAt: at,
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("Alerts", () => {
   const listed = (...items: object[]) => ok({ items: items.map((i) => alertSchema.parse(i)), nextCursor: null });
@@ -98,6 +101,7 @@ describe("Alerts", () => {
     api.resolveAlert.mockResolvedValue(fail("not_found", "Not found"));
     render(<AdminMachineAlerts />);
     await userEvent.click(await screen.findByTestId("button-resolve-SN1-fault:E01"));
+    await userEvent.click(await screen.findByTestId("confirm-resolve-alert-confirm"));
     await vi.waitFor(() => expect(api.fetchAlerts).toHaveBeenCalledTimes(2));
     expect(screen.queryByTestId("alerts-error")).not.toBeInTheDocument();
     expect(screen.queryByTestId("row-alert-SN1-fault:E01")).not.toBeInTheDocument();

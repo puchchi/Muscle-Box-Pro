@@ -10,7 +10,8 @@ import { ConsoleLink } from "./machines/ConsoleLink";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useCan, useMachineGuard } from "./machines/viewer";
 import { Pill } from "./AdminUi";
-import { Cell, Col, DataTable, FilterBar, formatIstStamp, Head, LoadMore, MachinesHeader, NoData, problemOf, ProblemPanel, TextFilter, type Problem } from "./machines/MachinesUi";
+import { useLatest, useUrlState, useUrlDraft } from "./pageState";
+import { Cell, Col, ConfirmDialog, DataTable, FilterBar, formatIstStamp, Head, LoadMore, MachinesHeader, NoData, problemOf, ProblemPanel, TextFilter, type Problem } from "./machines/MachinesUi";
 import { ALERT_LEVEL_LABEL, ALERT_STATE_LABEL } from "./machines/alertRules";
 
 export default function AdminMachineAlerts() {
@@ -20,34 +21,49 @@ export default function AdminMachineAlerts() {
 }
 
 function Alerts({ session }: { session: MachineViewer }) {
-  const [state, setState] = useState<AlertState>("open");
-  const [sn, setSn] = useState("");
-  const [applied, setApplied] = useState("");
+  const [stateParam, setState] = useUrlState("state", "open");
+  const state = (ALERT_STATES as readonly string[]).includes(stateParam) ? (stateParam as AlertState) : "open";
+  const [applied, setApplied] = useUrlState("sn");
+  const [sn, setSn] = useUrlDraft(applied);
   const [rows, setRows] = useState<Alert[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [resolving, setResolving] = useState<Alert | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [failedFrom, setFailedFrom] = useState<{ from: string | null } | null>(null);
+  const latest = useLatest();
 
   const page = useCallback(
     async (from: string | null) => {
+      const current = latest();
       setLoading(true);
+      setFailedFrom(null);
+      setProblem(null);
+      if (!from) {
+        setRows([]);
+        setCursor(null);
+      }
       const result = await fetchAlerts(state, applied, from);
+      if (!current()) return;
       setLoading(false);
       if (!result.ok) {
         setProblem(problemOf(result));
+        setFailedFrom({ from });
         return;
       }
       setProblem(null);
       setRows((r) => (from ? [...r, ...result.data.items] : result.data.items));
       setCursor(result.data.nextCursor);
     },
-    [state, applied],
+    [state, applied, latest],
   );
 
   useEffect(() => {
     void page(null);
   }, [page]);
+
+  const onAct = (alert: Alert, action: "acknowledge" | "resolve") => (action === "resolve" ? setResolving(alert) : void act(alert, action));
 
   async function act(alert: Alert, action: "acknowledge" | "resolve") {
     const id = `${alert.sn}|${alert.key}`;
@@ -72,7 +88,7 @@ function Alerts({ session }: { session: MachineViewer }) {
         title="Alerts"
         subtitle="Problems the machines have reported that are still open. Support gets one email digest for an offline machine, a fault open 15 minutes, a power gap, a crash or a failed drink."
       />
-      <ProblemPanel problem={problem} testId="alerts-error" />
+      <ProblemPanel problem={problem} testId="alerts-error" onRetry={failedFrom ? () => void page(failedFrom.from) : undefined} />
 
       <div className="mb-4 flex flex-wrap gap-1" role="tablist" aria-label="Alert state">
         {ALERT_STATES.map((entry) => (
@@ -116,13 +132,25 @@ function Alerts({ session }: { session: MachineViewer }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={7} loading={loading} />
+            <NoData colSpan={7} loading={loading} message={failedFrom ? "Couldn't load the alerts. Try again above." : undefined} />
           ) : (
-            rows.map((alert) => <AlertRow key={`${alert.sn}|${alert.key}`} alert={alert} busy={busy === `${alert.sn}|${alert.key}`} onAct={act} />)
+            rows.map((alert) => <AlertRow key={`${alert.sn}|${alert.key}`} alert={alert} busy={busy === `${alert.sn}|${alert.key}`} onAct={onAct} />)
           )}
         </tbody>
       </DataTable>
       {cursor && <LoadMore onClick={() => page(cursor)} loading={loading} />}
+      <ConfirmDialog
+        open={resolving !== null}
+        title="Resolve this alert?"
+        message={resolving ? `${resolving.machineName || resolving.sn}: ${resolving.text}. A resolved alert can't be reopened.` : ""}
+        confirmLabel="Resolve"
+        onConfirm={() => {
+          if (resolving) void act(resolving, "resolve");
+          setResolving(null);
+        }}
+        onClose={() => setResolving(null)}
+        testId="confirm-resolve-alert"
+      />
     </MachinesShell>
   );
 }

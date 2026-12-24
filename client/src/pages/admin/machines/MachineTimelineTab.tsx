@@ -17,10 +17,15 @@ export function MachineTimelineTab({ sn }: { sn: string }) {
   const page = useCallback(
     async (from: string | null) => {
       setLoading(true);
+      setProblem(null);
       const result = await fetchTimeline(sn, from);
       setLoading(false);
       if (!result.ok) {
         setProblem(problemOf(result));
+        if (!from) {
+          setRows([]);
+          setCursor(null);
+        }
         return;
       }
       setProblem(null);
@@ -42,7 +47,7 @@ export function MachineTimelineTab({ sn }: { sn: string }) {
           Refresh
         </Button>
       </div>
-      <ProblemPanel problem={problem} testId="timeline-error" />
+      <ProblemPanel problem={problem} testId="timeline-error" onRetry={() => void page(rows.length > 0 ? cursor : null)} />
       <DataTable testId="timeline-table">
         <Head>
           <Col>Time</Col>
@@ -52,7 +57,7 @@ export function MachineTimelineTab({ sn }: { sn: string }) {
         </Head>
         <tbody className="divide-y divide-border/70">
           {rows.length === 0 ? (
-            <NoData colSpan={4} loading={loading} />
+            <NoData colSpan={4} loading={loading} message={problem ? "Couldn't load the timeline. Try again above." : undefined} />
           ) : (
             rows.map((event, index) => {
               const level = TIMELINE_LEVEL_LABEL[event.level];

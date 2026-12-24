@@ -89,6 +89,15 @@ describe("MQTT card", () => {
     expect(screen.queryByTestId("button-mqtt-revoke")).not.toBeInTheDocument();
   });
 
+  it("asks before replacing the certificate of a connected machine", async () => {
+    api.enrolMqtt.mockResolvedValue(ok({ sn: "GS805TEST01", code: "12345678", expiresAt: new Date(Date.now() + 1_800_000).toISOString(), validForSeconds: 1800 }));
+    render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn().mockResolvedValue(null)} />);
+    await user().click(screen.getByTestId("button-mqtt-connect"));
+    expect(api.enrolMqtt).not.toHaveBeenCalled();
+    await user().click(screen.getByTestId("dialog-mqtt-connect-confirm"));
+    expect(api.enrolMqtt).toHaveBeenCalledWith("GS805TEST01");
+  });
+
   it("warns about a certificate we didn't issue", () => {
     render(<MachineRemoteTab machine={machineWith({ ...connected, state: "not_issued_to_this_tablet", certificate: null })} onReload={vi.fn()} />);
     expect(screen.getByTestId("mqtt-unknown-cert")).toHaveTextContent("not with a certificate we issued");
@@ -137,6 +146,7 @@ describe("Commands", () => {
     await u.selectOptions(screen.getByTestId("input-clean-times"), "2");
     await u.click(screen.getByTestId("input-clean-grounds"));
     await u.click(screen.getByTestId("button-command-clean"));
+    await u.click(await screen.findByTestId("dialog-command-confirm"));
 
     expect(api.sendCommand).toHaveBeenCalledWith("GS805TEST01", "clean", { times: 2, grounds: true });
     expect(screen.getByTestId("remote-command-state")).toHaveTextContent("Waiting");
@@ -168,6 +178,7 @@ describe("Commands", () => {
     api.cancelCommand.mockResolvedValue(ok({ command: command({ id: "fedcba9876543210", name: "addWater", args: {}, state: "cancelled" }) }));
     render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
     await user().click(screen.getByTestId("button-command-addWater"));
+    await user().click(await screen.findByTestId("dialog-command-confirm"));
 
     expect(api.fetchCommand).toHaveBeenCalledWith("GS805TEST01", "fedcba9876543210");
     const panel = await screen.findByTestId("remote-command");
@@ -249,7 +260,7 @@ describe("Commands", () => {
   it("confirms the high-risk commands before sending them", async () => {
     api.sendCommand.mockResolvedValue(ok({ command: command({ name: "doorOpen", args: {}, state: "done" }) }));
     render(<MachineRemoteTab machine={machineWith(connected)} onReload={vi.fn()} />);
-    for (const name of ["doorOpen", "doorClose", "lock", "unlock", "empty", "reboot"]) {
+    for (const name of ["doorOpen", "doorClose", "lock", "unlock", "empty", "reboot", "clean", "resetTrack", "addWater"]) {
       await user().click(screen.getByTestId(`button-command-${name}`));
       expect(await screen.findByTestId("dialog-command-confirm")).toBeInTheDocument();
       await user().click(screen.getByRole("button", { name: "Cancel" }));

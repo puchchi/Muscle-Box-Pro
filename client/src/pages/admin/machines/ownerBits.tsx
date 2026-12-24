@@ -63,19 +63,30 @@ export function FranchiseLink({ franchiseId, name, className = "" }: { franchise
 
 const EMPTY_CHOICES: OwnerChoices = { franchises: [], partners: [] };
 
-export function useOwnerChoices(): OwnerChoices | null {
+export type LoadedChoices = OwnerChoices & { error?: string; retry?: () => void };
+
+export function useOwnerChoices(): LoadedChoices | null {
   const role = useViewer()?.role ?? "admin";
-  const [choices, setChoices] = useState<OwnerChoices | null>(role === "admin" ? null : EMPTY_CHOICES);
+  const [choices, setChoices] = useState<LoadedChoices | null>(role === "admin" ? null : EMPTY_CHOICES);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (role !== "admin") return;
     let current = true;
     fetchOwnerChoices().then((result) => {
-      if (current) setChoices(result.ok ? result.data : { franchises: [], partners: [] });
+      if (!current) return;
+      if (result.ok) setChoices(result.data);
+      else {
+        const retry = () => {
+          setChoices(null);
+          setAttempt((n) => n + 1);
+        };
+        setChoices({ ...EMPTY_CHOICES, error: result.error.message, retry });
+      }
     });
     return () => {
       current = false;
     };
-  }, [role]);
+  }, [role, attempt]);
   return choices;
 }
 
@@ -86,7 +97,7 @@ export function OwnerSelectFilters({
   onFranchise,
   onPartner,
 }: {
-  choices: OwnerChoices | null;
+  choices: LoadedChoices | null;
   franchiseId: string;
   partnerId: string;
   onFranchise: (franchiseId: string) => void;
@@ -113,6 +124,14 @@ export function OwnerSelectFilters({
         options={[{ value: "", label: all }, ...withMissing((choices?.partners ?? []).map((p) => ({ value: p.partnerId, label: p.name })), partnerId)]}
         testId="filter-partner"
       />
+      {choices?.error && (
+        <p role="alert" className="flex items-center gap-2 text-xs text-rose-300" data-testid="owner-choices-error">
+          Couldn&apos;t load franchises and partners. {choices.error}
+          <button type="button" onClick={choices.retry} className="h-9 pointer-coarse:h-11 font-semibold underline cursor-pointer" data-testid="owner-choices-retry">
+            Try again
+          </button>
+        </p>
+      )}
     </>
   );
 }

@@ -15,6 +15,7 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useCan, useMachineGuard } from "./machines/viewer";
 import { MachineWorkspace } from "./machines/MachineWorkspace";
+import { useLatest, useUrlState, useUrlDraft } from "./pageState";
 import { FactoryPinBulkDialog } from "./machines/FactoryPinBulkDialog";
 import { Pill } from "./AdminUi";
 import { OwnerCellText } from "./machines/ownerBits";
@@ -97,51 +98,82 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   const [models, setModels] = useState<MachineModel[]>([]);
   const [rows, setRows] = useState<MachineRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [health, setHealth] = useState<Health>("all");
-  const [field, setField] = useState<SearchField>("name");
-  const [text, setText] = useState("");
-  const [query, setQuery] = useState("");
-  const [modelId, setModelId] = useState("");
-  const [freeVend, setFreeVend] = useState<PayFilter>("");
-  const [noFactoryPin, setNoFactoryPin] = useState(false);
-  const [ownerState, setOwnerState] = useState<OwnerState | "">("");
-  const [appVersion, setAppVersion] = useState<number | "">("");
-  const [notLatest, setNotLatest] = useState(false);
-  const [updateState, setUpdateState] = useState<UpdateState | "">("");
-  const [gsEnabled, setGsEnabled] = useState(false);
+  const [pageQ, setPageQ] = useUrlState("page", "1");
+  const [sizeQ, setSizeQ] = useUrlState("size", "20");
+  const [healthQ, setHealthQ] = useUrlState("health", "all");
+  const [fieldQ, setFieldQ] = useUrlState("field", "name");
+  const [query, setQuery] = useUrlState("q");
+  const [text, setText] = useUrlDraft(query);
+  const [modelId, setModelId] = useUrlState("model");
+  const [freeVendQ, setFreeVend] = useUrlState("vend");
+  const [noPinQ, setNoPinQ] = useUrlState("nopin");
+  const [ownerQ, setOwnerState] = useUrlState("owner");
+  const [appQ, setAppQ] = useUrlState("app");
+  const [notLatestQ, setNotLatestQ] = useUrlState("notlatest");
+  const [updateQ, setUpdateState] = useUrlState("update");
+  const [gsQ, setGsQ] = useUrlState("gs");
+  const page = Math.max(1, Math.floor(Number(pageQ)) || 1);
+  const pageSize = Number(sizeQ) || 20;
+  const health = (healthQ in HEALTH_FILTER ? healthQ : "all") as Health;
+  const field = searchFields.find((f) => f.value === fieldQ)?.value ?? "name";
+  const freeVend = (freeVendQ === "yes" || freeVendQ === "no" ? freeVendQ : "") as PayFilter;
+  const noFactoryPin = noPinQ === "1";
+  const ownerState = (ownerQ in OWNER_STATE_LABEL ? ownerQ : "") as OwnerState | "";
+  const appVersion: number | "" = Number(appQ) || "";
+  const notLatest = notLatestQ === "1";
+  const updateState = updateQ as UpdateState | "";
+  const gsEnabled = gsQ === "1";
+  const setPage = useCallback((next: number) => setPageQ(String(next)), [setPageQ]);
+  const setHealth = (next: Health) => setHealthQ(next);
+  const setNoFactoryPin = (on: boolean) => setNoPinQ(on ? "1" : "");
+  const setAppVersion = (code: number | "") => setAppQ(String(code));
+  const setNotLatest = (on: boolean) => setNotLatestQ(on ? "1" : "");
+  const setGsEnabled = (on: boolean) => setGsQ(on ? "1" : "");
   const [appVersions, setAppVersions] = useState<AppVersionCount[] | undefined>(undefined);
   const [appFlags, setAppFlags] = useState<{ gs: number; failed: number }>({ gs: 0, failed: 0 });
+  const [summaryProblem, setSummaryProblem] = useState<Problem | null>(null);
+  const [modelsProblem, setModelsProblem] = useState<Problem | null>(null);
+  const [flagsProblem, setFlagsProblem] = useState<Problem | null>(null);
+  const latest = useLatest();
   const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    fetchMachineSummary().then((result) => {
-      if (result.ok) setSummary(result.data);
-      else setProblem(problemOf(result));
-    });
-    fetchModels().then((result) => {
-      if (result.ok) setModels(result.data.items);
-    });
+  const loadSummary = useCallback(async () => {
+    const result = await fetchMachineSummary();
+    setSummaryProblem(problemOf(result));
+    if (result.ok) setSummary(result.data);
+  }, []);
+
+  const loadModels = useCallback(async () => {
+    const result = await fetchModels();
+    setModelsProblem(result.ok ? null : { message: "Couldn't load the model list.", issues: [] });
+    if (result.ok) setModels(result.data.items);
   }, []);
 
   useEffect(() => {
+    void loadSummary();
+    void loadModels();
+  }, [loadSummary, loadModels]);
+
+  useEffect(() => {
+    if (text === query) return;
     const timer = setTimeout(() => {
       setQuery(text);
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, query, setQuery, setPage]);
 
   const load = useCallback(async () => {
+    const current = latest();
     setLoading(true);
     const result = await fetchMachines(
       machineFilters(health, field, query, modelId, freeVend, noFactoryPin, ownerState, { appVersion, notLatest, updateState, gsEnabled }),
       page,
       pageSize,
     );
+    if (!current()) return;
     setLoading(false);
     if (!result.ok) {
       setProblem(problemOf(result));
@@ -151,7 +183,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
     setRows(result.data.items);
     setTotal(result.data.total);
     setAppVersions(result.data.appVersions);
-  }, [health, field, query, modelId, freeVend, noFactoryPin, ownerState, appVersion, notLatest, updateState, gsEnabled, page, pageSize]);
+  }, [health, field, query, modelId, freeVend, noFactoryPin, ownerState, appVersion, notLatest, updateState, gsEnabled, page, pageSize, latest]);
 
   useEffect(() => {
     void load();
@@ -160,12 +192,15 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   const showApp = appVersions !== undefined;
   const { apps: appNames } = useReleaseInfo(showApp);
 
+  const loadFlags = useCallback(async () => {
+    const [gs, failed] = await Promise.all([fetchMachines({ gsEnabled: "yes" }, 1, 10), fetchMachines({ updateState: "failed" }, 1, 10)]);
+    setFlagsProblem(gs.ok && failed.ok ? null : { message: "Couldn't load the app warnings.", issues: [] });
+    setAppFlags({ gs: gs.ok ? gs.data.total : 0, failed: failed.ok ? failed.data.total : 0 });
+  }, []);
+
   useEffect(() => {
-    if (!showApp) return;
-    Promise.all([fetchMachines({ gsEnabled: "yes" }, 1, 10), fetchMachines({ updateState: "failed" }, 1, 10)]).then(([gs, failed]) => {
-      setAppFlags({ gs: gs.ok ? gs.data.total : 0, failed: failed.ok ? failed.data.total : 0 });
-    });
-  }, [showApp]);
+    if (showApp) void loadFlags();
+  }, [showApp, loadFlags]);
 
   const appFiltered = appVersion !== "" || notLatest || updateState !== "" || gsEnabled;
   const filtered =
@@ -173,7 +208,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   const fleetEmpty = summary?.machines === 0 && !filtered;
 
   function pickHealth(next: Health) {
-    setHealth((current) => (current === next ? "all" : next));
+    setHealth(health === next ? "all" : next);
     setPage(1);
   }
 
@@ -202,7 +237,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
   ) : null;
   const showSales = can("machines.salesToday.view");
   const solo = session.role !== "admin" && !filtered && summary?.machines === 1;
-  const pending = session.role !== "admin" && !filtered && !problem && (summary === null || (solo && !rows[0]));
+  const pending = session.role !== "admin" && !filtered && !problem && !summaryProblem && (summary === null || (solo && !rows[0]));
 
   if (pending) {
     return (
@@ -240,7 +275,10 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
         <FactoryPinBulkDialog open={bulkOpen} onClose={() => setBulkOpen(false)} onDone={() => void load()} />
       )}
 
-      <ProblemPanel problem={problem} testId="machines-error" />
+      <ProblemPanel problem={problem} testId="machines-error" onRetry={() => void load()} />
+      <ProblemPanel problem={summaryProblem} testId="machines-summary-error" onRetry={() => void loadSummary()} />
+      <ProblemPanel problem={modelsProblem} testId="machines-models-error" onRetry={() => void loadModels()} />
+      <ProblemPanel problem={flagsProblem} testId="machines-flags-error" onRetry={() => void loadFlags()} />
 
       {solo && rows[0] ? (
         <MachineHero row={rows[0]} summary={summary} showSales={showSales} session={session} />
@@ -295,15 +333,15 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               gsOn={gsEnabled}
               failedOn={updateState === "failed"}
               onVersion={(code) => {
-                setAppVersion((current) => (current === code ? "" : code));
+                setAppVersion(appVersion === code ? "" : code);
                 setPage(1);
               }}
               onGs={() => {
-                setGsEnabled((on) => !on);
+                setGsEnabled(!gsEnabled);
                 setPage(1);
               }}
               onFailed={() => {
-                setUpdateState((current) => (current === "failed" ? "" : "failed"));
+                setUpdateState(updateState === "failed" ? "" : "failed");
                 setPage(1);
               }}
             />
@@ -323,7 +361,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               />
               <select
                 value={field}
-                onChange={(event) => setField(event.target.value as SearchField)}
+                onChange={(event) => setFieldQ(event.target.value)}
                 aria-label="Search in"
                 className="h-9 shrink-0 border-l border-border bg-transparent px-2 text-sm text-muted-foreground cursor-pointer"
                 data-testid="filter-search-field"
@@ -358,7 +396,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               <select
                 value={ownerState}
                 onChange={(event) => {
-                  setOwnerState(event.target.value as OwnerState | "");
+                  setOwnerState(event.target.value);
                   setPage(1);
                 }}
                 aria-label="Owner"
@@ -377,7 +415,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               <select
                 value={freeVend}
                 onChange={(event) => {
-                  setFreeVend(event.target.value as PayFilter);
+                  setFreeVend(event.target.value);
                   setPage(1);
                 }}
                 aria-label="Free vend"
@@ -523,7 +561,7 @@ function MachinesOverview({ session }: { session: MachineViewer }) {
               pageSize={pageSize}
               onPage={setPage}
               onPageSize={(size) => {
-                setPageSize(size);
+                setSizeQ(String(size));
                 setPage(1);
               }}
             />

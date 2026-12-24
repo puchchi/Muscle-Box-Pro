@@ -10,6 +10,7 @@ import { AdminChecking } from "./AdminShell";
 import { MachinesShell } from "./machines/MachinesShell";
 import { useMachineGuard } from "./machines/viewer";
 import { Pill } from "./AdminUi";
+import { useUnsavedGuard } from "./pageState";
 import { MachinesHeader, problemOf, ProblemPanel, type Problem } from "./machines/MachinesUi";
 import { MachineSettingsTab } from "./machines/MachineSettingsTab";
 import { MachinePinTab } from "./machines/MachinePinTab";
@@ -83,6 +84,17 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
   const [machine, setMachine] = useState<Machine | null>(null);
   const [models, setModels] = useState<MachineModel[]>([]);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [modelsProblem, setModelsProblem] = useState<Problem | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const confirmLeave = useUnsavedGuard(dirty);
+
+  const loadModels = useCallback(async () => {
+    const result = await fetchModels();
+    if (result.ok) {
+      setModels(result.data.items);
+      setModelsProblem(null);
+    } else setModelsProblem(problemOf(result));
+  }, []);
 
   const reload = useCallback(async () => {
     const result = await fetchMachine(sn);
@@ -97,10 +109,8 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
 
   useEffect(() => {
     void reload();
-    fetchModels().then((result) => {
-      if (result.ok) setModels(result.data.items);
-    });
-  }, [reload]);
+    void loadModels();
+  }, [reload, loadModels]);
 
   const keepMqtt = useCallback((saved: Machine) => setMachine((was) => ({ ...saved, mqtt: saved.mqtt ?? was?.mqtt ?? null })), []);
 
@@ -170,7 +180,13 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
         }
       />
 
-      <ProblemPanel problem={problem} testId="machine-error" />
+      <ProblemPanel problem={problem} testId="machine-error" onRetry={() => void reload()} />
+      <ProblemPanel problem={modelsProblem} testId="machine-models-error" onRetry={() => void loadModels()} />
+      {!machine && !problem && (
+        <p className="text-sm text-muted-foreground" data-testid="machine-loading">
+          Loading…
+        </p>
+      )}
 
       {machine && (
         <>
@@ -184,7 +200,9 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => router.replace(`${pathname}?tab=${entry.id}`)}
+                  onClick={() => {
+                    if (!active && confirmLeave()) router.replace(`${pathname}?tab=${entry.id}`);
+                  }}
                   className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                     active
                       ? "bg-secondary text-foreground"
@@ -198,11 +216,11 @@ function MachineDetail({ session, sn }: { session: MachineViewer; sn: string }) 
             })}
           </div>
 
-          {tab === "settings" && <MachineSettingsTab machine={machine} models={models} online={online} onReload={reload} onSaved={keepMqtt} />}
+          {tab === "settings" && <MachineSettingsTab machine={machine} models={models} online={online} onReload={reload} onSaved={keepMqtt} onDirtyChange={setDirty} />}
           {tab === "owner" && <MachineOwnerTab machine={machine} onChanged={() => void reload()} />}
-          {tab === "goods" && <MachineGoodsTab sn={machine.sn} />}
-          {tab === "stock" && <MachineStockTab sn={machine.sn} />}
-          {tab === "voices" && <MachineVoicesTab sn={machine.sn} onSaved={() => void reload()} />}
+          {tab === "goods" && <MachineGoodsTab sn={machine.sn} onDirtyChange={setDirty} />}
+          {tab === "stock" && <MachineStockTab sn={machine.sn} onDirtyChange={setDirty} />}
+          {tab === "voices" && <MachineVoicesTab sn={machine.sn} onSaved={() => void reload()} onDirtyChange={setDirty} />}
           {tab === "pin" && <MachinePinTab machine={machine} onChanged={() => void reload()} />}
           {tab === "remote" && <MachineRemoteTab machine={machine} onReload={reload} />}
           {tab === "timeline" && <MachineTimelineTab sn={machine.sn} />}

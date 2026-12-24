@@ -55,3 +55,21 @@ describe("turning free vend on", () => {
     expect(sent).not.toHaveProperty("confirmFreeVend");
   });
 });
+
+describe("turning a machine or QR payment off", () => {
+  it.each(["input-enabled", "input-qrPay"])("asks before saving %s off", async (toggle) => {
+    const onSubmit = vi.fn().mockResolvedValue({ ok: true, data: {} });
+    render(
+      <ViewerProvider value={adminViewer("A", "a@x.in")}>
+        <MachineForm machine={machine} models={[]} onSubmit={onSubmit} submitLabel="Save" />
+      </ViewerProvider>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId(toggle));
+    await user.click(screen.getByTestId("button-save-machine"));
+    const confirm = await screen.findByTestId("confirm-turn-off-confirm");
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.click(confirm);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});

@@ -7,7 +7,7 @@ import type { MachineRow } from "@shared/admin/machinesSchema";
 import { SuccessPanel } from "../AdminUi";
 import { FormRow, TextInput } from "./formBits";
 import { checkPin } from "./MachinePinTab";
-import { MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
+import { ConfirmDialog, MachineDialog, ProblemPanel, type Problem } from "./MachinesUi";
 import { FieldError, MachinePicker } from "./scopeBits";
 
 export const MAX_BULK_PINS = 100;
@@ -21,6 +21,7 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [updated, setUpdated] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -30,19 +31,27 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
     setErrors({});
     setProblem(null);
     setUpdated(null);
-    fetchAllMachines().then((result) => {
-      if (result.ok) setMachines(result.data);
-      else setProblem({ message: result.error.message, issues: result.issues });
-    });
+    setConfirming(false);
+    void loadMachines();
   }, [open]);
 
-  async function submit(event: React.FormEvent) {
+  async function loadMachines() {
+    const result = await fetchAllMachines();
+    if (result.ok) setMachines(result.data);
+    else setProblem({ message: result.error.message, issues: result.issues });
+  }
+
+  function submit(event: React.FormEvent) {
     event.preventDefault();
     const found = checkPin(pin, confirmPin);
     if (sns.length === 0) found.sns = "Choose at least one machine.";
     else if (sns.length > MAX_BULK_PINS) found.sns = `Up to ${MAX_BULK_PINS} machines at a time.`;
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length === 0) setConfirming(true);
+  }
+
+  async function apply() {
+    setConfirming(false);
     setSaving(true);
     const result = await setFactoryPinBulk(sns, pin, confirmPin);
     setSaving(false);
@@ -55,10 +64,13 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
     setPin("");
     setConfirmPin("");
     setUpdated(result.data.updated);
+    setSns([]);
+    void loadMachines();
     onDone();
   }
 
   const withoutPin = machines.filter((m) => !m.hasFactoryPin).map((m) => m.sn);
+  const replacing = machines.filter((m) => m.hasFactoryPin && sns.includes(m.sn)).length;
 
   return (
     <MachineDialog
@@ -107,6 +119,19 @@ export function FactoryPinBulkDialog({ open, onClose, onDone }: { open: boolean;
           </Button>
         </div>
       </form>
+      <ConfirmDialog
+        open={confirming}
+        title="Set factory PIN?"
+        message={`This sets the new PIN on ${sns.length} machine${sns.length === 1 ? "" : "s"}. ${
+          replacing === 0 ? "None of them has a factory PIN yet." : `${replacing} already ha${replacing === 1 ? "s" : "ve"} one, which will be replaced.`
+        }`}
+        confirmLabel="Set PIN"
+        danger={replacing > 0}
+        busy={saving}
+        onConfirm={() => void apply()}
+        onClose={() => setConfirming(false)}
+        testId="dialog-bulk-pin-confirm"
+      />
     </MachineDialog>
   );
 }

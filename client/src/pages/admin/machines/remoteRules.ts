@@ -79,8 +79,8 @@ export const COMMAND_GROUPS: ReadonlyArray<{ id: string; title: string; commands
     id: "cleaning",
     title: "Cleaning",
     commands: [
-      { name: "clean", label: "Clean pipes" },
-      { name: "resetTrack", label: "Reset track" },
+      { name: "clean", label: "Clean pipes", confirm: confirmHigh("Clean the pipes?", "Water runs through the machine now.", "Clean") },
+      { name: "resetTrack", label: "Reset track", confirm: confirmHigh("Reset the track?", "Parts inside the machine move now.", "Reset") },
     ],
   },
   {
@@ -101,7 +101,7 @@ export const COMMAND_GROUPS: ReadonlyArray<{ id: string; title: string; commands
     id: "water",
     title: "Water",
     commands: [
-      { name: "addWater", label: "Add water" },
+      { name: "addWater", label: "Add water", confirm: confirmHigh("Add water?", "The machine takes in water now.", "Add water") },
       { name: "empty", label: "Empty the grounds", confirm: confirmHigh("Empty the grounds?", "The machine empties its grounds now.", "Empty") },
     ],
   },

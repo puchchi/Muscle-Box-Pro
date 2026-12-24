@@ -52,6 +52,9 @@ export function MoveMachineDialog({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stale, setStale] = useState(false);
+  const [franchisesFailed, setFranchisesFailed] = useState(false);
+  const [partnersFailed, setPartnersFailed] = useState(false);
+  const [listsAttempt, setListsAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -63,15 +66,23 @@ export function MoveMachineDialog({
     setProblem(null);
     setStale(false);
     setAllocation(null);
+  }, [open, owner.ownerState, defaultModel]);
+
+  useEffect(() => {
+    if (!open) return;
+    setFranchisesFailed(false);
+    setPartnersFailed(false);
     fetchActiveFranchises().then((result) => {
-      if (result.ok) setFranchises(result.data);
-      else setProblem({ message: result.error.message, issues: result.issues });
+      if (result.ok) return setFranchises(result.data);
+      setFranchisesFailed(true);
+      setProblem({ message: result.error.message, issues: result.issues });
     });
     fetchPlacementTargets().then((result) => {
-      if (result.ok) setPartners(result.data);
-      else setProblem({ message: result.error.message, issues: result.issues });
+      if (result.ok) return setPartners(result.data);
+      setPartnersFailed(true);
+      setProblem({ message: result.error.message, issues: result.issues });
     });
-  }, [open, owner.ownerState, defaultModel]);
+  }, [open, listsAttempt]);
 
   const partner = partners?.find((p) => p.partnerId === draft.partnerId) ?? null;
   const withDetails = partner ? hasOnboarding(partner.partnerType) : true;
@@ -139,7 +150,18 @@ export function MoveMachineDialog({
       testId="dialog-move-machine"
     >
       <form onSubmit={submit} noValidate className="space-y-4" data-testid="move-machine-form">
-        <ProblemPanel problem={problem} testId="move-machine-error" />
+        <ProblemPanel
+          problem={problem}
+          testId="move-machine-error"
+          onRetry={
+            franchisesFailed || partnersFailed
+              ? () => {
+                  setProblem(null);
+                  setListsAttempt((n) => n + 1);
+                }
+              : undefined
+          }
+        />
         {stale && (
           <Button type="button" variant="outline" onClick={onStale} className="rounded-xl cursor-pointer" data-testid="button-move-reload">
             Reload
@@ -185,7 +207,7 @@ export function MoveMachineDialog({
               onChange={setFranchiseId}
               disabled={!franchises}
               options={[
-                { value: "", label: franchises ? (franchises.length ? "Choose a franchise" : "No active franchises") : "Loading…" },
+                { value: "", label: franchises ? (franchises.length ? "Choose a franchise" : "No active franchises") : franchisesFailed ? "Couldn't load" : "Loading…" },
                 ...(franchises ?? []).map((f) => ({ value: f.franchiseId, label: f.name })),
               ]}
             />
@@ -201,7 +223,7 @@ export function MoveMachineDialog({
                 onChange={(partnerId) => set({ partnerId })}
                 disabled={!partners}
                 options={[
-                  { value: "", label: partners ? (partners.length ? "Choose a partner" : "No partner can take a machine") : "Loading…" },
+                  { value: "", label: partners ? (partners.length ? "Choose a partner" : "No partner can take a machine") : partnersFailed ? "Couldn't load" : "Loading…" },
                   ...(partners ?? []).map((p) => ({ value: p.partnerId, label: p.franchiseName ? `${p.name} (${p.franchiseName})` : p.name })),
                 ]}
               />
